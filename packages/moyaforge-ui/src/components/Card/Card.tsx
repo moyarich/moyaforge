@@ -19,6 +19,7 @@ export interface CardProps extends Omit<ComponentPropsWithoutRef<"div">, "title"
  * @example
  * ```tsx
  * <Card title="Getting started" variant="filled">Install the package.</Card>
+ * <Card title="Getting started" description="Install the package">Read the guide.</Card>
  * ```
  */
 export function Card({
