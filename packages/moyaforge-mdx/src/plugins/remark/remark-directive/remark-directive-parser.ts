@@ -4,6 +4,7 @@ import type { Processor } from "unified";
 
 import type { DirectiveHeader } from "./directive-node.js";
 
+/** Recognize a directive header using its text and opening fence width; return undefined to allow the next rule to try. */
 export type DirectiveHeaderRule = (
   tail: string,
   width: number,

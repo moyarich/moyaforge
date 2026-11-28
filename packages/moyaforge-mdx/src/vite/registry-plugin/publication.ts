@@ -10,6 +10,7 @@ import type { RegistryConfiguration } from "./options.js";
 
 const frontmatter = /^\uFEFF?---\r?\n[\s\S]*?\r?\n(?:---|\.\.\.)(?:\r?\n|$)/;
 
+/** Host callback that receives a named UTF-8 build asset for publication. */
 type EmitAsset = (asset: {
   type: "asset";
   fileName: string;

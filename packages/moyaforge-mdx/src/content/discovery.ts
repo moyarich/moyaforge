@@ -195,6 +195,7 @@ export function createContentDiscovery(
   return {
     /** Return the cached discovery promise, retrying on the next call if discovery fails. */
     get() {
+      /** Discard rejected cached discovery promises so a later request can retry. */
       return (pending ??= discoverContent(config, root).catch((error) => {
         pending = undefined;
         throw error;

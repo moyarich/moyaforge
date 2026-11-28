@@ -310,6 +310,7 @@ export function createPreviewCodePlugin({
     registeredComponents,
   } = codePreview;
   const pageDirectories = new Set(codePreview.componentRoots);
+  /** Resolve and validate explicit roots, deduplicate them, and exclude directories already owned by documentation discovery. */
   const directories = [...new Set(componentRoots.map((directory) => {
     const absolute = resolve(root, directory);
     if (!existsSync(absolute) || !statSync(absolute).isDirectory())
@@ -353,6 +354,7 @@ export function createPreviewCodePlugin({
     }
     ownedComponents.clear();
     registeredComponents.clear();
+    /** Register each existing explicit root using its stable position in the configured root list. */
     directories.forEach((directory, index) => {
       if (existsSync(directory))
         registerComponentDirectory(directory, directory, index);
@@ -439,6 +441,7 @@ export function createPreviewCodePlugin({
         }
 
         if (id === sourceModuleId) {
+          /** Generate a lazy raw-text loader for each registered source file. */
           const entries = Array.from(modules, ([key, path]) => {
             const file = `${normalizePath(path)}?raw`;
 

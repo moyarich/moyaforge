@@ -26,6 +26,7 @@ export interface PreviewComponentOptions {
   sourceProp?: string;
   filesProp?: string;
   localSources?: boolean;
+  /** Register an isolated authored example and its sibling sources; return the virtual module ID for the generated import. */
   registerInlineReact?: (
     source: string,
     authoredFile: string,
@@ -35,6 +36,7 @@ export interface PreviewComponentOptions {
   renderPreviewMarkdown?: (source: string, authoredFile?: string) => Node[];
   /** Compiler configuration for isolated MDX fences. */
   previewMdxOptions?: InlinePreviewOptions["mdxOptions"];
+  /** Resolve an authored component reference relative to its MDX page; return undefined when the component is not registered. */
   resolvePreviewCodeComponent?: (
     reference: string,
     authoredFile: string,

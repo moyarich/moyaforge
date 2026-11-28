@@ -26,6 +26,7 @@ export interface DirectiveComponent {
 
 export type DirectiveComponentMap = Record<string, DirectiveComponent>;
 
+/** Transform the children of a mapped directive and optionally populate its component attributes using authored source context. */
 export type DirectiveContentTransform<Mapping extends DirectiveComponent> = (
   mapping: Mapping,
   children: Node[],
@@ -38,6 +39,7 @@ export type DirectiveContentTransform<Mapping extends DirectiveComponent> = (
   container?: Node,
 ) => Node[];
 
+/** Resolve a directive type within its parent mapping, returning undefined when no nested component applies. */
 export type NestedComponentResolver<Mapping extends DirectiveComponent> = (
   type: string | undefined,
   parent?: Mapping,
@@ -186,7 +188,9 @@ function transform<Mapping extends DirectiveComponent>(
  */
 export function remarkRenderMappedDirectives<Mapping extends DirectiveComponent>(
   mappings: Record<string, Mapping>,
+  /** Optional content transform; defaults to returning the original children. */
   transformContent: DirectiveContentTransform<Mapping> = (_mapping, children) => children,
+  /** Optional nested component resolver; defaults to no nested mapping. */
   resolveChild: NestedComponentResolver<Mapping> = () => undefined,
 ) {
   /** Replace mapped directive nodes in the root tree using the authored document as source context. */
