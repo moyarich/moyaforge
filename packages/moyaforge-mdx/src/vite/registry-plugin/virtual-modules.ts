@@ -13,6 +13,7 @@ export const virtualModules = {
 export const virtualModuleIds: string[] = Object.values(virtualModules);
 export const resolvedModuleIds = virtualModuleIds.map((id) => "\0" + id);
 
+/** Walk upward from the supplied directory to find a .git entry; return undefined at the filesystem root if none exists. */
 export function findRepositoryRoot(root: string): string | undefined {
   let directory = root;
   while (true) {
@@ -23,6 +24,7 @@ export function findRepositoryRoot(root: string): string | undefined {
   }
 }
 
+/** Attach a repository-relative source path when the page lies within the supplied repository root. */
 function withSourcePath(
   page: { source: string; file: string },
   registry: RegistryConfiguration,
@@ -84,6 +86,7 @@ export function createMetadataModule(
   repositoryRoot?: string,
 ): string {
   const { registry: pages, inputs, headings, metadata } = content;
+  /** Add edit-link source path metadata consistently to each serialized page view. */
   const source = (page: { source: string; file: string }) =>
     withSourcePath(page, registry, appRoot, repositoryRoot);
 

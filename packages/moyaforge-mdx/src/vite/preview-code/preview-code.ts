@@ -130,6 +130,7 @@ const componentModuleId = `\0${codePreviewComponentVirtualModuleId}`;
 const sourceModuleId = `\0${codePreviewSourceVirtualModuleId}`;
 
 // Normalize paths without importing the optional Vite runtime.
+/** Normalize Windows path separators for generated module specifiers without requiring the Vite runtime. */
 const normalizePath = (path: string): string => sep === "\\" ? path.replace(/\\/g, "/") : path;
 
 const sourceFilePattern = /^[\w-]+(?:\.[\w-]+)*\.(?:tsx|jsx|ts|js|md|mdx|css)$/;
@@ -343,6 +344,7 @@ export function createPreviewCodePlugin({
     }
   }
 
+  /** Remove plugin-owned registrations and rescan explicit component roots without disturbing automatically discovered page files. */
   function refreshComponentRoots() {
     for (const [path, key] of ownedComponents) {
       modules.delete(key);
@@ -362,9 +364,11 @@ export function createPreviewCodePlugin({
   return {
     name: codePreviewPluginName,
 
+    /** Watch explicit component roots for added or removed files and refresh the virtual registries. */
     configureServer(server) {
       if (!directories.length) return;
       server.watcher.add(directories);
+      /** Refresh registrations and invalidate preview modules when a component file changes membership in an explicit root. */
       const refresh = (path: string) => {
         const filename = resolve(path);
         if (!componentFilePattern.test(filename)) return;
@@ -383,6 +387,7 @@ export function createPreviewCodePlugin({
       server.watcher.on("unlink", refresh);
     },
 
+    /** Resolve preview virtual modules and sibling imports, delegating other inline imports to the authored page's Vite resolution context. */
     resolveId(id, importer) {
       if (id.startsWith(codePreviewExampleModulePrefix)) {
         return "\0" + id;
@@ -407,6 +412,7 @@ export function createPreviewCodePlugin({
       filter: {
         id: /^\0virtual:moyaforge-mdx\/(?:react-preview\/|preview-example\/|preview-code-(?:components|sources)$)/,
       },
+      /** Generate a registered component re-export, compile an inline preview, or emit lazy component and raw-source loader maps. */
       async handler(id) {
         if (id.startsWith("\0" + codePreviewExampleModulePrefix)) {
           const reference = decodeURIComponent(id.slice(1 + codePreviewExampleModulePrefix.length));

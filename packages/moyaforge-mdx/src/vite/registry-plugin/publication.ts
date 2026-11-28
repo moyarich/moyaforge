@@ -16,6 +16,7 @@ type EmitAsset = (asset: {
   source: string;
 }) => unknown;
 
+/** Emit published Markdown without YAML frontmatter, plus llms.txt, searchable page content and metadata JSON through the supplied asset callback. */
 export async function emitStaticPublication(
   emitFile: EmitAsset,
   content: DiscoveredContent,

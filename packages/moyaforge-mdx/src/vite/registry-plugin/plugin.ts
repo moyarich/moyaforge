@@ -36,10 +36,12 @@ export function mdxRegistryPlugin({
 
   // Cache one discovery across all virtual modules until a source file changes.
   let pending: ReturnType<typeof discoverContent> | undefined;
+  /** Reuse shared discovery when provided; otherwise cache a single discovery promise for all virtual modules. */
   const getContent = () =>
     sharedDiscovery
       ? sharedDiscovery.get()
       : (pending ??= discoverContent(registry, appRoot));
+  /** Clear local and shared discovery caches so subsequent loads see updated content. */
   const invalidateContent = () => {
     pending = undefined;
     sharedDiscovery?.invalidate();
@@ -53,6 +55,7 @@ export function mdxRegistryPlugin({
       filter: {
         id: /^virtual:moyaforge-mdx\/(?:registry|lazy-registry|metadata)$/,
       },
+      /** Resolve recognized public registry module IDs to internal Vite IDs. */
       handler(id) {
         return virtualModuleIds.includes(id) ? "\0" + id : undefined;
       },
@@ -62,6 +65,7 @@ export function mdxRegistryPlugin({
       filter: {
         id: /^\0virtual:moyaforge-mdx\/(?:registry|lazy-registry|metadata)$/,
       },
+      /** Load the requested eager, lazy or metadata registry module using the current discovery result. */
       async handler(id) {
         const content = await getContent();
 
@@ -76,6 +80,7 @@ export function mdxRegistryPlugin({
       },
     },
 
+    /** Emit static publication assets when publication is configured. */
     async generateBundle() {
       if (!publication) return;
       await emitStaticPublication(
@@ -87,9 +92,11 @@ export function mdxRegistryPlugin({
       );
     },
 
+    /** Watch configured content directories and register handlers for source additions, edits and removals. */
     configureServer(server) {
       server.watcher.add(directories);
 
+      /** Invalidate discovery and virtual modules and trigger a full reload for changes inside a configured content source. */
       const onSourceChange = (file: string) => {
         const changed = resolve(file);
         const inSourceDirectory = directories.some(
