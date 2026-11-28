@@ -43,6 +43,7 @@ export type NestedComponentResolver<Mapping extends DirectiveComponent> = (
   parent?: Mapping,
 ) => string | undefined;
 
+/** Build an MDX JSX flow element from a component name, child nodes and attributes. */
 function jsx(name: string, content: Node[], attributes: Attribute[]): Node {
   return {
     type: "mdxJsxFlowElement",
@@ -52,6 +53,7 @@ function jsx(name: string, content: Node[], attributes: Attribute[]): Node {
   } as unknown as Node;
 }
 
+/** Recursively resolve directive mappings, validate and forward authored props, and transform children while retaining source diagnostics. */
 function transform<Mapping extends DirectiveComponent>(
   node: Node,
   mappings: Record<string, Mapping>,
@@ -187,6 +189,7 @@ export function remarkRenderMappedDirectives<Mapping extends DirectiveComponent>
   transformContent: DirectiveContentTransform<Mapping> = (_mapping, children) => children,
   resolveChild: NestedComponentResolver<Mapping> = () => undefined,
 ) {
+  /** Replace mapped directive nodes in the root tree using the authored document as source context. */
   return (tree: Root, file: VFile) => {
     const source = file.toString();
     const root = tree as unknown as Node;

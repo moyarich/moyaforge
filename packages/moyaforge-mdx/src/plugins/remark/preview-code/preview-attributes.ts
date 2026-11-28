@@ -7,6 +7,7 @@ const PREVIEW_ATTRIBUTES = [
   "preview",
 ] as const;
 
+/** Extract quoted preview options and validate duplicates, mutually exclusive sources, and language syntax. */
 export function readPreviewAttributes(
   value: string,
 ): Pick<DirectiveHeader, (typeof PREVIEW_ATTRIBUTES)[number]> {

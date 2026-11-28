@@ -5,6 +5,7 @@ type Element = {
   children?: Element[];
 };
 
+/** Extract the first language-* class from a string or array of class names. */
 function languageFromClass(value: unknown): string | undefined {
   const classes = Array.isArray(value)
     ? value
@@ -25,7 +26,9 @@ function languageFromClass(value: unknown): string | undefined {
  * Run before syntax highlighting, which may replace the code element.
  */
 export function rehypeAnnotateCodeBlocks() {
+  /** Annotate code blocks in the supplied HTML syntax tree in place. */
   return (tree: Element) => {
+    /** Visit each element recursively, preserving explicit data-language values. */
     const visit = (node: Element) => {
       if (node.type === "element" && node.tagName === "pre") {
         const code = node.children?.find(

@@ -24,9 +24,11 @@ export function remarkRewriteSourceLinks({
     if (source)
       routeByFile.set(resolve(root, source.base, page.file), page.path);
   }
+  /** Rewrite registered source links relative to the authored filename, skipping files without a path. */
   return (tree: any, file: { path?: string }) => {
     const filename = file.path;
     if (!filename) return;
+    /** Walk Markdown and JSX links recursively, preserving query strings and fragments when replacing source paths. */
     const visit = (node: any) => {
       if (
         node.type === "link" ||

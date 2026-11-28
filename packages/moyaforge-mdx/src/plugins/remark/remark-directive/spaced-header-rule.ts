@@ -3,6 +3,7 @@ import { readDirectiveAttributes } from "./directive-attributes.js";
 
 /** Generic spaced or bracketed header, with no component prop allowlist. */
 export function spacedHeaderRule(): DirectiveHeaderRule {
+  /** Parse a supported container header into its directive type, optional title, flags and declarative props. */
   return (tail, width) => {
     if (width < 3) return;
     const match = /^\s*([\w-]+)(?:\[([^\]]*)\]|\s+(.*?))?\s*\{(.*)\}\s*$/.exec(tail)

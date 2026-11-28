@@ -117,6 +117,7 @@ export function collectPreviewContent(
 
   let replacements = header?.replacements;
   let hasLocalSources = false;
+  /** Extract local sources and named code fences into source tabs, retaining other nodes for rendering. */
   const content = children.filter((child) => {
     if (
       selected.localSources &&
@@ -140,6 +141,7 @@ export function collectPreviewContent(
       throw new Error(
         "preview-code preview requires distinct, nonempty fence filenames.",
       );
+    /** Resolve each requested preview filename to exactly one named fence, rejecting missing or ambiguous references. */
     const selectedFences = names.map((name) => {
       const matches = fences.filter((fence) => fence.label === name);
       if (matches.length !== 1)
@@ -154,6 +156,7 @@ export function collectPreviewContent(
     const entries = selectedFences.filter(
       (fence) => previewLanguage(fence) !== "css",
     );
+    /** Render each selected non-CSS fence according to its language, registering executable component modules through the host. */
     const rendered = entries.flatMap((fence) => {
       const language = previewLanguage(fence);
       if (language === "md" || language === "markdown")
@@ -274,6 +277,7 @@ export function collectPreviewContent(
     const body =
       fromContainer ??
       groups
+        /** Recover each contiguous authored child range from the original source when full container capture is unavailable. */
         .map((nodes) => {
           const start = nodes[0]?.position?.start.offset;
           const end = nodes.at(-1)?.position?.end.offset;
@@ -298,6 +302,7 @@ export function collectPreviewContent(
   }
   if (example) return [example];
   const assets = file.data.inlinePreviewAssets ?? [];
+  /** Replace captured raw asset placeholders with trusted CSS modules, omit source-only scripts, and retain ordinary content. */
   return content.flatMap((child): Node[] => {
     // The parser restores positions to offsets in the unmodified MDX source.
     const asset = assets.find(
@@ -381,6 +386,7 @@ function sourceFromPreviewContainer(
     .replace(/(?:\r?\n[ \t]*)+$/, "");
 }
 
+/** Resolve the preview language from its explicit hint or filename extension, normalizing common JavaScript and TypeScript aliases. */
 function previewLanguage(file: PreviewFile): string {
   const language = (
     file.language ??

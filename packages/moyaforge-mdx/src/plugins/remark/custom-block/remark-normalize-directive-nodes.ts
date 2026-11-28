@@ -6,8 +6,10 @@ import type { DirectiveNode } from "../remark-directive/directive-node.js";
 
 /** Adapt native directive nodes to the shared container representation. */
 export function remarkNormalizeDirectiveNodes() {
+  /** Normalize directive nodes in place using the original VFile source to preserve authored attributes. */
   return (tree: Root, file: VFile) => {
     const source = file.toString();
+    /** Recursively convert native directives into shared containers and mark their title nodes. */
     const visit = (node: DirectiveNode): void => {
       if (
         (node.type === "containerDirective" || node.type === "leafDirective") &&

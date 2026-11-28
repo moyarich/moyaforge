@@ -7,6 +7,7 @@ declare module "vfile" {
   }
 }
 
+/** Register a collision-free default import for a virtual preview module and return the corresponding MDX JSX element. */
 export function importInlineReactExample(
   file: VFile,
   moduleId: string,

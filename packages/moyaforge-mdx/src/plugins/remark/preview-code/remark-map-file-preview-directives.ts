@@ -32,7 +32,9 @@ export function remarkMapFilePreviewDirectives({
   component = "PreviewDirective",
   resolveReference,
 }: FilePreviewOptions = {}) {
+  /** Transform file-backed preview containers in the supplied Markdown tree. */
   return (tree: Root, file: VFile) => {
+    /** Recursively resolve preview references and construct the configured JSX component, rejecting invalid or duplicate references. */
     const visit = (node: Node): Node => {
       if (directiveType(node) !== "preview") {
         if (node.children) node.children = node.children.map(visit);
