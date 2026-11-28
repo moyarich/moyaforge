@@ -61,7 +61,7 @@ export async function extractPageHeadings(
   const normalizeHeadings = (
     headings: readonly ExtractedHeading[],
   ): TocHeading[] =>
-    headings.flatMap((heading) => {
+    headings.flatMap(/** Normalize one heading and recursively preserve its eligible descendants. */ (heading) => {
       const childHeadings = normalizeHeadings(heading.children ?? []);
       if (!heading.id) return childHeadings;
       return [

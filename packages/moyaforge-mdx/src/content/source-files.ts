@@ -39,7 +39,7 @@ export function discoverSourceFilesSync(
   })
     .sort()
     .filter(isContentPageFile)
-    .map((absolute) => ({
+    .map(/** Return normalized absolute and source-relative paths for each discovered file. */ (absolute) => ({
       absolute: absolute.split(sep).join("/"),
       relative: relative(directory, absolute).split(sep).join("/"),
     }));

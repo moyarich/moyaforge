@@ -17,7 +17,7 @@ export class DiagnosticCollector {
 
   /** Number of collected error-level diagnostics. */
   get errorCount(): number {
-    return this.entries.filter(entry => entry.severity === "error").length;
+    return this.entries.filter(/** Identify error-severity entries. */ entry => entry.severity === "error").length;
   }
 
   /** Number of collected non-error diagnostics. */
@@ -35,8 +35,8 @@ export class DiagnosticCollector {
 export class MdxDiagnosticsError extends Error {
   /** Summarize error, affected-file and warning counts and include each formatted diagnostic. */
   constructor(public readonly diagnostics: readonly Diagnostic[]) {
-    const errors = diagnostics.filter(item => item.severity === "error").length;
-    const files = new Set(diagnostics.filter(item => item.severity === "error").map(item => item.location.file)).size;
+    const errors = diagnostics.filter(/** Select error diagnostics for the aggregate count. */ item => item.severity === "error").length;
+    const files = new Set(diagnostics.filter(/** Select error diagnostics for affected-file counting. */ item => item.severity === "error").map(/** Extract each diagnostic's authored filename for deduplication. */ item => item.location.file)).size;
     super(`${errors} error(s) in ${files} file(s), ${diagnostics.length - errors} warning(s)\n\n${diagnostics.map(formatTerminalDiagnostic).join("\n\n")}`);
     this.name = "MdxDiagnosticsError";
   }

@@ -17,7 +17,7 @@ export function createContentManifest({
   registry,
   headings,
 }: Pick<DiscoveredContent, "registry" | "headings">): ContentManifestEntry[] {
-  return registry.routes.map((page) => ({
+  return registry.routes.map(/** Attach compiler-derived headings to each routable page. */ (page) => ({
     ...page,
     headings: headings[`${page.source}/${page.file}`] ?? [],
   }));

@@ -19,15 +19,15 @@ export function buildDocumentationGroups(
   routes: readonly RegistryPage[],
   sources: Readonly<Record<string, DocumentationSourceNavigation>> = {},
 ): DocumentationGroup[] {
-  const sourceNames = [...new Set(routes.map((page) => page.source))].sort(
-    (a, b) =>
+  const sourceNames = [...new Set(routes.map(/** Extract source keys before deduplication. */ (page) => page.source))].sort(
+    /** Compare configured source order, then source key. */ (a, b) =>
       (sources[a]?.navigation?.order ?? 0) -
         (sources[b]?.navigation?.order ?? 0) || a.localeCompare(b),
   );
-  return sourceNames.map((source) => {
-    const pages = routes.filter((page) => page.source === source);
+  return sourceNames.map(/** Build one sidebar group from its source's routes and navigation settings. */ (source) => {
+    const pages = routes.filter(/** Select routes belonging to the current source. */ (page) => page.source === source);
     const landing = pages.find(
-      (page) => page.path === `/${source}` && page.navigation === "visible",
+      /** Find the visible landing page at the source root. */ (page) => page.path === `/${source}` && page.navigation === "visible",
     );
     const promoted = landing?.sidebar?.group ? landing : undefined;
     return {
@@ -42,7 +42,7 @@ export function buildDocumentationGroups(
             defaultOpen: promoted.sidebar?.defaultOpen ?? true,
           }
         : {}),
-      nodes: buildNavigationTree(pages).flatMap((node) =>
+      nodes: buildNavigationTree(pages).flatMap(/** Unwrap virtual or promoted source roots while retaining real landing pages. */ (node) =>
         node.path === `/${source}`
           ? promoted || !node.page
             ? node.children

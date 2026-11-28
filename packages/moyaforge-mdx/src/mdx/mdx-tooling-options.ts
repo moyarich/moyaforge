@@ -80,7 +80,7 @@ export function createMdxOptions({
   const previewMappings =
     componentMappings &&
     Object.fromEntries(
-      Object.entries(componentMappings).map(([name, mapping]) => [
+      Object.entries(componentMappings).map(/** Extend each configured mapping with the shared preview Markdown compiler. */ ([name, mapping]) => [
         name,
         {
           ...mapping,

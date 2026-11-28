@@ -52,12 +52,12 @@ export function validateInternalLinks(
 ): LinkIssue[] {
   const diagnostics: LinkIssue[] = [];
   const bySourceFile = new Map(
-    registry.pages.map((page) => [page.source + "/" + page.file, page]),
+    registry.pages.map(/** Index each page by its source-qualified filename. */ (page) => [page.source + "/" + page.file, page]),
   );
   const byFilename = new Map(
     documents
-      .filter((document) => document.filename)
-      .map((document) => [
+      .filter(/** Keep documents with an absolute authored filename. */ (document) => document.filename)
+      .map(/** Associate an absolute document filename with its registered page. */ (document) => [
         resolve(document.filename!),
         bySourceFile.get(document.source + "/" + document.file),
       ]),
@@ -85,7 +85,7 @@ export function validateInternalLinks(
       if (node.type === "link" || node.type === "definition" || mdxAnchor) {
         const href = mdxAnchor
           ? node.attributes?.find(
-              (attribute: any) =>
+              /** Match a literal JSX href attribute, excluding expression-valued links. */ (attribute: any) =>
                 attribute.type === "mdxJsxAttribute" &&
                 attribute.name === "href" &&
                 typeof attribute.value === "string",
