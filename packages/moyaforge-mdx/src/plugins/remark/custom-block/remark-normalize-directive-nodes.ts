@@ -19,7 +19,7 @@ export function remarkNormalizeDirectiveNodes() {
         const attrs = node.attributes ?? {};
         const label = node.children?.[0];
         const title = label?.data?.directiveLabel
-          ? label.children?.map((child) => child.value ?? "").join("")
+          ? label.children?.map(/** Extract text from each directive label child. */ (child) => child.value ?? "").join("")
           : undefined;
         if (label?.data?.directiveLabel) {
           label.data.hProperties = {
@@ -31,7 +31,7 @@ export function remarkNormalizeDirectiveNodes() {
         const line = start === undefined ? "" : source.slice(start).split(/\r?\n/, 1)[0];
         const authored = authoredAttributeText(line);
         const parsed = authored === undefined
-          ? { props: Object.fromEntries(Object.entries(attrs).map(([key, value]) => [key, value === null || value === "" ? true : value])), flags: Object.keys(attrs).filter(key => attrs[key] === "" || attrs[key] === null) }
+          ? { props: Object.fromEntries(Object.entries(attrs).map(/** Convert native empty attributes into boolean props. */ ([key, value]) => [key, value === null || value === "" ? true : value])), flags: Object.keys(attrs).filter(/** Collect bare attribute names as flags. */ key => attrs[key] === "" || attrs[key] === null) }
           : readDirectiveAttributes(authored);
         node.directiveHeader = {
           title,

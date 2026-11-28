@@ -77,7 +77,7 @@ export function remarkDirectiveParser(
 
       const native = /^[\w-]+(?:\[|\{|\s*$)/.test(tail);
       const header =
-        rules.map((rule) => rule(tail, width)).find(Boolean);
+        rules.map(/** Evaluate each configured header rule against the current opener. */ (rule) => rule(tail, width)).find(Boolean);
       if (!header) {
         if (width >= 3 && !native) stack.push(width);
         return line;
@@ -94,7 +94,7 @@ export function remarkDirectiveParser(
     });
     const insertions: { offset: number; length: number }[] = [];
     let normalizedOffset = 0;
-    normalized.forEach((line, index) => {
+    normalized.forEach(/** Record added characters and their normalized offsets for source position restoration. */ (line, index) => {
       const length = line.length - lines[index].length;
       if (length > 0)
         insertions.push({
@@ -125,7 +125,7 @@ export function remarkDirectiveParser(
           if (point?.offset !== undefined) {
             const current = point.offset;
             point.offset -= insertions.reduce(
-              (total, insertion) =>
+              /** Accumulate inserted characters preceding or overlapping the current AST offset. */ (total, insertion) =>
                 total +
                 Math.max(
                   0,

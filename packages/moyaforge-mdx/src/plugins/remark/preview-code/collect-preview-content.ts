@@ -138,14 +138,14 @@ export function collectPreviewContent(
     return false;
   });
   if (header?.preview) {
-    const names = header.preview.split(",").map((name) => name.trim());
-    if (names.some((name) => !name) || new Set(names).size !== names.length)
+    const names = header.preview.split(",").map(/** Normalize surrounding whitespace in selected fence names. */ (name) => name.trim());
+    if (names.some(/** Detect empty selected filenames. */ (name) => !name) || new Set(names).size !== names.length)
       throw new Error(
         "preview-code preview requires distinct, nonempty fence filenames.",
       );
     /** Resolve each requested preview filename to exactly one named fence, rejecting missing or ambiguous references. */
     const selectedFences = names.map((name) => {
-      const matches = fences.filter((fence) => fence.label === name);
+      const matches = fences.filter(/** Find fences matching the requested filename exactly. */ (fence) => fence.label === name);
       if (matches.length !== 1)
         throw new Error(
           `preview-code preview="${name}" must match exactly one named code fence.`,
@@ -153,10 +153,10 @@ export function collectPreviewContent(
       return matches[0];
     });
     const styles = selectedFences.filter(
-      (fence) => previewLanguage(fence) === "css",
+      /** Select stylesheet fences for scoped rendering. */ (fence) => previewLanguage(fence) === "css",
     );
     const entries = selectedFences.filter(
-      (fence) => previewLanguage(fence) !== "css",
+      /** Select non-stylesheet fences for content rendering. */ (fence) => previewLanguage(fence) !== "css",
     );
     /** Render each selected non-CSS fence according to its language, registering executable component modules through the host. */
     const rendered = entries.flatMap((fence) => {
@@ -238,7 +238,7 @@ export function collectPreviewContent(
         ? [
             renderPreviewStyles(
               rendered,
-              styles.map((fence) => fence.code).join("\n\n"),
+              styles.map(/** Extract stylesheet text in authored selection order. */ (fence) => fence.code).join("\n\n"),
             ),
           ]
         : rendered),
@@ -293,7 +293,7 @@ export function collectPreviewContent(
       const sourceFiles = bodySource || !files.length
         ? [{ label: "Example.mdx", code: bodySource, language: "mdx" }, ...files]
         : files;
-      attributes.push(directivePropAttribute("files", sourceFiles.map(f => ({ label: f.label, code: f.code, ...(f.language ? { language: f.language } : {}) }))));
+      attributes.push(directivePropAttribute("files", sourceFiles.map(/** Serialize source tab fields, omitting absent language hints. */ f => ({ label: f.label, code: f.code, ...(f.language ? { language: f.language } : {}) }))));
     }
     if (!direct && selected.sourceProp)
       attributes.push({
@@ -308,7 +308,7 @@ export function collectPreviewContent(
   return content.flatMap((child): Node[] => {
     // The parser restores positions to offsets in the unmodified MDX source.
     const asset = assets.find(
-      (entry) =>
+      /** Match a captured asset by element tag and original source offset. */ (entry) =>
         child.type === "mdxJsxFlowElement" &&
         child.name === entry.tag &&
         child.position?.start.offset === entry.offset,

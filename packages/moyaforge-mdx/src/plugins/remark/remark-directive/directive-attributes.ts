@@ -85,7 +85,7 @@ function expression(value: DirectiveValue): object {
   if (value !== null && typeof value === "object")
     return {
       type: "ObjectExpression",
-      properties: Object.entries(value).map(([key, child]) => ({
+      properties: Object.entries(value).map(/** Serialize each object entry as a computed literal ESTree property. */ ([key, child]) => ({
         type: "Property", kind: "init", method: false, shorthand: false,
         computed: true, key: { type: "Literal", value: key }, value: expression(child),
       })),

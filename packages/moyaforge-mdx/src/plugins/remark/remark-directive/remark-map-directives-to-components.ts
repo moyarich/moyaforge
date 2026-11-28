@@ -121,7 +121,7 @@ function transform<Mapping extends DirectiveComponent>(
       if (reserved.has(name)) continue;
       // Explicit props override the optional heading, not compiler-owned type.
       if (name === selected.typeProp) continue;
-      const index = attributes.findIndex(attribute => attribute.name === name);
+      const index = attributes.findIndex(/** Locate an existing JSX attribute before applying an explicit override. */ attribute => attribute.name === name);
       const attribute = directivePropAttribute(name, value);
       if (index < 0) attributes.push(attribute);
       else attributes[index] = attribute;
@@ -151,7 +151,7 @@ function transform<Mapping extends DirectiveComponent>(
     }
     return jsx(
       selected.component,
-      content.map((child) =>
+      content.map(/** Transform child directives with the current component mapping as parent context. */ (child) =>
         transform(
           child,
           mappings,
@@ -167,7 +167,7 @@ function transform<Mapping extends DirectiveComponent>(
     );
   }
   if (node.children)
-    node.children = node.children.map((child) =>
+    node.children = node.children.map(/** Transform descendants of an unmapped node without a parent component mapping. */ (child) =>
       transform(
         child,
         mappings,
@@ -197,7 +197,7 @@ export function remarkRenderMappedDirectives<Mapping extends DirectiveComponent>
   return (tree: Root, file: VFile) => {
     const source = file.toString();
     const root = tree as unknown as Node;
-    root.children = (root.children ?? []).map((node) =>
+    root.children = (root.children ?? []).map(/** Transform each root child using the configured directive mappings. */ (node) =>
       transform(
         node,
         mappings,
