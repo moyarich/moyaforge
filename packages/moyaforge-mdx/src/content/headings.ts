@@ -53,6 +53,7 @@ export async function extractPageHeadings(
     children?: ExtractedHeading[];
   };
 
+  /** Convert extracted headings to registry TOC entries, promoting children of headings without IDs. */
   const normalizeHeadings = (
     headings: readonly ExtractedHeading[],
   ): TocHeading[] =>

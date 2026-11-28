@@ -12,6 +12,7 @@ type ErrorDetails = {
   place?: { end?: { line?: number; column?: number } };
 };
 
+/** Normalize an unknown exception into a structured diagnostic, retaining source locations and a code frame when available. */
 export function createDiagnostic(error: unknown, context: DiagnosticContext): Diagnostic {
   if (error instanceof MdxDiagnosticError) return error.diagnostic;
   const details = (typeof error === "object" && error !== null ? error : {}) as ErrorDetails;
@@ -34,6 +35,7 @@ export function createDiagnostic(error: unknown, context: DiagnosticContext): Di
 
 /** Keep the original exception available without serializing its stack or cause. */
 export class MdxDiagnosticError extends Error {
+  /** Create an error with the formatted diagnostic message and optional original cause. */
   constructor(public readonly diagnostic: Diagnostic, cause?: unknown) {
     super(formatTerminalDiagnostic(diagnostic), { cause });
     this.name = "MdxDiagnosticError";

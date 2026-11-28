@@ -10,6 +10,7 @@ export interface StaticPageMetadata {
   headings: { id: string; label: string; depth: number }[];
 }
 
+/** Flatten nested heading records into a depth-first list of public IDs, labels and depths. */
 function flattenHeadings(
   headings: ContentManifestEntry["headings"],
 ): StaticPageMetadata["headings"] {

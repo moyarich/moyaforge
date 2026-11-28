@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { checkContentLinks, formatLinkIssues } from "./check-links.js";
 
+/** Load the default registry configuration through a temporary Vite SSR server, closing the server even if loading fails. */
 export async function loadRegistryConfig(root: string, configPath: string) {
   const { createServer } = await import("vite");
   const server = await createServer({
@@ -18,6 +19,7 @@ export async function loadRegistryConfig(root: string, configPath: string) {
   }
 }
 
+/** Validate configured documentation links, print diagnostics, and set the process exit code when invalid links are found. */
 export async function checkRegistryLinks(root: string, configPath: string) {
   const registry = await loadRegistryConfig(root, configPath);
 

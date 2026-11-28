@@ -23,8 +23,10 @@ export interface LinkDocument {
   filename?: string;
 }
 
+/** Collect all heading IDs recursively for fragment validation. */
 function anchors(nodes: readonly TocHeading[]): Set<string> {
   const ids = new Set<string>();
+  /** Add each heading and its descendants to the anchor set. */
   const visit = (entries: readonly TocHeading[]) => {
     for (const entry of entries) {
       ids.add(entry.id);
@@ -67,6 +69,7 @@ export function validateInternalLinks(
         allowInlinePreviewStyles: true,
       })
       .parse(document.content);
+    /** Walk the authored AST, recording invalid internal destinations and missing fragments. */
     const visit = (node: any) => {
       const mdxAnchor =
         (node.type === "mdxJsxFlowElement" ||

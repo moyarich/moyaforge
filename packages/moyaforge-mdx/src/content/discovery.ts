@@ -173,12 +173,14 @@ export function createContentDiscovery(
 ) {
   let pending: Promise<DiscoveredContent> | undefined;
   return {
+    /** Return the cached discovery promise, retrying on the next call if discovery fails. */
     get() {
       return (pending ??= discoverContent(config, root).catch((error) => {
         pending = undefined;
         throw error;
       }));
     },
+    /** Clear the cached discovery promise so the next request rescans content. */
     invalidate() {
       pending = undefined;
     },

@@ -83,6 +83,7 @@ export function createMdxOptions({
         name,
         {
           ...mapping,
+          /** Parse and synchronously transform preview Markdown with the shared remark pipeline, returning its child nodes. */
           renderPreviewMarkdown(source: string, authoredFile?: string) {
             const processor = unified().use(remarkParse).use(remarkPlugins);
             const file = { value: source, path: authoredFile };

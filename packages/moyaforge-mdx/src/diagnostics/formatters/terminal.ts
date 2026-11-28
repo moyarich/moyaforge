@@ -1,5 +1,6 @@
 import type { Diagnostic } from "../types.js";
 
+/** Format a diagnostic for terminal output, including source position, context, suggestions and related locations. */
 export function formatTerminalDiagnostic(diagnostic: Diagnostic): string {
   const { location, code, phase, message, severity, plugin, directive, attribute, expected, suggestion, related, frame } = diagnostic;
   const position = location.line === undefined ? "" : `:${location.line}${location.column === undefined ? "" : `:${location.column}`}`;
