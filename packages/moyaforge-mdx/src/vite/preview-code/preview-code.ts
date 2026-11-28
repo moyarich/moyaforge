@@ -162,7 +162,7 @@ export function createPreviewCodeRegistry({
   outOfRoot = "skip",
 }: PreviewCodeOptions): PreviewCodeContext {
   const roots = new Map(
-    Object.entries(sources).map(([name, source]) => [
+    Object.entries(sources).map(/** Resolve each configured content source base against the preview registry root. */ ([name, source]) => [
       name,
       resolve(root, source.base),
     ]),
@@ -311,12 +311,12 @@ export function createPreviewCodePlugin({
   } = codePreview;
   const pageDirectories = new Set(codePreview.componentRoots);
   /** Resolve and validate explicit roots, deduplicate them, and exclude directories already owned by documentation discovery. */
-  const directories = [...new Set(componentRoots.map((directory) => {
+  const directories = [...new Set(componentRoots.map(/** Validate an explicit component root and return its absolute path. */ (directory) => {
     const absolute = resolve(root, directory);
     if (!existsSync(absolute) || !statSync(absolute).isDirectory())
       throw new Error(`Invalid preview-code component root: ${directory}. Expected an existing directory.`);
     return absolute;
-  }))].filter((directory) => !pageDirectories.has(directory));
+  }))].filter(/** Exclude roots already registered through documentation discovery. */ (directory) => !pageDirectories.has(directory));
   // Track only entries added by this plugin; automatic page entries are owned by
   // createPreviewCodeRegistry and must survive a component root refresh.
   const ownedComponents = new Map<string, string>();
@@ -355,7 +355,7 @@ export function createPreviewCodePlugin({
     ownedComponents.clear();
     registeredComponents.clear();
     /** Register each existing explicit root using its stable position in the configured root list. */
-    directories.forEach((directory, index) => {
+    directories.forEach(/** Register an existing root with its configured index. */ (directory, index) => {
       if (existsSync(directory))
         registerComponentDirectory(directory, directory, index);
     });
@@ -374,7 +374,7 @@ export function createPreviewCodePlugin({
       const refresh = (path: string) => {
         const filename = resolve(path);
         if (!componentFilePattern.test(filename)) return;
-        if (!directories.some((base) => {
+        if (!directories.some(/** Check whether the changed component belongs to an explicitly registered root. */ (base) => {
           const inside = relative(base, filename);
           return inside !== ".." && !inside.startsWith(`..${sep}`) && !isAbsolute(inside);
         })) return;
@@ -429,9 +429,9 @@ export function createPreviewCodePlugin({
         if (inlineReact.importer(id)) return inlineReact.load(id);
         if (id === componentModuleId) {
           const entries = Array.from(modules)
-            .filter(([, path]) => componentFilePattern.test(path))
+            .filter(/** Select registered JSX and TSX component files. */ ([, path]) => componentFilePattern.test(path))
             .map(
-              ([key, path]) =>
+              /** Generate the lazy import expression for one component registry entry. */ ([key, path]) =>
                 `  ${JSON.stringify(key)}: () => import(${JSON.stringify(normalizePath(path))}),`,
             );
 
@@ -442,7 +442,7 @@ export function createPreviewCodePlugin({
 
         if (id === sourceModuleId) {
           /** Generate a lazy raw-text loader for each registered source file. */
-          const entries = Array.from(modules, ([key, path]) => {
+          const entries = Array.from(modules, /** Generate the lazy raw-source loader expression for one registered file. */ ([key, path]) => {
             const file = `${normalizePath(path)}?raw`;
 
             return (

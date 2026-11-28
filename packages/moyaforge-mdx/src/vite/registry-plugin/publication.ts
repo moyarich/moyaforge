@@ -30,7 +30,7 @@ export async function emitStaticPublication(
     createContentManifest({ registry: pages, headings }),
     options,
   );
-  const published = new Set(output.metadata.map((page) => page.path));
+  const published = new Set(output.metadata.map(/** Collect canonical paths included in the publication. */ (page) => page.path));
   const textByPath = new Map<string, string>();
 
   for (const page of pages.routes) {
@@ -50,9 +50,9 @@ export async function emitStaticPublication(
   }
 
   const bodyByUrl = new Map(
-    output.metadata.map((page) => [page.url, textByPath.get(page.path) ?? ""]),
+    output.metadata.map(/** Associate each published URL with its frontmatter-free Markdown body. */ (page) => [page.url, textByPath.get(page.path) ?? ""]),
   );
-  const searchIndex = output.searchIndex.map((entry) => ({
+  const searchIndex = output.searchIndex.map(/** Attach the published Markdown body to each search index entry. */ (entry) => ({
     ...entry,
     content: bodyByUrl.get(entry.url) ?? "",
   }));
