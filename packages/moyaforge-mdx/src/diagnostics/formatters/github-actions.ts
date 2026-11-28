@@ -6,7 +6,12 @@ const escapeData = (value: string) => value.replaceAll("%", "%25").replaceAll("\
 /** Escape workflow command property delimiters in addition to ordinary command data. */
 const escapeProperty = (value: string) => escapeData(value).replaceAll(":", "%3A").replaceAll(",", "%2C");
 
-/** Format a diagnostic as an escaped GitHub Actions annotation with available source coordinates. */
+/**
+ * Format a diagnostic as a GitHub Actions workflow annotation.
+ * Escapes command data and properties so authored text cannot inject workflow commands.
+ * @param diagnostic - Structured diagnostic with file and optional source range.
+ * @returns Escaped workflow command suitable for writing to CI logs.
+ */
 export function formatGitHubActionsDiagnostic(diagnostic: Diagnostic): string {
   const { location, severity, code, message, suggestion } = diagnostic;
   const properties = [
