@@ -21,6 +21,7 @@ export function remarkDirectiveParser(
 ) {
   const parse = this.parser;
   if (!parse) return;
+  /** Wrap the existing parser to normalize directive syntax and restore positions in the authored source. */
   this.parser = (source, file) => {
     const headers = new Map<string, DirectiveHeader>();
     const lines = source.split(/(?<=\n)/);
@@ -29,6 +30,7 @@ export function remarkDirectiveParser(
     const stack: number[] = [];
     let codeFence: string | undefined;
     let authoredOffset = 0;
+    /** Normalize directive opening and closing lines while tracking authored offsets and preserving fenced code. */
     const normalized = lines.map((_originalLine, index) => {
       const offset = authoredOffset;
       authoredOffset += lines[index].length;
@@ -113,6 +115,7 @@ export function remarkDirectiveParser(
       throw error;
     }
     if (insertions.length) {
+      /** Recursively translate normalized AST offsets back to their original authored positions. */
       function restore(node: {
         position?: Root["position"];
         children?: unknown[];

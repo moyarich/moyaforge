@@ -46,6 +46,7 @@ function createRouteResolver(source: string, entries: readonly Entry[]) {
     ]),
   );
 
+  /** Resolve each directory segment using the corresponding ancestor title ID, falling back to the directory name. */
   return (dirs: readonly string[]): string[] =>
     dirs.map(
       (segment, index) =>

@@ -32,6 +32,7 @@ export function buildPageRegistry(
     navigation,
     tree,
     byPath,
+    /** Return visible registered ancestors followed by the requested page, or an empty array for an unknown route. */
     breadcrumbs(path) {
       const page = byPath.get(path);
       if (!page) return [];
@@ -49,6 +50,7 @@ export function buildPageRegistry(
       }
       return [...ancestors, page];
     },
+    /** Return adjacent visible pages in navigation order; unknown or nonvisible routes have no neighbors. */
     previousNext(path) {
       const index = navigation.findIndex((p) => p.path === path);
       return index < 0
