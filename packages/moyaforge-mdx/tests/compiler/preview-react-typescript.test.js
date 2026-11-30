@@ -2,7 +2,8 @@ import { test, expect } from "vitest";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { compile } from "@mdx-js/mdx";
-import { createMdxOptions, extractPageHeadings, createPreviewCodeRegistry } from "../../dist/index.js";
+import { createMdxOptions, extractPageHeadings } from "../../dist/index.js";
+import { createPreviewCodeRegistry } from "../../dist/vite/plugin.js";
 
 test("isolates TypeScript in React previews while retaining original source", async () => {
   const path = fileURLToPath(new URL("../fixtures/preview-react/typescript.mdx", import.meta.url));
