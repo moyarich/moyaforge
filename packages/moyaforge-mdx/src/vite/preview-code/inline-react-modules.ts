@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { posix } from "node:path";
 import { compile } from "@mdx-js/mdx";
-import { transformWithOxc } from "vite";
 import type { InlinePreviewOptions } from "../../plugins/remark/preview-code/inline-preview-options.js";
 
 const prefix = "virtual:moyaforge-mdx/react-preview/";
@@ -108,6 +107,8 @@ export function createInlineReactModules() {
         return `const id=${JSON.stringify(key)}; const css=${JSON.stringify(example.source)}; if (typeof document !== "undefined" && !document.getElementById(id)) { const style=document.createElement("style"); style.id=id; style.textContent=css; document.head.append(style); } export default css;`;
       }
       if (["tsx", "jsx", "ts", "js"].includes(format)) {
+        // Vite is an optional peer; load it only when compiling a JS/TS preview.
+        const { transformWithOxc } = await import("vite");
         return (
           await transformWithOxc(example.source, filename, {
             lang: format as "tsx" | "jsx" | "ts" | "js",
