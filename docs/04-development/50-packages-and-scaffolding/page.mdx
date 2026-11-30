@@ -42,9 +42,9 @@ The generated Vite aliases map `@/` to the project's configured `src/` directory
 - Authored content registry: `apps/playground/registry.config.ts`, which discovers Markdown/MDX page sources and their navigation.
 - Package public APIs and `CHANGELOG.md`: user-visible releases; CI/process notes belong in Development docs instead.
 
-Never treat the generated component `registry.json` as the MDX page registry. See [Content registry internals](../20-content-registry/page.mdx), [Code preview internals](../10-preview-code-internals/page.mdx) and the [Development](../) maintainer workflow guide.
+Never treat the generated component `registry.json` as the MDX page registry. See [Content registry internals](../20-content-registry/page.mdx), [Code preview internals](../10-preview-code-internals/page.mdx) and the [Development](../page.mdx) maintainer workflow guide.
 
-[Development overview](../)
+[Development overview](../page.mdx)
 
 ## Repository layout and deployment
 
@@ -74,4 +74,10 @@ npm exec --yes --package=github:moyarich/moyaforge -- moyaforge init --template 
 npm run dev
 ```
 
-See the repository's CONTRIBUTING.md for local development and release procedures.
+See the [development guide](../page.mdx) for local development and release procedures.
+
+## Repository workflows
+
+The npm workspace consumes [shared reusable workflows](https://github.com/moyarich/reusable-workflows) at `main`. CI builds, tests and typechecks packages and the private playground. Release preparation selects publishable packages; the approved-release workflow uses the merged versions. Release Drafter maintains package-specific GitHub drafts. Manual release, npm publish, reset and restore operations default to dry runs. Configure `_NPM_TOKEN` for live npm publication. Pages deploys `apps/playground/dist`; self-heal maintains formatting and the root lockfile on non-main branches. Only public packages under `packages/` are release targets, never `apps/playground`.
+
+See [CLI development](../80-cli-development/page.mdx) and [component registry maintenance](../70-component-registry/page.mdx) for package-specific contributor procedures.
