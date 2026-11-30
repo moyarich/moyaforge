@@ -10,8 +10,3 @@
 - Use both editor integrations in the same application through a shared VS Code-compatible runtime.
 - Customize language workers, TypeScript compiler options, module paths and additional declaration libraries.
 - Supply React and React DOM type declarations to editors through Vite for typed code completion.
-
-### Requirements
-
-- React 18 or later and Node.js 24.11 or later.
-- Install compatible peer dependencies for the selected editor runtime; Vite integration requires Vite 8.
