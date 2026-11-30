@@ -59,8 +59,8 @@ export function readPreviewSources(
 
   const files = refs.sources
     .split(",")
-    .map((value) => value.trim())
-    .map((reference) => readPreviewFile(reference, filePath));
+    .map(/** Trim whitespace around each authored source reference. */ (value) => value.trim())
+    .map(/** Read each source reference relative to the authored page. */ (reference) => readPreviewFile(reference, filePath));
 
   return { files, replacements: refs.replacements };
 }

@@ -14,6 +14,7 @@ const RULES = {
   tocDepth: { min: 1, max: 6 },
 } as const;
 
+/** Narrow a non-null, non-array object to a string-keyed metadata record. */
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
 
@@ -30,6 +31,7 @@ export function validatePageFrontmatter(
   meta: unknown,
   file: string,
 ): asserts meta is PageFrontmatter {
+  /** Throw a validation error prefixed with the authored filename. */
   const fail: ValidationFailure = (message) => {
     throw new Error(`${file}: ${message}`);
   };
@@ -87,7 +89,7 @@ function validateToc(toc: unknown, fail: ValidationFailure): void {
     fail("invalid toc placement");
   if (
     [minDepth, maxDepth].some(
-      (depth) =>
+      /** Reject supplied heading depths that are not integers within the supported range. */ (depth) =>
         depth !== undefined &&
         (typeof depth !== "number" ||
           !Number.isInteger(depth) ||

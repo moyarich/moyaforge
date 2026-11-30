@@ -41,6 +41,7 @@ export function createDiagnostic(error: unknown, context: DiagnosticContext): Di
 
 /** Keep the original exception available without serializing its stack or cause. */
 export class MdxDiagnosticError extends Error {
+  /** Create an error with the formatted diagnostic message and optional original cause. */
   constructor(public readonly diagnostic: Diagnostic, cause?: unknown) {
     super(formatTerminalDiagnostic(diagnostic), { cause });
     this.name = "MdxDiagnosticError";

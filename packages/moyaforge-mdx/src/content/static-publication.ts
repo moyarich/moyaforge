@@ -30,12 +30,12 @@ export function createStaticPublication(
     );
   const base = origin.href.replace(/\/$/, "");
   const selected = manifest.filter(
-    (page) =>
+    /** Select visible pages and optionally hidden routable pages. */ (page) =>
       page.navigation === "visible" ||
       (options.includeHidden === true && page.navigation === "hidden"),
   );
   const metadata = createStaticPageMetadata(selected);
-  const pages = metadata.map((page) => ({
+  const pages = metadata.map(/** Construct an absolute public URL for each metadata record. */ (page) => ({
     ...page,
     url:
       base +
@@ -46,7 +46,7 @@ export function createStaticPublication(
         .map(encodeURIComponent)
         .join("/"),
   }));
-  const searchIndex = pages.map((page) => ({
+  const searchIndex = pages.map(/** Project each public page into a searchable summary. */ (page) => ({
     url: page.url,
     title: page.title,
     description: page.description ?? "",
@@ -58,7 +58,7 @@ export function createStaticPublication(
   const llmsTxt = [
     "# " + title,
     "",
-    ...pages.map((page) => {
+    ...pages.map(/** Format an llms.txt entry with a sanitized label and optional description. */ (page) => {
       const label = page.title.replace(/[\r\n]+/g, " ").replace(/[\[\]]/g, "");
       const description = (page.description ?? "")
         .replace(/[\r\n]+/g, " ")

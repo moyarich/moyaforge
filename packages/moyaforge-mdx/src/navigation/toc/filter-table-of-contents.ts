@@ -18,6 +18,7 @@ export function filterTableOfContents(
   const options = resolveTocOptions(setting, project);
   if (options.placement === "none") return [];
   const result: TocHeading[] = [];
+  /** Append eligible headings recursively, promoting descendants below the minimum depth and pruning branches beyond the maximum. */
   const append = (entries: readonly TocHeading[], target: TocHeading[]) => {
     for (const heading of entries) {
       if (heading.depth > options.maxDepth) continue;

@@ -4,6 +4,7 @@ export type DirectiveProps = Record<string, DirectiveValue>;
 
 const forbidden = new Set(["__proto__", "constructor", "prototype", "dangerouslySetInnerHTML", "children", "ref"]);
 
+/** Normalize class to className and reject reserved, structural or executable prop names. */
 function safeName(name: string): string {
   const prop = name === "class" ? "className" : name;
   if (forbidden.has(prop) || /^on[A-Z]/.test(prop))
@@ -11,6 +12,7 @@ function safeName(name: string): string {
   return prop;
 }
 
+/** Convert authored attribute text to a JSON value, preserving quoted strings unless explicitly prefixed with json:. */
 function literal(value: string, quoted: boolean): DirectiveValue {
   if (value.startsWith("json:")) {
     const parsed = JSON.parse(value.slice(5)) as DirectiveValue;
@@ -30,7 +32,9 @@ export function readDirectiveAttributes(source: string) {
   const props: DirectiveProps = Object.create(null);
   const flags: string[] = [];
   let index = 0;
+  /** Advance the attribute scanner past whitespace. */
   const space = () => { while (/\s/.test(source[index] ?? "") && index < source.length) index++; };
+  /** Store a validated prop under its normalized name, rejecting duplicate keys. */
   const put = (name: string, value: DirectiveValue) => {
     const key = safeName(name);
     if (Object.hasOwn(props, key)) throw new Error("Duplicate directive prop: " + key);
@@ -81,7 +85,7 @@ function expression(value: DirectiveValue): object {
   if (value !== null && typeof value === "object")
     return {
       type: "ObjectExpression",
-      properties: Object.entries(value).map(([key, child]) => ({
+      properties: Object.entries(value).map(/** Serialize each object entry as a computed literal ESTree property. */ ([key, child]) => ({
         type: "Property", kind: "init", method: false, shorthand: false,
         computed: true, key: { type: "Literal", value: key }, value: expression(child),
       })),
@@ -91,6 +95,7 @@ function expression(value: DirectiveValue): object {
   return { type: "Literal", value };
 }
 
+/** Convert a declarative prop to an MDX JSX attribute, using literal ESTree for non-string values. */
 export function directivePropAttribute(name: string, value: DirectiveValue) {
   return {
     type: "mdxJsxAttribute" as const,
@@ -104,6 +109,7 @@ export function directivePropAttribute(name: string, value: DirectiveValue) {
   };
 }
 
+/** Extract the final brace-delimited attribute group from a directive opening line, if present. */
 export function authoredAttributeText(line: string): string | undefined {
   // The opening line's final brace group is attributes, not the label.
   return /^(?: {0,3}):{2,}\s*[\w-]+(?:\[[^\]]*\]|[^{}]*?)?\s*\{(.*)\}\s*$/.exec(line)?.[1];

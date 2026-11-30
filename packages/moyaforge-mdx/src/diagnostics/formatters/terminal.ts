@@ -14,6 +14,6 @@ export function formatTerminalDiagnostic(diagnostic: Diagnostic): string {
     frame,
     expected && `Expected: ${expected}`,
     suggestion && `Suggestion: ${suggestion}`,
-    ...(related ?? []).map(item => `Related: ${item.file}${item.line ? `:${item.line}` : ""}`),
+    ...(related ?? []).map(/** Format each related source location for the terminal. */ item => `Related: ${item.file}${item.line ? `:${item.line}` : ""}`),
   ].filter(Boolean).join("\n");
 }

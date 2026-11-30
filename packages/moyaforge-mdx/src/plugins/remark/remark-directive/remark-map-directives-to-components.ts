@@ -26,6 +26,7 @@ export interface DirectiveComponent {
 
 export type DirectiveComponentMap = Record<string, DirectiveComponent>;
 
+/** Transform the children of a mapped directive and optionally populate its component attributes using authored source context. */
 export type DirectiveContentTransform<Mapping extends DirectiveComponent> = (
   mapping: Mapping,
   children: Node[],
@@ -38,11 +39,13 @@ export type DirectiveContentTransform<Mapping extends DirectiveComponent> = (
   container?: Node,
 ) => Node[];
 
+/** Resolve a directive type within its parent mapping, returning undefined when no nested component applies. */
 export type NestedComponentResolver<Mapping extends DirectiveComponent> = (
   type: string | undefined,
   parent?: Mapping,
 ) => string | undefined;
 
+/** Build an MDX JSX flow element from a component name, child nodes and attributes. */
 function jsx(name: string, content: Node[], attributes: Attribute[]): Node {
   return {
     type: "mdxJsxFlowElement",
@@ -52,6 +55,7 @@ function jsx(name: string, content: Node[], attributes: Attribute[]): Node {
   } as unknown as Node;
 }
 
+/** Recursively resolve directive mappings, validate and forward authored props, and transform children while retaining source diagnostics. */
 function transform<Mapping extends DirectiveComponent>(
   node: Node,
   mappings: Record<string, Mapping>,
@@ -117,7 +121,7 @@ function transform<Mapping extends DirectiveComponent>(
       if (reserved.has(name)) continue;
       // Explicit props override the optional heading, not compiler-owned type.
       if (name === selected.typeProp) continue;
-      const index = attributes.findIndex(attribute => attribute.name === name);
+      const index = attributes.findIndex(/** Locate an existing JSX attribute before applying an explicit override. */ attribute => attribute.name === name);
       const attribute = directivePropAttribute(name, value);
       if (index < 0) attributes.push(attribute);
       else attributes[index] = attribute;
@@ -147,7 +151,7 @@ function transform<Mapping extends DirectiveComponent>(
     }
     return jsx(
       selected.component,
-      content.map((child) =>
+      content.map(/** Transform child directives with the current component mapping as parent context. */ (child) =>
         transform(
           child,
           mappings,
@@ -163,7 +167,7 @@ function transform<Mapping extends DirectiveComponent>(
     );
   }
   if (node.children)
-    node.children = node.children.map((child) =>
+    node.children = node.children.map(/** Transform descendants of an unmapped node without a parent component mapping. */ (child) =>
       transform(
         child,
         mappings,
@@ -184,13 +188,16 @@ function transform<Mapping extends DirectiveComponent>(
  */
 export function remarkRenderMappedDirectives<Mapping extends DirectiveComponent>(
   mappings: Record<string, Mapping>,
+  /** Optional content transform; defaults to returning the original children. */
   transformContent: DirectiveContentTransform<Mapping> = (_mapping, children) => children,
+  /** Optional nested component resolver; defaults to no nested mapping. */
   resolveChild: NestedComponentResolver<Mapping> = () => undefined,
 ) {
+  /** Replace mapped directive nodes in the root tree using the authored document as source context. */
   return (tree: Root, file: VFile) => {
     const source = file.toString();
     const root = tree as unknown as Node;
-    root.children = (root.children ?? []).map((node) =>
+    root.children = (root.children ?? []).map(/** Transform each root child using the configured directive mappings. */ (node) =>
       transform(
         node,
         mappings,

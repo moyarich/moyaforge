@@ -24,6 +24,7 @@ export function createInlineReactModules() {
     }
   >();
   return {
+    /** Register an inline example and its virtual sibling files under a content-derived module ID. Returns the public entry ID. */
     register(
       source: string,
       authoredFile: string,
@@ -62,9 +63,11 @@ export function createInlineReactModules() {
       modules.set("\0" + id, { source, authoredFile, options, siblings });
       return id;
     },
+    /** Resolve a registered public module ID to its internal Vite ID, or return undefined. */
     resolve(id: string) {
       if (modules.has("\0" + id)) return "\0" + id;
     },
+    /** Resolve a relative import against an inline example's sibling files, including supported extensionless references. */
     resolveImport(reference: string, importer: string | undefined) {
       const module = importer && modules.get(importer);
       if (!module || !reference.startsWith(".")) return;
@@ -77,7 +80,7 @@ export function createInlineReactModules() {
       const candidates = [
         filename,
         ...["tsx", "ts", "jsx", "js", "json", "mdx", "md"].map(
-          (extension) => `${filename}.${extension}`,
+          /** Generate extension-qualified candidates for an extensionless sibling import. */ (extension) => `${filename}.${extension}`,
         ),
       ];
       for (const candidate of candidates) {
@@ -85,9 +88,11 @@ export function createInlineReactModules() {
         if (id) return "\0" + id;
       }
     },
+    /** Return the authored page filename for an internal virtual module ID, allowing Vite to resolve external imports relative to that page. */
     importer(id: string | undefined) {
       return id ? modules.get(id)?.authoredFile : undefined;
     },
+    /** Compile a registered module according to its source format. Returns undefined for an unknown ID; compilation and JSON parsing errors propagate. */
     async load(id: string) {
       const example = modules.get(id);
       if (!example) return;

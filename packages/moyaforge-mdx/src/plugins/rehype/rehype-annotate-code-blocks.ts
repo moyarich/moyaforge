@@ -5,6 +5,7 @@ type Element = {
   children?: Element[];
 };
 
+/** Extract the first language-* class from a string or array of class names. */
 function languageFromClass(value: unknown): string | undefined {
   const classes = Array.isArray(value)
     ? value
@@ -25,11 +26,13 @@ function languageFromClass(value: unknown): string | undefined {
  * @returns A rehype transformer that mutates the HTML tree in place.
  */
 export function rehypeAnnotateCodeBlocks() {
+  /** Annotate code blocks in the supplied HTML syntax tree in place. */
   return (tree: Element) => {
+    /** Visit each element recursively, preserving explicit data-language values. */
     const visit = (node: Element) => {
       if (node.type === "element" && node.tagName === "pre") {
         const code = node.children?.find(
-          (child) => child.type === "element" && child.tagName === "code",
+          /** Find the code element directly inside the preformatted block. */ (child) => child.type === "element" && child.tagName === "code",
         );
         const language = languageFromClass(code?.properties?.className);
         if (language && !node.properties?.["data-language"]) {

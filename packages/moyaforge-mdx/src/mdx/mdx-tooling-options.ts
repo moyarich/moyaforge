@@ -80,10 +80,11 @@ export function createMdxOptions({
   const previewMappings =
     componentMappings &&
     Object.fromEntries(
-      Object.entries(componentMappings).map(([name, mapping]) => [
+      Object.entries(componentMappings).map(/** Extend each configured mapping with the shared preview Markdown compiler. */ ([name, mapping]) => [
         name,
         {
           ...mapping,
+          /** Parse and synchronously transform preview Markdown with the shared remark pipeline, returning its child nodes. */
           renderPreviewMarkdown(source: string, authoredFile?: string) {
             const processor = unified().use(remarkParse).use(remarkPlugins);
             const file = { value: source, path: authoredFile };

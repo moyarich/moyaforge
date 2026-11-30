@@ -7,6 +7,7 @@ declare module "vfile" {
   }
 }
 
+/** Register a collision-free default import for a virtual preview module and return the corresponding MDX JSX element. */
 export function importInlineReactExample(
   file: VFile,
   moduleId: string,
@@ -18,7 +19,7 @@ export function importInlineReactExample(
     name = `MoyaForgeReactPreview${index++}`;
   } while (
     file.toString().includes(name) ||
-    imports.some((node) => node.name === name)
+    imports.some(/** Detect a generated import name already used by another preview. */ (node) => node.name === name)
   );
   const value = `import ${name} from ${JSON.stringify(moduleId)};`;
   imports.push({

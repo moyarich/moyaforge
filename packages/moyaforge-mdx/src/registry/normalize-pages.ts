@@ -22,7 +22,7 @@ interface Entry {
 
 /** Validate and parse each input exactly once. */
 function prepareEntries(inputs: readonly PageInput[]): Entry[] {
-  return inputs.map((input) => {
+  return inputs.map(/** Validate frontmatter and derive directory segments for one authored page. */ (input) => {
     const meta = input.frontmatter ?? {};
     validatePageFrontmatter(meta, input.file);
     return { input, meta, dirs: getContentPathSegments(input.file) };
@@ -40,15 +40,16 @@ function rawTitle(entry: Entry, source: string): string {
  */
 function createRouteResolver(source: string, entries: readonly Entry[]) {
   const titleIds = new Map(
-    entries.map((entry) => [
+    entries.map(/** Index the title-derived ID by the page's logical directory path. */ (entry) => [
       entry.dirs.join("/"),
       createPageId(rawTitle(entry, source)),
     ]),
   );
 
+  /** Resolve each directory segment using the corresponding ancestor title ID, falling back to the directory name. */
   return (dirs: readonly string[]): string[] =>
     dirs.map(
-      (segment, index) =>
+      /** Resolve a segment using its ancestor page title when available. */ (segment, index) =>
         titleIds.get(dirs.slice(0, index + 1).join("/")) ??
         createPageId(titleFromSegment(segment)),
     );

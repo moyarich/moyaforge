@@ -11,8 +11,9 @@ export const virtualModules = {
 } as const;
 
 export const virtualModuleIds: string[] = Object.values(virtualModules);
-export const resolvedModuleIds = virtualModuleIds.map((id) => "\0" + id);
+export const resolvedModuleIds = virtualModuleIds.map(/** Convert each public virtual module ID to its internal Vite representation. */ (id) => "\0" + id);
 
+/** Walk upward from the supplied directory to find a .git entry; return undefined at the filesystem root if none exists. */
 export function findRepositoryRoot(root: string): string | undefined {
   let directory = root;
   while (true) {
@@ -23,6 +24,7 @@ export function findRepositoryRoot(root: string): string | undefined {
   }
 }
 
+/** Attach a repository-relative source path when the page lies within the supplied repository root. */
 function withSourcePath(
   page: { source: string; file: string },
   registry: RegistryConfiguration,
@@ -84,6 +86,7 @@ export function createMetadataModule(
   repositoryRoot?: string,
 ): string {
   const { registry: pages, inputs, headings, metadata } = content;
+  /** Add edit-link source path metadata consistently to each serialized page view. */
   const source = (page: { source: string; file: string }) =>
     withSourcePath(page, registry, appRoot, repositoryRoot);
 
@@ -99,6 +102,6 @@ export function createMetadataModule(
   };
 
   return Object.entries(exports)
-    .map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};`)
+    .map(/** Serialize each metadata export as a named JavaScript constant. */ ([name, value]) => `export const ${name} = ${JSON.stringify(value)};`)
     .join("\n") + "\n";
 }

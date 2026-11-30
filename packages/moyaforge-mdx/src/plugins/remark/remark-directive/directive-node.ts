@@ -33,20 +33,24 @@ interface ContainerNode {
   };
 }
 
+/** Read the container type from its data-type property, returning undefined for other nodes. */
 export function directiveType(node: ContainerNode): string | undefined {
   const type =
     node.type === "container" && node.data?.hProperties?.["data-type"];
   return typeof type === "string" ? type : undefined;
 }
 
+/** Recursively concatenate the text values of a container and its descendants. */
 function text(node: ContainerNode): string {
   return node.value ?? (node.children ?? []).map(text).join("");
 }
 
+/** Extract the text of a directive label node, if present. */
 export function directiveTitle(node?: ContainerNode): string | undefined {
   if (node?.data?.directiveLabel) return text(node);
 }
 
+/** Resolve a directive header from the node or the VFile marker map. */
 export function directiveHeader(
   node: ContainerNode | undefined,
   file: Pick<VFile, "data">,
@@ -86,6 +90,7 @@ export type DirectiveAttribute = ReturnType<typeof directivePropAttribute>;
 export function previewHeader(header: DirectiveHeader | undefined): DirectiveHeader | undefined {
   if (!header) return;
   const props = header.props ?? {};
+  /** Read a string-valued preview prop without coercing other literal types. */
   const string = (name: string) => typeof props[name] === "string" ? props[name] as string : undefined;
   for (const name of ["component", "preview", "code", "language", "files"]) {
     if (Object.hasOwn(props, name) && typeof props[name] !== "string")

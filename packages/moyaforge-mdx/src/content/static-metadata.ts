@@ -10,10 +10,11 @@ export interface StaticPageMetadata {
   headings: { id: string; label: string; depth: number }[];
 }
 
+/** Flatten nested heading records into a depth-first list of public IDs, labels and depths. */
 function flattenHeadings(
   headings: ContentManifestEntry["headings"],
 ): StaticPageMetadata["headings"] {
-  return headings.flatMap((heading) => [
+  return headings.flatMap(/** Emit the current heading followed by its flattened descendants. */ (heading) => [
     { id: heading.id, label: heading.value, depth: heading.depth },
     ...flattenHeadings(heading.children ?? []),
   ]);
@@ -29,8 +30,8 @@ export function createStaticPageMetadata(
   manifest: readonly ContentManifestEntry[],
 ): StaticPageMetadata[] {
   return manifest
-    .filter((page) => page.navigation !== "disabled")
-    .map((page) => ({
+    .filter(/** Exclude disabled pages from public metadata. */ (page) => page.navigation !== "disabled")
+    .map(/** Project a registry page onto its serializable metadata fields. */ (page) => ({
       path: page.path,
       title: page.title,
       ...(page.description ? { description: page.description } : {}),
@@ -38,5 +39,5 @@ export function createStaticPageMetadata(
       sourceFile: page.file,
       headings: flattenHeadings(page.headings),
     }))
-    .sort((a, b) => a.path.localeCompare(b.path, "en"));
+    .sort(/** Sort metadata by route using a fixed locale. */ (a, b) => a.path.localeCompare(b.path, "en"));
 }

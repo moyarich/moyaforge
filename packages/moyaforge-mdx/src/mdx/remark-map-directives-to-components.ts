@@ -24,12 +24,14 @@ export function remarkMapDirectivesToComponents(
 ) {
   const render = remarkRenderMappedDirectives<DirectiveComponent>(
     mappings,
+    /** Collect preview content for mappings with preview capabilities; otherwise retain the original children. */
     (mapping, children, header, file, source, attributes, path, container) =>
       mapping.directPreviewCode || mapping.sourceProp || mapping.filesProp || mapping.localSources || mapping.resolvePreviewCodeComponent || mapping.registerInlineReact
         ? collectPreviewContent(mapping, children, header, file, source, attributes, path, container)
         : children,
     resolveNestedDirective,
   );
+  /** Transform the document and prepend generated preview module imports to the root AST. */
   return (...args: Parameters<typeof render>) => {
     const [tree, file] = args;
     file.data.inlineReactImports = [];

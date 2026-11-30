@@ -56,7 +56,7 @@ export function parsePageFrontmatter(
   const document = parseDocument(match[1], { uniqueKeys: true, strict: true });
   if (document.errors.length)
     throw new Error(
-      `${filename}: invalid YAML frontmatter: ${document.errors.map((error) => error.message).join("; ")}`,
+      `${filename}: invalid YAML frontmatter: ${document.errors.map(/** Extract each YAML parser error message for the combined diagnostic. */ (error) => error.message).join("; ")}`,
     );
   const value: unknown = document.toJS();
   if (value == null) return {};
@@ -193,12 +193,15 @@ export function createContentDiscovery(
 ) {
   let pending: Promise<DiscoveredContent> | undefined;
   return {
+    /** Return the cached discovery promise, retrying on the next call if discovery fails. */
     get() {
-      return (pending ??= discoverContent(config, root).catch((error) => {
+      /** Discard rejected cached discovery promises so a later request can retry. */
+      return (pending ??= discoverContent(config, root).catch(/** .catch callback resets the failed discovery cache and rethrows the original error. */ (error) => {
         pending = undefined;
         throw error;
       }));
     },
+    /** Clear the cached discovery promise so the next request rescans content. */
     invalidate() {
       pending = undefined;
     },

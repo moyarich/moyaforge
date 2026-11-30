@@ -130,6 +130,7 @@ const componentModuleId = `\0${codePreviewComponentVirtualModuleId}`;
 const sourceModuleId = `\0${codePreviewSourceVirtualModuleId}`;
 
 // Normalize paths without importing the optional Vite runtime.
+/** Normalize Windows path separators for generated module specifiers without requiring the Vite runtime. */
 const normalizePath = (path: string): string => sep === "\\" ? path.replace(/\\/g, "/") : path;
 
 const sourceFilePattern = /^[\w-]+(?:\.[\w-]+)*\.(?:tsx|jsx|ts|js|md|mdx|css)$/;
@@ -161,7 +162,7 @@ export function createPreviewCodeRegistry({
   outOfRoot = "skip",
 }: PreviewCodeOptions): PreviewCodeContext {
   const roots = new Map(
-    Object.entries(sources).map(([name, source]) => [
+    Object.entries(sources).map(/** Resolve each configured content source base against the preview registry root. */ ([name, source]) => [
       name,
       resolve(root, source.base),
     ]),
@@ -309,12 +310,13 @@ export function createPreviewCodePlugin({
     registeredComponents,
   } = codePreview;
   const pageDirectories = new Set(codePreview.componentRoots);
-  const directories = [...new Set(componentRoots.map((directory) => {
+  /** Resolve and validate explicit roots, deduplicate them, and exclude directories already owned by documentation discovery. */
+  const directories = [...new Set(componentRoots.map(/** Validate an explicit component root and return its absolute path. */ (directory) => {
     const absolute = resolve(root, directory);
     if (!existsSync(absolute) || !statSync(absolute).isDirectory())
       throw new Error(`Invalid preview-code component root: ${directory}. Expected an existing directory.`);
     return absolute;
-  }))].filter((directory) => !pageDirectories.has(directory));
+  }))].filter(/** Exclude roots already registered through documentation discovery. */ (directory) => !pageDirectories.has(directory));
   // Track only entries added by this plugin; automatic page entries are owned by
   // createPreviewCodeRegistry and must survive a component root refresh.
   const ownedComponents = new Map<string, string>();
@@ -343,6 +345,7 @@ export function createPreviewCodePlugin({
     }
   }
 
+  /** Remove plugin-owned registrations and rescan explicit component roots without disturbing automatically discovered page files. */
   function refreshComponentRoots() {
     for (const [path, key] of ownedComponents) {
       modules.delete(key);
@@ -351,7 +354,8 @@ export function createPreviewCodePlugin({
     }
     ownedComponents.clear();
     registeredComponents.clear();
-    directories.forEach((directory, index) => {
+    /** Register each existing explicit root using its stable position in the configured root list. */
+    directories.forEach(/** Register an existing root with its configured index. */ (directory, index) => {
       if (existsSync(directory))
         registerComponentDirectory(directory, directory, index);
     });
@@ -362,13 +366,15 @@ export function createPreviewCodePlugin({
   return {
     name: codePreviewPluginName,
 
+    /** Watch explicit component roots for added or removed files and refresh the virtual registries. */
     configureServer(server) {
       if (!directories.length) return;
       server.watcher.add(directories);
+      /** Refresh registrations and invalidate preview modules when a component file changes membership in an explicit root. */
       const refresh = (path: string) => {
         const filename = resolve(path);
         if (!componentFilePattern.test(filename)) return;
-        if (!directories.some((base) => {
+        if (!directories.some(/** Check whether the changed component belongs to an explicitly registered root. */ (base) => {
           const inside = relative(base, filename);
           return inside !== ".." && !inside.startsWith(`..${sep}`) && !isAbsolute(inside);
         })) return;
@@ -383,6 +389,7 @@ export function createPreviewCodePlugin({
       server.watcher.on("unlink", refresh);
     },
 
+    /** Resolve preview virtual modules and sibling imports, delegating other inline imports to the authored page's Vite resolution context. */
     resolveId(id, importer) {
       if (id.startsWith(codePreviewExampleModulePrefix)) {
         return "\0" + id;
@@ -407,6 +414,7 @@ export function createPreviewCodePlugin({
       filter: {
         id: /^\0virtual:moyaforge-mdx\/(?:react-preview\/|preview-example\/|preview-code-(?:components|sources)$)/,
       },
+      /** Generate a registered component re-export, compile an inline preview, or emit lazy component and raw-source loader maps. */
       async handler(id) {
         if (id.startsWith("\0" + codePreviewExampleModulePrefix)) {
           const reference = decodeURIComponent(id.slice(1 + codePreviewExampleModulePrefix.length));
@@ -421,9 +429,9 @@ export function createPreviewCodePlugin({
         if (inlineReact.importer(id)) return inlineReact.load(id);
         if (id === componentModuleId) {
           const entries = Array.from(modules)
-            .filter(([, path]) => componentFilePattern.test(path))
+            .filter(/** Select registered JSX and TSX component files. */ ([, path]) => componentFilePattern.test(path))
             .map(
-              ([key, path]) =>
+              /** Generate the lazy import expression for one component registry entry. */ ([key, path]) =>
                 `  ${JSON.stringify(key)}: () => import(${JSON.stringify(normalizePath(path))}),`,
             );
 
@@ -433,7 +441,8 @@ export function createPreviewCodePlugin({
         }
 
         if (id === sourceModuleId) {
-          const entries = Array.from(modules, ([key, path]) => {
+          /** Generate a lazy raw-text loader for each registered source file. */
+          const entries = Array.from(modules, /** Generate the lazy raw-source loader expression for one registered file. */ ([key, path]) => {
             const file = `${normalizePath(path)}?raw`;
 
             return (

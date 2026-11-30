@@ -4,6 +4,7 @@ import type { Processor } from "unified";
 
 import type { DirectiveHeader } from "./directive-node.js";
 
+/** Recognize a directive header using its text and opening fence width; return undefined to allow the next rule to try. */
 export type DirectiveHeaderRule = (
   tail: string,
   width: number,
@@ -21,6 +22,7 @@ export function remarkDirectiveParser(
 ) {
   const parse = this.parser;
   if (!parse) return;
+  /** Wrap the existing parser to normalize directive syntax and restore positions in the authored source. */
   this.parser = (source, file) => {
     const headers = new Map<string, DirectiveHeader>();
     const lines = source.split(/(?<=\n)/);
@@ -29,6 +31,7 @@ export function remarkDirectiveParser(
     const stack: number[] = [];
     let codeFence: string | undefined;
     let authoredOffset = 0;
+    /** Normalize directive opening and closing lines while tracking authored offsets and preserving fenced code. */
     const normalized = lines.map((_originalLine, index) => {
       const offset = authoredOffset;
       authoredOffset += lines[index].length;
@@ -74,7 +77,7 @@ export function remarkDirectiveParser(
 
       const native = /^[\w-]+(?:\[|\{|\s*$)/.test(tail);
       const header =
-        rules.map((rule) => rule(tail, width)).find(Boolean);
+        rules.map(/** Evaluate each configured header rule against the current opener. */ (rule) => rule(tail, width)).find(Boolean);
       if (!header) {
         if (width >= 3 && !native) stack.push(width);
         return line;
@@ -91,7 +94,7 @@ export function remarkDirectiveParser(
     });
     const insertions: { offset: number; length: number }[] = [];
     let normalizedOffset = 0;
-    normalized.forEach((line, index) => {
+    normalized.forEach(/** Record added characters and their normalized offsets for source position restoration. */ (line, index) => {
       const length = line.length - lines[index].length;
       if (length > 0)
         insertions.push({
@@ -113,6 +116,7 @@ export function remarkDirectiveParser(
       throw error;
     }
     if (insertions.length) {
+      /** Recursively translate normalized AST offsets back to their original authored positions. */
       function restore(node: {
         position?: Root["position"];
         children?: unknown[];
@@ -121,7 +125,7 @@ export function remarkDirectiveParser(
           if (point?.offset !== undefined) {
             const current = point.offset;
             point.offset -= insertions.reduce(
-              (total, insertion) =>
+              /** Accumulate inserted characters preceding or overlapping the current AST offset. */ (total, insertion) =>
                 total +
                 Math.max(
                   0,

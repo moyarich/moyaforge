@@ -10,12 +10,14 @@ import type { RegistryConfiguration } from "./options.js";
 
 const frontmatter = /^\uFEFF?---\r?\n[\s\S]*?\r?\n(?:---|\.\.\.)(?:\r?\n|$)/;
 
+/** Host callback that receives a named UTF-8 build asset for publication. */
 type EmitAsset = (asset: {
   type: "asset";
   fileName: string;
   source: string;
 }) => unknown;
 
+/** Emit published Markdown without YAML frontmatter, plus llms.txt, searchable page content and metadata JSON through the supplied asset callback. */
 export async function emitStaticPublication(
   emitFile: EmitAsset,
   content: DiscoveredContent,
@@ -28,7 +30,7 @@ export async function emitStaticPublication(
     createContentManifest({ registry: pages, headings }),
     options,
   );
-  const published = new Set(output.metadata.map((page) => page.path));
+  const published = new Set(output.metadata.map(/** Collect canonical paths included in the publication. */ (page) => page.path));
   const textByPath = new Map<string, string>();
 
   for (const page of pages.routes) {
@@ -48,9 +50,9 @@ export async function emitStaticPublication(
   }
 
   const bodyByUrl = new Map(
-    output.metadata.map((page) => [page.url, textByPath.get(page.path) ?? ""]),
+    output.metadata.map(/** Associate each published URL with its frontmatter-free Markdown body. */ (page) => [page.url, textByPath.get(page.path) ?? ""]),
   );
-  const searchIndex = output.searchIndex.map((entry) => ({
+  const searchIndex = output.searchIndex.map(/** Attach the published Markdown body to each search index entry. */ (entry) => ({
     ...entry,
     content: bodyByUrl.get(entry.url) ?? "",
   }));
