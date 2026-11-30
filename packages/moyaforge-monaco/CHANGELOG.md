@@ -2,8 +2,6 @@
 
 ## 0.1.0
 
-Initial release of the Monaco editor integrations.
-
 ### Added
 
 - Embed a standalone React Monaco editor or a TypeFox editor backed by VS Code services.
