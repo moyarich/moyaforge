@@ -1,13 +1,19 @@
 import type { ReactNode } from "react";
-import type { RegistryPage } from "@moyarich/moyaforge-mdx";
 import type { DocumentationSearchProps } from "../../Search/DocumentationSearch.js";
 
-/** Page metadata used by the shell; complete RegistryPage objects can be passed directly. */
-export type DocumentationSitePage = Pick<
-  RegistryPage,
-  "path" | "title" | "sourcePath"
-> &
-  Partial<Pick<RegistryPage, "navigation" | "parentPath">>;
+/** Page metadata used by the shell; complete MDX registry pages are structurally compatible. */
+export interface DocumentationSitePage {
+  /** Absolute application route. */
+  path: string;
+  /** Display name. */
+  title: string;
+  /** Repository-relative filename for edit links. */
+  sourcePath?: string;
+  /** Page visibility. Defaults to visible when omitted. */
+  navigation?: "visible" | "hidden" | "disabled";
+  /** Immediate ancestor route, or null for a root page. */
+  parentPath?: string | null;
+}
 
 /** Host-supplied page data, navigation, search and documentation chrome slots. */
 export interface DocumentationSiteProps {
@@ -23,8 +29,8 @@ export interface DocumentationSiteProps {
   pages?: readonly DocumentationSitePage[];
   /** Current page route used for navigation and breadcrumbs. */
   currentPath?: string;
-  /** Ancestors followed by the current page. Defaults to RegistryPage parentPath relationships, with route hierarchy as a standalone fallback. */
-  breadcrumbs?: readonly Pick<RegistryPage, "path" | "title">[];
+  /** Ancestors followed by the current page. Defaults to page parentPath relationships, with route hierarchy as a standalone fallback. */
+  breadcrumbs?: readonly Pick<DocumentationSitePage, "path" | "title">[];
   /** Replace the default sidebar. */
   sidebar?: ReactNode;
   /** Custom header for the default sidebar. */
