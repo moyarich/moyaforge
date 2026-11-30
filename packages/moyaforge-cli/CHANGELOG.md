@@ -15,7 +15,6 @@ Initial release of the MoyaForge CLI.
 - Choose where components are installed and preview proposed changes with dry runs and file diffs.
 - Keep local component customizations unless you explicitly request an overwrite.
 - Enable searchable documentation with the `--search` option.
-- Start a development server with `moyaforge dev` or inspect a production build with `moyaforge preview`.
 
 ### Requirements
 
