@@ -21,11 +21,11 @@ MoyaForge is a workspace of separate capabilities. **Repository README files are
 
 `@moyarich/moyaforge/headless` exposes routing and documentation-link helpers. `@moyarich/moyaforge/registry-routes` renders registry-discovered pages through `RegistryRoutes`. The host owns its React Router, MDX provider, branding, and runtime configuration.
 
-The MDX package provides `@moyarich/moyaforge-mdx/vite` for registry and preview-code plugins and `/vite/react-types` for TypeScript declarations. The Monaco package exposes `/workers/configureReactWorkers`, `/workers/configureTypeFoxWorkers`, `/workers/createMonacoVscodeWorkerConfig`, `/runtime/initializeMonacoVscodeRuntime`, `/vite/monacoReactTypesPlugin`, `/vite/react-types`, and separately importable editor components. Avoid reintroducing removed legacy framework export paths for convenience.
+The MDX package provides `@moyarich/moyaforge-mdx/vite` for registry and preview-code plugins and `/virtual` for TypeScript declarations. The Monaco package exposes `/workers/configureReactWorkers`, `/workers/configureTypeFoxWorkers`, `/workers/createMonacoVscodeWorkerConfig`, `/runtime/initializeMonacoVscodeRuntime`, `/vite/monacoReactTypesPlugin`, `/vite/react-types`, and separately importable editor components. Avoid reintroducing removed legacy framework export paths for convenience.
 
 ## CLI templates and component installation
 
-The [CLI documentation](../../../packages/moyaforge-cli/moyaforge-cli/page.mdx) covers `init`, `list`, `add`, `dev` and `preview`. Generated app content and `registry.config.ts` belong to the consumer, not to `apps/playground`.
+The [CLI documentation](../../../packages/moyaforge-cli/docs/page.mdx) covers `init`, `list`, `add`, `dev` and `preview`. Generated app content and `registry.config.ts` belong to the consumer, not to `apps/playground`.
 
 The CLI `add` command installs editable canonical component source.
 Styles are owned by their components, and user edits are preserved unless overwrite is explicitly requested.
@@ -45,3 +45,33 @@ The generated Vite aliases map `@/` to the project's configured `src/` directory
 Never treat the generated component `registry.json` as the MDX page registry. See [Content registry internals](../20-content-registry/page.mdx), [Code preview internals](../10-preview-code-internals/page.mdx) and the [Development](../) maintainer workflow guide.
 
 [Development overview](../)
+
+## Repository layout and deployment
+
+The private playground application lives in `apps/playground/`, with host application code in `src/`. Repository-owned documentation lives in `docs/`; optional API documentation can live in a separately registered source. Consumers can arrange their own sources differently.
+
+To deploy a consuming repository using the reusable GitHub Pages workflow:
+
+```yaml
+jobs:
+  pages:
+    uses: moyarich/moyaforge/.github/workflows/pages.yml@main
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    with:
+      build-command: npm run build:playground
+      artifact-path: packages/playground/dist
+```
+
+Set the build command and artifact directory to match the consuming project. The workflow installs dependencies, builds the site and deploys the resulting static files.
+
+For testing an unreleased CLI directly from the default branch:
+
+```sh
+npm exec --yes --package=github:moyarich/moyaforge -- moyaforge init --template playground --search
+npm run dev
+```
+
+See the repository's CONTRIBUTING.md for local development and release procedures.

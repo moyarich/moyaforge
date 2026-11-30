@@ -17,7 +17,9 @@
     "./styles.css": "./dist/styles.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "npm run build --workspace @moyarich/moyaforge-monaco && vite build && tsc -p tsconfig.json",

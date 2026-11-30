@@ -1,130 +1,86 @@
 # MoyaForge
 
-Build documentation sites and interactive playgrounds for your projects using React, Vite, Markdown and MDX. Keep your documentation, examples, branding and application code in your own repository.
+Build documentation sites and interactive playgrounds with React, Vite, Markdown and MDX.
 
-[Explore the live playground](https://moyarich.github.io/moyaforge/) · [Read the guides](docs/page.mdx) · [Browse UI components](packages/moyaforge-ui/docs/page.mdx)
+Start with a ready-to-use template, add documentation to an existing app, or install individual components. Your content, branding and application code stay in your project.
+
+**[Live documentation & playground](https://moyarich.github.io/moyaforge/)** · [Getting started](docs/page.mdx) · [UI components](packages/moyaforge-ui/docs/page.mdx) · [Releases](https://github.com/moyarich/moyaforge/releases)
+
+## What you can build
+
+- Documentation sites with automatic navigation, page routes and tables of contents.
+- Interactive React and TypeScript examples with runnable previews, source tabs and syntax highlighting.
+- Component galleries with customizable layouts, sidebars and code blocks.
+- Searchable documentation with optional SQLite search.
+- Browser-based code editors using Monaco or TypeFox.
 
 ## Quick start
 
-Requires Node.js 24.11+ and npm. From your project directory:
+Requires Node.js 24.11+ and npm. Run these commands in your project directory:
 
 ```sh
 npx @moyarich/moyaforge-cli@latest init --template docs
 npm run dev
 ```
 
-Choose a template for your project:
-
-| Template | Use it for |
+| Template | Purpose |
 | --- | --- |
-| `docs` | A documentation site |
-| `playground` | Interactive examples and demos |
-| `hybrid` | Documentation with a playground route |
-| `existing` | Adding MoyaForge to an existing React app |
+| `docs` | A documentation website |
+| `playground` | Interactive examples and component demos |
+| `hybrid` | Documentation with a separate playground route |
+| `existing` | Add documentation to an existing React application |
 
-Add `--search` when initializing a site to enable SQLite-backed search. See the [CLI guide](packages/moyaforge-cli/README.md) for options.
+Add `--search` to enable SQLite-backed search. See the [CLI guide](packages/moyaforge-cli/README.md) for more options.
 
-## What you can do
+## Write your first page
 
-- Write Markdown and MDX pages with frontmatter, navigation and tables of contents.
-- Showcase interactive React examples and source code.
-- Install editable UI components and customize their styles.
-- Add documentation search and browser-based code editors.
-- Deploy your site to GitHub Pages.
+Create `docs/page.mdx` in your configured content directory:
 
-## Packages
+```md
+---
+title: Welcome
+description: Get started with my project.
+---
 
-| Package | Purpose |
-| --- | --- |
-| [@moyarich/moyaforge](packages/moyaforge/README.md) | React documentation routing and configuration |
-| [@moyarich/moyaforge-cli](packages/moyaforge-cli/README.md) | Scaffold sites and install components |
-| [@moyarich/moyaforge-mdx](packages/moyaforge-mdx/README.md) | Markdown/MDX compilation and content discovery |
-| [@moyarich/moyaforge-ui](packages/moyaforge-ui/README.md) | React documentation components and styles |
-| [@moyarich/moyaforge-monaco](packages/moyaforge-monaco/README.md) | Monaco and TypeFox editor integrations |
-| [@moyarich/moyaforge-search-sqlite](packages/moyaforge-search-sqlite/README.md) | SQLite-backed search |
+# Welcome
+
+Your documentation starts here.
+
+## Installation
+
+Follow these steps to install the project.
+```
+
+MoyaForge discovers pages, creates routes from titles and builds navigation and heading outlines. Use MDX when you want to include React components. Numeric folder prefixes can control navigation order without appearing in URLs.
 
 ## Install editable components
+
+Already have a React application? Install only the components you need:
 
 ```sh
 npx @moyarich/moyaforge-cli@latest init
 npx @moyarich/moyaforge-cli@latest add code-block
 ```
 
-Components and required styles are copied into your project. You can edit them without changing MoyaForge itself. Existing modifications are preserved unless you request `--overwrite`.
+The CLI copies component source, styles and required shared files into your project. Customize them directly; existing modifications are preserved unless you request `--overwrite`.
 
-## Organize your documentation
+## Packages
 
-```text
-apps/
-  playground/
-    src/          # host app only; renders repository-owned docs
-docs/             # repository-owned documentation and development guides
-api/              # optional repository-owned API documentation
-```
+Use the packages independently or together.
 
-A repository can organize those folders differently and pass its own build command and
-artifact path to the reusable workflow.
+| Package | What it provides | Changes |
+| --- | --- | --- |
+| [@moyarich/moyaforge](packages/moyaforge/README.md) | Headless React routing and documentation helpers | [Changelog](packages/moyaforge/CHANGELOG.md) |
+| [@moyarich/moyaforge-cli](packages/moyaforge-cli/README.md) | Project templates and editable component installation | [Changelog](packages/moyaforge-cli/CHANGELOG.md) |
+| [@moyarich/moyaforge-mdx](packages/moyaforge-mdx/README.md) | Markdown and MDX compilation, discovery and diagnostics | [Changelog](packages/moyaforge-mdx/CHANGELOG.md) |
+| [@moyarich/moyaforge-ui](packages/moyaforge-ui/README.md) | React components, layouts and styles | [Changelog](packages/moyaforge-ui/CHANGELOG.md) |
+| [@moyarich/moyaforge-monaco](packages/moyaforge-monaco/README.md) | Monaco and TypeFox editor runtimes | [Changelog](packages/moyaforge-monaco/CHANGELOG.md) |
+| [@moyarich/moyaforge-search-sqlite](packages/moyaforge-search-sqlite/README.md) | SQLite search indexing and browser client | [Changelog](packages/moyaforge-search-sqlite/CHANGELOG.md) |
 
-### Ordered documentation folders
+## Learn more
 
-Documentation folders may be named normally or prefixed with a number when explicit
-navigation order is useful. Use `page.mdx` as the page entry point:
-
-```text
-docs/
-├── page.mdx
-├── 01-getting-started/
-│   └── page.mdx
-├── 02-guides/
-│   ├── page.mdx
-│   ├── 01-configuration/
-│   │   └── page.mdx
-│   ├── 02-workflows/
-│   │   └── page.mdx
-│   └── 03-deployment/
-│       └── page.mdx
-└── 03-reference/
-    ├── page.mdx
-    ├── 01-cli/
-    │   └── page.mdx
-    └── 02-api/
-        └── page.mdx
-```
-
-Numeric prefixes are optional ordering hints, not a validity requirement. Both
-`guides/page.mdx` and `02-guides/page.mdx` are valid; the prefixed form is preferred
-when sibling order should be explicit. A root `docs/page.mdx` is the documentation
-landing page, and a folder `page.mdx` may coexist with nested child pages.
-
-## Reusable GitHub Pages workflow
-
-From a consuming repository:
-
-```yaml
-jobs:
-  pages:
-    uses: moyarich/moyaforge/.github/workflows/pages.yml@main
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    with:
-      build-command: npm run build:playground
-      artifact-path: packages/playground/dist
-```
-
-The reusable workflow installs dependencies, configures GitHub Pages, runs the caller's
-documentation build, uploads the caller's output directory, and deploys it.
-
-## Try the CLI from GitHub
-
-To try the default branch instead of a published CLI release:
-
-```sh
-npm exec --yes --package=github:moyarich/moyaforge -- moyaforge init --template playground --search
-npm run dev
-```
+Explore the [live documentation](https://moyarich.github.io/moyaforge/) for configuration, examples and deployment guidance. See [GitHub releases](https://github.com/moyarich/moyaforge/releases) for available versions.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for repository setup, tests, registry maintenance and release workflows.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [development guides](docs/04-development/page.mdx).

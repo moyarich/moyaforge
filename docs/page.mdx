@@ -14,7 +14,7 @@ Start with a React and Vite application. Install the framework and MDX compiler;
 ```sh
 npm install @moyarich/moyaforge @moyarich/moyaforge-mdx
 npm install react-router-dom @mdx-js/react
-npm install -D @mdx-js/rollup
+npm install -D @mdx-js/rollup vite@latest
 # Optional full-text search
 npm install @moyarich/moyaforge-search-sqlite
 ```
@@ -23,7 +23,10 @@ npm install @moyarich/moyaforge-search-sqlite
 
 | Package                             | What it provides                                                    |
 | ----------------------------------- | ------------------------------------------------------------------- |
-| `@moyarich/moyaforge`               | React documentation layouts, routing, navigation, and components    |
+| `@moyarich/moyaforge` | Headless React routing and documentation helpers |
+| `@moyarich/moyaforge-ui` | React documentation layouts, components and styles |
+| `@moyarich/moyaforge-cli` | Site scaffolding and editable component installation |
+| `@moyarich/moyaforge-monaco` | Optional Monaco and TypeFox editor runtimes |
 | `@moyarich/moyaforge-mdx`           | MDX compiler conventions, content discovery, metadata, and headings |
 | `@moyarich/moyaforge-search-sqlite` | Standalone SQLite indexing, queries, and a Vite adapter             |
 
@@ -53,24 +56,39 @@ Write Markdown, or use React components in MDX.
 This playground uses the same public components available to your app. It supplies the generated page inventory and renders content inside the shared documentation shell.
 
 ```jsx
-import { MoyaForgeRouter, DocumentationSite } from "@moyarich/moyaforge";
-import "@moyarich/moyaforge/components.css";
+import { HashRouter, useLocation, useNavigate } from "react-router-dom";
+import { RegistryRoutes } from "@moyarich/moyaforge/registry-routes";
+import { DocumentationSite } from "@moyarich/moyaforge-ui/components/Layout/DocumentationSite";
+import "@moyarich/moyaforge-ui/components/Layout/DocumentationSite/styles.css";
 import { routes } from "virtual:moyaforge-mdx/metadata";
+
+function Documentation() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  return (
+    <DocumentationSite title="My documentation" pages={routes}
+      currentPath={pathname} onNavigate={navigate}>
+      <RegistryRoutes />
+    </DocumentationSite>
+  );
+}
 
 export function App() {
   return (
-    <MoyaForgeRouter pages={routes} mode="hash">
-      <DocumentationSite title="My documentation">
-        <ContentPage />
-      </DocumentationSite>
-    </MoyaForgeRouter>
+    <HashRouter>
+      <Documentation />
+    </HashRouter>
   );
 }
 ```
 
-`ContentPage` is your content renderer. The [routing guide](/docs/routing-and-navigation) shows how to connect the lazy MDX registry.
+`RegistryRoutes` renders the discovered MDX pages. Install `@moyarich/moyaforge-ui` to use the example layout. The [routing guide](/docs/routing-and-navigation) shows how to connect the lazy MDX registry.
 
 > You are looking at a working example: the navigation, search results, and page outline are powered by these packages.
+
+## Releases
+
+See the [package release notes](https://github.com/moyarich/moyaforge/releases) for changes and available versions.
 
 ## Keep exploring
 
