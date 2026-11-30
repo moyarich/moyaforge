@@ -11,6 +11,7 @@ const prefix = "virtual:moyaforge-mdx/react-preview/";
  * Resolve sibling imports within the example, then allow the host to resolve
  * other imports relative to the authored page. Load MDX through its compiler,
  * JS/TS/JSX/TSX through Oxc, and CSS/JSON as generated modules.
+ * @returns An isolated registry with registration, resolution and loading methods.
  */
 export function createInlineReactModules() {
   const modules = new Map<
@@ -23,7 +24,13 @@ export function createInlineReactModules() {
     }
   >();
   return {
-    /** Register an inline example and its virtual sibling files under a content-derived module ID. Returns the public entry ID. */
+    /**
+     * Register an inline example and its virtual sibling files.
+     * @param source - Authored example source.
+     * @param authoredFile - MDX page filename used to resolve external imports.
+     * @param options - Source format, virtual filename, sibling files and MDX compiler options.
+     * @returns Public, content-derived virtual module ID.
+     */
     register(
       source: string,
       authoredFile: string,
@@ -62,11 +69,20 @@ export function createInlineReactModules() {
       modules.set("\0" + id, { source, authoredFile, options, siblings });
       return id;
     },
-    /** Resolve a registered public module ID to its internal Vite ID, or return undefined. */
+    /**
+     * Resolve a registered public module ID.
+     * @param id - Public virtual module identifier.
+     * @returns Null-prefixed internal Vite ID, or undefined for an unregistered module.
+     */
     resolve(id: string) {
       if (modules.has("\0" + id)) return "\0" + id;
     },
-    /** Resolve a relative import against an inline example's sibling files, including supported extensionless references. */
+    /**
+     * Resolve relative imports against an inline example's virtual sibling files.
+     * @param reference - Import specifier, optionally without an extension.
+     * @param importer - Internal ID of the importing virtual module, if known.
+     * @returns Internal sibling module ID, or undefined to allow other resolvers to handle it.
+     */
     resolveImport(reference: string, importer: string | undefined) {
       const module = importer && modules.get(importer);
       if (!module || !reference.startsWith(".")) return;
@@ -87,11 +103,20 @@ export function createInlineReactModules() {
         if (id) return "\0" + id;
       }
     },
-    /** Return the authored page filename for an internal virtual module ID, allowing Vite to resolve external imports relative to that page. */
+    /**
+     * Locate the authored page for resolving imports outside the virtual example.
+     * @param id - Internal virtual module ID, if known.
+     * @returns Authored filename, or undefined for an unknown ID.
+     */
     importer(id: string | undefined) {
       return id ? modules.get(id)?.authoredFile : undefined;
     },
-    /** Compile a registered module according to its source format. Returns undefined for an unknown ID; compilation and JSON parsing errors propagate. */
+    /**
+     * Compile a registered module according to its source format.
+     * @param id - Internal, null-prefixed virtual module ID.
+     * @returns JavaScript module source, or undefined for an unknown ID.
+     * @throws If compilation or JSON parsing fails, or Vite cannot be loaded for JS/TS previews.
+     */
     async load(id: string) {
       const example = modules.get(id);
       if (!example) return;
