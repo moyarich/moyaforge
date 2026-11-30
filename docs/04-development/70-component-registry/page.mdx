@@ -20,7 +20,18 @@ function. Its Commander CLI loads `registry.config.ts` and passes its settings
 to that function. No Vite build is needed: the registry is generated from
 component source imports, CSS and package manifests, not compiled artifacts.
 
-## Run from npm, a shell, or the bin
+## Generate the registry
+
+From the repository root:
+
+```sh
+npm ci --ignore-scripts --include=optional
+npm run registry:build
+npm run registry:check
+npx --yes shadcn@4.21.5 registry validate ./registry.json
+```
+
+## Advanced generator options
 
 ```sh
 npm run registry:build
@@ -100,15 +111,6 @@ It runs on relevant pushes to `main` and supports manual dispatch.
 
 Registry generation and freshness enforcement run on `main`, not feature branches. PR CI does not reject changes solely because the generated registry is stale. Run `npm run registry:check` locally to inspect freshness. This process is independent of `postbuild` and Vite.
 
-### Local validation and workflow safety
-
-Run from the repository root:
-
-```sh
-npm ci --ignore-scripts --include=optional
-npm run registry:build
-npm run registry:check
-npx --yes shadcn@4.21.5 registry validate ./registry.json
-```
+### Workflow safety
 
 For manual verification, select main in Actions → Build component registry → Run workflow. The job runs only on main and checks out its current tip. A clean run creates no commit; a changed run stages only the configured registry output (registry.json by default). Validation failures stop before committing. Runs are serialized by ref and pushes are non-force. Branch protection must permit the bot update; rejected pushes fail visibly. The workflow uses GITHUB_TOKEN with contents: write, not npm credentials, and never publishes packages.
