@@ -30,4 +30,27 @@ npx @moyarich/moyaforge-cli@latest list --registry ./registry.json
 npx @moyarich/moyaforge-cli@latest add code-block --registry ./registry.json
 ```
 
-To reuse that registry for future commands, save it with `init --registry ./registry.json`. The registry can also be a directory or a URL pointing to `registry.json`.
+To reuse that registry for future commands, save it with `init --registry ./registry.json`. The registry can also be a directory containing `registry.json`.
+
+### Use a GitHub-hosted registry
+
+Use the raw registry JSON URL rather than the GitHub file-view page:
+
+```sh
+npx @moyarich/moyaforge-cli@latest list --registry https://raw.githubusercontent.com/moyarich/moyaforge/main/registry.json
+npx @moyarich/moyaforge-cli@latest add code-block --registry https://raw.githubusercontent.com/moyarich/moyaforge/main/registry.json
+```
+
+Replace the URL with your own compatible registry when installing components from another source. Registry source files must be accessible relative to the JSON URL. Arbitrary external registry dependencies are not supported.
+
+### Pin a registry version
+
+A branch URL such as `main` follows the latest changes. For reproducible component installations, use an immutable commit SHA in place of the branch name. For example, substitute your chosen commit SHA for `COMMIT_SHA`:
+
+```sh
+npx @moyarich/moyaforge-cli@latest init --registry https://raw.githubusercontent.com/moyarich/moyaforge/COMMIT_SHA/registry.json
+npx @moyarich/moyaforge-cli@latest list
+npx @moyarich/moyaforge-cli@latest add code-block
+```
+
+The CLI reuses the saved URL for later commands. Choose a commit that contains the registry and its referenced source files.

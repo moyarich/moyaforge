@@ -51,6 +51,21 @@ Adjust the relative import when your application file is in another folder.
 
 `search` installs the reusable UI input. It does not install or configure the SQLite index by itself; `init --template playground --search` also enables the search adapter and generates the app-specific result wiring.
 
+## Install several components together
+
+```sh
+npx @moyarich/moyaforge-cli@latest add code-block code-group copy-button
+```
+
+Required registry dependencies and shared files are resolved automatically. Existing npm dependencies are retained. To copy the files without running npm:
+
+```sh
+npx @moyarich/moyaforge-cli@latest add code-block code-group --no-install
+npm install
+```
+
+With `--no-install`, check that any missing component dependencies are declared in your package manifest before installing them.
+
 ## Preserve local changes
 
 Local edits are preserved by default. `--overwrite` explicitly permits replacement, while `--no-install` copies files without running npm.
@@ -72,6 +87,14 @@ npx @moyarich/moyaforge-cli@latest add code-group copy-button
 ```
 
 The button is now at `src/ui/CopyButton/CopyButton.tsx`. Shared files, when required, go into `src/hooks/`, `src/utils/`, and `src/styles/`. From `src/App.tsx`, import it with `./ui/CopyButton/CopyButton.js`.
+
+To install into another existing project without changing directories:
+
+```sh
+npx @moyarich/moyaforge-cli@latest add code-block --cwd ./my-docs
+```
+
+The destination project's saved registry and component directory are used unless you override them. See [custom registry examples](../30-list/page.mdx) for local and remote sources.
 
 Use `--dry-run` to inspect the complete file list, including shared CSS and hooks, before installing.
 
