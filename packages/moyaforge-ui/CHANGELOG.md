@@ -13,7 +13,3 @@
 - Add a customizable documentation search interface that works with your own search backend or SQLite search.
 - Animate content with fade, slide, reveal and typewriter components.
 - Install individual components and styles through npm or copy editable source using the MoyaForge CLI or shadcn-compatible registry.
-
-### Requirements
-
-- React 18 or later and Node.js 24.11 or later. Routing and editor components may require additional peer dependencies.
