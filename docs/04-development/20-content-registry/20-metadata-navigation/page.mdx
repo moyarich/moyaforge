@@ -97,55 +97,9 @@ The third module, `virtual:moyaforge-mdx/registry`, exposes eager `pages` maps
 alongside lazy maps. Import it when you intentionally need eager components;
 metadata plus lazy loaders keeps navigation separate from article loading.
 
-## Render sidebar groups
+## Render navigation and outlines
 
-A navigation tree describes hierarchy; source configuration supplies group
-presentation. Combine them using `buildDocumentationGroups`:
-
-```ts filename="src/navigation.ts"
-import { buildDocumentationGroups } from "@moyarich/moyaforge-mdx/navigation";
-import { routes } from "virtual:moyaforge-mdx/metadata";
-import registry from "../registry.config";
-
-export const groups = buildDocumentationGroups(routes, registry.sources);
-```
-
-Pass `groups` to Sidebar V1 or its `Navigation` component. A visible source-root
-page with `sidebar.group: true` becomes the linked heading, with child pages
-below it. Otherwise the source’s configured `navigation.label` supplies the
-group label. The live example uses a promoted Guide landing page.
-
-Missing ancestor landing pages can still produce virtual directory nodes. Those
-nodes organize children without inventing a routable article for the directory.
-For the author-facing options, see
-[frontmatter configuration](../../../02-mdx/10-markdown-and-mdx/page.mdx#frontmatter).
-
-## Render an article’s outline
-
-Look up headings with the source key and original filename, then apply the page’s
-`toc` setting:
-
-```ts filename="src/page-outline.ts"
-import { getTableOfContents } from "@moyarich/moyaforge-mdx/toc";
-import { routes, headings } from "virtual:moyaforge-mdx/metadata";
-
-export function getPageOutline(path: string) {
-  const page = routes.find((candidate) => candidate.path === path);
-  if (!page) return undefined;
-
-  return getTableOfContents(
-    headings[`${page.source}/${page.file}`] ?? [],
-    page.toc,
-  );
-}
-```
-
-The result provides filtered headings and resolved display options. An outline
-is omitted when disabled or when no headings match its depth range.
-
-Heading extraction uses the same slug pipeline as page compilation, including
-duplicate-heading IDs. It can read authored Markdown and static MDX headings;
-it cannot discover headings created later inside a rendered React component.
+See [Navigation and page outlines](../25-navigation-and-outlines/page.mdx) for sidebar grouping and table-of-contents examples.
 
 ## Configure TypeScript and check links
 
@@ -175,4 +129,4 @@ It checks Markdown links and literal MDX `href` values against registered routes
 and heading anchors. Diagnostics distinguish missing pages, missing anchors, and
 invalid references. Dynamic JSX link expressions cannot be checked statically.
 
-[Content registry overview](../) · [Source discovery](../10-source-files/page.mdx)
+[Content registry overview](../page.mdx) · [Source discovery](../10-source-files/page.mdx)
