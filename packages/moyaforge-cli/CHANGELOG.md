@@ -13,6 +13,3 @@
 - Keep local component customizations unless you explicitly request an overwrite.
 - Enable searchable documentation with the `--search` option.
 
-### Requirements
-
-- Node.js 24.11 or later and npm.
