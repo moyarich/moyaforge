@@ -73,3 +73,7 @@ The client loads SQL.js and the generated database on the first non-empty query,
 returns document keys, and invalidates its cache when the Vite plugin reports
 content updates. Applications or MoyaForge resolve those keys to routes.
 The core package entry remains independent of Vite and browser APIs.
+
+## Release notes
+
+See the [changelog](CHANGELOG.md) for search and browser client updates.
