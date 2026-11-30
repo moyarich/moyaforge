@@ -10,7 +10,3 @@
 - Run search in the browser without a dedicated search server, with the database loaded on the first non-empty query.
 - Refresh the search index as documentation changes during development and emit a deployable database during production builds.
 - Integrate ranked document identifiers with your own search interface and navigation.
-
-### Requirements
-
-- Node.js 24.11 or later; Vite 8 for the optional Vite integration.
