@@ -2,7 +2,8 @@ import { test, expect } from "vitest";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { compile } from "@mdx-js/mdx";
-import { createMdxOptions, extractPageHeadings, createPreviewCodeRegistry } from "../../dist/index.js";
+import { createMdxOptions, extractPageHeadings } from "../../dist/index.js";
+import { createPreviewCodeRegistry } from "../../dist/vite/plugin.js";
 
 test("isolates TypeScript in React previews while retaining original source", async () => {
   const path = fileURLToPath(new URL("../fixtures/preview-react/typescript.mdx", import.meta.url));
@@ -36,4 +37,22 @@ test("isolates TypeScript in React previews while retaining original source", as
 test("ordinary MDX still rejects TypeScript expressions", async () => {
   await expect(compile({ value: "<p>{1 as number}</p>", path: "page.mdx" },
     createMdxOptions())).rejects.toThrow(/acorn/i);
+});
+
+test("keeps Vite integration APIs out of the standalone compiler entry point", async () => {
+  const standalone = await import("../../dist/index.js");
+  const vite = await import("../../dist/vite/plugin.js");
+  for (const name of [
+    "createPreviewCodeRegistry",
+    "createPreviewCodePlugin",
+    "resolvePreviewCodeSource",
+    "codePreviewComponentVirtualModuleId",
+    "codePreviewSourceVirtualModuleId",
+    "codePreviewExampleModulePrefix",
+    "codePreviewPluginName",
+  ]) {
+    expect(standalone).not.toHaveProperty(name);
+    expect(vite).toHaveProperty(name);
+  }
+  expect(typeof standalone.createMdxOptions).toBe("function");
 });

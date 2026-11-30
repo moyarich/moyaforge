@@ -8,6 +8,18 @@ Compile Markdown and MDX, discover documentation pages, and generate navigation 
 npm install @moyarich/moyaforge-mdx @mdx-js/rollup
 ```
 
+Vite is not required for standalone Markdown and MDX processing. For Vite integration, install it in your application:
+
+```sh
+npm install -D vite@latest
+```
+
+Use a Vite version compatible with the package's declared peer dependency. Import Vite-specific APIs from the dedicated entry point:
+
+```ts
+import { createPreviewCodePlugin, createPreviewCodeRegistry, mdxRegistryPlugin } from "@moyarich/moyaforge-mdx/vite";
+```
+
 ## Configure MDX
 
 ```ts
