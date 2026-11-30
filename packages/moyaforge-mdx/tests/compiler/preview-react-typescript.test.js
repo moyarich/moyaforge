@@ -38,3 +38,21 @@ test("ordinary MDX still rejects TypeScript expressions", async () => {
   await expect(compile({ value: "<p>{1 as number}</p>", path: "page.mdx" },
     createMdxOptions())).rejects.toThrow(/acorn/i);
 });
+
+test("keeps Vite integration APIs out of the standalone compiler entry point", async () => {
+  const standalone = await import("../../dist/index.js");
+  const vite = await import("../../dist/vite/plugin.js");
+  for (const name of [
+    "createPreviewCodeRegistry",
+    "createPreviewCodePlugin",
+    "resolvePreviewCodeSource",
+    "codePreviewComponentVirtualModuleId",
+    "codePreviewSourceVirtualModuleId",
+    "codePreviewExampleModulePrefix",
+    "codePreviewPluginName",
+  ]) {
+    expect(standalone).not.toHaveProperty(name);
+    expect(vite).toHaveProperty(name);
+  }
+  expect(typeof standalone.createMdxOptions).toBe("function");
+});
