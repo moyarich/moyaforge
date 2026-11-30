@@ -422,7 +422,6 @@
       "title": "Documentation Site",
       "description": "Editable MoyaForge documentation-site source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-mdx@^0.1.0",
         "@types/is-hotkey@^0.1.10",
         "is-hotkey@^0.2.1",
         "lucide-react@^1.56.0",
