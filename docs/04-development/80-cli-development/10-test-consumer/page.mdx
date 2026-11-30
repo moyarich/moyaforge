@@ -1,168 +1,114 @@
 ---
 title: Test the CLI locally
-description: Try the CLI in a fresh consumer using a local build, npm link, or packed package.
+description: Test an unpublished CLI build in a fresh consumer project.
 ---
 
 # Test the CLI locally
 
-Use Node.js 24.11 or newer and run `npm ci` from the MoyaForge repository root if dependencies are missing. Run any one of the scripts below from that same directory. Each creates a fresh consumer, prints its path, and starts Vite. Open the URL Vite prints.
+Use a separate consumer directory so you can test the same experience as someone installing MoyaForge. Run the following Bash commands from the repository root with Node.js 24.11 or later and npm.
 
-## Run the local CLI build
+## Choose a testing method
+
+| Method | Use it for |
+| --- | --- |
+| Compiled CLI | Fast manual checks while developing. |
+| Temporary npm link | Testing the executable through a linked installation. |
+| CLI tarball | Checking the actual npm package contents. |
+| Repository tarball | Checking installation from the repository root. |
+| GitHub installation | Testing a pushed revision with published dependencies. |
+
+## 1. Build and pack local dependencies
+
+Run this setup once for any of the first four methods:
 
 ```bash
-#!/usr/bin/env bash
 set -euo pipefail
 
 repo="$PWD"
 tmp_dir="$(mktemp -d)"
 consumer="$tmp_dir/consumer"
+mkdir "$consumer"
 
-# Build the CLI and the app dependencies.
-npm run prepare
-npm run build:package
+npm ci
 npm run build --workspace @moyarich/moyaforge-mdx
+npm run build --workspace @moyarich/moyaforge
+npm run build --workspace @moyarich/moyaforge-monaco
+npm run build --workspace @moyarich/moyaforge-search-sqlite
+npm run prepare
 
-# Pack the app dependencies from this checkout.
 npm pack --ignore-scripts --pack-destination "$tmp_dir" \
   --workspace @moyarich/moyaforge \
-  --workspace @moyarich/moyaforge-mdx
+  --workspace @moyarich/moyaforge-mdx \
+  --workspace @moyarich/moyaforge-monaco \
+  --workspace @moyarich/moyaforge-search-sqlite
+```
 
-# Scaffold with the compiled CLI in this checkout.
-mkdir "$consumer"
+## 2. Scaffold the consumer
+
+Choose one method below. Keep using the same Bash session so the setup variables remain available.
+
+### Run the compiled CLI
+
+```bash
 cd "$consumer"
 node "$repo/packages/moyaforge-cli/dist/bin/moyaforge.js" \
   init --template playground --registry "$repo" --no-install
-
-# Install the local packages and start Vite.
-npm install \
-  "$tmp_dir"/moyarich-moyaforge-[0-9]*.tgz \
-  "$tmp_dir"/moyarich-moyaforge-mdx-[0-9]*.tgz
-
-pwd
-npm run dev
 ```
 
-## Use a temporary npm link
+### Use a temporary npm link
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-repo="$PWD"
-tmp_dir="$(mktemp -d)"
-consumer="$tmp_dir/consumer"
-
-# Build the CLI and the app dependencies.
-npm run prepare
-npm run build:package
-npm run build --workspace @moyarich/moyaforge-mdx
-
-# Pack the app dependencies from this checkout.
-npm pack --ignore-scripts --pack-destination "$tmp_dir" \
-  --workspace @moyarich/moyaforge \
-  --workspace @moyarich/moyaforge-mdx
-
-# Register the CLI under a temporary npm prefix.
 cd "$repo/packages/moyaforge-cli"
 npm_config_prefix="$tmp_dir/link" npm link --ignore-scripts
-
-# Scaffold with the linked executable.
-mkdir "$consumer"
 cd "$consumer"
 "$tmp_dir/link/bin/moyaforge" \
   init --template playground --registry "$repo" --no-install
-
-# Install the local packages and start Vite.
-npm install \
-  "$tmp_dir"/moyarich-moyaforge-[0-9]*.tgz \
-  "$tmp_dir"/moyarich-moyaforge-mdx-[0-9]*.tgz
-
-pwd
-npm run dev
 ```
 
-## Pack the CLI workspace
+### Pack the CLI workspace
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-repo="$PWD"
-tmp_dir="$(mktemp -d)"
-consumer="$tmp_dir/consumer"
-
-# Build the CLI and the app dependencies.
-npm run prepare
-npm run build:package
-npm run build --workspace @moyarich/moyaforge-mdx
-
-# Pack the app dependencies from this checkout.
-npm pack --ignore-scripts --pack-destination "$tmp_dir" \
-  --workspace @moyarich/moyaforge \
-  --workspace @moyarich/moyaforge-mdx
-
-# Pack the CLI and capture the tarball path.
+cd "$repo"
 npm pack --ignore-scripts --pack-destination "$tmp_dir" \
   --workspace @moyarich/moyaforge-cli
 cli_tarballs=("$tmp_dir"/moyarich-moyaforge-cli-[0-9]*.tgz)
-
-# Scaffold with the packaged executable.
-mkdir "$consumer"
 cd "$consumer"
 npm exec --yes --package="${cli_tarballs[0]}" -- \
   moyaforge init --template playground --registry "$repo" --no-install
-
-# Install the local packages and start Vite.
-npm install \
-  "$tmp_dir"/moyarich-moyaforge-[0-9]*.tgz \
-  "$tmp_dir"/moyarich-moyaforge-mdx-[0-9]*.tgz
-
-pwd
-npm run dev
 ```
 
-## Pack the repository root
+### Pack the repository root
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-repo="$PWD"
-tmp_dir="$(mktemp -d)"
-consumer="$tmp_dir/consumer"
-
-# Build the CLI and the app dependencies.
-npm run prepare
-npm run build:package
-npm run build --workspace @moyarich/moyaforge-mdx
-
-# Pack the app dependencies from this checkout.
-npm pack --ignore-scripts --pack-destination "$tmp_dir" \
-  --workspace @moyarich/moyaforge \
-  --workspace @moyarich/moyaforge-mdx
-
-# Pack the CLI and capture the tarball path.
+cd "$repo"
 npm pack --ignore-scripts --pack-destination "$tmp_dir"
 cli_tarballs=("$tmp_dir"/moyaforge-workspace-[0-9]*.tgz)
-
-# Scaffold with the packaged executable.
-mkdir "$consumer"
 cd "$consumer"
 npm exec --yes --package="${cli_tarballs[0]}" -- \
   moyaforge init --template playground --registry "$repo" --no-install
+```
 
-# Install the local packages and start Vite.
+## 3. Install and verify
+
+Install the local packages needed by the generated playground, then check and run it:
+
+```bash
+cd "$consumer"
 npm install \
   "$tmp_dir"/moyarich-moyaforge-[0-9]*.tgz \
-  "$tmp_dir"/moyarich-moyaforge-mdx-[0-9]*.tgz
+  "$tmp_dir"/moyarich-moyaforge-mdx-[0-9]*.tgz \
+  "$tmp_dir"/moyarich-moyaforge-monaco-[0-9]*.tgz
 
-pwd
+npm run typecheck
+npm run build
 npm run dev
 ```
+
+If testing with `--search`, include the local search-sqlite tarball in the install command as well. Open the URL printed by Vite. Stop the server with Ctrl+C when finished.
 
 ## Running directly from GitHub
 
-From an empty consumer directory, run:
+This is an alternative to the local build steps. From an empty consumer directory:
 
 ```sh
 npm exec --yes --package=github:moyarich/moyaforge -- \
@@ -170,4 +116,15 @@ npm exec --yes --package=github:moyarich/moyaforge -- \
 npm run dev
 ```
 
-This uses the GitHub default branch, not the published CLI, and installs the generated app’s dependencies from npm. The root prepare hook bundles the executable and templates. Append a ref such as `#main` or a commit SHA to select a specific revision. The Git install runs the root `prepare` hook to build the executable.
+The Git install runs the root `prepare` hook to build the CLI and uses published npm packages for the generated application's dependencies. Append `#main` or a commit SHA to select a revision.
+
+## Automated consumer tests
+
+From the repository root, after installing Chromium:
+
+```sh
+npx playwright install chromium
+npm run test:cli:browser
+```
+
+These tests build and pack workspaces and verify generated consumers in a browser. Set `MOYAFORGE_KEEP_CONSUMERS=1` to retain temporary artifacts for debugging.
