@@ -1,6 +1,7 @@
 {
   "name": "@moyarich/moyaforge-monaco",
   "version": "0.1.0",
+  "private": false,
   "type": "module",
   "description": "Headless React Monaco and TypeFox runtimes, editor models, and Vite worker integrations.",
   "license": "MIT",
