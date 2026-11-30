@@ -185,7 +185,10 @@ export async function discoverContent(
  * @param config - Content source configuration.
  * @param root - Application root for resolving content directories.
  * @returns A get/invalidate pair for reading and refreshing discovery.
- * @example const discovery = createContentDiscovery(config, root);
+ * @example
+ * const discovery = createContentDiscovery(config, root);
+ * const { registry } = await discovery.get();
+ * discovery.invalidate();
  */
 export function createContentDiscovery(
   config: ContentSourcesConfig,
@@ -193,7 +196,11 @@ export function createContentDiscovery(
 ) {
   let pending: Promise<DiscoveredContent> | undefined;
   return {
-    /** Return the cached discovery promise, retrying on the next call if discovery fails. */
+    /**
+     * Reuse the current discovery promise, or start a new scan.
+     * @returns Discovered content shared by concurrent callers.
+     * @throws If discovery fails; the next call can retry.
+     */
     get() {
       /** Discard rejected cached discovery promises so a later request can retry. */
       return (pending ??= discoverContent(config, root).catch(/** .catch callback resets the failed discovery cache and rethrows the original error. */ (error) => {
