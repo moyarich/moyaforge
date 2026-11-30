@@ -2,8 +2,6 @@
 
 ## 0.1.0
 
-Initial release of the MoyaForge CLI.
-
 ### Added
 
 - Create a documentation site, interactive playground, or combined site with `moyaforge init`.
