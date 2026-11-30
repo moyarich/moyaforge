@@ -2,8 +2,6 @@
 
 ## 0.1.0
 
-Initial release of the React documentation component library.
-
 ### Added
 
 - Build documentation layouts with customizable shells, grouped and collapsible sidebars, nested navigation, page outlines, tables of contents and resizable panels.
