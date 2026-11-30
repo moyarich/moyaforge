@@ -1,0 +1,18 @@
+---
+title: Release maintenance
+description: Keep release notes user-facing and maintain release automation.
+---
+
+# Release maintenance
+
+## Ownership and release notes
+
+- `docs/` owns the general documentation and development guide; component examples live alongside their UI component documentation under `packages/moyaforge-ui/docs/`. `apps/playground` only renders these sources.
+- `packages/*/CHANGELOG.md` and package release drafts describe **user-visible capabilities and fixes** of the respective publishable packages.
+- CI mechanics, lockfile regeneration, release automation, contributor setup, private playground maintenance, and development-only tests belong here or in contributor documentation, **not in public changelogs**.
+- Update a public changelog only when a released package's behavior or public API changes.
+- The release-note classification workflow automatically applies `skip-changelog` to maintenance-style PR titles (`chore:`, `ci:`, `docs:`, `test:`, `build:`, `refactor:` and `style:`) or PRs without public package implementation changes. Feature and fix PRs touching published source remain eligible. Reviewers may also apply `skip-changelog` explicitly.
+
+## Release-note classification troubleshooting
+
+Release-note labels are applied by the reusable classifier on `pull_request_target` using `GITHUB_TOKEN`. If the classifier reports `Resource not accessible by integration (HTTP 403)` despite its declared `issues: write` permission, inspect repository or organization Actions token restrictions; changing the runtime compiler or test workflow will not resolve a denied API write. Classification remains advisory and must not block tests.
