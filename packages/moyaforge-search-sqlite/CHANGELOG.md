@@ -2,14 +2,12 @@
 
 ## Unreleased
 
-- Publish the standalone browser client entry used by optional CLI search integration.
-
 ## 0.1.0
 
 ### Added
 
-- Standalone SQLite-backed documentation search indexing and querying without dependencies on other MoyaForge packages.
-- In-memory search database generation with prefix matching and fuzzy-title search semantics.
-- Optional Vite plugin for registry-driven indexing, development middleware, file watching, and production asset emission.
-- Vite virtual database URL module and a custom HMR update event for search consumers.
-- Canonical page-only indexing for `page.md` and `page.mdx` content.
+- Standalone SQLite indexing and querying APIs with prefix and fuzzy-title matching.
+- Optional Vite adapter for registry-driven indexing, development middleware, file watching and production assets.
+- Virtual database URL module and custom HMR update event.
+- Browser client entry `/client` with lazy database loading and cache invalidation.
+- Canonical Markdown and MDX page indexing; disabled pages are excluded and hidden pages remain searchable.
