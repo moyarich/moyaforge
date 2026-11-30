@@ -2,8 +2,6 @@
 
 ## 0.1.0
 
-Initial release of the headless documentation framework.
-
 ### Added
 
 - Render Markdown and MDX documentation in existing React Router applications without adopting a prescribed layout or theme.
