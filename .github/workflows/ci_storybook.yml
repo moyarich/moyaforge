@@ -1,12 +1,5 @@
 name: CI / Storybook
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/ci_storybook.yml"
-      - "packages/moyaforge-ui/.storybook/**"
-      - "packages/moyaforge-ui/stories/**"
-      - "packages/moyaforge-ui/package.json"
-      - "packages/moyaforge-monaco/**"
   workflow_call:
     inputs:
       checkout-sha:
@@ -30,7 +23,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
-  packages: read
 jobs:
   workflow-call-input-summary:
     name: "job: Reusable workflow parameters"
