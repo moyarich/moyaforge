@@ -1,6 +1,7 @@
 {
   "name": "@moyarich/moyaforge",
   "version": "0.1.0",
+  "private": false,
   "type": "module",
   "sideEffects": false,
   "exports": {
