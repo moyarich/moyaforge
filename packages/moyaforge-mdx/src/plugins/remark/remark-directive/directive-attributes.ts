@@ -27,7 +27,12 @@ function literal(value: string, quoted: boolean): DirectiveValue {
   return value;
 }
 
-/** Read the authored tokens, retaining quoted strings and bare flags. */
+/**
+ * Parse declarative directive attributes without evaluating executable expressions.
+ * @param source - Authored text inside the attribute braces.
+ * @returns Typed props and names of bare flags, in authored order.
+ * @throws If attributes are malformed, duplicated or use forbidden prop names.
+ */
 export function readDirectiveAttributes(source: string) {
   const props: DirectiveProps = Object.create(null);
   const flags: string[] = [];
@@ -95,7 +100,12 @@ function expression(value: DirectiveValue): object {
   return { type: "Literal", value };
 }
 
-/** Convert a declarative prop to an MDX JSX attribute, using literal ESTree for non-string values. */
+/**
+ * Convert a declarative prop to an MDX JSX attribute without evaluating code.
+ * @param name - Validated component prop name.
+ * @param value - Declarative JSON-compatible value.
+ * @returns JSX attribute node using literal ESTree for non-string values.
+ */
 export function directivePropAttribute(name: string, value: DirectiveValue) {
   return {
     type: "mdxJsxAttribute" as const,
@@ -109,13 +119,21 @@ export function directivePropAttribute(name: string, value: DirectiveValue) {
   };
 }
 
-/** Extract the final brace-delimited attribute group from a directive opening line, if present. */
+/**
+ * Extract the final attribute group from a directive opening line.
+ * @param line - Original authored opening line.
+ * @returns Text inside the attribute braces, or undefined if absent.
+ */
 export function authoredAttributeText(line: string): string | undefined {
   // The opening line's final brace group is attributes, not the label.
   return /^(?: {0,3}):{2,}\s*[\w-]+(?:\[[^\]]*\]|[^{}]*?)?\s*\{(.*)\}\s*$/.exec(line)?.[1];
 }
 
-/** Match preview opening syntax consistently in the parser and asset masker. */
+/**
+ * Match a preview-code container opening consistently across parser stages.
+ * @param line - Authored source line.
+ * @returns Opening fence width, or undefined for other lines.
+ */
 export function previewOpening(line: string) {
   const match = /^ {0,3}(:{3,})\s*preview-code(?=\[|\{|\s|$)/.exec(line);
   if (!match) return;

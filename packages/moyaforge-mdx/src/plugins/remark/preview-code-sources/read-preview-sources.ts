@@ -20,6 +20,10 @@ const previewFilePattern =
  * Read a UTF-8 source tab from the authored MDX file's own directory.
  * Only supported ./ filenames are accepted; realpath checks reject symlinks
  * escaping that directory. The optional language overrides tab highlighting.
+ * @param reference - Local reference beginning with ./ and ending in a supported extension.
+ * @param filePath - Authored MDX filename used as the resolution base.
+ * @param language - Optional source-tab highlighting language.
+ * @returns Source tab with its filename, UTF-8 contents and optional language.
  * @throws If the MDX filename is absent, the reference is invalid, or reading fails.
  */
 export function readPreviewFile(
@@ -44,7 +48,14 @@ export function readPreviewFile(
   };
 }
 
-/** Read comma-separated local source tabs in authored order and retain the replacement preset. */
+/**
+ * Read local source tabs in authored order.
+ * @param child - Source-container directive node.
+ * @param file - VFile containing the original authored document.
+ * @param filePath - Authored MDX filename for resolving local references.
+ * @returns Source files and the optional replacement preset.
+ * @throws If filenames are missing, invalid, outside the page directory or unreadable.
+ */
 export function readPreviewSources(
   child: DirectiveNode,
   file: VFile,

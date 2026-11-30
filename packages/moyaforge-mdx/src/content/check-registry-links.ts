@@ -7,6 +7,8 @@ import { checkContentLinks, formatLinkIssues } from "./check-links.js";
  * @param root - Application root.
  * @param configPath - Absolute or root-relative configuration module path.
  * @returns A promise resolving to the module's default export.
+ * @throws If Vite is unavailable or the configuration cannot be loaded.
+ * @remarks Requires the optional Vite peer dependency; install it with `npm install -D vite@latest`.
  */
 export async function loadRegistryConfig(root: string, configPath: string) {
   const { createServer } = await import("vite");
@@ -31,6 +33,8 @@ export async function loadRegistryConfig(root: string, configPath: string) {
  * @param root - Application root.
  * @param configPath - Registry configuration module path.
  * @returns A promise that resolves after reporting results.
+ * @throws If the registry configuration or content discovery fails.
+ * @example await checkRegistryLinks(process.cwd(), "registry.config.ts");
  */
 export async function checkRegistryLinks(root: string, configPath: string) {
   const registry = await loadRegistryConfig(root, configPath);

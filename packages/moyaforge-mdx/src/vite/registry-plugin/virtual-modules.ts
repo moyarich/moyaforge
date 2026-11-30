@@ -13,7 +13,11 @@ export const virtualModules = {
 export const virtualModuleIds: string[] = Object.values(virtualModules);
 export const resolvedModuleIds = virtualModuleIds.map(/** Convert each public virtual module ID to its internal Vite representation. */ (id) => "\0" + id);
 
-/** Walk upward from the supplied directory to find a .git entry; return undefined at the filesystem root if none exists. */
+/**
+ * Walk upward from the supplied directory to find a .git entry.
+ * @param root - Starting directory.
+ * @returns Repository root, or undefined if no ancestor contains a .git entry.
+ */
 export function findRepositoryRoot(root: string): string | undefined {
   let directory = root;
   while (true) {
@@ -24,7 +28,14 @@ export function findRepositoryRoot(root: string): string | undefined {
   }
 }
 
-/** Attach a repository-relative source path when the page lies within the supplied repository root. */
+/**
+ * Attach repository-relative source metadata for edit links.
+ * @param page - Page's source key and relative filename.
+ * @param registry - Configuration mapping source keys to base directories.
+ * @param appRoot - Application root used to resolve source bases.
+ * @param repositoryRoot - Optional repository root.
+ * @returns Page metadata with sourcePath when the file is inside the repository; otherwise the original page.
+ */
 function withSourcePath(
   page: { source: string; file: string },
   registry: RegistryConfiguration,
@@ -39,7 +50,14 @@ function withSourcePath(
     : { ...page, sourcePath: path };
 }
 
-/** Generate a page registry with eager imports, lazy loaders, or both. */
+/**
+ * Generate a Vite virtual module containing page loaders grouped by source.
+ * @param content - Discovered content and normalized routes.
+ * @param registry - Configuration of content source bases.
+ * @param appRoot - Application root for resolving source filenames.
+ * @param lazyOnly - Omit eager imports and expose lazy loaders only when true.
+ * @returns JavaScript module source exporting the sources registry.
+ */
 export function createPageModule(
   content: DiscoveredContent,
   registry: RegistryConfiguration,
@@ -78,7 +96,14 @@ export function createPageModule(
   return [...imports, `export const sources = { ${sources.join(", ")} };`, ""].join("\n");
 }
 
-/** Serialize build-time content without loading MDX page components. */
+/**
+ * Serialize build-time content without loading MDX page components.
+ * @param content - Discovered pages, heading trees and source metadata.
+ * @param registry - Configuration used to resolve authored filenames.
+ * @param appRoot - Application root for resolving source bases.
+ * @param repositoryRoot - Optional root for edit-link source paths.
+ * @returns JavaScript module source with named metadata exports.
+ */
 export function createMetadataModule(
   content: DiscoveredContent,
   registry: RegistryConfiguration,
