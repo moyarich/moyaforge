@@ -9,6 +9,10 @@ The CLI uses independent Commander command factories under `src/bin/*-cli.ts`, a
 
 `src/project/scaffold.ts` plans starter-file writes and manifest updates; `src/project/dependencies.ts` merges required package dependencies while keeping consumer versions and scripts. `src/registry/registry.ts` exposes `planComponentInstallation()`, which plans registry source writes without mutating the project. Shared consumer resolution and plan execution live in `src/project/install-plan.ts`.
 
+## Test a consumer
+
+See [Test the CLI locally](./10-test-consumer/page.mdx) for local builds, npm links, tarballs and GitHub installations.
+
 ## Build and test
 
 From the repository root:
