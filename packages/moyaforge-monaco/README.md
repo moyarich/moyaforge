@@ -174,3 +174,7 @@ import { MonacoEditorPanel } from "@moyarich/moyaforge-ui/components/MonacoEdito
   showBreadcrumbs
 />;
 ```
+
+## Release notes
+
+See the [changelog](CHANGELOG.md) for editor runtime and worker updates.
