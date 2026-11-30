@@ -43,6 +43,10 @@ Add `--search` when initializing a site to enable SQLite-backed search. See the 
 | [@moyarich/moyaforge-monaco](packages/moyaforge-monaco/README.md) | Monaco and TypeFox editor integrations |
 | [@moyarich/moyaforge-search-sqlite](packages/moyaforge-search-sqlite/README.md) | SQLite-backed search |
 
+## Releases
+
+See [GitHub releases](https://github.com/moyarich/moyaforge/releases) for package versions and release notes. Each package has its own changelog. The initial release series is `0.1.0`; use published versions once they are available.
+
 ## Install editable components
 
 ```sh
