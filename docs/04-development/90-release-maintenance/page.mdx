@@ -1,18 +1,53 @@
 ---
 title: Release maintenance
-description: Keep release notes user-facing and maintain release automation.
+description: Prepare package releases and keep release notes focused on users.
 ---
 
 # Release maintenance
 
-## Ownership and release notes
+Release only public workspaces under `packages/`. Never select the private playground for publication.
 
-- `docs/` owns the general documentation and development guide; component examples live alongside their UI component documentation under `packages/moyaforge-ui/docs/`. `apps/playground` only renders these sources.
-- `packages/*/CHANGELOG.md` and package release drafts describe **user-visible capabilities and fixes** of the respective publishable packages.
-- CI mechanics, lockfile regeneration, release automation, contributor setup, private playground maintenance, and development-only tests belong here or in contributor documentation, **not in public changelogs**.
-- Update a public changelog only when a released package's behavior or public API changes.
-- The release-note classification workflow automatically applies `skip-changelog` to maintenance-style PR titles (`chore:`, `ci:`, `docs:`, `test:`, `build:`, `refactor:` and `style:`) or PRs without public package implementation changes. Feature and fix PRs touching published source remain eligible. Reviewers may also apply `skip-changelog` explicitly.
+## Prepare a release
 
-## Release-note classification troubleshooting
+1. Open **Actions → Release: Create Pull Request**.
+2. Select the package or all packages, the version mode and target branch.
+3. To review an existing version without bumping it, choose `package-json` and enable `create-pr-without-version-changes`.
+4. Disable dry run when ready to open the PR.
+5. Review versions, dependencies, README files and package changelogs. Run checks before merging.
 
-Release-note labels are applied by the reusable classifier on `pull_request_target` using `GITHUB_TOKEN`. If the classifier reports `Resource not accessible by integration (HTTP 403)` despite its declared `issues: write` permission, inspect repository or organization Actions token restrictions; changing the runtime compiler or test workflow will not resolve a denied API write. Classification remains advisory and must not block tests.
+The approved-release workflow reads the selected packages and final versions from the merged PR. Preparing a PR does not itself publish an npm package.
+
+## Write release notes
+
+Keep package changelogs and GitHub release drafts focused on behavior that matters to consumers.
+
+| Include | Keep in development docs |
+| --- | --- |
+| New features and public API changes | CI and workflow maintenance |
+| Bug fixes that affect users | Internal refactors and test maintenance |
+| Compatibility requirements | Contributor setup and lockfile regeneration |
+
+Before release, put the selected changes under the actual package version. Keep package notes separate from changes to the private playground.
+
+## Repository workflows
+
+The repository consumes [shared reusable workflows](https://github.com/moyarich/reusable-workflows) at `main`.
+
+| Workflow | Purpose |
+| --- | --- |
+| CI | Build, test and typecheck workspaces. |
+| Release: Create Pull Request | Prepare versions and an editable review branch. |
+| Approved release | Use the merged package versions to create release drafts. |
+| Release Drafter | Maintain package-specific drafts. |
+| Manual release and npm publish | Release or publish selected packages. |
+| Reset / Restore | Recover package releases and tags. |
+| Pages | Deploy the private playground. |
+| Self-heal | Maintain formatting and the root lockfile on non-main branches. |
+
+Manual release, publication and recovery operations default to dry runs. Live npm publication requires the repository's `_NPM_TOKEN` secret.
+
+## Release-note labels
+
+The shared classifier automatically applies `skip-changelog` to maintenance-style PRs (such as docs, CI, test and refactor changes) or PRs without public implementation changes. Reviewers may apply the label explicitly.
+
+If classification reports `Resource not accessible by integration (HTTP 403)`, check repository and organization Actions token restrictions. The classifier uses `GITHUB_TOKEN` on `pull_request_target` and needs issue write permissions. Classification is advisory and should not block tests.
