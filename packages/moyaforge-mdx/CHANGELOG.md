@@ -2,8 +2,6 @@
 
 ## 0.1.0
 
-Initial release of the Markdown and MDX compiler and content tooling.
-
 ### Added
 
 - Compile Markdown and MDX with GitHub Flavored Markdown, YAML frontmatter, heading anchors and configurable tables of contents.
