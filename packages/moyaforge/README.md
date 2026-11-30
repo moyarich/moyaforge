@@ -18,7 +18,7 @@ For a ready-to-use project, see the [CLI guide](https://github.com/moyarich/moya
 
 ## Documentation routing
 
-Configure discovery with `createContentDiscovery` and `mdxRegistryPlugin` from `@moyarich/moyaforge-mdx/vite`. In a React Router application, render discovered pages using:
+Import `createContentDiscovery` from `@moyarich/moyaforge-mdx` and `mdxRegistryPlugin` from `@moyarich/moyaforge-mdx/vite`. In a React Router application, render discovered pages using:
 
 ```tsx
 import { RegistryRoutes } from "@moyarich/moyaforge/registry-routes";
@@ -37,3 +37,7 @@ import { DocumentationLink } from "@moyarich/moyaforge/headless";
 - Consuming applications own branding, routes, MDX provider and runtime setup.
 
 Legacy `./docs`, `./mdx`, `./code`, `./vite`, and `./components.css` framework exports are no longer published. Use the packages above instead.
+
+## Release notes
+
+See the [changelog](CHANGELOG.md) for package changes.
