@@ -17,7 +17,16 @@ type EmitAsset = (asset: {
   source: string;
 }) => unknown;
 
-/** Emit published Markdown without YAML frontmatter, plus llms.txt, searchable page content and metadata JSON through the supplied asset callback. */
+/**
+ * Emit published Markdown without YAML frontmatter, plus llms.txt and JSON search and metadata assets.
+ * @param emitFile - Host callback receiving each generated UTF-8 asset.
+ * @param content - Discovered routes and heading trees.
+ * @param registry - Configuration mapping sources to filesystem directories.
+ * @param appRoot - Application root for resolving source bases.
+ * @param options - Publication origin, title and visibility policy.
+ * @returns Promise resolved once all assets have been emitted.
+ * @throws If publication options are invalid, a source cannot be read, or asset emission fails.
+ */
 export async function emitStaticPublication(
   emitFile: EmitAsset,
   content: DiscoveredContent,
