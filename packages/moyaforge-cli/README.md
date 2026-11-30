@@ -44,3 +44,7 @@ See the [CLI documentation](https://github.com/moyarich/moyaforge/blob/main/pack
 
 - [Initialize and scaffold a project](https://github.com/moyarich/moyaforge/blob/main/packages/moyaforge-cli/docs/10-init/page.mdx)
 - [Install components](https://github.com/moyarich/moyaforge/blob/main/packages/moyaforge-cli/docs/20-add/page.mdx)
+
+## Release notes
+
+See the [changelog](CHANGELOG.md) for CLI updates.
