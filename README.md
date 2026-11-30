@@ -83,4 +83,4 @@ Explore the [live documentation](https://moyarich.github.io/moyaforge/) for conf
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the [development guides](docs/04-development/page.mdx).
+See the [development guides](docs/04-development/page.mdx) for contributing, testing and repository maintenance.
