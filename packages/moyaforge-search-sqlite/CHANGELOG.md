@@ -2,8 +2,6 @@
 
 ## 0.1.0
 
-Initial release of SQLite-backed documentation search.
-
 ### Added
 
 - Build and query searchable indexes from your own documents without requiring React or Vite.
