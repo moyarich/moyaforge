@@ -22,6 +22,9 @@ These pages preserve the internal details needed to maintain MoyaForge without t
 
 The playground registry selects authored `page.md`/`page.mdx` pages and, for general docs, explicitly excludes `README.md`/`README.mdx` even when `pageFiles: "all"`. Package README files remain in the repository and npm tarballs; their maintainer-relevant content is summarized in the linked guides.
 
+- [Component registry maintenance](./70-component-registry/page.mdx) — generator configuration, local validation and automation.
+- [CLI development](./80-cli-development/page.mdx) — command architecture, templates, tests and publication.
+
 ## Requirements
 
 Use Node.js 24 and npm from the repository root.
@@ -192,16 +195,17 @@ pwd
 npm run dev
 ```
 
-### Run the CLI from GitHub
+### Running directly from GitHub
 
 From an empty consumer directory, run:
 
 ```sh
 npm exec --yes --package=github:moyarich/moyaforge -- \
-  moyaforge init --template playground
+  moyaforge init --template playground --search
+npm run dev
 ```
 
-This tests the pushed CLI and installs the generated app’s dependencies from npm. Append a ref such as `#main` or a commit SHA to select a specific revision. The Git install runs the root `prepare` hook to build the executable.
+This uses the GitHub default branch, not the published CLI, and installs the generated app’s dependencies from npm. The root prepare hook bundles the executable and templates; Node.js 24.11+ and npm are required. Append a ref such as `#main` or a commit SHA to select a specific revision. The Git install runs the root `prepare` hook to build the executable.
 
 ## Script conventions
 
@@ -302,6 +306,8 @@ A link **inside the MDX document** can target either a source file or a public r
 Run `npm run check:links` and `npm test --workspaces` (Vitest) after changing documentation structure. A successful build alone does not guarantee that an unregistered source-file link, invalid heading fragment, or external destination is valid. Missing-target diagnostics and coverage for cross-source source links are tracked in [issue #193](https://github.com/moyarich/moyaforge/issues/193).
 
 ## Component registry generation
+
+See [Component registry maintenance](./70-component-registry/page.mdx) for the complete generator CLI and configuration reference.
 
 The source of truth for installable components is `packages/moyaforge-ui/src/components/`. The generated `registry.json` is **not** the playground's authored-content `registry.config.ts`. Components own their CSS imports; styles stay beside their component source.
 
