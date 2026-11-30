@@ -20,6 +20,8 @@ Use a Vite version compatible with the package's declared peer dependency. Impor
 import { createPreviewCodePlugin, createPreviewCodeRegistry, mdxRegistryPlugin } from "@moyarich/moyaforge-mdx/vite";
 ```
 
+The published TypeScript declarations include JSDoc for compiler, discovery, diagnostics and preview APIs, providing parameter hints and usage guidance in editors such as VS Code.
+
 ## Configure MDX
 
 ```ts
@@ -258,14 +260,14 @@ The Shiki rehype plugin runs after heading slugs and table-of-contents extractio
 
 ### Vite client types
 
-Add `@moyarich/moyaforge-mdx/vite-client` to the `compilerOptions.types` array
+Add `@moyarich/moyaforge-mdx/virtual` to the `compilerOptions.types` array
 in your Vite app’s TypeScript config to load declarations for the virtual
 registry and code preview modules.
 
 ```json
 {
   "compilerOptions": {
-    "types": ["vite/client", "@moyarich/moyaforge-mdx/vite-client"]
+    "types": ["vite/client", "@moyarich/moyaforge-mdx/virtual"]
   }
 }
 ```
@@ -273,3 +275,7 @@ registry and code preview modules.
 ### Page title and URL identity
 
 Declare a single `title` in page frontmatter. Page IDs and URL segments are generated from that title with `createPageId(title)`: lowercase, hyphenated, accent-normalized, and retaining non-Latin letters. Parent page titles determine ancestor segments; source landing pages retain their source route. Numeric filenames still determine order. Duplicate sibling URLs fail validation. Page `label` and `sidebar.label` overrides are no longer supported.
+
+## Release notes
+
+See the [changelog](CHANGELOG.md) for compiler and integration changes.
