@@ -13,7 +13,3 @@
 - Load documentation pages eagerly or on demand through Vite, or access metadata without loading React components.
 - Generate static publication metadata and llms.txt content for published documentation.
 - Customize compilation with additional remark and rehype plugins, optional syntax highlighting and opt-in frontmatter exports.
-
-### Requirements
-
-- Node.js 24.11 or later. Vite 8 is required for Vite integration and JavaScript/TypeScript preview compilation, but not standalone Markdown and MDX processing.
