@@ -43,6 +43,27 @@ npx @moyarich/moyaforge-cli@latest init --template docs
 npm run dev
 ```
 
+### Choose source or package mode
+
+For the docs, hybrid, and existing-app templates, choose how your application handles documentation routing.
+
+| Mode | What you get | Choose it when |
+| --- | --- | --- |
+| `source` (default) | Editable routing code in your application | You want to customize how pages are loaded and rendered. |
+| `package` | Routing built on the published MoyaForge framework APIs | You want to reuse the framework's routing and update it through npm. |
+
+Run one of these commands in a new project directory:
+
+```sh
+npx @moyarich/moyaforge-cli@latest init --template docs --mode source
+```
+
+```sh
+npx @moyarich/moyaforge-cli@latest init --template docs --mode package
+```
+
+Both modes install editable UI component source and use the MDX compiler package. Package mode does not make your UI components read-only. The playground template uses the published framework routing in either mode.
+
 ### Enable search
 
 Choose search when you scaffold the project:
@@ -67,7 +88,7 @@ The `existing` template puts its entry under `moyaforge/` and adds `docs:*` scri
 ## Common flags
 
 - `--template docs|hybrid|playground|existing` chooses the generated site.
-- `--mode source|package` selects whether the framework is installed as a package.
+- `--mode source|package` selects locally editable or package-managed routing for docs, hybrid, and existing-app templates.
 - `--search` enables SQLite-backed documentation search.
 - `--cwd <path>` chooses the destination project.
 - `--registry <source>` selects a registry directory, `registry.json` file, or URL.
@@ -77,6 +98,17 @@ The `existing` template puts its entry under `moyaforge/` and adds `docs:*` scri
 - `--overwrite` permits replacing existing files.
 
 Generated components remain editable, and existing files are preserved unless `--overwrite` is supplied.
+
+## Save a custom registry and destination
+
+To configure component installation without generating a site:
+
+```sh
+npx @moyarich/moyaforge-cli@latest init --registry ./registry.json --directory src/ui
+npx @moyarich/moyaforge-cli@latest list
+```
+
+The settings are saved in `moyaforge.components.json` and reused by later commands. Use `--registry` or `--directory` on an individual command to override the saved settings. See [custom registry examples](../30-list/page.mdx) for remote URLs.
 
 ## Inspect changes before applying them
 
