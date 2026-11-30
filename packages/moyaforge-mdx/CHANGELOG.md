@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Breaking:** Import Vite preview APIs and their types from `@moyarich/moyaforge-mdx/vite` rather than the root package. Standalone MDX processing no longer exposes Vite integration APIs.
+
 - Publish the navigation API and opt-in ordinary Markdown discovery used by portable documentation shells and CLI starters.
 
 ## 0.1.0
