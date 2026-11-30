@@ -1,0 +1,49 @@
+---
+title: Local development
+description: Set up the repository, run checks and follow script conventions.
+---
+
+# Local development
+
+## Start the playground
+
+Use Node.js 24.11 or later and npm from the repository root.
+
+```sh
+npm ci
+npm run dev
+```
+
+`npm run dev` launches the private `apps/playground` workspace, building local workspace packages first. The playground defaults to port **5174**, leaving the usual Vite port 5173 available to another local application (including Docker-published web services). Visit `http://localhost:5174/` or use the URL Vite prints.
+
+To choose a different port, use `npm run dev --workspace @moyarich/moyaforge-playground -- --port 5180`. Vite can detect occupied ports only within its own network namespace; when Docker Desktop/WSL publishes another port on the host, use different explicit ports to avoid misleading `localhost` behavior.
+
+## Script conventions
+
+Automation and maintenance scripts in `scripts/` and
+`apps/playground/scripts/` use TypeScript (`.ts`), executed by Node.js
+24.11+ directly when appropriate. Do not add new `.mjs`, `.cjs`, or
+`.js` scripts to these directories.
+
+The repository's root `npm run build` already delegates to
+`npm run build --workspaces --if-present`. Use that command for
+workspace compilation instead of introducing redundant build wrapper
+scripts. The remaining dedicated scripts perform **non-build tasks**
+such as package-content auditing, tarball verification, generated
+registry reporting, and GitHub CLI bundling. They are not replaced by
+workspace builds.
+
+## Test and build
+
+Unit and regression tests use **Vitest** across the workspaces. Run the workspace test scripts through npm rather than replacing the repository's test command:
+
+```sh
+npm run typecheck
+npm test --workspaces
+npm run check:links
+npm run build
+npm run test:consumer:browser
+npm run test:e2e
+```
+
+Playwright browser tests require Chromium to be installed, for example `npx playwright install chromium`.

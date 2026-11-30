@@ -1,348 +1,41 @@
 ---
 title: Development
-description: Local setup, testing and repository maintenance.
+description: Set up, test and maintain the MoyaForge repository.
 ---
 
 # Development
 
-This section describes **maintainer workflows**, not public package release capabilities.
+Start here if you are contributing to MoyaForge itself. For using the packages in your own project, see the [getting started guide](../page.mdx).
 
-For the full compiler-to-browser implementation, see [Code preview internals](./10-preview-code-internals/page.mdx). It covers MDX directives, raw CSS/script policy, Vite modules, syntax highlighting, and regression tests.
+## Get started
 
-## Developer architecture guides
-
-See [Component styling conventions](./60-component-styling/page.mdx) for class hooks, conditional state classes, and the public/private CSS variable contract.
-
-These pages preserve the internal details needed to maintain MoyaForge without turning npm/GitHub README files into documentation routes.
-
-- [Content registry internals](./20-content-registry/page.mdx) — source discovery, README exclusion, metadata, navigation, TOC and links.
-- [Monaco runtime](./30-monaco-runtime/page.mdx) — React/TypeFox worker strategies, shared VS Code services and Vite types.
-- [SQLite search internals](./40-sqlite-search/page.mdx) — canonical indexing, generated assets and HMR.
-- [Package boundaries and scaffolding](./50-packages-and-scaffolding/page.mdx) — workspace ownership, public entry points, CLI templates and releases.
-
-The playground registry selects authored `page.md`/`page.mdx` pages and, for general docs, explicitly excludes `README.md`/`README.mdx` even when `pageFiles: "all"`. Package README files remain in the repository and npm tarballs; their maintainer-relevant content is summarized in the linked guides.
-
-## Requirements
-
-Use Node.js 24 and npm from the repository root.
+Use Node.js 24.11 or later and npm. From the repository root:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-`npm run dev` launches the private `apps/playground` workspace, building local workspace packages first. The playground defaults to port **5174**, leaving the usual Vite port 5173 available to another local application (including Docker-published web services). Visit `http://localhost:5174/` or use the URL Vite prints.
-
-To choose a different port, use `npm run dev --workspace @moyarich/moyaforge-playground -- --port 5180`. Vite can detect occupied ports only within its own network namespace; when Docker Desktop/WSL publishes another port on the host, use different explicit ports to avoid misleading `localhost` behavior.
-
-## Test the CLI with local packages
-
-Use Node.js 24.11 or newer and run `npm ci` from the MoyaForge repository root if dependencies are missing. Run any one of the scripts below from that same directory. Each creates a fresh consumer, prints its path, and starts Vite. Append `/#/docs` to the URL Vite prints.
-
-### Run the local CLI build
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-repo="$PWD"
-tmp_dir="$(mktemp -d)"
-consumer="$tmp_dir/consumer"
-
-# Build the CLI and the app dependencies.
-npm run prepare
-npm run build:package
-npm run build --workspace @moyarich/moyaforge-mdx
-
-# Pack the app dependencies from this checkout.
-npm pack --ignore-scripts --pack-destination "$tmp_dir" \
-  --workspace @moyarich/moyaforge \
-  --workspace @moyarich/moyaforge-mdx
-
-# Scaffold with the compiled CLI in this checkout.
-mkdir "$consumer"
-cd "$consumer"
-node "$repo/packages/moyaforge-cli/dist/bin/moyaforge.js" \
-  init --template playground --registry "$repo" --no-install
-
-# Install the local packages and start Vite.
-npm install \
-  "$tmp_dir"/moyarich-moyaforge-[0-9]*.tgz \
-  "$tmp_dir"/moyarich-moyaforge-mdx-[0-9]*.tgz
-
-pwd
-npm run dev
-```
-
-### Use a temporary npm link
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-repo="$PWD"
-tmp_dir="$(mktemp -d)"
-consumer="$tmp_dir/consumer"
-
-# Build the CLI and the app dependencies.
-npm run prepare
-npm run build:package
-npm run build --workspace @moyarich/moyaforge-mdx
-
-# Pack the app dependencies from this checkout.
-npm pack --ignore-scripts --pack-destination "$tmp_dir" \
-  --workspace @moyarich/moyaforge \
-  --workspace @moyarich/moyaforge-mdx
-
-# Register the CLI under a temporary npm prefix.
-cd "$repo/packages/moyaforge-cli"
-npm_config_prefix="$tmp_dir/link" npm link --ignore-scripts
-
-# Scaffold with the linked executable.
-mkdir "$consumer"
-cd "$consumer"
-"$tmp_dir/link/bin/moyaforge" \
-  init --template playground --registry "$repo" --no-install
-
-# Install the local packages and start Vite.
-npm install \
-  "$tmp_dir"/moyarich-moyaforge-[0-9]*.tgz \
-  "$tmp_dir"/moyarich-moyaforge-mdx-[0-9]*.tgz
-
-pwd
-npm run dev
-```
-
-### Pack the CLI workspace
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-repo="$PWD"
-tmp_dir="$(mktemp -d)"
-consumer="$tmp_dir/consumer"
-
-# Build the CLI and the app dependencies.
-npm run prepare
-npm run build:package
-npm run build --workspace @moyarich/moyaforge-mdx
-
-# Pack the app dependencies from this checkout.
-npm pack --ignore-scripts --pack-destination "$tmp_dir" \
-  --workspace @moyarich/moyaforge \
-  --workspace @moyarich/moyaforge-mdx
-
-# Pack the CLI and capture the tarball path.
-npm pack --ignore-scripts --pack-destination "$tmp_dir" \
-  --workspace @moyarich/moyaforge-cli
-cli_tarballs=("$tmp_dir"/moyarich-moyaforge-cli-[0-9]*.tgz)
-
-# Scaffold with the packaged executable.
-mkdir "$consumer"
-cd "$consumer"
-npm exec --yes --package="${cli_tarballs[0]}" -- \
-  moyaforge init --template playground --registry "$repo" --no-install
-
-# Install the local packages and start Vite.
-npm install \
-  "$tmp_dir"/moyarich-moyaforge-[0-9]*.tgz \
-  "$tmp_dir"/moyarich-moyaforge-mdx-[0-9]*.tgz
-
-pwd
-npm run dev
-```
-
-### Pack the repository root
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-repo="$PWD"
-tmp_dir="$(mktemp -d)"
-consumer="$tmp_dir/consumer"
-
-# Build the CLI and the app dependencies.
-npm run prepare
-npm run build:package
-npm run build --workspace @moyarich/moyaforge-mdx
-
-# Pack the app dependencies from this checkout.
-npm pack --ignore-scripts --pack-destination "$tmp_dir" \
-  --workspace @moyarich/moyaforge \
-  --workspace @moyarich/moyaforge-mdx
-
-# Pack the CLI and capture the tarball path.
-npm pack --ignore-scripts --pack-destination "$tmp_dir"
-cli_tarballs=("$tmp_dir"/moyaforge-workspace-[0-9]*.tgz)
-
-# Scaffold with the packaged executable.
-mkdir "$consumer"
-cd "$consumer"
-npm exec --yes --package="${cli_tarballs[0]}" -- \
-  moyaforge init --template playground --registry "$repo" --no-install
-
-# Install the local packages and start Vite.
-npm install \
-  "$tmp_dir"/moyarich-moyaforge-[0-9]*.tgz \
-  "$tmp_dir"/moyarich-moyaforge-mdx-[0-9]*.tgz
-
-pwd
-npm run dev
-```
-
-### Run the CLI from GitHub
-
-From an empty consumer directory, run:
-
-```sh
-npm exec --yes --package=github:moyarich/moyaforge -- \
-  moyaforge init --template playground
-```
-
-This tests the pushed CLI and installs the generated app’s dependencies from npm. Append a ref such as `#main` or a commit SHA to select a specific revision. The Git install runs the root `prepare` hook to build the executable.
-
-## Script conventions
-
-Automation and maintenance scripts in `scripts/` and
-`apps/playground/scripts/` use TypeScript (`.ts`), executed by Node.js
-24.11+ directly when appropriate. Do not add new `.mjs`, `.cjs`, or
-`.js` scripts to these directories.
-
-The repository's root `npm run build` already delegates to
-`npm run build --workspaces --if-present`. Use that command for
-workspace compilation instead of introducing redundant build wrapper
-scripts. The remaining dedicated scripts perform **non-build tasks**
-such as package-content auditing, tarball verification, generated
-registry reporting, and GitHub CLI bundling. They are not replaced by
-workspace builds.
-
-## Test and build
-
-Unit and regression tests use **Vitest** across the workspaces. Run the workspace test scripts through npm rather than replacing the repository's test command:
-
-```sh
-npm run typecheck
-npm test --workspaces
-npm run check:links
-npm run build
-npm run test:consumer:browser
-npm run test:e2e
-```
-
-Playwright browser tests require Chromium to be installed, for example `npx playwright install chromium`.
-
-## Authoring documentation links
-
-The playground reads the authored-content registry from `apps/playground/registry.config.ts`. This is separate from the installable component registry described above. The MDX link transform runs at **build time**, using the registry's source directories and discovered public routes; the browser router determines the final URL format.
-
-### Source-file links (recommended for repository browsing)
-
-Write a relative Markdown link to the real `.md` or `.mdx` file. For example, from `packages/moyaforge-ui/docs/page.mdx`:
-
-```mdx
-[Code Block](../01-components/10-code-block/page.mdx)
-[Code Block usage](./01-components/10-code-block/page.mdx#usage)
-```
-
-GitHub can follow these file paths directly. In the built playground, the opt-in `remarkRewriteSourceLinks` transform looks up the target file in the discovered registry and rewrites it to the public route, such as `/ui/components/code-block`. The site's `HashRouter` then renders that as a GitHub Pages URL containing `#/ui/components/code-block`; a `BrowserRouter` host uses normal paths instead.
-
-```js
-import {
-  discoverContent,
-  remarkRewriteSourceLinks,
-  createMdxOptions,
-} from "@moyarich/moyaforge-mdx";
-
-const { registry: discovered } = await discoverContent(registry, root);
-const mdxOptions = createMdxOptions({
-  additionalRemarkPlugins: [
-    [
-      remarkRewriteSourceLinks,
-      {
-        config: registry,
-        root,
-        routes: discovered.routes,
-      },
-    ],
-  ],
-});
-```
-
-The transform needs the original MDX file path supplied by the compiler. It resolves relative filenames against that file's directory, **not** against the page URL. Paths must correspond to an enabled registered page to be rewritten; the compiler does not invent routes for arbitrary repository files.
-
-### Public-route links
-
-If the author intends an application-specific documentation URL, link to its registry route:
-
-```mdx
-[Code Block](/ui/components/code-block)
-[UI overview](/ui)
-```
-
-These are already public paths, so they do not undergo filesystem-source resolution. The playground MDX renderer uses the discovered routes for in-app navigation. Because GitHub itself does not serve those paths as repository files, prefer source-file links when the Markdown must be navigable in GitHub's source viewer.
-
-### External links, assets, and fragments
-
-```mdx
-[MoyaForge repository](https://github.com/moyarich/moyaforge)
-[Contact](mailto:example@example.com)
-[Jump to this section](#authoring-documentation-links)
-```
-
-External schemes are not rewritten. Bare heading fragments keep the current page and are handled by the host's router. Asset links and unregistered file destinations are not converted into documentation pages.
-
-### Source links versus GitHub edit links
-
-A link **inside the MDX document** can target either a source file or a public route. The **Contribute on GitHub** control is different: it derives the repository-relative `sourcePath` from registry discovery and constructs the GitHub edit URL. The playground must not hardcode per-source directory mappings.
-
-### Validation
-
-Run `npm run check:links` and `npm test --workspaces` (Vitest) after changing documentation structure. A successful build alone does not guarantee that an unregistered source-file link, invalid heading fragment, or external destination is valid. Missing-target diagnostics and coverage for cross-source source links are tracked in [issue #193](https://github.com/moyarich/moyaforge/issues/193).
-
-## Component registry generation
-
-The source of truth for installable components is `packages/moyaforge-ui/src/components/`. The generated `registry.json` is **not** the playground's authored-content `registry.config.ts`. Components own their CSS imports; styles stay beside their component source.
-
-To check generated registry output locally, run:
-
-```sh
-npm run registry:build
-npm run registry:check
-npx --yes shadcn@4.21.5 registry validate ./registry.json
-```
-
-Registry generation and freshness enforcement run on `main`, not feature branches. PR CI runs workspace tests and other checks without rejecting changes merely because the generated registry is stale.
-
-### Manual GitHub Actions verification
-
-In **Actions → Build component registry → Run workflow**, select `main` and start the run. This invokes `workflow_dispatch` on the selected ref. For an unchanged branch, verify that regeneration, freshness checks, and shadcn validation pass and the final step reports **Registry is already current.** with no new commit.
-
-To exercise changed output, merge a canonical component-source change into `main`; the workflow rebuilds the registry and commits only `registry.json` when needed. A validation failure must stop before the commit step.
-
-The workflow runs only on `main`, including manual dispatch on `main`. It uses `GITHUB_TOKEN` with `contents: write`, checks out the current `main` tip, and serializes runs by Git ref without canceling an in-progress run. The final push is an ordinary non-force push; if another commit moves the branch, its push must be rejected rather than overwriting the new head. Repository branch-protection/ruleset settings must permit the intended bot update, or the workflow will fail visibly. Do not grant bypass permissions or configure a personal token just to make the job succeed. This workflow does **not** publish npm packages.
-
-## MDX package source ownership
-
-The implementation of `@moyarich/moyaforge-mdx` is grouped by responsibility instead of keeping all source modules at the root:
-
-| Directory             | Responsibility                                                               |
-| --------------------- | ---------------------------------------------------------------------------- |
-| `src/content/`        | Content discovery, headings, source-file rules, link analysis and validation |
-| `src/navigation/`     | Navigation trees, documentation groups and table-of-contents selection       |
-| `src/registry/`       | Normalized page registry and route metadata                                  |
-| `src/plugins/remark/` | Remark plugins and custom directive mapping                                  |
-| `src/vite/`           | Vite adapter and virtual module generation                                   |
-
-The `src/index.ts` package entry point aggregates the public compiler and registry API. Other supported package subpaths (`/navigation`, `/toc`, `/source-files`, `/vite`) point directly to their implementation files through `package.json` exports. **Do not add source-level compatibility re-export files** solely to retain old directory paths. When relocating source code, update internal imports, the public export map, compiled-module test imports, and CI tarball assertions together.
-
-Release-note labels are applied by the reusable classifier on `pull_request_target` using `GITHUB_TOKEN`. If the classifier reports `Resource not accessible by integration (HTTP 403)` despite its declared `issues: write` permission, inspect repository or organization Actions token restrictions; changing the runtime compiler or test workflow will not resolve a denied API write. Classification remains advisory and must not block tests.
-
-## Ownership and release notes
-
-- `docs/` owns the general documentation and development guide; component examples live alongside their UI component documentation under `packages/moyaforge-ui/docs/`. `apps/playground` only renders these sources.
-- `packages/*/CHANGELOG.md` and package release drafts describe **user-visible capabilities and fixes** of the respective publishable packages.
-- CI mechanics, lockfile regeneration, release automation, contributor setup, private playground maintenance, and development-only tests belong here or in contributor documentation, **not in public changelogs**.
-- Update a public changelog only when a released package's behavior or public API changes.
-- The release-note classification workflow automatically applies `skip-changelog` to maintenance-style PR titles (`chore:`, `ci:`, `docs:`, `test:`, `build:`, `refactor:` and `style:`) or PRs without public package implementation changes. Feature and fix PRs touching published source remain eligible. Reviewers may also apply `skip-changelog` explicitly.
+Open the local URL printed by Vite (port 5174 by default).
+
+## Contributor guides
+
+| Guide | When to use it |
+| --- | --- |
+| [Local development](./05-local-development/page.mdx) | Run the playground, tests and build checks. |
+| [Package boundaries and scaffolding](./50-packages-and-scaffolding/page.mdx) | Find the workspace responsible for a feature. |
+| [CLI development](./80-cli-development/page.mdx) | Change commands or starter templates. |
+| [Test the CLI locally](./80-cli-development/10-test-consumer/page.mdx) | Verify the CLI in a separate consumer project. |
+| [Component registry maintenance](./70-component-registry/page.mdx) | Generate and validate installable components. |
+| [Release maintenance](./90-release-maintenance/page.mdx) | Prepare user-facing release notes and maintain release workflows. |
+
+## Architecture guides
+
+| Guide | What it explains |
+| --- | --- |
+| [Code preview internals](./10-preview-code-internals/page.mdx) | From authored examples to rendered previews. |
+| [Content registry](./20-content-registry/page.mdx) | Page discovery, navigation and lazy loading. |
+| [Authoring documentation links](./20-content-registry/30-documentation-links/page.mdx) | Link to pages and headings correctly. |
+| [Monaco runtime](./30-monaco-runtime/page.mdx) | Editor workers and shared VS Code services. |
+| [SQLite search](./40-sqlite-search/page.mdx) | Indexing and browser search lifecycle. |
+| [Component styling](./60-component-styling/page.mdx) | CSS classes and custom properties. |

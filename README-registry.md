@@ -25,4 +25,4 @@ The native CLI recognizes these four target categories. Shared files are include
 
 ## Maintaining the registry
 
-See [registry maintenance](CONTRIBUTING-registry.md) for generator configuration and CI.
+See [registry maintenance](docs/04-development/70-component-registry/page.mdx) for generator configuration and CI.
