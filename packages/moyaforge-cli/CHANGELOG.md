@@ -12,4 +12,3 @@
 - Install components into another project or a custom directory, preview file changes before applying them, and optionally skip automatic npm installation.
 - Keep local component customizations unless you explicitly request an overwrite.
 - Enable searchable documentation with the `--search` option.
-
