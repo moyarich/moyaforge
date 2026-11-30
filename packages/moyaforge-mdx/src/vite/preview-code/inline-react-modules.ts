@@ -108,7 +108,13 @@ export function createInlineReactModules() {
       }
       if (["tsx", "jsx", "ts", "js"].includes(format)) {
         // Vite is an optional peer; load it only when compiling a JS/TS preview.
-        const { transformWithOxc } = await import("vite");
+        const { transformWithOxc } = await import("vite").catch((cause) => {
+          throw new Error(
+            "Compiling JavaScript and TypeScript previews requires Vite. " +
+              "Install it using: npm install -D vite@latest",
+            { cause },
+          );
+        });
         return (
           await transformWithOxc(example.source, filename, {
             lang: format as "tsx" | "jsx" | "ts" | "js",
