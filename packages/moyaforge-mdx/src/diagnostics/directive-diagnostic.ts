@@ -3,7 +3,16 @@ import type { DiagnosticContext } from "./types.js";
 
 type DirectiveDiagnosticOptions = Pick<DiagnosticContext, "code" | "phase" | "attribute" | "expected" | "suggestion" | "related">;
 
-/** Locate a directive or attribute in the original page, not its normalized AST. */
+/**
+ * Wrap a directive failure with its location in the original authored page.
+ * @param error - Original failure; an existing MdxDiagnosticError is returned unchanged.
+ * @param source - Complete unnormalized page text.
+ * @param filename - Authored filename included in diagnostics.
+ * @param offset - Zero-based character offset of the directive, if known.
+ * @param directive - Directive name, if known.
+ * @param options - Diagnostic code, phase and optional attribute or remediation details.
+ * @returns Structured error retaining the original cause and authored source location.
+ */
 export function directiveDiagnostic(
   error: unknown,
   source: string,
