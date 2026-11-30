@@ -74,10 +74,10 @@ npm exec --yes --package=github:moyarich/moyaforge -- moyaforge init --template 
 npm run dev
 ```
 
-See the [development guide](../page.mdx) for local development and release procedures.
+See [local development](../05-local-development/page.mdx) and [release maintenance](../90-release-maintenance/page.mdx).
 
 ## Repository workflows
 
 The npm workspace consumes [shared reusable workflows](https://github.com/moyarich/reusable-workflows) at `main`. CI builds, tests and typechecks packages and the private playground. Release preparation selects publishable packages; the approved-release workflow uses the merged versions. Release Drafter maintains package-specific GitHub drafts. Manual release, npm publish, reset and restore operations default to dry runs. Configure `_NPM_TOKEN` for live npm publication. Pages deploys `apps/playground/dist`; self-heal maintains formatting and the root lockfile on non-main branches. Only public packages under `packages/` are release targets, never `apps/playground`.
 
-See [CLI development](../80-cli-development/page.mdx) and [component registry maintenance](../70-component-registry/page.mdx) for package-specific contributor procedures.
+See [release maintenance](../90-release-maintenance/page.mdx) for release-note policy. See [CLI development](../80-cli-development/page.mdx) and [component registry maintenance](../70-component-registry/page.mdx) for package-specific contributor procedures.
