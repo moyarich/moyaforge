@@ -22,3 +22,7 @@ npx @moyarich/moyaforge-cli@latest add code-block
 The CLI copies component source, required styles and shared files into your project. Customize the installed files to suit your application. Existing modifications are preserved unless you pass `--overwrite`.
 
 See the [CLI guide](https://github.com/moyarich/moyaforge/tree/main/packages/moyaforge-cli) for installation options and the component documentation for examples.
+
+## Release notes
+
+See the [changelog](CHANGELOG.md) for component and style updates.
