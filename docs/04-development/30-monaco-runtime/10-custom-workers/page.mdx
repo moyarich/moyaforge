@@ -1,0 +1,66 @@
+---
+title: Custom editor workers
+description: Configure custom language workers, host registration and editor TypeScript types.
+---
+
+# Custom editor workers
+
+## React Monaco
+
+React Monaco accepts the native `monaco.Environment` configuration. A host-provided `getWorker` or `getWorkerUrl` takes precedence over the built-in factory. Pass `typescript.compilerOptions` in the same object to override TypeScript defaults.
+
+```ts
+import {
+  configureReactWorkers,
+  getDefaultReactWorker,
+} from "@moyarich/moyaforge-monaco/workers/configureReactWorkers";
+import CustomWorker from "./custom.worker?worker";
+
+configureReactWorkers({
+  getWorker(moduleId, label) {
+    if (label === "custom") return new CustomWorker();
+    return getDefaultReactWorker(moduleId, label);
+  },
+});
+```
+
+## TypeFox and shared runtime
+
+TypeFox and the shared runtime accept the native `WorkerFactoryConfig` from `monaco-languageclient/workerFactory`. Additional `workerLoaders` extend the defaults, and matching labels override them. Pass `typescript.compilerOptions` to override TypeScript defaults, for example `{ typescript: { compilerOptions: { strict: true } } }`. Custom `paths` entries merge with the built-in React type paths.
+
+```ts
+import { Worker } from "monaco-languageclient/workerFactory";
+import { configureTypeFoxWorkers } from "@moyarich/moyaforge-monaco/workers/configureTypeFoxWorkers";
+import CustomWorkerUrl from "./custom.worker.ts?worker&url";
+
+configureTypeFoxWorkers({
+  workerLoaders: {
+    custom: () => new Worker(
+      new URL(CustomWorkerUrl, import.meta.url),
+      { type: "module" },
+    ),
+  },
+});
+```
+
+For an application using both editors, pass the same TypeFox configuration to `initializeMonacoVscodeRuntime(config)` instead. Configure the runtime before mounting editors; the first initialization owns worker configuration. Custom workers must implement the protocol expected by the requesting service. Register any additional language contributions or providers through Monaco or TypeFox's native APIs.
+
+## Host-managed worker registration
+
+Use `createMonacoVscodeWorkerConfig()` when your host owns worker registration. The helper returns lazy worker loaders and merges any overrides by label. Call `useWorkerFactory()` when the host is ready to register them.
+
+```ts
+import { useWorkerFactory } from "monaco-languageclient/workerFactory";
+import { createMonacoVscodeWorkerConfig } from "@moyarich/moyaforge-monaco/workers/createMonacoVscodeWorkerConfig";
+
+const workerConfig = createMonacoVscodeWorkerConfig();
+useWorkerFactory(workerConfig);
+```
+
+This registers workers only. TypeScript defaults, React declaration libraries, and VS Code service startup are separate parts of runtime setup.
+
+## Vite and TypeScript types
+
+Register `monacoReactTypesPlugin(projectRoot)` from `@moyarich/moyaforge-monaco/vite/monacoReactTypesPlugin` in `vite.config.ts`. Add `@moyarich/moyaforge-monaco/vite/react-types` to the TypeScript `compilerOptions.types` list. The plugin provides `virtual:moyaforge-monaco/react-types` to supply the React, React DOM and CSS types expected by Monaco's TSX worker.
+
+TypeFox optionally accepts `languageClientConfig`, but **the host must supply its own language server and transport**. MoyaForge does not start a language server.
