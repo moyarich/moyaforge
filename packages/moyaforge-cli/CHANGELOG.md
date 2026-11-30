@@ -10,9 +10,10 @@ Initial release of the MoyaForge CLI.
 
 - Create a documentation site, interactive playground, or combined site with `moyaforge init`.
 - Add documentation to an existing React application without replacing its existing entry point or scripts.
-- Browse available UI components with `moyaforge list` and install editable components with `moyaforge add`.
-- Automatically install required component files, styles, and dependencies.
-- Choose where components are installed and preview proposed changes with dry runs and file diffs.
+- Choose locally editable routing or package-managed routing when scaffolding documentation, hybrid, and existing-app projects.
+- Browse and install one or more editable UI components at once, including required shared files, styles, and dependencies.
+- Use custom local or remote component registries and save registry and destination preferences for future installations.
+- Install components into another project or a custom directory, preview file changes before applying them, and optionally skip automatic npm installation.
 - Keep local component customizations unless you explicitly request an overwrite.
 - Enable searchable documentation with the `--search` option.
 
