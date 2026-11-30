@@ -1,6 +1,7 @@
 {
   "name": "@moyarich/moyaforge-cli",
   "version": "0.1.0",
+  "private": false,
   "description": "Initialize MoyaForge sites and install editable documentation components from GitHub",
   "type": "module",
   "license": "MIT",
