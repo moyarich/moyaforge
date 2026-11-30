@@ -1,7 +1,12 @@
 import { createHash } from "node:crypto";
 import type { DirectiveNode } from "../remark-directive/directive-node.js";
 
-/** Scope selected styles to this preview and compile CSS as inert text. */
+/**
+ * Scope selected styles to a preview and compile CSS as inert text.
+ * @param content - Preview content nodes to wrap.
+ * @param css - Reviewed stylesheet source.
+ * @returns Preview wrapper node containing the scoped styles and content.
+ */
 export function renderPreviewStyles(
   content: DirectiveNode[],
   css: string,
