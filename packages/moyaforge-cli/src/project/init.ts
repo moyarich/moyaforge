@@ -8,10 +8,10 @@ import { createProject } from "./create-project.js";
 
 /**
  * Initialize component registry configuration in an existing project.
- * Supplying a template, documentation directory or an explicit search setting delegates to project scaffolding.
+ * Supplying a template, documentation uiDir or an explicit search setting delegates to project scaffolding.
  * @param options - Consumer project and installation controls.
  * @returns A promise that resolves when initialization completes.
- * @example await initializeProject({ cwd: ".", dryRun: true });
+ * @example await initializeProject({ projectDir: ".", dryRun: true });
  */
 export async function initializeProject(
   options: InstallOptions,
@@ -24,9 +24,9 @@ export async function initializeProject(
     await createProject(options);
     return;
   }
-  const { root, registry, directory } = await resolveConsumer(options);
+  const { root, registry, uiDir } = await resolveConsumer(options);
   await executePlan(
-    await planConfiguration({ root, registry, directory }),
+    await planConfiguration({ root, registry, uiDir }),
     options,
     root,
     "configuration",

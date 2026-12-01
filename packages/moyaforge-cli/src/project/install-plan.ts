@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import {
   applyPlan,
   defaultRegistry,
-  defaultDirectory,
+  defaultUiDir,
   installDependencies,
   readOptional,
   reportPlan,
@@ -13,11 +13,11 @@ import {
 /** Controls how CLI operations resolve, preview and modify a consumer project. */
 export interface InstallOptions {
   /** Consumer project directory. Defaults to the current working directory. */
-  cwd?: string;
+  projectDir?: string;
   /** Registry URL or local registry path; overrides the consumer configuration. */
   registry?: string;
   /** Component destination directory; overrides the consumer configuration. */
-  directory?: string;
+  uiDir?: string;
   /** Documentation destination, relative to the project or absolute. Defaults to docs. */
   docsDir?: string;
   /** Starter template used when creating a project. */
@@ -35,7 +35,7 @@ export interface InstallOptions {
 }
 
 export async function resolveConsumer(options: InstallOptions) {
-  const root = resolve(options.cwd ?? ".");
+  const root = resolve(options.projectDir ?? ".");
   if (!existsSync(root))
     throw Error(`Project directory does not exist: ${root}`);
   const config = JSON.parse(
@@ -47,10 +47,10 @@ export async function resolveConsumer(options: InstallOptions) {
   const registry = /^https?:\/\//.test(source)
     ? source
     : resolve(options.registry ? process.cwd() : root, source);
-  const directory = options.directory ?? config.directory ?? defaultDirectory;
-  if (typeof directory !== "string")
-    throw Error("Invalid directory: expected a string");
-  return { root, registry, directory };
+  const uiDir = options.uiDir ?? config.uiDir ?? defaultUiDir;
+  if (typeof uiDir !== "string")
+    throw Error("Invalid UI directory: expected a string");
+  return { root, registry, uiDir };
 }
 
 /** Apply a command-created plan, with safety and npm installation handled centrally. */

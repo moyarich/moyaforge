@@ -6,7 +6,7 @@ export function previewCommand(): Command {
     .description("Preview the Vite build")
     .allowUnknownOption(true)
     .argument("[args...]", "Vite arguments")
-    .option("--cwd <path>", "Consumer project directory");
+    .option("--project-dir <path>", "Consumer project directory");
   return cmd.action(async () => {
     const argv = process.argv;
     const at = argv.indexOf("preview", 2);

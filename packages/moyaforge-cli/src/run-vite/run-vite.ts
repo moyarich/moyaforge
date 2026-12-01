@@ -3,12 +3,12 @@ import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 export async function runVite(command: "dev" | "preview", args: string[]) {
-  const at = args.indexOf("--cwd");
-  const root = resolve(at >= 0 ? (args[at + 1] ?? ".") : ".");
-  const forwarded =
-    at >= 0
-      ? args.filter((_, index) => index !== at && index !== at + 1)
-      : args;
+  const at = args.findIndex(arg => arg === "--project-dir" || arg.startsWith("--project-dir="));
+  const inline = at >= 0 && args[at].startsWith("--project-dir=");
+  const projectDir = at < 0 ? "." : inline ? args[at].slice("--project-dir=".length) : args[at + 1];
+  if (!projectDir || projectDir.startsWith("--")) throw Error("--project-dir requires a path");
+  const root = resolve(projectDir);
+  const forwarded = args.filter((_, index) => at < 0 || (index !== at && (inline || index !== at + 1)));
   const vite = resolve(
     root,
     "node_modules/.bin",

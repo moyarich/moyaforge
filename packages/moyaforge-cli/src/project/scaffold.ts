@@ -7,7 +7,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { resolve, relative, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  defaultDirectory,
+  defaultUiDir,
   defaultRegistry,
   readOptional,
   safeDestination,
@@ -20,7 +20,7 @@ export interface ScaffoldOptions {
   root: string;
   template?: "playground" | "existing";
   search?: boolean;
-  directory?: string;
+  uiDir?: string;
   /** Documentation destination relative to root, or an absolute path. */
   docsDir?: string;
   registry?: string;
@@ -30,9 +30,9 @@ export interface ScaffoldOptions {
 const templates = fileURLToPath(new URL("../../templates/", import.meta.url));
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 
-async function* filesIn(directory: string): AsyncGenerator<string> {
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    const path = join(directory, entry.name);
+async function* filesIn(uiDir: string): AsyncGenerator<string> {
+  for (const entry of await readdir(uiDir, { withFileTypes: true })) {
+    const path = join(uiDir, entry.name);
     if (entry.isDirectory()) yield* filesIn(path);
     else if (entry.isFile()) yield path;
   }
@@ -43,7 +43,7 @@ export async function planProject({
   root,
   template = "playground",
   search = template === "playground",
-  directory = defaultDirectory,
+  uiDir = defaultUiDir,
   docsDir = "docs",
   registry = defaultRegistry,
   componentDependencies = [],
@@ -56,7 +56,7 @@ export async function planProject({
   const docsBase = relative(appRoot, docsRoot).replaceAll("\\", "/") || ".";
   const uiPath = relative(
     resolve(appRoot, "src"),
-    within(root, directory),
+    within(root, uiDir),
   ).replaceAll("\\", "/");
   const tokens: Record<string, string> = {
     __UI__: uiPath.startsWith(".") ? uiPath : `./${uiPath}`,
@@ -154,7 +154,7 @@ export async function planProject({
   await add(manifestPath, json(merged.manifest), true);
   await add(
     resolve(root, "moyaforge.components.json"),
-    json({ registry, directory }),
+    json({ registry, uiDir }),
   );
 
   return { files, dependencies: merged.dependencies, manifestPath };
@@ -164,10 +164,10 @@ export async function planProject({
 export async function planConfiguration({
   root,
   registry = defaultRegistry,
-  directory = defaultDirectory,
+  uiDir = defaultUiDir,
 }: Pick<
   ScaffoldOptions,
-  "root" | "registry" | "directory"
+  "root" | "registry" | "uiDir"
 >): Promise<InstallPlan> {
   const path = await safeDestination(
     root,
@@ -177,7 +177,7 @@ export async function planConfiguration({
     files: [
       {
         path,
-        content: json({ registry, directory }),
+        content: json({ registry, uiDir }),
         previous: await readOptional(path),
       },
     ],

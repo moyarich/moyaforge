@@ -59,7 +59,7 @@ test("packed CLI runs init using only compiled files and packaged templates", as
       "init",
       "--template",
       "playground",
-      "--cwd",
+      "--project-dir",
       consumer,
       "--registry",
       repository,
@@ -82,7 +82,7 @@ import {
 } from "@moyarich/moyaforge-cli";
 
 const options: InstallOptions = {
-  cwd: ${JSON.stringify(programmatic)},
+  projectDir: ${JSON.stringify(programmatic)},
   registry: ${JSON.stringify(repository)},
   install: false,
 };

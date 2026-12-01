@@ -12,7 +12,7 @@ import { spawnSync } from "node:child_process";
 
 export const defaultRegistry =
   "https://raw.githubusercontent.com/moyarich/moyaforge/main/registry.json";
-export const defaultDirectory = "src/components/ui";
+export const defaultUiDir = "src/components/ui";
 /** Read UTF-8 content, returning undefined only when the file is absent. */
 export async function readOptional(path: PathLike) {
   try {
@@ -131,12 +131,12 @@ export async function planComponentInstallation({
   root,
   names,
   registry,
-  directory = defaultDirectory,
+  uiDir = defaultUiDir,
 }: {
   root: string;
   names: string[];
   registry?: string;
-  directory?: string;
+  uiDir?: string;
 }): Promise<InstallPlan & { items: string[]; instructions: string[] }> {
   const source = await loadRegistry(registry);
   const items = resolveItems(source.registry, names);
@@ -160,16 +160,16 @@ export async function planComponentInstallation({
       const targetPath = file.target;
       if (typeof file.path !== "string" || typeof targetPath !== "string")
         throw Error(`Unsupported registry file target: ${targetPath}`);
-      const uiPrefix = `~/${defaultDirectory}/`;
+      const uiPrefix = `~/${defaultUiDir}/`;
       const shared = /^(?:~\/src\/components\/)(utils|hooks|styles)\//.exec(targetPath);
       let destination: string;
       let suffix: string;
       if (targetPath.startsWith(uiPrefix)) {
         suffix = targetPath.slice(uiPrefix.length);
-        destination = resolve(root, directory, suffix);
+        destination = resolve(root, uiDir, suffix);
       } else if (shared) {
         suffix = targetPath.slice(shared[0].length);
-        destination = resolve(root, directory, "..", shared[1], suffix);
+        destination = resolve(root, uiDir, "..", shared[1], suffix);
       } else {
         throw Error(`Unsupported registry file target: ${targetPath}`);
       }

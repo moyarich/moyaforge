@@ -61,7 +61,7 @@ test("npm installs the packed CLI and add copy-button installs registry source",
     // Invoke the package's actual npm-installed executable, not the source tree.
     run("npm", [
       "exec", "--offline", "--no", "--", "moyaforge", "add", "copy-button",
-      "--cwd", consumer, "--registry", repository, "--no-install",
+      "--project-dir", consumer, "--registry", repository, "--no-install",
     ], consumer);
 
     const destination = join(consumer, "src/components/ui/CopyButton");
@@ -74,7 +74,7 @@ test("npm installs the packed CLI and add copy-button installs registry source",
     await writeFile(join(destination, "CopyButton.tsx"), customized);
     run("npm", [
       "exec", "--offline", "--no", "--", "moyaforge", "add", "copy-button",
-      "--cwd", consumer, "--registry", repository, "--no-install",
+      "--project-dir", consumer, "--registry", repository, "--no-install",
     ], consumer);
     expect(await readFile(join(destination, "CopyButton.tsx"), "utf8")).toBe(customized);
   } finally {

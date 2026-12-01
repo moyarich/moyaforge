@@ -27,7 +27,7 @@ async function project() {
 function run(root, ...args) {
   return spawnSync(
     process.execPath,
-    [cli, ...args, "--cwd", root, "--registry", repository],
+    [cli, ...args, "--project-dir", root, "--registry", repository],
     { encoding: "utf8" },
   );
 }
@@ -68,7 +68,7 @@ test("source installation is canonical, preserves edits, shows diffs, and explic
 test("custom destinations retain portable relative imports", async () => {
   const root = await project();
   expect(
-    run(root, "add", "docs-shell", "--directory", "ui/docs", "--no-install")
+    run(root, "add", "docs-shell", "--ui-dir", "ui/docs", "--no-install")
       .status,
   ).toBe(0);
   expect(await read(root, "ui/docs/DocsShell/DocsShell.tsx")).toContain(
@@ -162,7 +162,7 @@ test("registry targets install directly under the configured component directory
 
   await writeFile(
     join(root, "moyaforge.components.json"),
-    JSON.stringify({ directory: "src/custom-components" }),
+    JSON.stringify({ uiDir: "src/custom-components" }),
   );
   expect(run(root, "add", "code-block", "--no-install").status).toBe(0);
   expect(
@@ -208,7 +208,7 @@ test("shared registry utilities remain siblings of UI files, including custom de
     root,
     names: ["docs-layout"],
     registry: repository,
-    directory: "src/custom-components/ui",
+    uiDir: "src/custom-components/ui",
   });
   expect(
     custom.files.some((file) =>
@@ -228,7 +228,7 @@ test("shared CSS and hooks remain siblings of custom UI destinations", async () 
     root,
     names: ["monaco-editor-react"],
     registry: repository,
-    directory: "src/custom-components/ui",
+    uiDir: "src/custom-components/ui",
   });
   const targets = plan.files.map(file => file.path.replaceAll("\\", "/"));
   expect(targets.some(path => path.endsWith("/src/custom-components/styles/MonacoLoading.css"))).toBe(true);
@@ -238,7 +238,7 @@ test("shared CSS and hooks remain siblings of custom UI destinations", async () 
 test("init without a template configures only; init --template scaffolds the app", async () => {
   const root = await project();
   expect(run(root, "init", "--no-install").status).toBe(0);
-  expect(JSON.parse(await read(root, "moyaforge.components.json")).directory).toBe("src/components/ui");
+  expect(JSON.parse(await read(root, "moyaforge.components.json")).uiDir).toBe("src/components/ui");
   await expect(read(root, "src/App.tsx")).rejects.toThrow();
   expect(run(root, "init", "--template", "playground", "--no-install").status).toBe(0);
   expect(await read(root, "src/App.tsx")).toContain("<HashRouter>");

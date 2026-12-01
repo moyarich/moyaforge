@@ -169,7 +169,7 @@ async function prepareShadcnConsumer(): Promise<ShadcnConsumer> {
         "add",
         registryItem,
         "--yes",
-        "--cwd",
+        "--project-dir",
         root,
       ],
       repo,
