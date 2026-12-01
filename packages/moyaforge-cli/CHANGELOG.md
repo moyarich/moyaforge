@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- Include compatible Monaco Editor and React wrapper dependencies explicitly in generated playgrounds.
+- Fix npm dependency resolution failures when initializing playgrounds in source or package mode by explicitly including Monaco Editor 0.58 and the compatible React wrapper.
 
 ## 0.1.0
 

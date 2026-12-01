@@ -4,7 +4,8 @@
 
 ### Fixed
 
-- Align the Monaco Editor peer dependency with version 0.58 to prevent npm dependency resolution failures.
+- Support Monaco Editor 0.58.0, preventing npm peer dependency conflicts when installing the React editor.
+- Update the standalone React editor's TypeScript worker configuration to use Monaco's new TypeScript API, preserving TSX compiler options and declaration libraries.
 
 ## 0.1.0
 
