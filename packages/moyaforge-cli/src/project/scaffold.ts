@@ -60,6 +60,7 @@ export async function planProject({
   ).replaceAll("\\", "/");
   const tokens: Record<string, string> = {
     __UI__: uiPath.startsWith(".") ? uiPath : `./${uiPath}`,
+    __PROJECT_ROOT__: template === "existing" ? ".." : ".",
     __SOURCE_ALIAS__: template === "existing" ? "../src" : "./src",
     __DOCS_BASE__: JSON.stringify(docsBase),
     __MONACO_TYPES__: ', "@moyarich/moyaforge-monaco/vite/react-types"',
@@ -105,7 +106,7 @@ export async function planProject({
   for (const [name, source] of selected) {
     let content = source;
     for (const [token, value] of Object.entries(tokens))
-      content = content.replaceAll(token, value);
+      content = content.replaceAll(token, () => value);
     await add(resolve(appRoot, name), content);
   }
 

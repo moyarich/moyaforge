@@ -64,23 +64,29 @@ const compileMdx = mdx(createMdxOptions({
 export default defineConfig({
   root: contentRoot,
   server: {
-    fs: { allow: [searchForWorkspaceRoot(contentRoot), resolve(contentRoot, registry.sources.docs.base)] },
+    fs: { allow: [searchForWorkspaceRoot(resolve(contentRoot, "__PROJECT_ROOT__")), resolve(contentRoot, registry.sources.docs.base)] },
   },
   resolve: {
     dedupe: ["react", "react-dom", "@mdx-js/react"],
     alias: { "@": fileURLToPath(new URL("__SOURCE_ALIAS__/", import.meta.url)) },
   },
   plugins: [
-    monacoReactTypesPlugin(contentRoot),
+    monacoReactTypesPlugin(resolve(contentRoot, "__PROJECT_ROOT__")),
     createPreviewCodePlugin({ codePreview }),
     mdxRegistryPlugin({ discovery, registry, root: contentRoot }),
     __SEARCH_PLUGIN__
     {
       ...compileMdx,
       enforce: "pre",
-      transform(code, id) {
+      async transform(code, id) {
         if (id.split("?")[1]?.split("&").includes("raw")) return;
-        return compileMdx.transform.call(this, code, id);
+        const result = await compileMdx.transform.call(this, code, id);
+        if (!result) return;
+        // MDX emits a flat source map; Rollup also permits indexed maps, which Vite does not accept.
+        const map = result.map;
+        if (map && typeof map === "object" && "sections" in map)
+          throw new Error(`Unexpected indexed MDX source map: ${id}`);
+        return { code: result.code, map };
       },
     },
     react({ include: /\.(?:js|jsx|md|mdx|ts|tsx)$/ }),

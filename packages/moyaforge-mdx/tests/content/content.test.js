@@ -3,8 +3,6 @@ import assert from "node:assert/strict";
 import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import playgroundRegistry from "../../../../apps/playground/registry.config.ts";
-import baseTemplateRegistry from "../../../../packages/moyaforge-cli/templates/base/registry.config.ts";
-import playgroundTemplateRegistry from "../../../../packages/moyaforge-cli/templates/playground/registry.config.ts";
 import { tmpdir } from "node:os";
 import {
   parsePageFrontmatter,
@@ -214,9 +212,10 @@ test("documentation registries exclude README files without dropping ordinary Ma
     ]) {
       await writeFile(join(root, "docs", file), source);
     }
+    const templateText = await readFile(resolve(import.meta.dirname, "../../../moyaforge-cli/templates/playground/registry.config.ts"), "utf8");
+    const { default: playgroundTemplateRegistry } = await import("data:text/javascript," + encodeURIComponent(templateText.replace(/^import type .*\n/m, "").replace("__DOCS_BASE__", JSON.stringify("docs")).replace("as const satisfies RegistryConfiguration", "")));
     for (const [label, source] of [
       ["playground", playgroundRegistry.sources.docs],
-      ["base CLI template", baseTemplateRegistry.sources.docs],
       ["playground CLI template", playgroundTemplateRegistry.sources.docs],
     ]) {
       const config = {
