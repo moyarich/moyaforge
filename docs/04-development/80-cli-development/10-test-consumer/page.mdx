@@ -41,6 +41,8 @@ npm pack --ignore-scripts --pack-destination "$tmp_dir" \
   --workspace @moyarich/moyaforge-mdx \
   --workspace @moyarich/moyaforge-monaco \
   --workspace @moyarich/moyaforge-search-sqlite
+
+printf '\nrepo=%q\ntmp_dir=%q\nconsumer=%q\n\n' "$repo" "$tmp_dir" "$consumer"
 ```
 
 ## 2. Scaffold the consumer
