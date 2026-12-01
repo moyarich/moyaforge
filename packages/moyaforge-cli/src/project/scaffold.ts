@@ -53,7 +53,7 @@ export async function planProject({
 
   const appRoot = within(root, template === "existing" ? "moyaforge" : ".");
   const docsRoot = resolve(root, docsDir);
-  const docsBase = relative(appRoot, docsRoot).replaceAll("\\\\", "/") || ".";
+  const docsBase = relative(appRoot, docsRoot).replaceAll("\\", "/") || ".";
   const uiPath = relative(
     resolve(appRoot, "src"),
     within(root, directory),
@@ -122,11 +122,11 @@ export async function planProject({
   }
 
   await add(
-      resolve(docsRoot, "components/Greeting.tsx"),
-      await readFile(join(templates, "playground-greeting.tsx"), "utf8"),
-      false,
-      true,
-    );
+    resolve(docsRoot, "components/Greeting.tsx"),
+    await readFile(join(templates, "playground-greeting.tsx"), "utf8"),
+    false,
+    true,
+  );
 
   const manifestPath = resolve(root, "package.json");
   const base: PackageManifest = JSON.parse(

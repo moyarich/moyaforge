@@ -23,22 +23,15 @@ Create a new documentation site:
 ```sh
 mkdir my-docs
 cd my-docs
-npx @moyarich/moyaforge-cli@latest init --template docs
+npx @moyarich/moyaforge-cli@latest init --template playground
 npm run dev
 ```
 
 Open the URL printed by Vite. Your starter pages, layout and editable components are ready to customize.
 
-### Choose a template
+### Enable search
 
-| Template | Use it for |
-| --- | --- |
-| `docs` | A documentation website. |
-| `playground` | A gallery of interactive examples and code previews. |
-| `hybrid` | Documentation with a separate playground. |
-| `existing` | Documentation inside an existing React application. |
-
-For example, create a playground with search in a new project directory:
+Create a site with full-text search:
 
 ```sh
 npx @moyarich/moyaforge-cli@latest init --template playground --search
@@ -52,7 +45,7 @@ npx @moyarich/moyaforge-cli@latest init --template existing
 npm run docs:dev
 ```
 
-For documentation, hybrid and existing-app templates, routing is editable by default. Add `--mode package` to use the published framework routing instead. UI component source remains editable in either mode.
+Both entry placements use the same full-featured starter and package-managed routing. UI components remain editable. Use `--docs-dir src/docs` to choose where documentation is written.
 
 See [project setup and CLI options](packages/moyaforge-cli/docs/10-init/page.mdx).
 

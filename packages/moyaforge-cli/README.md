@@ -5,13 +5,11 @@ The MoyaForge CLI creates React/Vite/MDX documentation sites and installs editab
 ## Quick start
 
 ```sh
-npx @moyarich/moyaforge-cli@latest init --template docs
+npx @moyarich/moyaforge-cli@latest init --template playground
 npm run dev
 ```
 
-Use `init --template playground --search` to scaffold a standalone registry-based playground with interactive examples. Its UI components are sourced through the same registry as `moyaforge add`.
-
-Use `init --template docs --search` for SQLite-backed documentation search, `init --template hybrid` for an additional playground route, or `init --template existing` to keep an existing React app's entry and scripts separate.
+The playground includes grouped navigation, page outlines, interactive code previews and editable registry UI. Add `--search` for SQLite-backed search, or use `--template existing` to create the same site under `moyaforge/` without replacing host entry files or scripts.
 
 To add components without generating an application:
 

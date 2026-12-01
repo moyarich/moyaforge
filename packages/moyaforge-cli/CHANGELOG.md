@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- Consolidate documentation starters into the full-featured playground, including grouped navigation, outlines and live code previews. Existing-app placement uses the same starter without replacing host scripts. Remove the redundant `docs`, `hybrid` and routing-mode choices.
+
 ### Added
 
 - Choose where starter documentation is written with `init --docs-dir`, using relative or absolute paths, including directories outside the project.

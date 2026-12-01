@@ -19,50 +19,15 @@ Without a template, `init` creates `moyaforge.components.json`, which stores the
 ## Generate a documentation project
 
 ```sh
-npx @moyarich/moyaforge-cli@latest init --template docs
+npx @moyarich/moyaforge-cli@latest init --template playground
 npm run dev
 ```
 
-The `docs` template generates an application with React, Vite, MDX, and starter pages in `docs/`. It installs editable `docs-shell` and `code-group` components from the component registry into `src/components/ui/`. Shared hooks, utilities and CSS required by registry items are installed into sibling `hooks/`, `utils/`, and `styles/` directories when needed.
+The playground starter generates a documentation application with grouped navigation, page outlines, interactive code previews and editable UI components.
 
-## Choose a template
+## Choose an application placement
 
-| Template     | Use it for                                                           |
-| ------------ | -------------------------------------------------------------------- |
-| `docs`       | A documentation site with a docs shell and grouped code blocks.      |
-| `hybrid`     | Documentation with a separate interactive playground route.          |
-| `playground` | A documentation playground with registry-based UI and code previews. |
-| `existing`   | A separate documentation entry inside your existing React project.   |
-
-Start each new site in its own empty directory:
-
-```sh
-mkdir my-docs
-cd my-docs
-npx @moyarich/moyaforge-cli@latest init --template docs
-npm run dev
-```
-
-### Choose source or package mode
-
-For the docs, hybrid, and existing-app templates, choose how your application handles documentation routing.
-
-| Mode | What you get | Choose it when |
-| --- | --- | --- |
-| `source` (default) | Editable routing code in your application | You want to customize how pages are loaded and rendered. |
-| `package` | Routing built on the published MoyaForge framework APIs | You want to reuse the framework's routing and update it through npm. |
-
-Run one of these commands in a new project directory:
-
-```sh
-npx @moyarich/moyaforge-cli@latest init --template docs --mode source
-```
-
-```sh
-npx @moyarich/moyaforge-cli@latest init --template docs --mode package
-```
-
-Both modes install editable UI component source and use the MDX compiler package. Package mode does not make your UI components read-only. The playground template uses the published framework routing in either mode.
+Use `--template playground` for a standalone site or `--template existing` for the same starter under `moyaforge/` in an existing React project. Both use package-managed routing and editable UI components.
 
 ### Enable search
 
@@ -95,7 +60,7 @@ Use an absolute path such as `/path/to/shared/docs` or a relative path such as `
 
 ## Common flags
 
-- `--template docs|hybrid|playground|existing` chooses the generated site.
+- `--template playground|hybrid|playground|existing` chooses the generated site.
 - `--mode source|package` selects locally editable or package-managed routing for docs, hybrid, and existing-app templates.
 - `--search` enables SQLite-backed documentation search.
 - `--cwd <path>` chooses the destination project.
@@ -122,8 +87,8 @@ The settings are saved in `moyaforge.components.json` and reused by later comman
 ## Inspect changes before applying them
 
 ```sh
-npx @moyarich/moyaforge-cli@latest init --template docs --dry-run --diff
-npx @moyarich/moyaforge-cli@latest init --template docs
+npx @moyarich/moyaforge-cli@latest init --template playground --dry-run --diff
+npx @moyarich/moyaforge-cli@latest init --template playground
 ```
 
 The first command prints the planned changes. The second writes them and installs dependencies. Review existing files before using `--overwrite`.
@@ -131,7 +96,7 @@ The first command prints the planned changes. The second writes them and install
 ## Install dependencies separately
 
 ```sh
-npx @moyarich/moyaforge-cli@latest init --template docs --no-install
+npx @moyarich/moyaforge-cli@latest init --template playground --no-install
 npm install
 npm run dev
 ```
@@ -142,7 +107,7 @@ Create the destination first. `--cwd` selects an existing directory:
 
 ```sh
 mkdir my-docs
-npx @moyarich/moyaforge-cli@latest init --cwd ./my-docs --template docs
+npx @moyarich/moyaforge-cli@latest init --cwd ./my-docs --template playground
 cd my-docs
 npm run dev
 ```
