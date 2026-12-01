@@ -99,14 +99,15 @@ cd "$consumer"
 npm install \
   "$tmp_dir"/moyarich-moyaforge-[0-9]*.tgz \
   "$tmp_dir"/moyarich-moyaforge-mdx-[0-9]*.tgz \
-  "$tmp_dir"/moyarich-moyaforge-monaco-[0-9]*.tgz
+  "$tmp_dir"/moyarich-moyaforge-monaco-[0-9]*.tgz \
+  "$tmp_dir"/moyarich-moyaforge-search-sqlite-[0-9]*.tgz
 
 npm run typecheck
 npm run build
 npm run dev
 ```
 
-If testing with `--search`, include the local search-sqlite tarball in the install command as well. Open the URL printed by Vite. Stop the server with Ctrl+C when finished.
+SQLite full-text search is enabled by default. If you scaffolded with `--no-search`, omit the search-sqlite tarball. Open the URL printed by Vite. Stop the server with Ctrl+C when finished.
 
 ---
 
@@ -122,11 +123,29 @@ This is an alternative to the local build steps. From an empty consumer director
 
 ```sh
 npm exec --yes --package=github:moyarich/moyaforge -- \
-  moyaforge init --template playground --search
+  moyaforge init --template playground
 npm run dev
 ```
 
-The Git install runs the root `prepare` hook to build the CLI and uses published npm packages for the generated application's dependencies. Append `#main` or a commit SHA to select a revision.
+The Git install runs the root `prepare` hook to build the CLI and uses published npm packages for the generated application's dependencies. Append `#main` or a commit SHA to select a revision. The generated playground requires `@moyarich/moyaforge-monaco` 0.1.1 or newer for Monaco Editor 0.58. If the required package version has not been published yet, use the local tarball method above rather than bypassing npm peer dependency checks.
+
+### Choose a documentation directory
+
+Place documentation inside the application:
+
+```sh
+npm exec --yes --package=github:moyarich/moyaforge -- \
+  moyaforge init --template playground --docs-dir src/docs
+```
+
+Or keep documentation in a sibling directory:
+
+```sh
+npm exec --yes --package=github:moyarich/moyaforge -- \
+  moyaforge init --template playground --docs-dir ../docs
+```
+
+Absolute paths are also supported. Relative paths resolve against the consumer directory (or `--cwd`), not the CLI repository. Without `--docs-dir`, the default is `docs/`. Start the generated site with `npm run dev`. Use a fresh consumer directory for each scaffold test, since existing configuration and pages are preserved unless `--overwrite` is specified.
 
 ## Automated consumer tests
 
