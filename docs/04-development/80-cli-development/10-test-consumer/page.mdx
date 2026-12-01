@@ -17,6 +17,8 @@ tmp_dir="$(mktemp -d)"
 
 npm ci
 npm run prepare
+
+printf 'repo=%q\ntmp_dir=%q\n\n' "$repo" "$tmp_dir"
 ```
 
 The temporary directory stores package archives and optional links only. It is not the consumer project.
