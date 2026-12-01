@@ -38,7 +38,7 @@ Shared files are installed automatically when required. Custom UI destinations k
 npx @moyarich/moyaforge-cli@latest init --template playground --docs-dir src/docs
 ```
 
-Relative paths resolve against the project directory (`--cwd`); absolute paths are also accepted, including directories outside the project. The generated registry uses the selected directory without changing documentation URLs.
+Relative paths resolve against the project directory (`--project-dir`); absolute paths are also accepted, including directories outside the project. The generated registry uses the selected directory without changing documentation URLs.
 
 ## Import generated components
 

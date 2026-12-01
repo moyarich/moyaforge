@@ -11,7 +11,7 @@ npm run build
 npx @moyarich/moyaforge-cli@latest preview --port 4173
 ```
 
-Run this from a project with Vite installed, or pass `--cwd <path>` to select the project directory. Other flags are passed to Vite.
+Run this from a project with Vite installed, or pass `--project-dir <path>` to select the project directory. Other flags are passed to Vite.
 
 ## Check a generated site
 
@@ -34,5 +34,5 @@ Open the URL printed in your terminal. Rebuild after editing source files to pre
 To preview a different project, run the build in that project first, then select it:
 
 ```sh
-npx @moyarich/moyaforge-cli@latest preview --cwd ./my-docs --port 4174
+npx @moyarich/moyaforge-cli@latest preview --project-dir ./my-docs --port 4174
 ```

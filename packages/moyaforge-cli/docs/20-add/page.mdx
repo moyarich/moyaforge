@@ -77,12 +77,12 @@ npx @moyarich/moyaforge-cli@latest add code-group --overwrite
 
 ## Choose the component destination
 
-`--directory` changes the component installation root. `--registry` accepts a local repository directory, a `registry.json` file, or its URL. Use `--cwd <path>` to target another project.
+`--ui-dir` changes the component installation root. `--registry` accepts a local repository directory, a `registry.json` file, or its URL. Use `--project-dir <path>` to target another project.
 
 Save a destination for future installations:
 
 ```sh
-npx @moyarich/moyaforge-cli@latest init --directory src/ui
+npx @moyarich/moyaforge-cli@latest init --ui-dir src/ui
 npx @moyarich/moyaforge-cli@latest add code-group copy-button
 ```
 
@@ -91,7 +91,7 @@ The button is now at `src/ui/CopyButton/CopyButton.tsx`. Shared files, when requ
 To install into another existing project without changing directories:
 
 ```sh
-npx @moyarich/moyaforge-cli@latest add code-block --cwd ./my-docs
+npx @moyarich/moyaforge-cli@latest add code-block --project-dir ./my-docs
 ```
 
 The destination project's saved registry and component directory are used unless you override them. See [custom registry examples](../30-list/page.mdx) for local and remote sources.

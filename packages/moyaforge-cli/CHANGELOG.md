@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Breaking:** Replace `--cwd` with `--project-dir` across CLI commands and `--directory` with `--ui-dir` for component installation. Update programmatic options to `projectDir` and `uiDir`, and the saved component configuration key to `uiDir`. Existing configurations must rename the old `directory` key; old CLI flags are not supported.
+
 ## 0.1.1
 
 ### Changed

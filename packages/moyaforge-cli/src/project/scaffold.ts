@@ -30,9 +30,9 @@ export interface ScaffoldOptions {
 const templates = fileURLToPath(new URL("../../templates/", import.meta.url));
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 
-async function* filesIn(uiDir: string): AsyncGenerator<string> {
-  for (const entry of await readdir(uiDir, { withFileTypes: true })) {
-    const path = join(uiDir, entry.name);
+async function* filesIn(directory: string): AsyncGenerator<string> {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
     if (entry.isDirectory()) yield* filesIn(path);
     else if (entry.isFile()) yield path;
   }
