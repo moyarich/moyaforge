@@ -14,6 +14,7 @@ import {
  * @example await createProject({ template: "playground", dryRun: true });
  */
 export async function createProject(options: InstallOptions): Promise<void> {
+  const search = options.search ?? (options.template !== "existing");
   const { root, registry, directory } = await resolveConsumer(options);
   const components = await planComponentInstallation({
     root,
@@ -28,7 +29,7 @@ export async function createProject(options: InstallOptions): Promise<void> {
       "code-block",
       "code-group",
       "preview-code",
-      ...(options.search ? ["search"] : []),
+      ...(search ? ["search"] : []),
     ],
   });
   const project = await planProject({
@@ -36,7 +37,7 @@ export async function createProject(options: InstallOptions): Promise<void> {
     registry,
     directory,
     template: options.template,
-    search: options.search,
+    search,
     docsDir: options.docsDir,
     componentDependencies: components.dependencies,
   });

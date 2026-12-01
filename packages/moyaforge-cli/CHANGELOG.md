@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Enable SQLite full-text search by default in playgrounds; use `--no-search` to retain lightweight page-title search.
+
 ### Changed
 
 - Consolidate documentation starters into the full-featured playground, including grouped navigation, outlines and live code previews. Existing-app placement uses the same starter without replacing host scripts. Remove the redundant `docs`, `hybrid` and routing-mode choices.

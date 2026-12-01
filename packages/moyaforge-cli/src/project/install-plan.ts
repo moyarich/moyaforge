@@ -22,7 +22,7 @@ export interface InstallOptions {
   docsDir?: string;
   /** Starter template used when creating a project. */
   template?: "playground" | "existing";
-  /** Include search support when scaffolding. */
+  /** Use SQLite full-text search (default for playground); false uses page-title search. */
   search?: boolean;
   /** Report planned changes without writing files or installing dependencies. */
   dryRun?: boolean;

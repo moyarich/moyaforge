@@ -184,7 +184,7 @@ export async function preparePackedConsumer(
         "--template",
         scenario.template,
         "--no-install",
-        ...(scenario.search ? ["--search"] : []),
+        ...(scenario.search ? (scenario.template === "existing" ? ["--search"] : []) : ["--no-search"]),
       ],
       repo,
     );

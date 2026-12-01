@@ -29,12 +29,12 @@ The playground starter generates a documentation application with grouped naviga
 
 Use `--template playground` for a standalone site or `--template existing` for the same starter under `moyaforge/` in an existing React project. Both use package-managed routing and editable UI components.
 
-### Enable search
+### Search
 
-Choose search when you scaffold the project:
+SQLite full-text search is enabled by default for playgrounds. To use lightweight page-title and description search instead:
 
 ```sh
-npx @moyarich/moyaforge-cli@latest init --template playground --search
+npx @moyarich/moyaforge-cli@latest init --template playground --no-search
 ```
 
 ### Add documentation to an existing app
@@ -46,14 +46,14 @@ npx @moyarich/moyaforge-cli@latest init --template existing
 npm run docs:dev
 ```
 
-The `playground` template uses consumer-owned `registry.config.ts` and `docs/` content, MDX directives, source links, Shiki highlighting, and components installed via the same registry mechanism as `moyaforge add`. SQLite search is optional, and `--search` enables its Vite plugin and search UI. It does not depend on the MoyaForge monorepo's `apps/playground` paths.
+The `playground` template uses consumer-owned `registry.config.ts` and `docs/` content, MDX directives, source links, Shiki highlighting, and components installed via the same registry mechanism as `moyaforge add`. SQLite full-text search is enabled by default for playgrounds; `--no-search` selects the lightweight search adapter. For existing-app placement, use `--search` to opt into SQLite. It does not depend on the MoyaForge monorepo's `apps/playground` paths.
 
 The `existing` template puts its entry under `moyaforge/` and adds `docs:*` scripts without replacing the host application's existing scripts or dependency versions.
 
 ## Choose where documentation is stored
 
 ```sh
-npx @moyarich/moyaforge-cli@latest init --template playground --search --docs-dir src/docs
+npx @moyarich/moyaforge-cli@latest init --template playground --docs-dir src/docs
 ```
 
 Use an absolute path such as `/path/to/shared/docs` or a relative path such as `../shared-docs` to store documentation outside the project. Relative paths resolve against `--cwd` (the current project by default). The default remains `docs/`. The registry and starter examples use the selected location; route URLs remain unchanged. Existing files are preserved unless `--overwrite` is passed. Symlink destinations are rejected.
@@ -62,7 +62,8 @@ Use an absolute path such as `/path/to/shared/docs` or a relative path such as `
 
 - `--template playground|hybrid|playground|existing` chooses the generated site.
 - `--mode source|package` selects locally editable or package-managed routing for docs, hybrid, and existing-app templates.
-- `--search` enables SQLite-backed documentation search.
+- `--search` enables SQLite full-text search (default for playgrounds).
+- `--no-search` uses lightweight page-title search instead.
 - `--cwd <path>` chooses the destination project.
 - `--registry <source>` selects a registry directory, `registry.json` file, or URL.
 - `--directory <path>` selects where editable UI components are installed.

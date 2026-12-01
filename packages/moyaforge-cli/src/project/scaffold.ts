@@ -42,7 +42,7 @@ async function* filesIn(directory: string): AsyncGenerator<string> {
 export async function planProject({
   root,
   template = "playground",
-  search = false,
+  search = template === "playground",
   directory = defaultDirectory,
   docsDir = "docs",
   registry = defaultRegistry,

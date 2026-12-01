@@ -88,6 +88,7 @@ test("existing integration preserves host scripts and uses the full starter", as
   expect(run(root, "init", "--template", "existing", "--no-install").status).toBe(0);
   const manifest = JSON.parse(await read(root, "package.json"));
   expect(manifest.scripts.dev).toBe("my-host-server");
+  expect(manifest.dependencies).not.toHaveProperty("@moyarich/moyaforge-search-sqlite");
   expect(manifest.scripts["docs:dev"]).toContain("moyaforge/vite.config.ts");
   expect(manifest.dependencies.react).toBe("^18.3.1");
   expect(manifest.dependencies["react-dom"]).toBe("^18.3.1");
@@ -268,13 +269,13 @@ test("Commander root assembles fresh, independently defined commands", async () 
   expect(one.commands[1]).not.toBe(two.commands[1]);
 });
 
-test("starter preserves host dependencies and adds optional SQLite search", async () => {
+test("starter preserves host dependencies and adds SQLite search by default", async () => {
   const root = await project();
   await writeFile(join(root, "package.json"), JSON.stringify({
     name: "consumer-app", version: "1.2.3", scripts: { dev: "custom-server" },
     dependencies: { react: "^18.3.1" },
   }));
-  expect(run(root, "init", "--template", "playground", "--search", "--no-install").status).toBe(0);
+  expect(run(root, "init", "--template", "playground", "--no-install").status).toBe(0);
   const manifest = JSON.parse(await read(root, "package.json"));
   expect(manifest.name).toBe("consumer-app");
   expect(manifest.scripts.dev).toBe("custom-server");
@@ -308,8 +309,9 @@ test("playground init uses consumer-owned content and registry-installed compone
   expect(manifest.dependencies).toHaveProperty("@moyarich/moyaforge-search-sqlite");
   expect(manifest.devDependencies).toHaveProperty("shiki");
   const plain = await project();
-  expect(run(plain, "init", "--template", "playground", "--no-install").status).toBe(0);
+  expect(run(plain, "init", "--template", "playground", "--no-search", "--no-install").status).toBe(0);
   const plainManifest = JSON.parse(await read(plain, "package.json"));
+  expect(plainManifest.dependencies).not.toHaveProperty("@moyarich/moyaforge-search-sqlite");
   expect(plainManifest.dependencies["is-hotkey"]).toBe("^0.2.1");
   expect(await read(plain, "src/SearchAdapter.tsx")).not.toContain("searchPages");
   expect(await read(plain, "vite.config.ts")).not.toContain("sqliteSearchPlugin");

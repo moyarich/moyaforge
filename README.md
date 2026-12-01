@@ -12,7 +12,7 @@ Start with a complete site or add just the components you need to an existing Re
 - **Interactive examples** — show working React components alongside highlighted source code and multiple file tabs.
 - **Editable UI components** — customize layouts, sidebars, cards, callouts, code blocks and more.
 - **Live code editors** — build editable examples with Monaco or TypeFox, including multi-file editing and custom preview or output rendering.
-- **Optional search** — add SQLite-backed documentation search without a separate search server.
+- **Built-in search** — SQLite-backed documentation search without a separate search server.
 
 ## Quick start
 
@@ -29,14 +29,9 @@ npm run dev
 
 Open the URL printed by Vite. Your starter pages, layout and editable components are ready to customize.
 
-### Enable search
+### Search and existing applications
 
-Create a site with full-text search:
-
-```sh
-npx @moyarich/moyaforge-cli@latest init --template playground --search
-npm run dev
-```
+Playgrounds include SQLite full-text search by default. Use `--no-search` for lightweight page-title search.
 
 Or, from the root of an existing React app, add a separate documentation entry without replacing its existing scripts:
 

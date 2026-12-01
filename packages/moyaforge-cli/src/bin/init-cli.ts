@@ -14,10 +14,14 @@ export function initCommand(): Command {
         "existing",
       ]),
     )
-    .option("--search", "Include SQLite search when scaffolding a site")
+    .option("--search", "Enable SQLite full-text search (default for playground)")
+    .option("--no-search", "Use lightweight page-title search instead of SQLite")
     .option("--dry-run", "Preview without writing")
     .option("--diff", "Show changes")
     .option("--overwrite", "Replace existing files")
     .option("--no-install", "Skip npm install")
-    .action(initializeProject);
+    .action((options, command) => initializeProject({
+      ...options,
+      search: command.getOptionValueSource("search") === "cli" ? options.search : undefined,
+    }));
 }

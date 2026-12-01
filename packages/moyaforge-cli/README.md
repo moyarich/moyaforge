@@ -9,7 +9,7 @@ npx @moyarich/moyaforge-cli@latest init --template playground
 npm run dev
 ```
 
-The playground includes grouped navigation, page outlines, interactive code previews and editable registry UI. Add `--search` for SQLite-backed search, or use `--template existing` to create the same site under `moyaforge/` without replacing host entry files or scripts.
+The playground includes grouped navigation, page outlines, interactive code previews and editable registry UI. SQLite-backed full-text search is enabled by default for playgrounds; use `--no-search` for lightweight page-title search, or use `--template existing` to create the same site under `moyaforge/` without replacing host entry files or scripts.
 
 To add components without generating an application:
 
@@ -35,7 +35,7 @@ Shared files are installed automatically when required. Custom UI destinations k
 `docs/` is the default. Use `--docs-dir` to place pages elsewhere:
 
 ```sh
-npx @moyarich/moyaforge-cli@latest init --template playground --search --docs-dir src/docs
+npx @moyarich/moyaforge-cli@latest init --template playground --docs-dir src/docs
 ```
 
 Relative paths resolve against the project directory (`--cwd`); absolute paths are also accepted, including directories outside the project. The generated registry uses the selected directory without changing documentation URLs.
