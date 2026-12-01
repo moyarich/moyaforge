@@ -1,7 +1,7 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdtemp, mkdir, writeFile, rm, readFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
 import playgroundRegistry from "../../../../apps/playground/registry.config.ts";
 import { tmpdir } from "node:os";
 import {
