@@ -35,7 +35,7 @@ export function mergeDependencies(
     ...base.devDependencies,
     shiki: "^4.5.0",
     csstype: "^3.2.3",
-    "@moyarich/moyaforge-monaco": "^0.1.0",
+    "@moyarich/moyaforge-monaco": "^0.1.1",
     "@monaco-editor/react": "^4.7.0",
     "monaco-editor": "^0.58.0",
   };

@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
-
-- Enable SQLite full-text search by default in playgrounds; use `--no-search` to retain lightweight page-title search.
+## 0.1.1
 
 ### Changed
+
+- Enable SQLite full-text search by default in playgrounds; use `--no-search` to retain lightweight page-title search.
 
 - Consolidate documentation starters into the full-featured playground, including grouped navigation, outlines and live code previews. Existing-app placement uses the same starter without replacing host scripts. Remove the redundant `docs`, `hybrid` and routing-mode choices.
 
@@ -14,7 +14,7 @@
 
 ### Fixed
 
-- Fix npm dependency resolution failures when initializing playgrounds in source or package mode by explicitly including Monaco Editor 0.58 and the compatible React wrapper.
+- Fix npm dependency resolution failures when initializing playgrounds by requiring the corrected Monaco integration (0.1.1 or newer), Monaco Editor 0.58 and the compatible React wrapper.
 
 ## 0.1.0
 

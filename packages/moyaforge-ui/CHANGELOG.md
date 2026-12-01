@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+### Fixed
+
+- Require the updated Monaco integration for editor components and registry installations to avoid Monaco 0.58 peer dependency conflicts.
+
 ## 0.1.0
 
 ### Added

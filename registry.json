@@ -696,7 +696,7 @@
       "title": "Monaco Editor Panel",
       "description": "Editable MoyaForge monaco-editor-panel source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-monaco@^0.1.0",
+        "@moyarich/moyaforge-monaco@^0.1.1",
         "lucide-react@^1.56.0",
         "react@>=18"
       ],
@@ -1298,7 +1298,7 @@
       "title": "Preview Code Editor",
       "description": "Editable MoyaForge preview-code-editor source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-monaco@^0.1.0",
+        "@moyarich/moyaforge-monaco@^0.1.1",
         "lucide-react@^1.56.0",
         "react@>=18",
         "shiki@^4.5.0"
@@ -2172,7 +2172,7 @@
       "title": "Type Fox Editor Panel",
       "description": "Editable MoyaForge type-fox-editor-panel source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-monaco@^0.1.0",
+        "@moyarich/moyaforge-monaco@^0.1.1",
         "lucide-react@^1.56.0",
         "react@>=18"
       ],

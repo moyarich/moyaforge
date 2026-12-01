@@ -322,7 +322,7 @@ test("both entry placements include Monaco integration", async () => {
     const root = await project();
     expect(run(root, "init", "--template", template, "--no-install").status).toBe(0);
     const manifest = JSON.parse(await read(root, "package.json"));
-    expect(manifest.devDependencies["@moyarich/moyaforge-monaco"]).toBe("^0.1.0");
+    expect(manifest.devDependencies["@moyarich/moyaforge-monaco"]).toBe("^0.1.1");
     expect(manifest.devDependencies["@monaco-editor/react"]).toBe("^4.7.0");
     expect(manifest.devDependencies["monaco-editor"]).toBe("^0.58.0");
     expect(await read(root, template === "existing" ? "moyaforge/tsconfig.json" : "tsconfig.json")).toContain("@moyarich/moyaforge-monaco/vite/react-types");
