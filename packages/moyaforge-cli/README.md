@@ -32,6 +32,16 @@ src/components/
 
 Shared files are installed automatically when required. Custom UI destinations keep the shared directories as siblings, so relative imports continue to work.
 
+## Choose a documentation directory
+
+`docs/` is the default. Use `--docs-dir` to place pages elsewhere:
+
+```sh
+npx @moyarich/moyaforge-cli@latest init --template playground --search --docs-dir src/docs
+```
+
+Relative paths resolve against the project directory (`--cwd`); absolute paths are also accepted, including directories outside the project. The generated registry uses the selected directory without changing documentation URLs.
+
 ## Import generated components
 
 The generated Vite and TypeScript configs resolve `@/` to your project's

@@ -8,7 +8,7 @@ import {
   symlink,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { planComponentInstallation, resolveItems } from "../../src/index.ts";
 
@@ -412,4 +412,35 @@ test("Monaco integration is installed only for the playground starter", async ()
     const playgroundTsconfig = await read(playgroundRoot, "tsconfig.json");
     expect(playgroundTsconfig).toContain("@moyarich/moyaforge-monaco/vite/react-types");
   }
+});
+
+
+test("custom documentation directories support relative and external absolute paths", async () => {
+  for (const template of ["docs", "hybrid", "playground", "existing"]) {
+    const root = await project();
+    const external = await project();
+    const docsDir = template === "playground" ? join(external, "content") : "src/docs";
+    const result = run(root, "init", "--template", template, "--docs-dir", docsDir, "--no-install", "--search");
+    expect(result.status, result.stderr).toBe(0);
+    const target = resolve(root, docsDir);
+    expect(await read(target, "page.mdx")).toBeTruthy();
+    await expect(read(root, "docs/page.mdx")).rejects.toThrow();
+    const configRoot = template === "existing" ? join(root, "moyaforge") : root;
+    const config = await read(configRoot, "registry.config.ts");
+    expect(config).toContain("base: " + JSON.stringify(relative(configRoot, target).replaceAll("\\", "/")));
+    if (template === "playground")
+      expect(await read(target, "components/Greeting.tsx")).toContain("Greeting");
+  }
+});
+
+test("custom documentation dry runs and existing edits are preserved", async () => {
+  const root = await project();
+  const external = await project();
+  const docsDir = join(external, "content");
+  expect(run(root, "init", "--docs-dir", docsDir, "--dry-run").status).toBe(0);
+  await expect(read(docsDir, "page.mdx")).rejects.toThrow();
+  await mkdir(docsDir);
+  await writeFile(join(docsDir, "page.mdx"), "# Existing documentation\n");
+  expect(run(root, "init", "--docs-dir", docsDir, "--no-install").status).toBe(0);
+  expect(await read(docsDir, "page.mdx")).toBe("# Existing documentation\n");
 });

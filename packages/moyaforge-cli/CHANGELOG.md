@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Choose where starter documentation is written with `init --docs-dir`, using relative or absolute paths, including directories outside the project.
+
 ### Fixed
 
 - Fix npm dependency resolution failures when initializing playgrounds in source or package mode by explicitly including Monaco Editor 0.58 and the compatible React wrapper.

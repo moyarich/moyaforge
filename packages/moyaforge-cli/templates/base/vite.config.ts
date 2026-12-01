@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite";
+import { defineConfig, searchForWorkspaceRoot } from "vite";
+import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import mdx from "@mdx-js/rollup";
 import rehypeShiki from "@shikijs/rehype";
@@ -9,7 +10,11 @@ __SEARCH_PLUGIN_IMPORT__
 import registry from "./registry.config";
 
 export default defineConfig({
+  server: {
+    fs: { allow: [searchForWorkspaceRoot(import.meta.dirname), resolve(import.meta.dirname, registry.sources.docs.base)] },
+  },
   resolve: {
+    dedupe: ["react", "react-dom", "@mdx-js/react"],
     alias: {
       "@": fileURLToPath(new URL("__SOURCE_ALIAS__/", import.meta.url)),
     },

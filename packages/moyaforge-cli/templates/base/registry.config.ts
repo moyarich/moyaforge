@@ -1,7 +1,7 @@
 export default {
   sources: {
     docs: {
-      base: "__DOCS_BASE__",
+      base: __DOCS_BASE__,
       include: ["**/*.{md,mdx}"],
       pageFiles: "all",
       exclude: ["**/{README,readme}.{md,mdx}"],

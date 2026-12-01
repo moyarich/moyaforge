@@ -4,7 +4,7 @@ import type { RegistryConfiguration } from "@moyarich/moyaforge-mdx/vite";
 export default {
   sources: {
     docs: {
-      base: "docs",
+      base: __DOCS_BASE__,
       include: ["**/*.{md,mdx}"],
       pageFiles: "all",
       exclude: ["**/{README,readme}.{md,mdx}"],

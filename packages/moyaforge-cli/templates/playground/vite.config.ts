@@ -1,6 +1,7 @@
 import { monacoReactTypesPlugin } from "@moyarich/moyaforge-monaco/vite/monacoReactTypesPlugin";
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite";
+import { defineConfig, searchForWorkspaceRoot } from "vite";
+import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import mdx from "@mdx-js/rollup";
 import rehypeShiki from "@shikijs/rehype";
@@ -61,7 +62,11 @@ const compileMdx = mdx(createMdxOptions({
   }],
 }));
 export default defineConfig({
+  server: {
+    fs: { allow: [searchForWorkspaceRoot(contentRoot), resolve(contentRoot, registry.sources.docs.base)] },
+  },
   resolve: {
+    dedupe: ["react", "react-dom", "@mdx-js/react"],
     alias: { "@": fileURLToPath(new URL("__SOURCE_ALIAS__/", import.meta.url)) },
   },
   plugins: [

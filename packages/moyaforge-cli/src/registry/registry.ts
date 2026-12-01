@@ -7,7 +7,7 @@ import type {
 } from "../types/types.js";
 
 import { readFile, writeFile, mkdir, lstat, realpath } from "node:fs/promises";
-import { resolve, dirname, relative, isAbsolute, sep } from "node:path";
+import { resolve, dirname, relative, isAbsolute, sep, parse } from "node:path";
 import { spawnSync } from "node:child_process";
 
 export const defaultRegistry =
@@ -47,6 +47,16 @@ export async function safeDestination(root: string, path: string) {
     current = dirname(current);
   }
   return destination;
+}
+/** Validate explicitly selected documentation writes without relaxing registry target safety. */
+export async function safeDocumentationDestination(root: string, docsDir: string, path: string) {
+  const docsRoot = resolve(root, docsDir);
+  const destination = within(docsRoot, path);
+  const rel = relative(root, destination);
+  if (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel))
+    return safeDestination(root, destination);
+  // External directories are explicitly opted into; validate every ancestor.
+  return safeDestination(parse(destination).root, destination);
 }
 /** Fetch registry text with a bounded request lifetime. */
 async function fetchText(url: string | URL) {
@@ -232,11 +242,13 @@ export function reportPlan(
 /** Validate the complete plan before writing; preserve edits unless authorized. */
 export async function applyPlan(
   plan: InstallPlan,
-  { root, overwrite = false }: { root: string; overwrite?: boolean },
+  { root, overwrite = false, docsDir }: { root: string; overwrite?: boolean; docsDir?: string },
 ) {
   // Complete validation before any mutation. Existing edits are preserved unless explicitly replaced.
   for (const file of plan.files) {
-    await safeDestination(root, file.path);
+    if (file.documentation && docsDir !== undefined)
+      await safeDocumentationDestination(root, docsDir, file.path);
+    else await safeDestination(root, file.path);
     if ((await readOptional(file.path)) !== file.previous)
       throw Error(`File changed while planning: ${file.path}`);
   }

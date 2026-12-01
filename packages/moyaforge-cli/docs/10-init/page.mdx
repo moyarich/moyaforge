@@ -85,6 +85,14 @@ The `playground` template uses consumer-owned `registry.config.ts` and `docs/` c
 
 The `existing` template puts its entry under `moyaforge/` and adds `docs:*` scripts without replacing the host application's existing scripts or dependency versions.
 
+## Choose where documentation is stored
+
+```sh
+npx @moyarich/moyaforge-cli@latest init --template playground --search --docs-dir src/docs
+```
+
+Use an absolute path such as `/path/to/shared/docs` or a relative path such as `../shared-docs` to store documentation outside the project. Relative paths resolve against `--cwd` (the current project by default). The default remains `docs/`. The registry and starter examples use the selected location; route URLs remain unchanged. Existing files are preserved unless `--overwrite` is passed. Symlink destinations are rejected.
+
 ## Common flags
 
 - `--template docs|hybrid|playground|existing` chooses the generated site.
@@ -93,6 +101,7 @@ The `existing` template puts its entry under `moyaforge/` and adds `docs:*` scri
 - `--cwd <path>` chooses the destination project.
 - `--registry <source>` selects a registry directory, `registry.json` file, or URL.
 - `--directory <path>` selects where editable UI components are installed.
+- `--docs-dir <path>` selects the documentation directory (relative or absolute).
 - `--dry-run --diff` previews file changes without writing.
 - `--no-install` skips npm installation.
 - `--overwrite` permits replacing existing files.

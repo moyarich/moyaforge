@@ -41,6 +41,7 @@ export async function createProject(options: InstallOptions): Promise<void> {
     mode: options.mode,
     template: options.template,
     search: options.search,
+    docsDir: options.docsDir,
     componentDependencies: components.dependencies,
   });
   await executePlan(

@@ -11,6 +11,7 @@ import {
   defaultRegistry,
   readOptional,
   safeDestination,
+  safeDocumentationDestination,
   within,
 } from "../registry/registry.js";
 import { mergeDependencies } from "./dependencies.js";
@@ -21,6 +22,8 @@ export interface ScaffoldOptions {
   template?: "docs" | "hybrid" | "playground" | "existing";
   search?: boolean;
   directory?: string;
+  /** Documentation destination relative to root, or an absolute path. */
+  docsDir?: string;
   registry?: string;
   componentDependencies?: string[];
 }
@@ -43,6 +46,7 @@ export async function planProject({
   template = "docs",
   search = false,
   directory = defaultDirectory,
+  docsDir = "docs",
   registry = defaultRegistry,
   componentDependencies = [],
 }: ScaffoldOptions): Promise<InstallPlan & { manifestPath: string }> {
@@ -57,6 +61,8 @@ export async function planProject({
     throw Error("--template must be docs, hybrid, playground or existing");
 
   const appRoot = within(root, template === "existing" ? "moyaforge" : ".");
+  const docsRoot = resolve(root, docsDir);
+  const docsBase = relative(appRoot, docsRoot).replaceAll("\\\\", "/") || ".";
   const uiPath = relative(
     resolve(appRoot, "src"),
     within(root, directory),
@@ -64,7 +70,7 @@ export async function planProject({
   const tokens: Record<string, string> = {
     __UI__: uiPath.startsWith(".") ? uiPath : `./${uiPath}`,
     __SOURCE_ALIAS__: template === "existing" ? "../src" : "./src",
-    __DOCS_BASE__: template === "existing" ? "../docs" : "docs",
+    __DOCS_BASE__: JSON.stringify(docsBase),
     __MONACO_TYPES__:
       template === "playground"
         ? ', "@moyarich/moyaforge-monaco/vite/react-types"'
@@ -83,12 +89,15 @@ export async function planProject({
   };
 
   const files: PlannedFile[] = [];
-  const add = async (path: string, content: string, merge = false) => {
-    const destination = await safeDestination(root, path);
+  const add = async (path: string, content: string, merge = false, documentation = false) => {
+    const destination = documentation
+      ? await safeDocumentationDestination(root, docsDir, path)
+      : await safeDestination(root, path);
     files.push({
       path: destination,
       content,
       merge,
+      ...(documentation ? { documentation: true } : {}),
       previous: await readOptional(destination),
     });
   };
@@ -127,15 +136,19 @@ export async function planProject({
   for await (const file of filesIn(docsFolder)) {
     const content = await readFile(file, "utf8");
     await add(
-      resolve(root, "docs", relative(docsFolder, file)),
+      resolve(docsRoot, relative(docsFolder, file)),
       content.replace("__CODE_PREVIEW_EXAMPLE__", codePreviewExample ? codePreviewExample + "\n" : ""),
+      false,
+      true,
     );
   }
 
   if (template === "playground") {
     await add(
-      resolve(root, "docs/components/Greeting.tsx"),
+      resolve(docsRoot, "components/Greeting.tsx"),
       await readFile(join(templates, "playground-greeting.tsx"), "utf8"),
+      false,
+      true,
     );
   }
 

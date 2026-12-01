@@ -18,6 +18,8 @@ export interface InstallOptions {
   registry?: string;
   /** Component destination directory; overrides the consumer configuration. */
   directory?: string;
+  /** Documentation destination, relative to the project or absolute. Defaults to docs. */
+  docsDir?: string;
   /** Scaffolding mode: source files or package-based integration. */
   mode?: "source" | "package";
   /** Starter template used when creating a project. */
@@ -79,7 +81,11 @@ export async function executePlan(
       "No package.json found. Run init first, or use --no-install to copy source only.",
     );
 
-  await applyPlan(plan, { root, overwrite: options.overwrite });
+  await applyPlan(plan, {
+    root,
+    overwrite: options.overwrite,
+    docsDir: kind === "project" ? options.docsDir : undefined,
+  });
   if (options.install !== false) {
     if (kind === "project") installDependencies(root, [], false, true);
     else if (kind === "components") {
