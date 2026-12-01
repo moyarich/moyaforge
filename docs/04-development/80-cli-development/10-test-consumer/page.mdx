@@ -49,7 +49,9 @@ printf '\nrepo=%q\ntmp_dir=%q\nconsumer=%q\n\n' "$repo" "$tmp_dir" "$consumer"
 
 Choose one method below. Keep using the same Bash session so the setup variables remain available.
 
-### Run the compiled CLI
+:::: code-group Scaffold the consumer
+
+::: tab Compiled CLI
 
 ```bash
 cd "$consumer"
@@ -57,7 +59,9 @@ node "$repo/packages/moyaforge-cli/dist/bin/moyaforge.js" \
   init --template playground --registry "$repo" --no-install
 ```
 
-### Use a temporary npm link
+:::
+
+::: tab npm link
 
 ```bash
 cd "$repo/packages/moyaforge-cli"
@@ -67,7 +71,9 @@ cd "$consumer"
   init --template playground --registry "$repo" --no-install
 ```
 
-### Pack the CLI workspace
+:::
+
+::: tab CLI tarball
 
 ```bash
 cd "$repo"
@@ -79,7 +85,9 @@ npm exec --yes --package="${cli_tarballs[0]}" -- \
   moyaforge init --template playground --registry "$repo" --no-install
 ```
 
-### Pack the repository root
+:::
+
+::: tab Repository tarball
 
 ```bash
 cd "$repo"
@@ -89,6 +97,10 @@ cd "$consumer"
 npm exec --yes --package="${cli_tarballs[0]}" -- \
   moyaforge init --template playground --registry "$repo" --no-install
 ```
+
+:::
+
+::::
 
 ## 3. Install and verify
 
