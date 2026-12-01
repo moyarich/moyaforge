@@ -34,7 +34,7 @@ export function configureReactWorkers({
   ...options
 }: monaco.Environment & {
   typescript?: {
-    compilerOptions?: monaco.languages.typescript.CompilerOptions;
+    compilerOptions?: monaco.typescript.CompilerOptions;
     /** Declaration source keyed by its virtual file URI. */
     declarationLibraries?: Readonly<Record<string, string>>;
   };
@@ -49,9 +49,9 @@ export function configureReactWorkers({
   }
   loader.config({ monaco });
 
-  const { typescriptDefaults } = monaco.languages.typescript;
+  const { typescriptDefaults } = monaco.typescript;
   const typeScript = configureTypeScript({
-    api: monaco.languages.typescript,
+    api: monaco.typescript,
     currentCompilerOptions: typescriptDefaults.getCompilerOptions(),
     ...typescript,
   });
