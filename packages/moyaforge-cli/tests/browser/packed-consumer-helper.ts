@@ -9,14 +9,14 @@ import { test as base, type Page } from "@playwright/test";
 const repo = resolve(import.meta.dirname, "../../../..");
 const packageNames = [
   "moyaforge-mdx",
+  "moyaforge-monaco",
   "moyaforge",
   "moyaforge-search-sqlite",
   "moyaforge-cli",
 ] as const;
 
 export interface ConsumerScenario {
-  mode: "source" | "package";
-  template: "docs" | "existing" | "hybrid";
+  template: "playground" | "existing";
   search: boolean;
 }
 
@@ -24,7 +24,7 @@ export type ConsumerIndex =
   | "source-docs"
   | "package-docs-search"
   | "existing-app"
-  | "hybrid-app";
+  ;
 
 interface PackedArtifacts {
   directory: string;
@@ -79,7 +79,7 @@ export function stopServer(server?: ChildProcess) {
 
 /**
  * Worker-scoped preparation: build and pack each workspace only once,
- * even when all four CLI consumer scenarios run in the same worker.
+ * even when all CLI consumer scenarios run in the same worker.
  * Setup has its own timeout; browser assertions retain the 60s test limit.
  */
 export const test = base.extend<{}, { packedArtifacts: PackedArtifacts }>({
@@ -181,12 +181,10 @@ export async function preparePackedConsumer(
         root,
         "--registry",
         repo,
-        "--mode",
-        scenario.mode,
         "--template",
         scenario.template,
         "--no-install",
-        ...(scenario.search ? ["--search"] : []),
+        ...(scenario.search ? (scenario.template === "existing" ? ["--search"] : []) : ["--no-search"]),
       ],
       repo,
     );
@@ -199,6 +197,8 @@ export async function preparePackedConsumer(
     };
     for (const [name, file] of Object.entries(artifacts.tarballs)) {
       if (name === "@moyarich/moyaforge-cli")
+        manifest.devDependencies[name] = `file:${file}`;
+      else if (manifest.devDependencies[name])
         manifest.devDependencies[name] = `file:${file}`;
       else if (manifest.dependencies[name])
         manifest.dependencies[name] = `file:${file}`;
@@ -214,7 +214,7 @@ export async function preparePackedConsumer(
       ["install", "--ignore-scripts", "--prefer-offline", "--no-audit", "--no-fund"],
       root,
     );
-    await assert.rejects(access(join(root, "node_modules/monaco-editor")));
+    await access(join(root, "node_modules/monaco-editor"));
     await assert.rejects(access(join(root, "node_modules/@moyarich/console")));
     const packedCli = join(
       root,
@@ -237,7 +237,6 @@ export async function preparePackedConsumer(
         "source-docs",
         "package-docs-search",
         "existing-app",
-        "hybrid-app",
       ].indexOf(index);
     server = spawn(
       "npm",
@@ -297,7 +296,7 @@ export async function verifyPackedConsumer(
     command,
   );
   await page
-    .locator(".mf-sidebar")
+    .locator("main")
     .getByRole("link", { name: "Guide", exact: true })
     .click();
   await page.getByRole("heading", { name: "Guide", exact: true }).waitFor();
@@ -309,22 +308,11 @@ export async function verifyPackedConsumer(
     await page.locator(".mf-results a").first().click();
     await page.getByRole("heading", { name: "Welcome", exact: true }).waitFor();
   }
-  await page.locator("html").evaluate((element) =>
-    element.style.setProperty("--mf-accent", "rgb(10, 20, 30)"),
-  );
-  assert.equal(
-    await page
-      .locator(".mf-guide-link")
-      .evaluate((element) => getComputedStyle(element).color),
-    "rgb(10, 20, 30)",
-  );
-  if (scenario.template === "hybrid") {
-    await page.getByRole("link", { name: "Interactive playground" }).click();
-    await page.getByRole("button", { name: "Count: 0" }).click();
-    await page.getByRole("button", { name: "Count: 1" }).waitFor();
-  }
+  await page.goto(`${url}/#/docs/components`);
+  await page.getByRole("heading", { name: "Components", exact: true }).waitFor();
+  await page.getByText("Hello from a React component.", { exact: true }).first().waitFor();
   assert.deepEqual(errors, []);
   console.log(
-    `Passed packed CLI consumer: ${scenario.mode}/${scenario.template}${scenario.search ? " + SQLite search" : ""}`,
+    `Passed packed CLI consumer: ${scenario.template}${scenario.search ? " + SQLite search" : ""}`,
   );
 }

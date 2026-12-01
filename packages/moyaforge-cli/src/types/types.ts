@@ -5,6 +5,8 @@ export interface PlannedFile {
   previous?: string;
   /** Permit a generated merge while preserving unrelated manifest fields. */
   merge?: boolean;
+  /** Starter documentation file, eligible for the explicitly selected docs directory. */
+  documentation?: boolean;
 }
 
 /** A reviewable installation plan; creating a plan performs no writes. */

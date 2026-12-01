@@ -30,11 +30,11 @@ test("generated docs provide the Guide page linked by the starter navigation", a
     "../../packages/moyaforge-cli/templates",
   );
   const [app, welcome, guide] = await Promise.all([
-    readFile(resolve(templates, "base/src/App.tsx"), "utf8"),
+    readFile(resolve(templates, "playground/src/PlaygroundShell.tsx"), "utf8"),
     readFile(resolve(templates, "docs/page.mdx"), "utf8"),
     readFile(resolve(templates, "docs/guide/page.mdx"), "utf8"),
   ]);
-  expect(app).toContain('page.url === "/docs/guide"');
+  expect(app).toContain("buildDocumentationGroups(routes, registry.sources)");
   expect(welcome).toContain("[Guide](/docs/guide)");
   expect(guide).toMatch(/^---\ntitle: Guide\n/);
   expect(guide).toContain("# Guide");

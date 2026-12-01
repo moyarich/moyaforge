@@ -11,36 +11,34 @@ import {
  * Combines configuration, starter files and component dependencies into one plan.
  * @param options - Template, project location, search and installation controls.
  * @returns A promise that resolves after the plan is reported or applied.
- * @example await createProject({ template: "docs", dryRun: true });
+ * @example await createProject({ template: "playground", dryRun: true });
  */
 export async function createProject(options: InstallOptions): Promise<void> {
+  const search = options.search ?? (options.template !== "existing");
   const { root, registry, directory } = await resolveConsumer(options);
   const components = await planComponentInstallation({
     root,
     registry,
     directory,
-    names:
-      options.template === "playground"
-        ? [
-            "documentation-site",
-            "sidebar-v1",
-            "doc-outline",
-            "custom-block",
-            "card",
-            "code-block",
-            "code-group",
-            "preview-code",
-            ...(options.search ? ["search"] : []),
-          ]
-        : ["docs-shell", "code-group", "card", ...(options.search ? ["search"] : [])],
+    names: [
+      "documentation-site",
+      "sidebar-v1",
+      "doc-outline",
+      "custom-block",
+      "card",
+      "code-block",
+      "code-group",
+      "preview-code",
+      ...(search ? ["search"] : []),
+    ],
   });
   const project = await planProject({
     root,
     registry,
     directory,
-    mode: options.mode,
     template: options.template,
-    search: options.search,
+    search,
+    docsDir: options.docsDir,
     componentDependencies: components.dependencies,
   });
   await executePlan(

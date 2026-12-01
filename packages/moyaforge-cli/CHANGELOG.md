@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Enable SQLite full-text search by default in playgrounds; use `--no-search` to retain lightweight page-title search.
+
+### Changed
+
+- Consolidate documentation starters into the full-featured playground, including grouped navigation, outlines and live code previews. Existing-app placement uses the same starter without replacing host scripts. Remove the redundant `docs`, `hybrid` and routing-mode choices.
+
+### Added
+
+- Choose where starter documentation is written with `init --docs-dir`, using relative or absolute paths, including directories outside the project.
+
 ### Fixed
 
 - Fix npm dependency resolution failures when initializing playgrounds in source or package mode by explicitly including Monaco Editor 0.58 and the compatible React wrapper.

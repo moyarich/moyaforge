@@ -12,7 +12,7 @@ Start with a complete site or add just the components you need to an existing Re
 - **Interactive examples** — show working React components alongside highlighted source code and multiple file tabs.
 - **Editable UI components** — customize layouts, sidebars, cards, callouts, code blocks and more.
 - **Live code editors** — build editable examples with Monaco or TypeFox, including multi-file editing and custom preview or output rendering.
-- **Optional search** — add SQLite-backed documentation search without a separate search server.
+- **Built-in search** — SQLite-backed documentation search without a separate search server.
 
 ## Quick start
 
@@ -23,27 +23,15 @@ Create a new documentation site:
 ```sh
 mkdir my-docs
 cd my-docs
-npx @moyarich/moyaforge-cli@latest init --template docs
+npx @moyarich/moyaforge-cli@latest init --template playground
 npm run dev
 ```
 
 Open the URL printed by Vite. Your starter pages, layout and editable components are ready to customize.
 
-### Choose a template
+### Search and existing applications
 
-| Template | Use it for |
-| --- | --- |
-| `docs` | A documentation website. |
-| `playground` | A gallery of interactive examples and code previews. |
-| `hybrid` | Documentation with a separate playground. |
-| `existing` | Documentation inside an existing React application. |
-
-For example, create a playground with search in a new project directory:
-
-```sh
-npx @moyarich/moyaforge-cli@latest init --template playground --search
-npm run dev
-```
+Playgrounds include SQLite full-text search by default. Use `--no-search` for lightweight page-title search.
 
 Or, from the root of an existing React app, add a separate documentation entry without replacing its existing scripts:
 
@@ -52,7 +40,7 @@ npx @moyarich/moyaforge-cli@latest init --template existing
 npm run docs:dev
 ```
 
-For documentation, hybrid and existing-app templates, routing is editable by default. Add `--mode package` to use the published framework routing instead. UI component source remains editable in either mode.
+Both entry placements use the same full-featured starter and package-managed routing. UI components remain editable. Use `--docs-dir src/docs` to choose where documentation is written.
 
 See [project setup and CLI options](packages/moyaforge-cli/docs/10-init/page.mdx).
 

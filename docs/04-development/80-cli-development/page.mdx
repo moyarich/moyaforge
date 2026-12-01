@@ -28,7 +28,7 @@ Vite produces the Node executable and registry API under `dist/`, while TypeScri
 
 ## Template organization
 
-The CLI recursively reads starter files from `templates/base/`. Package mode overlays `templates/package/`; `--search` overlays `templates/search/`. The playground adds `templates/playground/` and, when search is enabled, `templates/playground/search/`. Documentation pages come from `templates/docs/`. The default package manifest is `templates/base/package.json`, with additional dependencies selected by the CLI.
+The CLI reads shared entry files from `templates/base/` and the single documentation starter from `templates/playground/`. When search is enabled, `templates/playground/search/` replaces the default search adapter with SQLite search. Both standalone and existing-app placements use these same files. Documentation pages come from `templates/docs/`; the default package manifest is `templates/base/package.json`.
 
 The packaged file `templates/base/tsconfig.json.template` is written as `tsconfig.json` in consumer projects. Files belonging to the CLI are read directly; consumer files are inspected before changes are applied.
 

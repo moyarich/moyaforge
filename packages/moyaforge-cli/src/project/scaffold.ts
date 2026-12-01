@@ -11,16 +11,18 @@ import {
   defaultRegistry,
   readOptional,
   safeDestination,
+  safeDocumentationDestination,
   within,
 } from "../registry/registry.js";
 import { mergeDependencies } from "./dependencies.js";
 
 export interface ScaffoldOptions {
   root: string;
-  mode?: "source" | "package";
-  template?: "docs" | "hybrid" | "playground" | "existing";
+  template?: "playground" | "existing";
   search?: boolean;
   directory?: string;
+  /** Documentation destination relative to root, or an absolute path. */
+  docsDir?: string;
   registry?: string;
   componentDependencies?: string[];
 }
@@ -39,56 +41,47 @@ async function* filesIn(directory: string): AsyncGenerator<string> {
 /** Plan changes without writing; existing consumer files are kept unless merged. */
 export async function planProject({
   root,
-  mode = "source",
-  template = "docs",
-  search = false,
+  template = "playground",
+  search = template === "playground",
   directory = defaultDirectory,
+  docsDir = "docs",
   registry = defaultRegistry,
   componentDependencies = [],
 }: ScaffoldOptions): Promise<InstallPlan & { manifestPath: string }> {
-  if (mode !== "source" && mode !== "package")
-    throw Error("--mode must be source or package");
-  if (
-    template !== "docs" &&
-    template !== "hybrid" &&
-    template !== "playground" &&
-    template !== "existing"
-  )
-    throw Error("--template must be docs, hybrid, playground or existing");
+  if (template !== "playground" && template !== "existing")
+    throw Error("--template must be playground or existing");
 
   const appRoot = within(root, template === "existing" ? "moyaforge" : ".");
+  const docsRoot = resolve(root, docsDir);
+  const docsBase = relative(appRoot, docsRoot).replaceAll("\\", "/") || ".";
   const uiPath = relative(
     resolve(appRoot, "src"),
     within(root, directory),
   ).replaceAll("\\", "/");
   const tokens: Record<string, string> = {
     __UI__: uiPath.startsWith(".") ? uiPath : `./${uiPath}`,
+    __PROJECT_ROOT__: template === "existing" ? ".." : ".",
     __SOURCE_ALIAS__: template === "existing" ? "../src" : "./src",
-    __DOCS_BASE__: template === "existing" ? "../docs" : "docs",
-    __MONACO_TYPES__:
-      template === "playground"
-        ? ', "@moyarich/moyaforge-monaco/vite/react-types"'
-        : "",
-    __PLAYGROUND_ENABLED__: String(
-      template === "hybrid" || template === "playground",
-    ),
+    __DOCS_BASE__: JSON.stringify(docsBase),
+    __MONACO_TYPES__: ', "@moyarich/moyaforge-monaco/vite/react-types"',
     __SEARCH_PLUGIN_IMPORT__: search
       ? 'import { sqliteSearchPlugin } from "@moyarich/moyaforge-search-sqlite/vite";'
       : "",
     __SEARCH_PLUGIN__: search
-      ? template === "playground"
-        ? "sqliteSearchPlugin({ discovery, registry, root: contentRoot }),"
-        : "sqliteSearchPlugin({ registry, root: import.meta.dirname }),"
+      ? "sqliteSearchPlugin({ discovery, registry, root: contentRoot }),"
       : "",
   };
 
   const files: PlannedFile[] = [];
-  const add = async (path: string, content: string, merge = false) => {
-    const destination = await safeDestination(root, path);
+  const add = async (path: string, content: string, merge = false, documentation = false) => {
+    const destination = documentation
+      ? await safeDocumentationDestination(root, docsDir, path)
+      : await safeDestination(root, path);
     files.push({
       path: destination,
       content,
       merge,
+      ...(documentation ? { documentation: true } : {}),
       previous: await readOptional(destination),
     });
   };
@@ -97,11 +90,8 @@ export async function planProject({
   const selected = new Map<string, string>();
   for (const layer of [
     "base",
-    ...(mode === "package" ? ["package"] : []),
-    ...(search ? ["search"] : []),
-    ...(template === "playground"
-      ? ["playground", ...(search ? ["playground/search"] : [])]
-      : []),
+    "playground",
+    ...(search ? ["playground/search"] : []),
   ]) {
     const folder = join(templates, layer);
     for await (const file of filesIn(folder)) {
@@ -116,28 +106,28 @@ export async function planProject({
   for (const [name, source] of selected) {
     let content = source;
     for (const [token, value] of Object.entries(tokens))
-      content = content.replaceAll(token, value);
+      content = content.replaceAll(token, () => value);
     await add(resolve(appRoot, name), content);
   }
 
   const docsFolder = join(templates, "docs");
-  const codePreviewExample = template === "playground"
-    ? await readFile(join(templates, "playground-preview-code.mdx"), "utf8")
-    : "";
+  const codePreviewExample = await readFile(join(templates, "playground-preview-code.mdx"), "utf8");
   for await (const file of filesIn(docsFolder)) {
     const content = await readFile(file, "utf8");
     await add(
-      resolve(root, "docs", relative(docsFolder, file)),
+      resolve(docsRoot, relative(docsFolder, file)),
       content.replace("__CODE_PREVIEW_EXAMPLE__", codePreviewExample ? codePreviewExample + "\n" : ""),
+      false,
+      true,
     );
   }
 
-  if (template === "playground") {
-    await add(
-      resolve(root, "docs/components/Greeting.tsx"),
-      await readFile(join(templates, "playground-greeting.tsx"), "utf8"),
-    );
-  }
+  await add(
+    resolve(docsRoot, "components/Greeting.tsx"),
+    await readFile(join(templates, "playground-greeting.tsx"), "utf8"),
+    false,
+    true,
+  );
 
   const manifestPath = resolve(root, "package.json");
   const base: PackageManifest = JSON.parse(
@@ -158,7 +148,6 @@ export async function planProject({
     manifest,
     base,
     template,
-    mode,
     search,
     componentDependencies,
   );

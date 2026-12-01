@@ -13,7 +13,7 @@ test.beforeAll(async ({ packedArtifacts }) => {
   test.setTimeout(10 * 60_000);
   consumer = await preparePackedConsumer(
     packedArtifacts,
-    {"mode":"source","template":"docs","search":false},
+    {"template":"playground","search":false},
     "source-docs",
   );
 });
@@ -22,6 +22,6 @@ test.afterAll(async () => {
   await cleanupPackedConsumer(consumer);
 });
 
-test("source docs packed CLI consumer", async ({ page }) => {
+test("playground packed CLI consumer", async ({ page }) => {
   await verifyPackedConsumer(page, consumer);
 });

@@ -7,19 +7,21 @@ export function initCommand(): Command {
     .option("--cwd <path>", "Consumer project directory")
     .option("--registry <source>", "Registry directory or registry.json URL")
     .option("--directory <path>", "Component destination")
-    .addOption(new Option("--mode <mode>").choices(["source", "package"]))
+    .option("--docs-dir <path>", "Documentation directory (relative to --cwd or absolute; default: docs)")
     .addOption(
       new Option("--template <template>").choices([
-        "docs",
-        "hybrid",
         "playground",
         "existing",
       ]),
     )
-    .option("--search", "Include SQLite search when scaffolding a site")
+    .option("--search", "Enable SQLite full-text search (default for playground)")
+    .option("--no-search", "Use lightweight page-title search instead of SQLite")
     .option("--dry-run", "Preview without writing")
     .option("--diff", "Show changes")
     .option("--overwrite", "Replace existing files")
     .option("--no-install", "Skip npm install")
-    .action(initializeProject);
+    .action((options, command) => initializeProject({
+      ...options,
+      search: command.getOptionValueSource("search") === "cli" ? options.search : undefined,
+    }));
 }
