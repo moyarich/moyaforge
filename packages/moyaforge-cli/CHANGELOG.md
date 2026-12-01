@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Include compatible Monaco Editor and React wrapper dependencies explicitly in generated playgrounds.
+
 ## 0.1.0
 
 ### Added

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Align the Monaco Editor peer dependency with version 0.58 to prevent npm dependency resolution failures.
+
 ## 0.1.0
 
 ### Added
