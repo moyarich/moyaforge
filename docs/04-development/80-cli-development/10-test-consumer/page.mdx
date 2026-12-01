@@ -53,6 +53,8 @@ Choose one method below. Keep using the same Bash session so the setup variables
 
 ::: tab Compiled CLI
 
+Use for quick checks of local CLI changes without installing or packing the CLI.
+
 ```bash
 cd "$consumer"
 node "$repo/packages/moyaforge-cli/dist/bin/moyaforge.js" \
@@ -62,6 +64,8 @@ node "$repo/packages/moyaforge-cli/dist/bin/moyaforge.js" \
 :::
 
 ::: tab npm link
+
+Use to test the installed command while continuing to develop the local CLI.
 
 ```bash
 cd "$repo/packages/moyaforge-cli"
@@ -74,6 +78,8 @@ cd "$consumer"
 :::
 
 ::: tab CLI tarball
+
+Use to verify the CLI package contains everything needed for an npm installation.
 
 ```bash
 cd "$repo"
@@ -88,6 +94,8 @@ npm exec --yes --package="${cli_tarballs[0]}" -- \
 :::
 
 ::: tab Repository tarball
+
+Use to verify the repository-root package and executable before testing installation from GitHub.
 
 ```bash
 cd "$repo"
