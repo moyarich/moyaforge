@@ -7,8 +7,7 @@ type Deps = Record<string, string>;
 export function mergeDependencies(
   manifest: PackageManifest,
   base: PackageManifest,
-  template: "docs" | "hybrid" | "playground" | "existing",
-  mode: "source" | "package",
+  template: "playground" | "existing",
   search: boolean,
   componentDependencies: string[] = [],
 ) {
@@ -29,21 +28,16 @@ export function mergeDependencies(
 
   const runtime: Deps = {
     ...base.dependencies,
-    ...((mode === "package" || template === "playground") &&
-      OPTIONAL_DEPENDENCIES.package),
+    ...OPTIONAL_DEPENDENCIES.package,
     ...(search && OPTIONAL_DEPENDENCIES.search),
   };
   const development: Deps = {
     ...base.devDependencies,
-    ...(template === "playground"
-      ? {
-          shiki: "^4.5.0",
-          csstype: "^3.2.3",
-          "@moyarich/moyaforge-monaco": "^0.1.0",
-          "@monaco-editor/react": "^4.7.0",
-          "monaco-editor": "^0.58.0",
-        }
-      : {}),
+    shiki: "^4.5.0",
+    csstype: "^3.2.3",
+    "@moyarich/moyaforge-monaco": "^0.1.0",
+    "@monaco-editor/react": "^4.7.0",
+    "monaco-editor": "^0.58.0",
   };
   for (const spec of componentDependencies) {
     const separator = spec.indexOf("@", 1);

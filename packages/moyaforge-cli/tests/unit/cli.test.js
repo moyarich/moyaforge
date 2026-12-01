@@ -79,88 +79,22 @@ test("custom destinations retain portable relative imports", async () => {
   ).toContain('import "./DocsLayout.css";');
   await expect(read(root, "ui/docs/docs-shell.css")).rejects.toThrow();
 });
-test("init produces source/package/hybrid starters and preserves existing app configuration", async () => {
+test("existing integration preserves host scripts and uses the full starter", async () => {
   const root = await project();
-  await writeFile(
-    join(root, "package.json"),
-    JSON.stringify({
-      name: "host",
-      private: true,
-      scripts: { dev: "my-host-server" },
-      dependencies: { react: "^18.3.1" },
-    }),
-  );
-  expect(
-    run(root, "init", "--template", "existing", "--no-install").status,
-  ).toBe(0);
+  await writeFile(join(root, "package.json"), JSON.stringify({
+    name: "host", private: true, scripts: { dev: "my-host-server" },
+    dependencies: { react: "^18.3.1" },
+  }));
+  expect(run(root, "init", "--template", "existing", "--no-install").status).toBe(0);
   const manifest = JSON.parse(await read(root, "package.json"));
   expect(manifest.scripts.dev).toBe("my-host-server");
   expect(manifest.scripts["docs:dev"]).toContain("moyaforge/vite.config.ts");
   expect(manifest.dependencies.react).toBe("^18.3.1");
   expect(manifest.dependencies["react-dom"]).toBe("^18.3.1");
-  expect(manifest.dependencies).not.toHaveProperty("@moyarich/moyaforge");
-  const existingApp = await read(root, "moyaforge/src/App.tsx");
-  expect(existingApp).toContain("../../src/components/ui/DocsShell/DocsShell.js");
-  expect(existingApp).toContain("sidebar={sidebar}");
-  expect(existingApp).not.toContain("components/Routing/content-routing.js");
-  expect(await read(root, "moyaforge/vite.config.ts")).toContain(
-    "@moyarich/moyaforge-mdx/vite",
-  );
-  expect(await read(root, "moyaforge/src/main.tsx")).not.toContain(
-    "code-group.css",
-  );
-  expect(
-    await read(root, "src/components/ui/CodeGroup/CodeGroup.tsx"),
-  ).toContain('import "./CodeGroup.css";');
-  expect(
-    await read(root, "src/components/ui/CodeGroup/CodeGroup.tsx"),
-  ).toContain("CodeGroup");
-  const packageRoot = await project();
-  expect(
-    run(
-      packageRoot,
-      "init",
-      "--mode",
-      "package",
-      "--template",
-      "hybrid",
-      "--search",
-      "--no-install",
-    ).status,
-  ).toBe(0);
-  const app = await read(packageRoot, "src/App.tsx");
-  const searchPanel = await read(packageRoot, "src/SearchPanel.tsx");
-  expect(app).toContain('path="/playground"');
-  expect(searchPanel).toContain('import { DocumentationSearch } from "./components/ui/Search/index.js"');
-  expect(await read(packageRoot, "src/components/ui/Search/Search.tsx")).toContain("data-moyaforge-search");
-  expect(searchPanel).toContain("resolveSearchPages(await searchPages(query))");
-  const routing = await read(packageRoot, "src/Routing.tsx");
-  expect(routing).toContain('from "@moyarich/moyaforge/registry-routes"');
-  expect(routing).toContain("a: DocumentationLink");
-  expect(app).toContain("<SearchPanel />");
-  expect(app).toContain("<HashRouter>");
-  expect(app).toContain("pages={pages}");
-  expect(app).toContain("sidebar={sidebar}");
-  expect(app).not.toContain("MoyaForgeRouter");
-  expect(app).not.toContain("useContentRouting");
-  expect(app).not.toContain("sources={registry.sources}");
-  expect(app).not.toContain("__");
-  expect(await read(packageRoot, "vite.config.ts")).toContain(
-    "sqliteSearchPlugin",
-  );
-  const searchViteConfig = await read(packageRoot, "vite.config.ts");
-  expect(searchViteConfig).toContain('"code-group": {');
-  expect(searchViteConfig).toContain('childComponent: "CodeTab"');
-  expect(searchViteConfig).not.toContain("__SEARCH_PLUGIN__");
-  expect(searchViteConfig).not.toContain("__SEARCH_PLUGIN_IMPORT__");
-  expect(searchViteConfig).toContain("sqliteSearchPlugin({");
-  expect(searchViteConfig).toContain('import registry from "./registry.config"');
-  expect(await read(packageRoot, "src/components/ui/DocsShell/DocsShell.tsx")).toContain(
-    "DocsShell",
-  );
-  expect(await read(packageRoot, "package.json")).not.toMatch(
-    /monaco|shadcn|tailwind|radix|console/,
-  );
+  expect(manifest.dependencies).toHaveProperty("@moyarich/moyaforge");
+  expect(await read(root, "moyaforge/src/PlaygroundShell.tsx")).toContain("../../src/components/ui/Layout/DocumentationSite");
+  expect(await read(root, "moyaforge/vite.config.ts")).toContain("createPreviewCodePlugin");
+  expect(await read(root, "docs/components/Greeting.tsx")).toContain("Greeting");
 });
 test("invalid items and dependency cycles fail before writes", async () => {
   const root = await project();
@@ -305,7 +239,7 @@ test("init without a template configures only; init --template scaffolds the app
   expect(run(root, "init", "--no-install").status).toBe(0);
   expect(JSON.parse(await read(root, "moyaforge.components.json")).directory).toBe("src/components/ui");
   await expect(read(root, "src/App.tsx")).rejects.toThrow();
-  expect(run(root, "init", "--template", "docs", "--no-install").status).toBe(0);
+  expect(run(root, "init", "--template", "playground", "--no-install").status).toBe(0);
   expect(await read(root, "src/App.tsx")).toContain("<HashRouter>");
 });
 
@@ -334,24 +268,14 @@ test("Commander root assembles fresh, independently defined commands", async () 
   expect(one.commands[1]).not.toBe(two.commands[1]);
 });
 
-test("init --template uses the packaged manifest and enables only selected features", async () => {
-  const base = JSON.parse(await readFile(resolve(repository, "packages/moyaforge-cli/templates/base/package.json"), "utf8"));
+test("starter preserves host dependencies and adds optional SQLite search", async () => {
   const root = await project();
-  expect(run(root, "init", "--template", "docs", "--no-install").status).toBe(0);
-  const standard = JSON.parse(await read(root, "package.json"));
-  expect(standard.scripts).toEqual(base.scripts);
-  expect(standard.dependencies).toEqual(base.dependencies);
-  expect(standard.devDependencies).toEqual(base.devDependencies);
-  expect(standard.dependencies).not.toHaveProperty("@moyarich/moyaforge-search-sqlite");
-
-  const custom = await project();
-  await writeFile(join(custom, "package.json"), JSON.stringify({
+  await writeFile(join(root, "package.json"), JSON.stringify({
     name: "consumer-app", version: "1.2.3", scripts: { dev: "custom-server" },
     dependencies: { react: "^18.3.1" },
   }));
-  expect(run(custom, "init", "--template", "hybrid", "--mode", "package",
-    "--search", "--no-install").status).toBe(0);
-  const manifest = JSON.parse(await read(custom, "package.json"));
+  expect(run(root, "init", "--template", "playground", "--search", "--no-install").status).toBe(0);
+  const manifest = JSON.parse(await read(root, "package.json"));
   expect(manifest.name).toBe("consumer-app");
   expect(manifest.scripts.dev).toBe("custom-server");
   expect(manifest.dependencies.react).toBe("^18.3.1");
@@ -359,7 +283,6 @@ test("init --template uses the packaged manifest and enables only selected featu
   expect(manifest.dependencies["@moyarich/moyaforge"]).toBe("^0.1.0");
   expect(manifest.dependencies["@moyarich/moyaforge-search-sqlite"]).toBe("^0.1.0");
 });
-
 test("playground init uses consumer-owned content and registry-installed components", async () => {
   const root = await project();
   const result = run(root, "init", "--template", "playground", "--search", "--no-install");
@@ -392,31 +315,19 @@ test("playground init uses consumer-owned content and registry-installed compone
   expect(await read(plain, "vite.config.ts")).not.toContain("sqliteSearchPlugin");
 });
 
-test("Monaco integration is installed only for the playground starter", async () => {
-  const docsRoot = await project();
-  expect(run(docsRoot, "init", "--template", "docs", "--no-install").status).toBe(0);
-  const docsManifest = JSON.parse(await read(docsRoot, "package.json"));
-  expect(docsManifest.devDependencies).not.toHaveProperty("@moyarich/moyaforge-monaco");
-  expect(docsManifest.devDependencies).not.toHaveProperty("monaco-editor");
-  expect(docsManifest.devDependencies).not.toHaveProperty("@monaco-editor/react");
-  const docsTsconfig = await read(docsRoot, "tsconfig.json");
-  expect(docsTsconfig).not.toContain("@moyarich/moyaforge-monaco/vite/react-types");
-
-  for (const mode of ["source", "package"]) {
-    const playgroundRoot = await project();
-    expect(run(playgroundRoot, "init", "--template", "playground", "--mode", mode, "--search", "--no-install").status).toBe(0);
-    const playgroundManifest = JSON.parse(await read(playgroundRoot, "package.json"));
-    expect(playgroundManifest.devDependencies["@moyarich/moyaforge-monaco"]).toBe("^0.1.0");
-    expect(playgroundManifest.devDependencies["@monaco-editor/react"]).toBe("^4.7.0");
-    expect(playgroundManifest.devDependencies["monaco-editor"]).toBe("^0.58.0");
-    const playgroundTsconfig = await read(playgroundRoot, "tsconfig.json");
-    expect(playgroundTsconfig).toContain("@moyarich/moyaforge-monaco/vite/react-types");
+test("both entry placements include Monaco integration", async () => {
+  for (const template of ["playground", "existing"]) {
+    const root = await project();
+    expect(run(root, "init", "--template", template, "--no-install").status).toBe(0);
+    const manifest = JSON.parse(await read(root, "package.json"));
+    expect(manifest.devDependencies["@moyarich/moyaforge-monaco"]).toBe("^0.1.0");
+    expect(manifest.devDependencies["@monaco-editor/react"]).toBe("^4.7.0");
+    expect(manifest.devDependencies["monaco-editor"]).toBe("^0.58.0");
+    expect(await read(root, template === "existing" ? "moyaforge/tsconfig.json" : "tsconfig.json")).toContain("@moyarich/moyaforge-monaco/vite/react-types");
   }
 });
-
-
 test("custom documentation directories support relative and external absolute paths", async () => {
-  for (const template of ["docs", "hybrid", "playground", "existing"]) {
+  for (const template of ["playground", "existing"]) {
     const root = await project();
     const external = await project();
     const docsDir = template === "playground" ? join(external, "content") : "src/docs";

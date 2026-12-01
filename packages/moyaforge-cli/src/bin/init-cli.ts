@@ -8,11 +8,8 @@ export function initCommand(): Command {
     .option("--registry <source>", "Registry directory or registry.json URL")
     .option("--directory <path>", "Component destination")
     .option("--docs-dir <path>", "Documentation directory (relative to --cwd or absolute; default: docs)")
-    .addOption(new Option("--mode <mode>").choices(["source", "package"]))
     .addOption(
       new Option("--template <template>").choices([
-        "docs",
-        "hybrid",
         "playground",
         "existing",
       ]),

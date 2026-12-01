@@ -20,10 +20,8 @@ export interface InstallOptions {
   directory?: string;
   /** Documentation destination, relative to the project or absolute. Defaults to docs. */
   docsDir?: string;
-  /** Scaffolding mode: source files or package-based integration. */
-  mode?: "source" | "package";
   /** Starter template used when creating a project. */
-  template?: "docs" | "hybrid" | "playground" | "existing";
+  template?: "playground" | "existing";
   /** Include search support when scaffolding. */
   search?: boolean;
   /** Report planned changes without writing files or installing dependencies. */

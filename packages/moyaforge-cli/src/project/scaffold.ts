@@ -18,8 +18,7 @@ import { mergeDependencies } from "./dependencies.js";
 
 export interface ScaffoldOptions {
   root: string;
-  mode?: "source" | "package";
-  template?: "docs" | "hybrid" | "playground" | "existing";
+  template?: "playground" | "existing";
   search?: boolean;
   directory?: string;
   /** Documentation destination relative to root, or an absolute path. */
@@ -42,23 +41,15 @@ async function* filesIn(directory: string): AsyncGenerator<string> {
 /** Plan changes without writing; existing consumer files are kept unless merged. */
 export async function planProject({
   root,
-  mode = "source",
-  template = "docs",
+  template = "playground",
   search = false,
   directory = defaultDirectory,
   docsDir = "docs",
   registry = defaultRegistry,
   componentDependencies = [],
 }: ScaffoldOptions): Promise<InstallPlan & { manifestPath: string }> {
-  if (mode !== "source" && mode !== "package")
-    throw Error("--mode must be source or package");
-  if (
-    template !== "docs" &&
-    template !== "hybrid" &&
-    template !== "playground" &&
-    template !== "existing"
-  )
-    throw Error("--template must be docs, hybrid, playground or existing");
+  if (template !== "playground" && template !== "existing")
+    throw Error("--template must be playground or existing");
 
   const appRoot = within(root, template === "existing" ? "moyaforge" : ".");
   const docsRoot = resolve(root, docsDir);
@@ -71,20 +62,12 @@ export async function planProject({
     __UI__: uiPath.startsWith(".") ? uiPath : `./${uiPath}`,
     __SOURCE_ALIAS__: template === "existing" ? "../src" : "./src",
     __DOCS_BASE__: JSON.stringify(docsBase),
-    __MONACO_TYPES__:
-      template === "playground"
-        ? ', "@moyarich/moyaforge-monaco/vite/react-types"'
-        : "",
-    __PLAYGROUND_ENABLED__: String(
-      template === "hybrid" || template === "playground",
-    ),
+    __MONACO_TYPES__: ', "@moyarich/moyaforge-monaco/vite/react-types"',
     __SEARCH_PLUGIN_IMPORT__: search
       ? 'import { sqliteSearchPlugin } from "@moyarich/moyaforge-search-sqlite/vite";'
       : "",
     __SEARCH_PLUGIN__: search
-      ? template === "playground"
-        ? "sqliteSearchPlugin({ discovery, registry, root: contentRoot }),"
-        : "sqliteSearchPlugin({ registry, root: import.meta.dirname }),"
+      ? "sqliteSearchPlugin({ discovery, registry, root: contentRoot }),"
       : "",
   };
 
@@ -106,11 +89,8 @@ export async function planProject({
   const selected = new Map<string, string>();
   for (const layer of [
     "base",
-    ...(mode === "package" ? ["package"] : []),
-    ...(search ? ["search"] : []),
-    ...(template === "playground"
-      ? ["playground", ...(search ? ["playground/search"] : [])]
-      : []),
+    "playground",
+    ...(search ? ["playground/search"] : []),
   ]) {
     const folder = join(templates, layer);
     for await (const file of filesIn(folder)) {
@@ -130,9 +110,7 @@ export async function planProject({
   }
 
   const docsFolder = join(templates, "docs");
-  const codePreviewExample = template === "playground"
-    ? await readFile(join(templates, "playground-preview-code.mdx"), "utf8")
-    : "";
+  const codePreviewExample = await readFile(join(templates, "playground-preview-code.mdx"), "utf8");
   for await (const file of filesIn(docsFolder)) {
     const content = await readFile(file, "utf8");
     await add(
@@ -143,14 +121,12 @@ export async function planProject({
     );
   }
 
-  if (template === "playground") {
-    await add(
+  await add(
       resolve(docsRoot, "components/Greeting.tsx"),
       await readFile(join(templates, "playground-greeting.tsx"), "utf8"),
       false,
       true,
     );
-  }
 
   const manifestPath = resolve(root, "package.json");
   const base: PackageManifest = JSON.parse(
@@ -171,7 +147,6 @@ export async function planProject({
     manifest,
     base,
     template,
-    mode,
     search,
     componentDependencies,
   );

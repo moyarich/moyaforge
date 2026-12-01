@@ -62,6 +62,7 @@ const compileMdx = mdx(createMdxOptions({
   }],
 }));
 export default defineConfig({
+  root: contentRoot,
   server: {
     fs: { allow: [searchForWorkspaceRoot(contentRoot), resolve(contentRoot, registry.sources.docs.base)] },
   },

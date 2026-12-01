@@ -58,7 +58,7 @@ test("packed CLI runs init using only compiled files and packaged templates", as
       cli,
       "init",
       "--template",
-      "docs",
+      "playground",
       "--cwd",
       consumer,
       "--registry",

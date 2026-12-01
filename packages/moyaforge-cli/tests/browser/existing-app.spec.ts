@@ -13,7 +13,7 @@ test.beforeAll(async ({ packedArtifacts }) => {
   test.setTimeout(10 * 60_000);
   consumer = await preparePackedConsumer(
     packedArtifacts,
-    {"mode":"source","template":"existing","search":false},
+    {"template":"existing","search":false},
     "existing-app",
   );
 });
