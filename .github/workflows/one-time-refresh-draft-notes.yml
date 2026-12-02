@@ -1,0 +1,54 @@
+name: "Release / Refresh Draft Notes (one-time)"
+run-name: "Refresh draft notes since 0.1.0"
+on:
+  push:
+    branches: [maintenance/refresh-draft-notes-since-0-1-0]
+    paths: [".github/workflows/one-time-refresh-draft-notes.yml"]
+permissions:
+  contents: write
+jobs:
+  refresh:
+    if: github.repository == 'moyarich/moyaforge' && github.ref == 'refs/heads/maintenance/refresh-draft-notes-since-0-1-0'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update existing draft bodies only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT_UPDATES: |-
+            [{"id":466910974,"tag":"@moyarich/moyaforge-ui@0.2.0","old":"<!-- release-draft-sync:target=packages/moyaforge-ui -->\n<!-- release-draft-sync:seed-sha=ffd652b0f754d3ef42d2881853ba03ab157c43c2 source=changelog -->\n### Changed\n\n- Customize execution output, controls and toolbars through `PreviewCodeEditor`'s `renderOutput` callback. Explicit execution supplies the current `state` and a `clear` action.\n\n### Fixed\n\n- Keep source and output panels visible in stacked, resizable execution previews.\n- Require the updated Monaco integration to avoid Monaco Editor 0.58 peer dependency conflicts.\n\n### Documentation\n\n- Explore dedicated examples for editable JavaScript and CSS, host-managed console output, preview controls and metadata, and custom preview styling.\n","body":"<!-- release-draft-sync:target=packages/moyaforge-ui -->\n<!-- release-draft-sync:seed-sha=ef3a7e3645ee8c2ae39526522eb9f2ef98504936 source=changelog -->\n### Changed\n\n- Customize execution output, controls and toolbars through `PreviewCodeEditor`'s `renderOutput` callback. Explicit execution supplies the current `state` and a `clear` action.\n\n### Fixed\n\n- Keep source and output panels visible in stacked, resizable execution previews.\n- Require the updated Monaco integration to avoid Monaco Editor 0.58 peer dependency conflicts.\n\n### Documentation\n\n- Explore dedicated examples for editable JavaScript and CSS, host-managed console output, preview controls and metadata, and custom preview styling.\n","old_tag":"untagged-3a8f75442c9d6cad0494"},{"id":466998433,"tag":"@moyarich/moyaforge-search-sqlite@0.1.1","old":"<!-- release-draft-sync:target=packages/moyaforge-search-sqlite -->\n<!-- release-draft-sync:seed-sha=ffd652b0f754d3ef42d2881853ba03ab157c43c2 source=release-drafter -->\n\n<!-- release-draft-sync:generated:start -->\n\n<!-- release-draft-sync:candidate package=@moyarich/moyaforge-search-sqlite -->\n\n## Release notes\n\n- Fix internal MDX dependency resolution and brittle workspace test (#315) @moyarich <!-- release-draft-sync:pr=315 -->\n\n## Install\n\n```sh\nnpm install @moyarich/moyaforge-search-sqlite@0.1.1\n```\n\n<!-- release-draft-sync:generated:end -->","body":"<!-- release-draft-sync:target=packages/moyaforge-search-sqlite -->\n<!-- release-draft-sync:seed-sha=ef3a7e3645ee8c2ae39526522eb9f2ef98504936 source=changelog -->\n### Fixed\n\n- Accept compatible MDX 0.1.x patch releases instead of requiring exactly 0.1.0. This allows SQLite search to share a compatible MDX installation with other MoyaForge packages.\n\n<!-- release-draft-sync:pr=315 -->\n","old_tag":"@moyarich/moyaforge-search-sqlite@0.1.1"},{"id":466948182,"tag":"@moyarich/moyaforge-monaco@0.1.1","old":"<!-- release-draft-sync:target=packages/moyaforge-monaco -->\n<!-- release-draft-sync:seed-sha=9b860a52831245da85b132033a00305e21b27ec8 source=changelog -->\n### Fixed\n\n- Allow Monaco Editor 0.58.0 and newer through the peer dependency range, preventing npm peer dependency conflicts when installing the React editor.\n- Update the standalone React editor's TypeScript worker configuration to use Monaco's new TypeScript API, preserving TSX compiler options and declaration libraries.","body":"<!-- release-draft-sync:target=packages/moyaforge-monaco -->\n<!-- release-draft-sync:seed-sha=ef3a7e3645ee8c2ae39526522eb9f2ef98504936 source=changelog -->\n### Fixed\n\n- Support Monaco Editor 0.58 and newer versions through the updated peer dependency range.\n- Configure Monaco's updated TypeScript worker API while preserving TSX compiler options and declaration libraries.\n- Preserve each file's unsaved draft when switching editor tabs; a notification from the newly selected model can no longer overwrite the previous file.\n","old_tag":"@moyarich/moyaforge-monaco@0.1.1"},{"id":466910983,"tag":"@moyarich/moyaforge-cli@0.2.0","old":"<!-- release-draft-sync:target=packages/moyaforge-cli -->\n<!-- release-draft-sync:seed-sha=5a21ed1539ddc985ef6aac09d6f129055a003ba0 source=changelog -->\n### Changed\n\n- **Breaking:** Replace `--cwd` with `--project-dir` across CLI commands and `--directory` with `--ui-dir` for component installation. Update programmatic options to `projectDir` and `uiDir`, and the saved component configuration key to `uiDir`. Existing configurations must rename the old `directory` key; old CLI flags are not supported.","body":"<!-- release-draft-sync:target=packages/moyaforge-cli -->\n<!-- release-draft-sync:seed-sha=ef3a7e3645ee8c2ae39526522eb9f2ef98504936 source=changelog -->\n### Added\n\n- Choose where starter documentation is written with `init --docs-dir`. Relative and absolute paths are supported, including directories outside the project.\n- Install namespaced components with `add @namespace/item` from multiple named registries.\n- Configure separate destinations for components, UI, hooks, utilities and styles through schema-backed aliases.\n- Generate matching Vite and TypeScript import aliases for new and existing-app playgrounds.\n\n### Changed\n\n- Enable SQLite full-text search by default in playgrounds. Use `--no-search` to keep lightweight page-title search.\n- Consolidate documentation starters into a full-featured playground with grouped navigation, outlines and interactive previews. Use the existing-app template to add the same experience without replacing host entry files or scripts.\n- **Breaking:** Use `--cwd` (`-c`) for the consumer project and `--path` (`-p`) for the component destination. Programmatic options are now `cwd` and `path`. The old `--directory` flag is no longer supported.\n- **Breaking:** Replace flat component configuration with schema-backed `aliases` and named `registries`. Existing configurations must be updated; legacy keys are not accepted.\n- **Breaking:** Replace the previous documentation/hybrid starter and routing-mode choices with the `playground` and `existing` templates.\n\n### Fixed\n\n- Resolve Monaco Editor 0.58 dependency conflicts when initializing playgrounds.\n","old_tag":"@moyarich/moyaforge-cli@0.2.0"}]
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          def api(path, payload=None):
+              cmd = ["gh", "api", path]
+              if payload is not None:
+                  cmd += ["--method", "PATCH", "--input", "-"]
+              result = subprocess.run(cmd, input=json.dumps(payload) if payload is not None else None, text=True, capture_output=True)
+              if result.returncode:
+                  raise SystemExit(result.stderr or "GitHub API request failed")
+              return json.loads(result.stdout)
+          repo = os.environ["GITHUB_REPOSITORY"]
+          if repo != "moyarich/moyaforge":
+              raise SystemExit("Unexpected repository")
+          expected_head = "ef3a7e3645ee8c2ae39526522eb9f2ef98504936"
+          def verify_head():
+              if api("repos/" + repo + "/git/ref/heads/main")["object"]["sha"] != expected_head:
+                  raise SystemExit("main changed; review notes against the new head")
+          def verify_draft(item):
+              release = api("repos/" + repo + "/releases/" + str(item["id"]))
+              if not release["draft"] or release["tag_name"] != item["old_tag"] or release["body"] != item["old"] or release["assets"]:
+                  raise SystemExit("Draft changed; refusing to overwrite " + item["tag"])
+              return release
+          items = json.loads(os.environ["DRAFT_UPDATES"])
+          verify_head()
+          for item in items:
+              verify_draft(item)
+          for item in items:
+              verify_head()
+              release = verify_draft(item)
+              release = api("repos/" + repo + "/releases/" + str(item["id"]), {"body": item["body"], "tag_name": item["tag"], "draft": True, "target_commitish": "main", "name": release["name"]})
+              if not release["draft"] or release["tag_name"] != item["tag"] or release["body"] != item["body"]:
+                  raise SystemExit("Unexpected response for " + item["tag"])
+              print("Updated draft body: " + item["tag"])
+          PY
