@@ -19,7 +19,7 @@ Select a named TSX fence to render its default export. Named CSS and TypeScript 
 :::preview-code[Inline React greeting]{preview="Example.tsx" refresh}
 
 ```tsx filename="Example.tsx"
-import Greeting from "../components/Greeting.tsx";
+import Greeting from "./Greeting.tsx";
 import { message } from "./message.ts";
 import "./example.css";
 
@@ -51,9 +51,9 @@ export const message: string = "Hello from a React component.";
 
 The `component` attribute imports the registered `Greeting.tsx` at build time. The `preview-code-sources` directive lists the files shown in the Code view. This works in plain Markdown pages too.
 
-::::preview-code[Greeting component]{component="../components/Greeting.tsx"}
+::::preview-code[Greeting component]{component="./Greeting.tsx"}
 
-::preview-code-sources{files="../components/Greeting.tsx"}
+::preview-code-sources{files="./Greeting.tsx"}
 
 ::::
 
@@ -61,5 +61,5 @@ The `component` attribute imports the registered `Greeting.tsx` at build time. T
 
 Use `code` when you want to display a file as highlighted source without loading it as a React component.
 
-:::preview-code[Greeting source]{code="../components/Greeting.tsx" language="typescript"}
+:::preview-code[Greeting source]{code="./Greeting.tsx" language="typescript"}
 :::

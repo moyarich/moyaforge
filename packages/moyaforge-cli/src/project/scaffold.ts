@@ -139,7 +139,7 @@ export async function planProject({
   }
 
   await add(
-    resolve(docsRoot, "components/Greeting.tsx"),
+    resolve(docsRoot, "20-components/Greeting.tsx"),
     await readFile(join(templates, "playground-greeting.tsx"), "utf8"),
     false,
     true,

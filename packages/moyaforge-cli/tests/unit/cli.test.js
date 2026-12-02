@@ -95,7 +95,7 @@ test("existing integration preserves host scripts and uses the full starter", as
   expect(manifest.dependencies).toHaveProperty("@moyarich/moyaforge");
   expect(await read(root, "moyaforge/src/PlaygroundShell.tsx")).toContain("@/ui/Layout/DocumentationSite");
   expect(await read(root, "moyaforge/vite.config.ts")).toContain("createPreviewCodePlugin");
-  expect(await read(root, "docs/components/Greeting.tsx")).toContain("Greeting");
+  expect(await read(root, "docs/20-components/Greeting.tsx")).toContain("Greeting");
 });
 test("invalid items and dependency cycles fail before writes", async () => {
   const root = await project();
@@ -344,7 +344,7 @@ test("custom documentation directories support relative and external absolute pa
     const config = await read(configRoot, "registry.config.ts");
     expect(config).toContain("base: " + JSON.stringify(relative(configRoot, target).replaceAll("\\", "/")));
     if (template === "playground")
-      expect(await read(target, "components/Greeting.tsx")).toContain("Greeting");
+      expect(await read(target, "20-components/Greeting.tsx")).toContain("Greeting");
   }
 });
 

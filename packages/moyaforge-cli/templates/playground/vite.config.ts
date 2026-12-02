@@ -75,13 +75,7 @@ export default defineConfig({
   },
   plugins: [
     monacoReactTypesPlugin(resolve(contentRoot, "__PROJECT_ROOT__")),
-    createPreviewCodePlugin({
-      codePreview,
-      componentRoots: [
-        ...codePreview.componentRoots,
-        resolve(contentRoot, registry.sources.docs.base, "components"),
-      ],
-    }),
+    createPreviewCodePlugin({ codePreview }),
     mdxRegistryPlugin({ discovery, registry, root: contentRoot }),
     __SEARCH_PLUGIN__
     {
