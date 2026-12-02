@@ -162,7 +162,7 @@ test("registry targets install directly under the configured component directory
 
   await writeFile(
     join(root, "moyaforge.components.json"),
-    JSON.stringify({ uiDir: "src/custom-components" }),
+    JSON.stringify({ path: "src/custom-components" }),
   );
   expect(run(root, "add", "code-block", "--no-install").status).toBe(0);
   expect(
@@ -208,7 +208,7 @@ test("shared registry utilities remain siblings of UI files, including custom de
     root,
     names: ["docs-layout"],
     registry: repository,
-    uiDir: "src/custom-components/ui",
+    path: "src/custom-components/ui",
   });
   expect(
     custom.files.some((file) =>
@@ -228,7 +228,7 @@ test("shared CSS and hooks remain siblings of custom UI destinations", async () 
     root,
     names: ["monaco-editor-react"],
     registry: repository,
-    uiDir: "src/custom-components/ui",
+    path: "src/custom-components/ui",
   });
   const targets = plan.files.map(file => file.path.replaceAll("\\", "/"));
   expect(targets.some(path => path.endsWith("/src/custom-components/styles/MonacoLoading.css"))).toBe(true);
@@ -238,7 +238,7 @@ test("shared CSS and hooks remain siblings of custom UI destinations", async () 
 test("init without a template configures only; init --template scaffolds the app", async () => {
   const root = await project();
   expect(run(root, "init", "--no-install").status).toBe(0);
-  expect(JSON.parse(await read(root, "moyaforge.components.json")).uiDir).toBe("src/components/ui");
+  expect(JSON.parse(await read(root, "moyaforge.components.json")).path).toBe("src/components/ui");
   await expect(read(root, "src/App.tsx")).rejects.toThrow();
   expect(run(root, "init", "--template", "playground", "--no-install").status).toBe(0);
   expect(await read(root, "src/App.tsx")).toContain("<HashRouter>");

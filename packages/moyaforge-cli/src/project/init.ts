@@ -24,9 +24,9 @@ export async function initializeProject(
     await createProject(options);
     return;
   }
-  const { root, registry, uiDir } = await resolveConsumer(options);
+  const { root, registry, path } = await resolveConsumer(options);
   await executePlan(
-    await planConfiguration({ root, registry, uiDir }),
+    await planConfiguration({ root, registry, path }),
     options,
     root,
     "configuration",

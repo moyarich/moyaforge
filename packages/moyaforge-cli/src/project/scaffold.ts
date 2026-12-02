@@ -7,7 +7,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { resolve, relative, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  defaultUiDir,
+  defaultComponentPath,
   defaultRegistry,
   readOptional,
   safeDestination,
@@ -20,7 +20,7 @@ export interface ScaffoldOptions {
   root: string;
   template?: "playground" | "existing";
   search?: boolean;
-  uiDir?: string;
+  path?: string;
   /** Documentation destination relative to root, or an absolute path. */
   docsDir?: string;
   registry?: string;
@@ -43,7 +43,7 @@ export async function planProject({
   root,
   template = "playground",
   search = template === "playground",
-  uiDir = defaultUiDir,
+  path = defaultComponentPath,
   docsDir = "docs",
   registry = defaultRegistry,
   componentDependencies = [],
@@ -56,7 +56,7 @@ export async function planProject({
   const docsBase = relative(appRoot, docsRoot).replaceAll("\\", "/") || ".";
   const uiPath = relative(
     resolve(appRoot, "src"),
-    within(root, uiDir),
+    within(root, path),
   ).replaceAll("\\", "/");
   const tokens: Record<string, string> = {
     __UI__: uiPath.startsWith(".") ? uiPath : `./${uiPath}`,
@@ -154,7 +154,7 @@ export async function planProject({
   await add(manifestPath, json(merged.manifest), true);
   await add(
     resolve(root, "moyaforge.components.json"),
-    json({ registry, uiDir }),
+    json({ registry, path }),
   );
 
   return { files, dependencies: merged.dependencies, manifestPath };
@@ -164,21 +164,21 @@ export async function planProject({
 export async function planConfiguration({
   root,
   registry = defaultRegistry,
-  uiDir = defaultUiDir,
+  path = defaultComponentPath,
 }: Pick<
   ScaffoldOptions,
-  "root" | "registry" | "uiDir"
+  "root" | "registry" | "path"
 >): Promise<InstallPlan> {
-  const path = await safeDestination(
+  const configPath = await safeDestination(
     root,
     resolve(root, "moyaforge.components.json"),
   );
   return {
     files: [
       {
-        path,
-        content: json({ registry, uiDir }),
-        previous: await readOptional(path),
+        path: configPath,
+        content: json({ registry, path }),
+        previous: await readOptional(configPath),
       },
     ],
     dependencies: [],

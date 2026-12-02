@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import {
   applyPlan,
   defaultRegistry,
-  defaultUiDir,
+  defaultComponentPath,
   installDependencies,
   readOptional,
   reportPlan,
@@ -47,10 +47,10 @@ export async function resolveConsumer(options: InstallOptions) {
   const registry = /^https?:\/\//.test(source)
     ? source
     : resolve(options.registry ? process.cwd() : root, source);
-  const uiDir = options.path ?? config.uiDir ?? defaultUiDir;
-  if (typeof uiDir !== "string")
+  const path = options.path ?? config.path ?? defaultComponentPath;
+  if (typeof path !== "string")
     throw Error("Invalid UI directory: expected a string");
-  return { root, registry, uiDir };
+  return { root, registry, path };
 }
 
 /** Apply a command-created plan, with safety and npm installation handled centrally. */
