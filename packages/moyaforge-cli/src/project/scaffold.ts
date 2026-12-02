@@ -7,23 +7,26 @@ import { readdir, readFile } from "node:fs/promises";
 import { resolve, relative, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  defaultUiDir,
+  defaultComponentPath,
   defaultRegistry,
   readOptional,
   safeDestination,
   safeDocumentationDestination,
   within,
 } from "../registry/registry.js";
+import { createComponentConfig, defaultAliases, type Aliases, type Registries } from "./component-config.js";
 import { mergeDependencies } from "./dependencies.js";
 
 export interface ScaffoldOptions {
   root: string;
   template?: "playground" | "existing";
   search?: boolean;
-  uiDir?: string;
+  path?: string;
   /** Documentation destination relative to root, or an absolute path. */
   docsDir?: string;
   registry?: string;
+  aliases?: Aliases;
+  registries?: Registries;
   componentDependencies?: string[];
 }
 
@@ -43,9 +46,11 @@ export async function planProject({
   root,
   template = "playground",
   search = template === "playground",
-  uiDir = defaultUiDir,
+  path = defaultComponentPath,
   docsDir = "docs",
   registry = defaultRegistry,
+  aliases,
+  registries,
   componentDependencies = [],
 }: ScaffoldOptions): Promise<InstallPlan & { manifestPath: string }> {
   if (template !== "playground" && template !== "existing")
@@ -54,14 +59,25 @@ export async function planProject({
   const appRoot = within(root, template === "existing" ? "moyaforge" : ".");
   const docsRoot = resolve(root, docsDir);
   const docsBase = relative(appRoot, docsRoot).replaceAll("\\", "/") || ".";
-  const uiPath = relative(
-    resolve(appRoot, "src"),
-    within(root, uiDir),
-  ).replaceAll("\\", "/");
+  // Use one mapping for Vite and TypeScript, relative to the generated app.
+  const destinations = aliases ?? defaultAliases(root, path);
+  const appRelative = (destination: string) => {
+    const value = relative(appRoot, within(root, destination)).replaceAll("\\", "/") || ".";
+    return value.startsWith(".") ? value : "./" + value;
+  };
+  const importAliases = Object.fromEntries([
+    ["@", appRelative("src")],
+    ...Object.entries(destinations).map(([key, value]) => ["@/" + key, appRelative(value)]),
+  ]);
+  const tsPaths = Object.fromEntries(
+    Object.entries(importAliases).map(([key, value]) => [key + "/*", [value + "/*"]]),
+  );
+  const tsIncludes = [...new Set(["src", "*.ts", ...Object.values(destinations).map(appRelative)])];
   const tokens: Record<string, string> = {
-    __UI__: uiPath.startsWith(".") ? uiPath : `./${uiPath}`,
+    __IMPORT_ALIASES__: JSON.stringify(importAliases, null, 2),
+    __TS_PATHS__: JSON.stringify(tsPaths, null, 2),
+    __TS_INCLUDES__: JSON.stringify(tsIncludes),
     __PROJECT_ROOT__: template === "existing" ? ".." : ".",
-    __SOURCE_ALIAS__: template === "existing" ? "../src" : "./src",
     __DOCS_BASE__: JSON.stringify(docsBase),
     __MONACO_TYPES__: ', "@moyarich/moyaforge-monaco/vite/react-types"',
     __SEARCH_PLUGIN_IMPORT__: search
@@ -123,7 +139,7 @@ export async function planProject({
   }
 
   await add(
-    resolve(docsRoot, "components/Greeting.tsx"),
+    resolve(docsRoot, "20-components/Greeting.tsx"),
     await readFile(join(templates, "playground-greeting.tsx"), "utf8"),
     false,
     true,
@@ -154,7 +170,7 @@ export async function planProject({
   await add(manifestPath, json(merged.manifest), true);
   await add(
     resolve(root, "moyaforge.components.json"),
-    json({ registry, uiDir }),
+    json(createComponentConfig(root, path, registry, aliases, registries)),
   );
 
   return { files, dependencies: merged.dependencies, manifestPath };
@@ -164,21 +180,23 @@ export async function planProject({
 export async function planConfiguration({
   root,
   registry = defaultRegistry,
-  uiDir = defaultUiDir,
+  aliases,
+  registries,
+  path = defaultComponentPath,
 }: Pick<
   ScaffoldOptions,
-  "root" | "registry" | "uiDir"
+  "root" | "registry" | "path" | "aliases" | "registries"
 >): Promise<InstallPlan> {
-  const path = await safeDestination(
+  const configPath = await safeDestination(
     root,
     resolve(root, "moyaforge.components.json"),
   );
   return {
     files: [
       {
-        path,
-        content: json({ registry, uiDir }),
-        previous: await readOptional(path),
+        path: configPath,
+        content: json(createComponentConfig(root, path, registry, aliases, registries)),
+        previous: await readOptional(configPath),
       },
     ],
     dependencies: [],

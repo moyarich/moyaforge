@@ -20,9 +20,9 @@ export async function addComponent(
   options: InstallOptions,
 ): Promise<void> {
   if (!names.length) return listComponents(options);
-  const { root, registry, uiDir } = await resolveConsumer(options);
+  const { root, registry, path, aliases, registries } = await resolveConsumer(options);
   await executePlan(
-    await planComponentInstallation({ root, registry, uiDir, names }),
+    await planComponentInstallation({ root, registry, path, aliases, registries, names }),
     options,
     root,
     "components",

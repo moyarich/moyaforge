@@ -1,5 +1,4 @@
 import { monacoReactTypesPlugin } from "@moyarich/moyaforge-monaco/vite/monacoReactTypesPlugin";
-import { fileURLToPath } from "node:url";
 import { defineConfig, searchForWorkspaceRoot } from "vite";
 import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
@@ -16,6 +15,7 @@ __SEARCH_PLUGIN_IMPORT__
 import registry from "./registry.config.js";
 
 const contentRoot = import.meta.dirname;
+const importAliases = __IMPORT_ALIASES__;
 const discovery = createContentDiscovery(registry, contentRoot);
 const { registry: discovered } = await discovery.get();
 
@@ -68,7 +68,10 @@ export default defineConfig({
   },
   resolve: {
     dedupe: ["react", "react-dom", "@mdx-js/react"],
-    alias: { "@": fileURLToPath(new URL("__SOURCE_ALIAS__/", import.meta.url)) },
+    // Specific aliases precede the generic @ alias.
+    alias: Object.entries(importAliases)
+      .sort(([a], [b]) => b.length - a.length)
+      .map(([find, path]) => ({ find, replacement: resolve(contentRoot, path) })),
   },
   plugins: [
     monacoReactTypesPlugin(resolve(contentRoot, "__PROJECT_ROOT__")),

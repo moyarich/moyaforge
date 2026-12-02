@@ -177,7 +177,7 @@ export async function preparePackedConsumer(
       [
         artifacts.cli,
         "init",
-        "--project-dir",
+        "--cwd",
         root,
         "--registry",
         repo,

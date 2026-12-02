@@ -1,10 +1,11 @@
 import type { InstallPlan } from "../types/types.js";
 import { resolve } from "node:path";
 import { existsSync } from "node:fs";
+import { defaultAliases, resolveAlias, resolveRegistryLocation, validateConfig, type Aliases, type Registries } from "./component-config.js";
 import {
   applyPlan,
   defaultRegistry,
-  defaultUiDir,
+  defaultComponentPath,
   installDependencies,
   readOptional,
   reportPlan,
@@ -13,11 +14,11 @@ import {
 /** Controls how CLI operations resolve, preview and modify a consumer project. */
 export interface InstallOptions {
   /** Consumer project directory. Defaults to the current working directory. */
-  projectDir?: string;
+  cwd?: string;
   /** Registry URL or local registry path; overrides the consumer configuration. */
   registry?: string;
   /** Component destination directory; overrides the consumer configuration. */
-  uiDir?: string;
+  path?: string;
   /** Documentation destination, relative to the project or absolute. Defaults to docs. */
   docsDir?: string;
   /** Starter template used when creating a project. */
@@ -35,22 +36,25 @@ export interface InstallOptions {
 }
 
 export async function resolveConsumer(options: InstallOptions) {
-  const root = resolve(options.projectDir ?? ".");
+  const root = resolve(options.cwd ?? ".");
   if (!existsSync(root))
     throw Error(`Project directory does not exist: ${root}`);
-  const config = JSON.parse(
+  const config = validateConfig(JSON.parse(
     (await readOptional(resolve(root, "moyaforge.components.json"))) ?? "{}",
+  ));
+  const registries: Registries = Object.fromEntries(
+    Object.entries({ "@moyaforge": defaultRegistry, ...config.registries }).map(([name, source]) => [name, resolveRegistryLocation(root, source)]),
   );
-  const source = options.registry ?? config.registry ?? defaultRegistry;
-  if (typeof source !== "string")
-    throw Error("Invalid registry: expected a string");
-  const registry = /^https?:\/\//.test(source)
-    ? source
-    : resolve(options.registry ? process.cwd() : root, source);
-  const uiDir = options.uiDir ?? config.uiDir ?? defaultUiDir;
-  if (typeof uiDir !== "string")
-    throw Error("Invalid UI directory: expected a string");
-  return { root, registry, uiDir };
+  if (options.registry) registries["@moyaforge"] = resolveRegistryLocation(process.cwd(), options.registry);
+  const aliases = defaultAliases(root, options.path ?? config.aliases?.ui ?? (config.aliases?.components ? resolveAlias(root, config.aliases.components) + "/ui" : defaultComponentPath));
+  if (!options.path) {
+    if (config.aliases?.components) {
+      const components = resolveAlias(root, config.aliases.components);
+      Object.assign(aliases, { components, utils: components + "/utils", hooks: components + "/hooks", styles: components + "/styles" });
+    }
+    for (const [key, value] of Object.entries(config.aliases ?? {})) aliases[key as keyof Aliases] = resolveAlias(root, value);
+  }
+  return { root, registry: registries["@moyaforge"]!, path: aliases.ui, aliases, registries };
 }
 
 /** Apply a command-created plan, with safety and npm installation handled centrally. */

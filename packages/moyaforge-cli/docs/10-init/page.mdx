@@ -56,16 +56,16 @@ The `existing` template puts its entry under `moyaforge/` and adds `docs:*` scri
 npx @moyarich/moyaforge-cli@latest init --template playground --docs-dir src/docs
 ```
 
-Use an absolute path such as `/path/to/shared/docs` or a relative path such as `../shared-docs` to store documentation outside the project. Relative paths resolve against `--project-dir` (the current project by default). The default remains `docs/`. The registry and starter examples use the selected location; route URLs remain unchanged. Existing files are preserved unless `--overwrite` is passed. Symlink destinations are rejected.
+Use an absolute path such as `/path/to/shared/docs` or a relative path such as `../shared-docs` to store documentation outside the project. Relative paths resolve against `--cwd` (the current project by default). The default remains `docs/`. The registry and starter examples use the selected location; route URLs remain unchanged. Existing files are preserved unless `--overwrite` is passed. Symlink destinations are rejected.
 
 ## Common flags
 
 - `--template playground|existing` chooses the generated site.
 - `--search` enables SQLite full-text search (default for playgrounds).
 - `--no-search` uses lightweight page-title search instead.
-- `--project-dir <path>` chooses the destination project.
+- `--cwd <path>` (`-c`) chooses the destination project.
 - `--registry <source>` selects a registry directory, `registry.json` file, or URL.
-- `--ui-dir <path>` selects where editable UI components are installed (default: `src/components/ui`, within the project).
+- `--path <path>` (`-p`) selects where editable UI components are installed (default: `src/components/ui`, within the project).
 - `--docs-dir <path>` selects the documentation directory (relative or absolute).
 - `--dry-run --diff` previews file changes without writing.
 - `--no-install` skips npm installation.
@@ -78,11 +78,11 @@ Generated components remain editable, and existing files are preserved unless `-
 To configure component installation without generating a site:
 
 ```sh
-npx @moyarich/moyaforge-cli@latest init --registry ./registry.json --ui-dir src/ui
+npx @moyarich/moyaforge-cli@latest init --registry ./registry.json --path src/ui
 npx @moyarich/moyaforge-cli@latest list
 ```
 
-The settings (`registry` and `uiDir`) are saved in `moyaforge.components.json` and reused by later commands. Use `--registry` or `--ui-dir` on an individual command to override the saved settings. See [custom registry examples](../30-list/page.mdx) for remote URLs.
+The CLI saves `aliases` and `registries` in `moyaforge.components.json`. The default namespace is `@moyaforge`; aliases use project-relative paths or `@/` as shorthand for `src/`. Use `--registry` or `--path` on an individual command to override the saved settings. See [custom registry examples](../30-list/page.mdx) for remote URLs.
 
 ## Inspect changes before applying them
 
@@ -103,11 +103,15 @@ npm run dev
 
 ## Target another directory
 
-Create the destination first. `--project-dir` selects an existing directory:
+Create the destination first. `--cwd` selects an existing directory:
 
 ```sh
 mkdir my-docs
-npx @moyarich/moyaforge-cli@latest init --project-dir ./my-docs --template playground
+npx @moyarich/moyaforge-cli@latest init --cwd ./my-docs --template playground
 cd my-docs
 npm run dev
 ```
+
+## Import aliases
+
+The generated Vite and TypeScript configurations share the same resolved component destinations. Use `@/ui`, `@/components`, `@/utils`, `@/hooks`, and `@/styles` in starter code. When scaffolding into an existing app, the generated configuration is under `moyaforge/` and resolves aliases relative to the host project. If you edit the component destinations after scaffolding, update both generated configurations to match; existing files are not relocated automatically.

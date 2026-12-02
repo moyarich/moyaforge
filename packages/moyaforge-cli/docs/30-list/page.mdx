@@ -10,7 +10,7 @@ List available registry items to find names you can pass to `add`.
 npx @moyarich/moyaforge-cli@latest list
 ```
 
-Use `--project-dir <path>` to read settings from another project or `--registry <source>` to list items from a different registry.
+Use `--cwd <path>` to read settings from another project or `--registry <source>` to list items from a different registry.
 
 ## Install an item you find
 
@@ -41,7 +41,7 @@ npx @moyarich/moyaforge-cli@latest list --registry https://raw.githubusercontent
 npx @moyarich/moyaforge-cli@latest add code-block --registry https://raw.githubusercontent.com/moyarich/moyaforge/main/registry.json
 ```
 
-Replace the URL with your own compatible registry when installing components from another source. Registry source files must be accessible relative to the JSON URL. Arbitrary external registry dependencies are not supported.
+Replace the URL with your own compatible registry when installing components from another source. Registry source files must be accessible relative to the JSON URL. Dependencies may use configured namespaces. Registries may be manifest files or item endpoints containing `{name}`.
 
 ### Pin a registry version
 
@@ -54,3 +54,30 @@ npx @moyarich/moyaforge-cli@latest add code-block
 ```
 
 The CLI reuses the saved URL for later commands. Choose a commit that contains the registry and its referenced source files.
+
+## Named registries
+
+Configure additional sources in `moyaforge.components.json`:
+
+```json
+{
+  "$schema": "https://moyarich.github.io/moyaforge/schema.json",
+  "aliases": {
+    "components": "@/components",
+    "ui": "@/components/ui",
+    "utils": "@/lib/utils",
+    "hooks": "@/hooks",
+    "styles": "@/styles"
+  },
+  "registries": {
+    "@moyaforge": "https://raw.githubusercontent.com/moyarich/moyaforge/main/registry.json",
+    "@custom": "https://example.com/r/{name}.json"
+  }
+}
+```
+
+```sh
+moyaforge add @moyaforge/code-block @custom/badge
+```
+
+Item endpoints must return a registry item with its files or accessible source paths. They cannot be enumerated by `list` without a manifest. Authentication headers are not supported.

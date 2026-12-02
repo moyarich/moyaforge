@@ -11,7 +11,7 @@ import { createProject } from "./create-project.js";
  * Supplying a template, documentation directory or an explicit search setting delegates to project scaffolding.
  * @param options - Consumer project and installation controls.
  * @returns A promise that resolves when initialization completes.
- * @example await initializeProject({ projectDir: ".", dryRun: true });
+ * @example await initializeProject({ cwd: ".", dryRun: true });
  */
 export async function initializeProject(
   options: InstallOptions,
@@ -24,9 +24,9 @@ export async function initializeProject(
     await createProject(options);
     return;
   }
-  const { root, registry, uiDir } = await resolveConsumer(options);
+  const { root, registry, path, aliases, registries } = await resolveConsumer(options);
   await executePlan(
-    await planConfiguration({ root, registry, uiDir }),
+    await planConfiguration({ root, registry, path, aliases, registries }),
     options,
     root,
     "configuration",

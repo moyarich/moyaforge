@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Generate matching Vite and TypeScript import aliases from component configuration for both starter placements.
+
+### Changed
+
+- **Breaking:** Replace flat component configuration with schema-backed `aliases` and named `registries`. Install namespaced items with `add @namespace/item`; configure shared destinations separately. No legacy configuration keys are accepted.
+
+- **Breaking:** Align CLI flags with shadcn: use `--cwd` (`-c`) instead of `--project-dir` and `--path` (`-p`) instead of `--ui-dir`. Programmatic options are now `cwd` and `path`; configuration uses `aliases.ui` instead of `uiDir`. No backward-compatible aliases or configuration migration are provided.
+
 ## 0.2.0
 
 ### Changed
