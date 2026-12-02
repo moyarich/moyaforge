@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 
@@ -44,9 +44,15 @@ test("component example pages include a live PreviewCode", () => {
   );
   expect(examples.length).toBeGreaterThan(20);
   for (const page of examples) {
+    const source = readFileSync(page, "utf8");
+    const previewPattern = /::: ?preview-code|<PreviewCode(?:Editor)?\b/;
+    // Examples may render a local wrapper to expose their own source as a tab.
+    const localPreviews = [...source.matchAll(/^import (\w+) from ["'](\.\/[^"']+\.tsx)["'];?/gm)]
+      .filter(([, name]) => new RegExp("<" + name + "\\b").test(source))
+      .map(([, , file]) => readFileSync(join(dirname(page), file), "utf8"));
     expect(
-      readFileSync(page, "utf8"),
-      `${page}: should include PreviewCode or ::: preview-code`,
-    ).toMatch(/::: ?preview-code|<PreviewCode(?:Editor)?\b/);
+      [source, ...localPreviews].some((text) => previewPattern.test(text)),
+      `${page}: should render PreviewCode or PreviewCodeEditor directly or through a local example`,
+    ).toBe(true);
   }
 });

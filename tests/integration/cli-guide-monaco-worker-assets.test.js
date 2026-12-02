@@ -32,7 +32,7 @@ test("generated docs provide the Guide page linked by the starter navigation", a
   const [app, welcome, guide] = await Promise.all([
     readFile(resolve(templates, "playground/src/PlaygroundShell.tsx"), "utf8"),
     readFile(resolve(templates, "docs/page.mdx"), "utf8"),
-    readFile(resolve(templates, "docs/guide/page.mdx"), "utf8"),
+    readFile(resolve(templates, "docs/10-guide/page.mdx"), "utf8"),
   ]);
   expect(app).toContain("buildDocumentationGroups(routes, registry.sources)");
   expect(welcome).toContain("[Guide](/docs/guide)");

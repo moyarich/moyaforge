@@ -23,10 +23,12 @@ describe("component style conventions", () => {
   test("public/shared CSS variables use --mf-* and private variables use --_mf-*", () => {
     const violations = stylesheets.flatMap((path) => {
       const css = readFileSync(resolve(root, path), "utf8");
-      // Vendor-owned Shiki --shiki-* inputs must remain compatible.
+      // Vendor-owned Shiki and Console inputs must remain compatible.
+      const consoleExample = path.endsWith("/30-console-output/console.css");
       const names = css.match(/(?<![\w-])--_?[A-Za-z][\w-]*/g) ?? [];
       return names
-        .filter((name) => !/^--(?:_?mf-|shiki-|tw-)/.test(name))
+        .filter((name) => !/^--(?:_?mf-|shiki-|tw-)/.test(name) &&
+          !(consoleExample && ["--console-min-height", "--console-mobile-min-height"].includes(name)))
         .map((name) => path + ": " + name);
     });
     expect(violations).toEqual([]);
