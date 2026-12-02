@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+### Fixed
+
+- Preserve each file’s draft when switching editor tabs. A content-change notification from the newly selected model can no longer overwrite the previous file.
+
 ## 0.1.1
 
 ### Fixed

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+### Changed
+
+- Build custom controls and toolbars inside `PreviewCodeEditor`’s `renderOutput` callback. Explicit execution passes `state` and `clear` to that callback so hosts can provide their own Clear action.
+- Keep the source editor and output visible in stacked execution previews by giving the resizable workspace a defined height.
+
+### Documentation
+
+- Added dedicated examples for editable JavaScript and CSS, host-managed console output, preview controls and resolved metadata, and custom preview styling.
+
 ## 0.1.1
 
 ### Fixed
