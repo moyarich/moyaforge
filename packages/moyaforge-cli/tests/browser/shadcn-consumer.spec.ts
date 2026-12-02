@@ -132,7 +132,7 @@ async function prepareShadcnConsumer(): Promise<ShadcnConsumer> {
             skipLibCheck: true,
             noEmit: true,
             types: ["vite/client"],
-            paths: { "@/*": [".././src/*"] },
+            paths: { "@/*": ["./src/*"] },
           },
           include: ["src"],
         },
@@ -169,10 +169,8 @@ async function prepareShadcnConsumer(): Promise<ShadcnConsumer> {
         "add",
         registryItem,
         "--yes",
-        "--project-dir",
-        root,
       ],
-      repo,
+      root,
     );
     console.log(installed);
     await writeFile(
