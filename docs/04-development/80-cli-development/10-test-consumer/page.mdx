@@ -41,14 +41,34 @@ npm pack --ignore-scripts --pack-destination "$tmp_dir" \
   --workspace @moyarich/moyaforge-search-sqlite
 ```
 
-## 3. Scaffold the consumer
+## 3. Scaffold the application
 
-Open the project you want to initialize. Replace the example path with your own directory, preferably an empty directory for a standalone playground. The CLI writes files relative to this directory. Alternatively, pass `--project-dir /path/to/your/project` to any init command to target that project from another directory.
+### Customization options for scaffolding
+
+Add these options to any `init` command below:
+
+| Option | Effect |
+| --- | --- |
+| `--project-dir ~/projects/my-docs` | Target an existing consumer directory from any working directory. |
+| `--ui-dir src/ui` | Install editable UI components inside the project at a custom location. |
+| `--docs-dir src/docs` | Store documentation inside the source directory. |
+| `--docs-dir ../docs` | Store documentation beside the consumer project. |
+| `--docs-dir /absolute/path/to/docs` | Use an absolute documentation directory. |
+| `--no-search` | Use lightweight search instead of SQLite. |
+| `--dry-run` | Preview the planned changes without writing files. |
+
+The default documentation directory is `docs/`. Relative paths resolve against the consumer project, or the directory specified by `--project-dir`. Existing files are preserved unless you explicitly request `--overwrite`.
+
+
+---
+### Open the project you want to initialize
+Replace the example path below with your own directory, preferably an empty directory for a standalone playground.
+The CLI writes files relative to this directory. Alternatively, pass `--project-dir /path/to/your/project` to any init command to target that project from another directory.
 
 ```bash
 cd ~/projects/my-docs
 ```
-
+### Run the local moyaforge-cli
 Choose one of the following ways to run your local CLI. These examples use `--no-install` so you can choose which dependency versions to install in the next step.
 
 :::: code-group
@@ -169,21 +189,6 @@ npm run dev
 
 The Git installation builds the CLI using the repository's `prepare` script. The generated application's dependencies still come from npm. Append `#main` or a commit SHA to select a revision. Monaco Editor 0.58 requires `@moyarich/moyaforge-monaco` 0.1.1 or newer; if that version is not published, use the local package method instead.
 
-## Customize the scaffold
-
-Add these options to any `init` command above:
-
-| Option | Effect |
-| --- | --- |
-| `--project-dir ~/projects/my-docs` | Target an existing consumer directory from any working directory. |
-| `--ui-dir src/ui` | Install editable UI components inside the project at a custom location. |
-| `--docs-dir src/docs` | Store documentation inside the source directory. |
-| `--docs-dir ../docs` | Store documentation beside the consumer project. |
-| `--docs-dir /absolute/path/to/docs` | Use an absolute documentation directory. |
-| `--no-search` | Use lightweight search instead of SQLite. |
-| `--dry-run` | Preview the planned changes without writing files. |
-
-The default documentation directory is `docs/`. Relative paths resolve against the consumer project, or the directory specified by `--project-dir`. Existing files are preserved unless you explicitly request `--overwrite`.
 
 ## Automated consumer tests
 
