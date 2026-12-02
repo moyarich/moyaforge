@@ -15,11 +15,13 @@ import {
  */
 export async function createProject(options: InstallOptions): Promise<void> {
   const search = options.search ?? (options.template !== "existing");
-  const { root, registry, path } = await resolveConsumer(options);
+  const { root, registry, path, aliases, registries } = await resolveConsumer(options);
   const components = await planComponentInstallation({
     root,
     registry,
     path,
+    aliases,
+    registries,
     names: [
       "documentation-site",
       "sidebar-v1",
@@ -36,6 +38,8 @@ export async function createProject(options: InstallOptions): Promise<void> {
     root,
     registry,
     path,
+    aliases,
+    registries,
     template: options.template,
     search,
     docsDir: options.docsDir,

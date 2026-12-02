@@ -14,6 +14,7 @@ import {
   safeDocumentationDestination,
   within,
 } from "../registry/registry.js";
+import { createComponentConfig, type Aliases, type Registries } from "./component-config.js";
 import { mergeDependencies } from "./dependencies.js";
 
 export interface ScaffoldOptions {
@@ -24,6 +25,8 @@ export interface ScaffoldOptions {
   /** Documentation destination relative to root, or an absolute path. */
   docsDir?: string;
   registry?: string;
+  aliases?: Aliases;
+  registries?: Registries;
   componentDependencies?: string[];
 }
 
@@ -46,6 +49,8 @@ export async function planProject({
   path = defaultComponentPath,
   docsDir = "docs",
   registry = defaultRegistry,
+  aliases,
+  registries,
   componentDependencies = [],
 }: ScaffoldOptions): Promise<InstallPlan & { manifestPath: string }> {
   if (template !== "playground" && template !== "existing")
@@ -154,7 +159,7 @@ export async function planProject({
   await add(manifestPath, json(merged.manifest), true);
   await add(
     resolve(root, "moyaforge.components.json"),
-    json({ registry, path }),
+    json(createComponentConfig(root, path, registry, aliases, registries)),
   );
 
   return { files, dependencies: merged.dependencies, manifestPath };
@@ -164,10 +169,12 @@ export async function planProject({
 export async function planConfiguration({
   root,
   registry = defaultRegistry,
+  aliases,
+  registries,
   path = defaultComponentPath,
 }: Pick<
   ScaffoldOptions,
-  "root" | "registry" | "path"
+  "root" | "registry" | "path" | "aliases" | "registries"
 >): Promise<InstallPlan> {
   const configPath = await safeDestination(
     root,
@@ -177,7 +184,7 @@ export async function planConfiguration({
     files: [
       {
         path: configPath,
-        content: json({ registry, path }),
+        content: json(createComponentConfig(root, path, registry, aliases, registries)),
         previous: await readOptional(configPath),
       },
     ],

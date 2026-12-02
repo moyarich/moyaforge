@@ -9,6 +9,7 @@ import type {
 import { readFile, writeFile, mkdir, lstat, realpath } from "node:fs/promises";
 import { resolve, dirname, relative, isAbsolute, sep, parse } from "node:path";
 import { spawnSync } from "node:child_process";
+import type { Aliases, Registries } from "../project/component-config.js";
 
 export const defaultRegistry =
   "https://raw.githubusercontent.com/moyarich/moyaforge/main/registry.json";
@@ -65,13 +66,18 @@ async function fetchText(url: string | URL) {
     throw Error(`Registry request failed (${response.status}): ${url}`);
   return response.text();
 }
+function normalizeRegistry(value: Registry | RegistryItem): Registry {
+  if ("items" in value && Array.isArray(value.items)) return value;
+  if ("name" in value && Array.isArray(value.files)) return { items: [value] };
+  throw Error("Invalid registry metadata");
+}
 /** Load local or HTTP registry metadata and its source reader. */
 export async function loadRegistry(
   location = defaultRegistry,
 ): Promise<{ registry: Registry; read: (path: string) => Promise<string> }> {
   if (/^https?:\/\//.test(location)) {
     const url = new URL(location);
-    const registry = JSON.parse(await fetchText(url));
+    const registry = normalizeRegistry(JSON.parse(await fetchText(url)));
     return {
       registry,
       read: async (path: string) => {
@@ -92,7 +98,7 @@ export async function loadRegistry(
   );
   const root = dirname(file);
   return {
-    registry: JSON.parse(await readFile(file, "utf8")),
+    registry: normalizeRegistry(JSON.parse(await readFile(file, "utf8"))),
     read: async (path: string) =>
       readFile(await safeDestination(root, path), "utf8"),
   };
@@ -132,17 +138,53 @@ export async function planComponentInstallation({
   names,
   registry,
   path = defaultComponentPath,
+  aliases,
+  registries = {},
 }: {
   root: string;
   names: string[];
   registry?: string;
   path?: string;
+  aliases?: Aliases;
+  registries?: Registries;
 }): Promise<InstallPlan & { items: string[]; instructions: string[] }> {
-  const source = await loadRegistry(registry);
-  const items = resolveItems(source.registry, names);
+  const sources = new Map<string, Awaited<ReturnType<typeof loadRegistry>>>();
+  const items: Array<{ item: RegistryItem; source: Awaited<ReturnType<typeof loadRegistry>>; name: string }> = [];
+  const done = new Set<string>();
+  const visiting = new Set<string>();
+  async function visit(reference: string, namespace = "@moyaforge") {
+    if (reference.startsWith("moyarich/moyaforge/")) reference = reference.slice("moyarich/moyaforge/".length).split("#")[0]!;
+    if (reference.startsWith("@")) {
+      const slash = reference.indexOf("/");
+      if (slash < 0) throw Error("Expected a namespaced registry item: " + reference);
+      namespace = reference.slice(0, slash);
+      reference = reference.slice(slash + 1);
+    }
+    if (!/^[a-z0-9][a-z0-9._-]*$/i.test(reference)) throw Error("Invalid registry item: " + reference);
+    const name = namespace + "/" + reference;
+    if (done.has(name)) return;
+    if (visiting.has(name)) throw Error("Registry dependency cycle at " + name);
+    visiting.add(name);
+    const location = registries[namespace] ?? (namespace === "@moyaforge" ? registry ?? defaultRegistry : undefined);
+    if (!location) throw Error("Unknown registry: " + namespace);
+    const endpoint = location.includes("{name}");
+    const key = endpoint ? location.replaceAll("{name}", encodeURIComponent(reference)) : location;
+    let source = sources.get(key);
+    if (!source) {
+      source = await loadRegistry(key);
+      sources.set(key, source);
+    }
+    const item = source.registry.items.find(item => item.name === reference);
+    if (!item) throw Error("Unknown registry item: " + name);
+    for (const dependency of item.registryDependencies ?? []) await visit(dependency, namespace);
+    visiting.delete(name);
+    done.add(name);
+    items.push({ item, source, name });
+  }
+  for (const name of names) await visit(name);
   const files = new Map<string, PlannedFile>();
   const dependencies = new Set<string>();
-  for (const item of items) {
+  for (const { item, source } of items) {
     for (const dep of item.dependencies ?? []) {
       if (
         typeof dep !== "string" ||
@@ -169,7 +211,7 @@ export async function planComponentInstallation({
         destination = resolve(root, path, suffix);
       } else if (shared) {
         suffix = targetPath.slice(shared[0].length);
-        destination = resolve(root, path, "..", shared[1], suffix);
+        destination = resolve(root, aliases?.[shared[1] as "utils" | "hooks" | "styles"] ?? resolve(root, path, "..", shared[1]!), suffix);
       } else {
         throw Error(`Unsupported registry file target: ${targetPath}`);
       }
@@ -197,8 +239,8 @@ export async function planComponentInstallation({
   return {
     files: [...files.values()],
     dependencies: [...dependencies],
-    items: items.map((item) => item.name),
-    instructions: items.flatMap((item) =>
+    items: items.map(({ item }) => item.name),
+    instructions: items.flatMap(({ item }) =>
       typeof item.docs === "string" && item.docs.trim() ? [item.docs] : [],
     ),
   };

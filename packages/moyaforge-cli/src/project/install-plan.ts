@@ -1,6 +1,7 @@
 import type { InstallPlan } from "../types/types.js";
 import { resolve } from "node:path";
 import { existsSync } from "node:fs";
+import { defaultAliases, resolveAlias, resolveRegistryLocation, validateConfig, type Aliases, type Registries } from "./component-config.js";
 import {
   applyPlan,
   defaultRegistry,
@@ -38,19 +39,19 @@ export async function resolveConsumer(options: InstallOptions) {
   const root = resolve(options.cwd ?? ".");
   if (!existsSync(root))
     throw Error(`Project directory does not exist: ${root}`);
-  const config = JSON.parse(
+  const config = validateConfig(JSON.parse(
     (await readOptional(resolve(root, "moyaforge.components.json"))) ?? "{}",
+  ));
+  const registries: Registries = Object.fromEntries(
+    Object.entries({ "@moyaforge": defaultRegistry, ...config.registries }).map(([name, source]) => [name, resolveRegistryLocation(root, source)]),
   );
-  const source = options.registry ?? config.registry ?? defaultRegistry;
-  if (typeof source !== "string")
-    throw Error("Invalid registry: expected a string");
-  const registry = /^https?:\/\//.test(source)
-    ? source
-    : resolve(options.registry ? process.cwd() : root, source);
-  const path = options.path ?? config.path ?? defaultComponentPath;
-  if (typeof path !== "string")
-    throw Error("Invalid UI directory: expected a string");
-  return { root, registry, path };
+  if (options.registry) registries["@moyaforge"] = resolveRegistryLocation(process.cwd(), options.registry);
+  const aliases = defaultAliases(root, options.path ?? config.aliases?.ui ?? (config.aliases?.components ? resolveAlias(root, config.aliases.components) + "/ui" : defaultComponentPath));
+  if (!options.path) {
+    if (config.aliases?.components) Object.assign(aliases, defaultAliases(root, aliases.ui), { components: resolveAlias(root, config.aliases.components) });
+    for (const [key, value] of Object.entries(config.aliases ?? {})) aliases[key as keyof Aliases] = resolveAlias(root, value);
+  }
+  return { root, registry: registries["@moyaforge"]!, path: aliases.ui, aliases, registries };
 }
 
 /** Apply a command-created plan, with safety and npm installation handled centrally. */

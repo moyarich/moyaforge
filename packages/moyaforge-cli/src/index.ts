@@ -10,3 +10,5 @@ export { createProject } from "./project/create-project.js";
 export { initializeProject } from "./project/init.js";
 export { listComponents } from "./registry/list.js";
 export * from "./run-vite/run-vite.js";
+
+export * from "./project/component-config.js";
