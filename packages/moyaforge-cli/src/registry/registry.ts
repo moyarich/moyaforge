@@ -153,7 +153,10 @@ export async function planComponentInstallation({
   const done = new Set<string>();
   const visiting = new Set<string>();
   async function visit(reference: string, namespace = "@moyaforge") {
-    if (reference.startsWith("moyarich/moyaforge/")) reference = reference.slice("moyarich/moyaforge/".length).split("#")[0]!;
+    if (reference.startsWith("moyarich/moyaforge/")) {
+      namespace = "@moyaforge";
+      reference = reference.slice("moyarich/moyaforge/".length).split("#")[0]!;
+    }
     if (reference.startsWith("@")) {
       const slash = reference.indexOf("/");
       if (slash < 0) throw Error("Expected a namespaced registry item: " + reference);
@@ -208,7 +211,7 @@ export async function planComponentInstallation({
       let suffix: string;
       if (targetPath.startsWith(uiPrefix)) {
         suffix = targetPath.slice(uiPrefix.length);
-        destination = resolve(root, path, suffix);
+        destination = resolve(root, aliases?.ui ?? path, suffix);
       } else if (shared) {
         suffix = targetPath.slice(shared[0].length);
         destination = resolve(root, aliases?.[shared[1] as "utils" | "hooks" | "styles"] ?? resolve(root, path, "..", shared[1]!), suffix);
@@ -223,10 +226,26 @@ export async function planComponentInstallation({
       )
         throw Error(`Invalid component target: ${suffix}`);
       const target = await safeDestination(root, destination);
-      const content =
+      let content =
         typeof file.content === "string"
           ? file.content
           : await source.read(file.path);
+      if (aliases && /\.(?:[cm]?[jt]sx?|css)$/.test(target)) {
+        // Rebase relative imports from the canonical registry layout.
+        const canonical = resolve(root, targetPath.slice(2));
+        const remap = (specifier: string) => {
+          if (!specifier.startsWith(".")) return specifier;
+          const source = resolve(dirname(canonical), specifier);
+          const sourceRel = relative(root, source).replaceAll("\\", "/");
+          const match = /^src\/components\/(ui|utils|hooks|styles)\/(.+)$/.exec(sourceRel);
+          if (!match) return specifier;
+          const mapped = resolve(root, aliases[match[1] as keyof Aliases], match[2]!);
+          const result = relative(dirname(target), mapped).replaceAll("\\", "/");
+          return result.startsWith(".") ? result : "./" + result;
+        };
+        content = content.replace(/(\b(?:from\s*|import\s*(?:\(\s*)?|@import\s+|url\(\s*))(["'])(\.[^"'\r\n]+)\2/g,
+          (_match, prefix: string, quote: string, specifier: string) => prefix + quote + remap(specifier) + quote);
+      }
       if (files.has(target) && files.get(target)!.content !== content)
         throw Error(`Conflicting registry files for ${target}`);
       files.set(target, {

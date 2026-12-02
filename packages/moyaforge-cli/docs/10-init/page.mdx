@@ -82,7 +82,7 @@ npx @moyarich/moyaforge-cli@latest init --registry ./registry.json --path src/ui
 npx @moyarich/moyaforge-cli@latest list
 ```
 
-The settings (`registry` and `path`) are saved in `moyaforge.components.json` and reused by later commands. Use `--registry` or `--path` on an individual command to override the saved settings. See [custom registry examples](../30-list/page.mdx) for remote URLs.
+The CLI saves `aliases` and `registries` in `moyaforge.components.json`. The default namespace is `@moyaforge`; aliases use project-relative paths or `@/` as shorthand for `src/`. Use `--registry` or `--path` on an individual command to override the saved settings. See [custom registry examples](../30-list/page.mdx) for remote URLs.
 
 ## Inspect changes before applying them
 

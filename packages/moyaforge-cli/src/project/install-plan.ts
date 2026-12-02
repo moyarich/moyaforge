@@ -48,7 +48,10 @@ export async function resolveConsumer(options: InstallOptions) {
   if (options.registry) registries["@moyaforge"] = resolveRegistryLocation(process.cwd(), options.registry);
   const aliases = defaultAliases(root, options.path ?? config.aliases?.ui ?? (config.aliases?.components ? resolveAlias(root, config.aliases.components) + "/ui" : defaultComponentPath));
   if (!options.path) {
-    if (config.aliases?.components) Object.assign(aliases, defaultAliases(root, aliases.ui), { components: resolveAlias(root, config.aliases.components) });
+    if (config.aliases?.components) {
+      const components = resolveAlias(root, config.aliases.components);
+      Object.assign(aliases, { components, utils: components + "/utils", hooks: components + "/hooks", styles: components + "/styles" });
+    }
     for (const [key, value] of Object.entries(config.aliases ?? {})) aliases[key as keyof Aliases] = resolveAlias(root, value);
   }
   return { root, registry: registries["@moyaforge"]!, path: aliases.ui, aliases, registries };

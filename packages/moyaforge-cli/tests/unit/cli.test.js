@@ -162,7 +162,7 @@ test("registry targets install directly under the configured component directory
 
   await writeFile(
     join(root, "moyaforge.components.json"),
-    JSON.stringify({ path: "src/custom-components" }),
+    JSON.stringify({ aliases: { ui: "src/custom-components" } }),
   );
   expect(run(root, "add", "code-block", "--no-install").status).toBe(0);
   expect(
@@ -238,7 +238,7 @@ test("shared CSS and hooks remain siblings of custom UI destinations", async () 
 test("init without a template configures only; init --template scaffolds the app", async () => {
   const root = await project();
   expect(run(root, "init", "--no-install").status).toBe(0);
-  expect(JSON.parse(await read(root, "moyaforge.components.json")).path).toBe("src/components/ui");
+  expect(JSON.parse(await read(root, "moyaforge.components.json")).aliases.ui).toBe("@/components/ui");
   await expect(read(root, "src/App.tsx")).rejects.toThrow();
   expect(run(root, "init", "--template", "playground", "--no-install").status).toBe(0);
   expect(await read(root, "src/App.tsx")).toContain("<HashRouter>");
@@ -358,4 +358,31 @@ test("custom documentation dry runs and existing edits are preserved", async () 
   await writeFile(join(docsDir, "page.mdx"), "# Existing documentation\n");
   expect(run(root, "init", "--docs-dir", docsDir, "--no-install").status).toBe(0);
   expect(await read(docsDir, "page.mdx")).toBe("# Existing documentation\n");
+});
+
+ test("named registries resolve manifest and item endpoints with separate alias destinations", async () => {
+  const root = await project();
+  const custom = await project();
+  await writeFile(join(custom, "badge.json"), JSON.stringify({
+    name: "badge",
+    files: [
+      { path: "Badge.tsx", target: "~/src/components/ui/Badge/Badge.tsx", content: 'import { helper } from "../../utils/helper.js"; export const badge = helper;' },
+      { path: "helper.ts", target: "~/src/components/utils/helper.ts", content: "export const helper = 1;" },
+    ],
+  }));
+  await writeFile(join(root, "moyaforge.components.json"), JSON.stringify({
+    aliases: { ui: "@/ui", utils: "@/lib" },
+    registries: { "@custom": join(custom, "{name}.json") },
+  }));
+  const result = run(root, "add", "@custom/badge", "--no-install");
+  expect(result.status, result.stderr).toBe(0);
+  expect(await read(root, "src/ui/Badge/Badge.tsx")).toContain("../../lib/helper.js");
+  expect(await read(root, "src/lib/helper.ts")).toContain("helper");
+});
+test("old component configuration keys are rejected", async () => {
+  const root = await project();
+  await writeFile(join(root, "moyaforge.components.json"), JSON.stringify({ path: "src/ui" }));
+  const result = run(root, "add", "code-block", "--no-install");
+  expect(result.status).not.toBe(0);
+  expect(result.stderr).toContain("Unknown component configuration key");
 });
