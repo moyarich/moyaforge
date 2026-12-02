@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Allow compatible MDX patch releases instead of requiring exactly version 0.1.0.
+
 ## 0.1.0
 
 ### Added

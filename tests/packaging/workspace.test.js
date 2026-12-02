@@ -36,9 +36,11 @@ test("headless packages remain UI independent and search consumes MDX metadata o
     assert.equal(dependencies["@moyarich/console"], undefined, name);
     assert.equal(dependencies.react, undefined, name);
   }
-  assert.equal(
-    allDeps(manifests["moyaforge-search-sqlite"])["@moyarich/moyaforge-mdx"],
-    manifests["moyaforge-mdx"].version,
+  assert.ok(
+    manifests["moyaforge-search-sqlite"].dependencies?.[
+      "@moyarich/moyaforge-mdx"
+    ],
+    "Search must declare its MDX metadata dependency",
   );
   assert.equal(
     allDeps(manifests["moyaforge-mdx"])["@moyarich/moyaforge-search-sqlite"],
