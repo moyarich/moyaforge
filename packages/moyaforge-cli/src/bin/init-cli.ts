@@ -4,10 +4,10 @@ import { initializeProject } from "../project/init.js";
 export function initCommand(): Command {
   return new Command("init")
     .description("Configure components or scaffold a React/Vite/MDX project")
-    .option("--project-dir <path>", "Consumer project directory")
+    .option("-c, --cwd <path>", "Consumer project directory")
     .option("--registry <source>", "Registry directory or registry.json URL")
-    .option("--ui-dir <path>", "Component destination")
-    .option("--docs-dir <path>", "Documentation directory (relative to --project-dir or absolute; default: docs)")
+    .option("-p, --path <path>", "Component destination")
+    .option("--docs-dir <path>", "Documentation directory (relative to --cwd or absolute; default: docs)")
     .addOption(
       new Option("--template <template>").choices([
         "playground",

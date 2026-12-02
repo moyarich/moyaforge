@@ -13,11 +13,11 @@ import {
 /** Controls how CLI operations resolve, preview and modify a consumer project. */
 export interface InstallOptions {
   /** Consumer project directory. Defaults to the current working directory. */
-  projectDir?: string;
+  cwd?: string;
   /** Registry URL or local registry path; overrides the consumer configuration. */
   registry?: string;
   /** Component destination directory; overrides the consumer configuration. */
-  uiDir?: string;
+  path?: string;
   /** Documentation destination, relative to the project or absolute. Defaults to docs. */
   docsDir?: string;
   /** Starter template used when creating a project. */
@@ -35,7 +35,7 @@ export interface InstallOptions {
 }
 
 export async function resolveConsumer(options: InstallOptions) {
-  const root = resolve(options.projectDir ?? ".");
+  const root = resolve(options.cwd ?? ".");
   if (!existsSync(root))
     throw Error(`Project directory does not exist: ${root}`);
   const config = JSON.parse(
@@ -47,7 +47,7 @@ export async function resolveConsumer(options: InstallOptions) {
   const registry = /^https?:\/\//.test(source)
     ? source
     : resolve(options.registry ? process.cwd() : root, source);
-  const uiDir = options.uiDir ?? config.uiDir ?? defaultUiDir;
+  const uiDir = options.path ?? config.uiDir ?? defaultUiDir;
   if (typeof uiDir !== "string")
     throw Error("Invalid UI directory: expected a string");
   return { root, registry, uiDir };

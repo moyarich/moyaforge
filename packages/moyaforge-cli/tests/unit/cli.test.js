@@ -27,7 +27,7 @@ async function project() {
 function run(root, ...args) {
   return spawnSync(
     process.execPath,
-    [cli, ...args, "--project-dir", root, "--registry", repository],
+    [cli, ...args, "--cwd", root, "--registry", repository],
     { encoding: "utf8" },
   );
 }
@@ -68,7 +68,7 @@ test("source installation is canonical, preserves edits, shows diffs, and explic
 test("custom destinations retain portable relative imports", async () => {
   const root = await project();
   expect(
-    run(root, "add", "docs-shell", "--ui-dir", "ui/docs", "--no-install")
+    run(root, "add", "docs-shell", "--path", "ui/docs", "--no-install")
       .status,
   ).toBe(0);
   expect(await read(root, "ui/docs/DocsShell/DocsShell.tsx")).toContain(
@@ -249,8 +249,8 @@ test("commander exposes subcommand help and validates template choices", async (
   const help = run(root, "init", "--help");
   expect(help.status).toBe(0);
   expect(help.stdout).toContain("--template");
-  expect(help.stdout).toContain("--project-dir");
-  expect(help.stdout).toContain("--ui-dir");
+  expect(help.stdout).toContain("--cwd");
+  expect(help.stdout).toContain("--path");
   const removed = run(root, "create", "--no-install");
   expect(removed.status).not.toBe(0);
   expect(removed.stderr).toMatch(/unknown command/i);

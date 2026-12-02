@@ -11,7 +11,7 @@ import { createProject } from "./create-project.js";
  * Supplying a template, documentation directory or an explicit search setting delegates to project scaffolding.
  * @param options - Consumer project and installation controls.
  * @returns A promise that resolves when initialization completes.
- * @example await initializeProject({ projectDir: ".", dryRun: true });
+ * @example await initializeProject({ cwd: ".", dryRun: true });
  */
 export async function initializeProject(
   options: InstallOptions,

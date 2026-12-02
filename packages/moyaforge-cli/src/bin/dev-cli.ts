@@ -7,7 +7,7 @@ export function devCommand(): Command {
     .description("Start Vite")
     .allowUnknownOption(true)
     .argument("[args...]", "Vite arguments")
-    .option("--project-dir <path>", "Consumer project directory");
+    .option("-c, --cwd <path>", "Consumer project directory");
   return cmd.action(async () => {
     const argv = process.argv;
     const at = argv.indexOf("dev", 2);
