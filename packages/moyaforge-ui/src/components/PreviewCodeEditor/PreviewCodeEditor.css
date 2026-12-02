@@ -13,12 +13,22 @@
 }
 
 .mf-preview-code-editor-workspace { min-inline-size: 0; }
+.mf-preview-code-editor-workspace > .mf-resizable-group-vertical {
+  /* Percentage-based split panes need a definite block size. */
+  block-size: var(--mf-preview-code-editor-workspace-height, 36rem);
+}
 .mf-preview-code-editor-output {
   border-block-start: 0;
 }
 .mf-preview-code-editor-output > [role="status"] {
-  margin-block-start: 0;
+  margin: 0 0 0.625rem;
   font-size: 0.875rem;
+}
+.mf-preview-code-editor-output > .mf-preview-actions {
+  margin-block-end: 0.625rem;
+}
+.mf-preview-code-editor-output .mf-preview-action.is-active {
+  box-shadow: inset 0 0 0 1px currentColor;
 }
 .mf-preview-code-editor-workspace .mf-resizable-panel[hidden],
 .mf-preview-code-editor-workspace .mf-resizable-handle[hidden] {

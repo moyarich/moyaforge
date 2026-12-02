@@ -1,0 +1,40 @@
+---
+title: HTML with inline CSS
+---
+
+# HTML with inline CSS
+
+The selected HTML fence renders a native disclosure widget. The selected CSS is scoped to the example.
+
+Use the [Vite setup](../page.mdx#vite-setup-for-inline-previews).
+
+::::preview-code[Project details]{preview="details.html,details.css"}
+
+```html filename="details.html"
+<details class="project-details">
+  <summary>What is included?</summary>
+  <ul>
+    <li>Markdown documentation</li>
+    <li>Editable UI components</li>
+    <li>A production build</li>
+  </ul>
+</details>
+```
+
+```css filename="details.css"
+.project-details {
+  width: min(100%, 26rem);
+  padding: 1rem 1.25rem;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 0.75rem;
+}
+.project-details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.project-details ul {
+  margin-bottom: 0;
+}
+```
+
+::::

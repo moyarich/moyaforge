@@ -1,0 +1,24 @@
+---
+title: moyaforge-mdx internals
+description: Find compiler, registry and navigation implementations.
+---
+
+# moyaforge-mdx internals
+
+The implementation of `@moyarich/moyaforge-mdx` is grouped by responsibility instead of keeping all source modules at the root:
+
+| Directory             | Responsibility                                                               |
+| --------------------- | ---------------------------------------------------------------------------- |
+| `src/content/`        | Content discovery, headings, source-file rules, link analysis and validation |
+| `src/navigation/`     | Navigation trees, documentation groups and table-of-contents selection       |
+| `src/registry/`       | Normalized page registry and route metadata                                  |
+| `src/plugins/remark/` | Remark plugins and custom directive mapping                                  |
+| `src/vite/`           | Vite adapter and virtual module generation                                   |
+
+The `src/index.ts` package entry point aggregates the public compiler and registry API. Other supported package subpaths (`/navigation`, `/toc`, `/source-files`, `/vite`) point directly to their implementation files through `package.json` exports. **Do not add source-level compatibility re-export files** solely to retain old directory paths. When relocating source code, update internal imports, the public export map, compiled-module test imports, and CI tarball assertions together.
+
+## Preview compiler and Vite integration
+
+- [Compiler and source capture](./06-code-preview/20-internals/20-compiler/page.mdx) covers directive parsing, source offsets, and Code-tab extraction.
+- [CSS and JavaScript security](./06-code-preview/20-internals/30-security/page.mdx) covers raw asset filtering and trusted CSS.
+- [Vite and file-backed previews](./06-code-preview/20-internals/40-vite/page.mdx) covers component discovery and generated preview modules.

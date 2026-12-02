@@ -1,0 +1,23 @@
+---
+title: TypeScript in a named preview fence
+---
+
+# TypeScript in a named preview fence
+
+Use the [Vite setup for files and modules](../page.mdx#vite-setup-for-files-and-modules). The selected TSX fence retains its types in **Code** and renders its default export.
+
+::::preview-code[TypeScript example]{preview="Example.tsx"}
+
+```tsx filename="Example.tsx"
+type Item = { name: string };
+const items: Item[] = [{ name: "Example" }];
+const identity = <T,>(value: T): T => value;
+
+export default function Example() {
+  return (
+    <p>{identity(items[0].name) as string}</p>
+  );
+}
+```
+
+::::

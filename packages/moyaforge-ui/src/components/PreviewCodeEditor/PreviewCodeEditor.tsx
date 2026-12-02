@@ -130,7 +130,6 @@ export function PreviewCodeEditor<T = unknown>({
           {runSource && <button type="button" className="mf-preview-action" onClick={() => void run()}>
             <Play size={15} aria-hidden="true" />Run
           </button>}
-          {runSource && <button type="button" className="mf-preview-action" disabled={execution.status === "idle"} onClick={clear}>Clear output</button>}
           <button type="button" className="mf-preview-action" disabled={unchanged}
             onClick={() => {
               setCurrentFiles(initialFiles.map(file => ({ ...file })));

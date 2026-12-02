@@ -1,0 +1,38 @@
+---
+title: Console output
+description: Capture JavaScript console messages in an editable example using the standalone Console package.
+---
+
+import "./ConsoleOutputExample.css";
+import Example from "./Example.tsx";
+import exampleSource from "./Example.tsx?raw";
+
+# Console output
+
+Select **Run** or press Ctrl/Cmd + Enter to see the log, warning, and error.
+Use **Errors only** to filter the output or **Clear logs** to start over.
+Open **Example.tsx** for the integration code. Edit **console.css** and select **Run** to apply your styles.
+
+<div className="console-output-doc-example">
+  <Example source={exampleSource} />
+</div>
+
+## Installation
+
+```sh
+npm install @moyarich/console
+```
+
+Install PreviewCodeEditor and configure its Monaco workers as described in [the editor setup](/ui/components/preview-code-editor). The MoyaForge playground already includes the Console package.
+
+## Console height
+
+Set `--console-min-height` and `--console-mobile-min-height` in
+`console.css` to control the minimum log viewport height on desktop and small
+screens. The editor’s `height` prop sets the Monaco viewport height.
+
+## How it works
+
+Each Run creates a fresh message collection and console proxy. The execution function returns the captured messages, and the output renderer passes them to Console. Runtime exceptions are logged without discarding earlier messages. The example returns both its toolbar and its console from `renderOutput({ state, clear })`. **Clear logs** resets the run, while **Errors only** changes which messages are shown. This example captures synchronous JavaScript from trusted input. Use a host-managed runtime for asynchronous work and a sandbox for untrusted code.
+
+See the [Console documentation](https://moyarich.github.io/console/) for capture, transports and custom rendering.

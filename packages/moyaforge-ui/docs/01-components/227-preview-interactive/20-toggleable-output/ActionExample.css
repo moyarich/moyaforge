@@ -1,0 +1,34 @@
+.preview-action-example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.preview-action-example button {
+  padding: 0.5rem 0.85rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  background: light-dark(#eef2ff, #273250);
+  color: light-dark(#253777, #dbe5ff);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.preview-action-example button:hover {
+  background: light-dark(#dce5ff, #35456d);
+}
+
+.preview-action-example button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.preview-action-example span {
+  font-variant-numeric: tabular-nums;
+}
+
+.preview-action-result {
+  margin: 0;
+}

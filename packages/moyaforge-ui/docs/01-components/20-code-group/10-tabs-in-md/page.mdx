@@ -1,10 +1,11 @@
 ---
 title: Tabs in Markdown
+description: Turn fenced commands in a Markdown file into Code Group tabs in a Vite React app.
 ---
 
 # Tabs in Markdown
 
-Select a package manager to see its install command. The Markdown source is written inline, and the CSS tab shows how to customize the group border.
+Select **npm** or **pnpm** to switch commands. Open **Code** and select **example.md** to copy the Markdown. Select **example.css** for the border style.
 
 :::::preview-code[Tabs in Markdown]{preview="example.md,example.css"}
 
@@ -38,24 +39,32 @@ pnpm add react
 
 :::::
 
-## Use these tabs in Markdown
+## Write the Markdown
 
-Use a `code-group` directive with one `tab` per package manager. Copy the **example.md** source tab into your Markdown file. The `preview-code` wrapper is used only by this documentation.
+Copy **example.md** into `src/Guide.md`. The outer `:::: code-group` opens the
+group and gives it an accessible label. Inside it, each `::: tab` opens one
+named tab containing a fenced code block. Close each tab with three colons and
+the group with four.
 
-### Install the MDX tooling
+## Install the components and tooling
 
-If your app does not already process Markdown, install the compiler and React provider:
+In an existing Vite React app, install the [Code Group source](/ui/components/code-group#installation)
+with the MoyaForge CLI or shadcn. The source install supplies both
+`CodeGroup` and `CodeTab` along with their styles.
+
+Install any of these Markdown dependencies your project is missing.
 
 ```sh
 npm install @mdx-js/react
-npm install -D @mdx-js/rollup @vitejs/plugin-react vite @moyarich/moyaforge-mdx
+npm install -D @mdx-js/rollup @moyarich/moyaforge-mdx
 ```
 
-The following setup assumes an existing React application with TypeScript support.
+## Map the directives in Vite
 
-### Configure Vite
-
-Map the `code-group` directive and its nested `tab` directives. If your app already calls `createMdxOptions`, add this entry to its existing `componentMappings` map.
+Map `code-group` to `CodeGroup` and its nested `tab` directives to `CodeTab`.
+If your app already calls `createMdxOptions()`, merge this mapping into its
+existing `componentMappings`. The example below shows the Markdown and React
+plugins together.
 
 ```ts filename="vite.config.ts"
 import mdx from "@mdx-js/rollup";
@@ -84,9 +93,12 @@ export default defineConfig({
 });
 ```
 
-### Register the components
+## Render the Markdown
 
-Import both installed components and register them under the names used in the Vite config. Copy the example from **Code** into `src/Guide.md`.
+Register both components with `MDXProvider` so the compiled guide can look up
+the names used in the Vite mapping. This example assumes the source installer
+placed the components under `src/components/ui`. Adjust the import if you
+chose a different directory.
 
 ```tsx filename="src/App.tsx"
 import { MDXProvider } from "@mdx-js/react";
@@ -102,4 +114,20 @@ export function App() {
 }
 ```
 
-[Component documentation](/ui/components/code-group)
+If TypeScript reports an error on the Markdown import, add a declaration file
+such as `src/markdown.d.ts` or use the project’s existing Markdown declaration.
+
+```ts filename="src/markdown.d.ts"
+declare module "*.md" {
+  import type { ComponentType } from "react";
+  const Markdown: ComponentType;
+  export default Markdown;
+}
+```
+
+Run `npm run dev` and render `App`. The first tab shows the npm command, and
+selecting **pnpm** switches to the pnpm command.
+
+See [Code Group styling](/ui/components/code-group#styling) for more CSS options
+or [Tabs in MDX](../20-tabs-in-mdx/page.mdx) for an example with direct component
+imports.

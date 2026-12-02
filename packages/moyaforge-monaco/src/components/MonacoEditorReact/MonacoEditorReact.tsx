@@ -48,6 +48,7 @@ export function MonacoEditorReact({
   const prefix = `inmemory://moyaforge/${encodeURIComponent(id)}/`;
   const root = useRef<HTMLDivElement>(null);
   const runtime = useRef<Parameters<OnMount>[1] | null>(null);
+  const mountedEditor = useRef<Parameters<OnMount>[0] | null>(null);
   const automaticTheme = useEditorTheme(root, theme);
   useEffect(
     () => () => {
@@ -74,40 +75,48 @@ export function MonacoEditorReact({
         onFileChange={onFileChange}
         className={className}
         readOnly={sessionReadOnly ?? options?.readOnly ?? false}
-        renderEditor={({ file, value, onChange, readOnly }) => (
-          <ReactMonacoSourceEditor
-            {...editorProps}
-            path={
-              prefix +
-              (file.path ?? file.name)
-                .replaceAll("\\", "/")
-                .split("/")
-                .map(encodeURIComponent)
-                .join("/")
-            }
-            language={file.language}
-            value={value}
-            height={height}
-            keepCurrentModel
-            theme={theme ?? automaticTheme}
-            loading={loading}
-            beforeMount={beforeMount}
-            onMount={(editor, monaco) => {
-              runtime.current = monaco;
-              onMount?.(editor, monaco);
-            }}
-            onChange={(next, event) => {
-              if (next !== undefined && !readOnly) onChange(next);
-              onEditorChange?.(next, event);
-            }}
-            options={{
-              fixedOverflowWidgets: true,
-              ...options,
-              readOnly,
-              domReadOnly: readOnly,
-            }}
-          />
-        )}
+        renderEditor={({ file, value, onChange, readOnly }) => {
+          const modelPath =
+            prefix +
+            (file.path ?? file.name)
+              .replaceAll("\\", "/")
+              .split("/")
+              .map(encodeURIComponent)
+              .join("/");
+
+          return (
+            <ReactMonacoSourceEditor
+              {...editorProps}
+              path={modelPath}
+              language={file.language}
+              value={value}
+              height={height}
+              keepCurrentModel
+              theme={theme ?? automaticTheme}
+              loading={loading}
+              beforeMount={beforeMount}
+              onMount={(editor, monaco) => {
+                runtime.current = monaco;
+                mountedEditor.current = editor;
+                onMount?.(editor, monaco);
+              }}
+              onChange={(next, event) => {
+                // The wrapper can notify the previous listener while switching models.
+                const model = mountedEditor.current?.getModel();
+                if (model && model.uri.toString() !== runtime.current?.Uri.parse(modelPath).toString())
+                  return;
+                if (next !== undefined && !readOnly) onChange(next);
+                onEditorChange?.(next, event);
+              }}
+              options={{
+                fixedOverflowWidgets: true,
+                ...options,
+                readOnly,
+                domReadOnly: readOnly,
+              }}
+            />
+          );
+        }}
       />
     </div>
   );

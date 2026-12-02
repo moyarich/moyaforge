@@ -1,0 +1,96 @@
+---
+title: Registry generator options
+description: Choose when to use the repository config, a one-off override, or a separate registry config.
+---
+
+# Registry generator options
+
+Run these commands from the MoyaForge repository root. Choose the workflow that
+matches the registry you want to generate.
+
+| Goal | Use |
+| --- | --- |
+| Update the registry checked into this repository | [Use the repository defaults](#use-the-repository-defaults) |
+| Try a different set of components once | [Generate a separate manifest](#generate-a-separate-manifest) |
+| Maintain a second registry | [Use a separate configuration file](#use-a-separate-configuration-file) |
+
+## Use the repository defaults
+
+```sh
+npm run registry:build
+npm run registry:check
+```
+
+With no overrides, both scripts read the root `registry.config.ts`.
+`registry:build` writes the root `registry.json`. `registry:check` compares
+that file with what the generator would produce and exits with an error if
+it is stale.
+
+## Generate a separate manifest
+
+For a one-off build containing just the Monaco package, set a separate output
+file so the checked-in manifest stays intact.
+
+```sh
+npm run registry:build -- \
+  --package packages/moyaforge-monaco \
+  --output-file generated/monaco-registry.json
+```
+
+The first `--` passes the remaining arguments through npm. `--package` selects
+which packages become registry items and keeps any configured item name
+overrides for the selected package. Other settings still come from
+`registry.config.ts`. Add `--print-output` to confirm the filename without
+generating it.
+
+## Use a separate configuration file
+
+For a registry you will generate repeatedly, create a second config file
+instead of repeating the flags. This example uses an existing source package.
+
+```ts filename="registry.monaco.config.ts"
+import { defineRegistryConfig } from "./scripts/build-registry/config.ts";
+
+export default defineRegistryConfig({
+  name: "monaco-components",
+  homepage: "https://github.com/moyarich/moyaforge",
+  packages: [
+    {
+      packagePath: "packages/moyaforge-monaco",
+      nameOverrides: { MonacoEditorTypeFox: "monaco-editor-typefox" },
+    },
+  ],
+  outputFile: "generated/monaco-registry.json",
+  targetDir: "~/src/components/ui",
+  templatesDir: false,
+  docsDir: false,
+});
+```
+
+```sh
+npm run registry:build -- --config registry.monaco.config.ts
+npm run registry:check -- --config registry.monaco.config.ts
+```
+
+An explicit config file must exist. Relative source and output paths are
+resolved from that file’s directory. When no config file is present and none
+is specified, the generator uses the current working directory and requires
+at least one `--package`.
+
+## Flag reference
+
+| Flag | What it changes |
+| --- | --- |
+| `--config <file>` | Configuration file. Defaults to `registry.config.ts` when present. |
+| `--package <directory>` | Component packages to scan. Repeat to select multiple packages. |
+| `--dependency-manifest <file>` | Dependency manifests to use in place of the configured list. Repeat to include multiple files. |
+| `--name`, `--homepage` | Registry name and homepage metadata. |
+| `--output-file <file>` | Where the generator writes the manifest in this repository. |
+| `--target-dir <path>` | Where the installer writes components in the consumer’s project. Keep the leading `~/` and quote the argument in the shell. |
+| `--templates-dir`, `--docs-dir` | Directories for additional templates or setup notes. Both are disabled in the MoyaForge config. |
+| `--no-templates`, `--no-docs` | Disable template or setup-note discovery for this run. |
+| `--check` | Compare the generated result with the output file without writing. |
+| `--print-output` | Print the effective output filename and exit. |
+
+See [Component registry maintenance](../page.mdx) for installation targets and
+CI behavior.

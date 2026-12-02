@@ -1,0 +1,47 @@
+---
+title: MDX with an inline component
+---
+
+# MDX with an inline component
+
+The selected MDX module mixes prose with a React component imported from a sibling fence.
+
+Use the [Vite setup](../page.mdx#vite-setup-for-files-and-modules).
+
+::::preview-code[Release note]{preview="release.mdx,release.css"}
+
+```mdx filename="release.mdx"
+import ReleaseBadge from "./ReleaseBadge.tsx";
+
+<ReleaseBadge />
+
+### Your site is ready
+
+You can now publish your **documentation**.
+
+::: tip Before publishing
+
+Run `npm run build` to check the production output.
+
+:::
+```
+
+```tsx filename="ReleaseBadge.tsx"
+export default function ReleaseBadge() {
+  return <span className="release-badge">Ready to ship</span>;
+}
+```
+
+```css filename="release.css"
+.release-badge {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  color: #0f766e;
+  background: color-mix(in srgb, #0f766e 12%, transparent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+```
+
+::::

@@ -17,8 +17,30 @@ test("explicit mode exposes a custom output renderer without running on mount", 
   expect(html).toContain("Mock editor");
   expect(html).toContain("Output: idle");
   expect(html).toContain("Resize source and output");
-  expect(html).toContain("Clear output");
+  expect(html).not.toContain("Clear output");
   expect(runSource).not.toHaveBeenCalled();
+});
+
+test("renderOutput can render host actions in the output pane", () => {
+  const renderOutput = vi.fn(({ state, clear }) => (
+    <button type="button" disabled={state.status === "idle"} onClick={clear}>
+      Clear logs
+    </button>
+  ));
+  const html = renderToStaticMarkup(
+    <PreviewCodeEditor
+      title="Parser"
+      files={files}
+      runSource={() => 42}
+      renderOutput={renderOutput}
+    />,
+  );
+  expect(renderOutput).toHaveBeenCalledWith({
+    state: { status: "idle" },
+    clear: expect.any(Function),
+  });
+  expect(html).toMatch(/<section[^>]*data-moyaforge-preview-output[^>]*>[\s\S]*?Clear logs/);
+  expect(html).not.toContain("Clear output");
 });
 
 test("existing live preview remains available", () => {

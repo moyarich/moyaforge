@@ -1,0 +1,70 @@
+---
+title: Component registry maintenance
+description: Configure, generate and validate the installable component registry.
+---
+
+# Component registry maintenance
+
+The root [`registry.config.ts`](https://github.com/moyarich/moyaforge/blob/main/registry.config.ts) is the single source
+of configuration for registry generation. It selects the component packages,
+public names and overrides, dependency manifests, templates, documentation,
+install target, and output file.
+
+It is **not** an MDX content registry. See [Content registry internals](../../../02-mdx/30-content-registry/page.mdx) for authored content.
+
+For editor setup, see the UI package’s [React Monaco guide](../../../../packages/moyaforge-ui/docs/01-components/200-monaco-editor-react/page.mdx) and [TypeFox guide](../../../../packages/moyaforge-ui/docs/01-components/210-monaco-editor-typefox/page.mdx).
+The UI package also owns the [editable docs shell](https://github.com/moyarich/moyaforge/blob/main/packages/moyaforge-ui/src/components/DocsShell/DocsShell.tsx) that the registry installs into consumer apps.
+
+`scripts/build-registry/build-registry.ts` exports a reusable, framework-neutral
+function. Its Commander CLI loads `registry.config.ts` and passes its settings
+to that function. No Vite build is needed: the registry is generated from
+component source imports, CSS and package manifests, not compiled artifacts.
+
+## Generate the registry
+
+From the repository root:
+
+```sh
+npm ci --ignore-scripts --include=optional
+npm run registry:build
+npm run registry:check
+npx --yes shadcn@4.21.5 registry validate ./registry.json
+```
+
+## Configure the generator
+
+See [Registry generator options](./10-generator-options/page.mdx) for configuration paths, overrides and custom registry examples.
+
+## Installation targets
+
+```text
+src/components/
+├── ui/      # Component source and component-local CSS
+├── hooks/   # Shared React hooks
+├── utils/   # Shared utilities
+└── styles/  # Shared CSS imported by components
+```
+
+The native CLI recognizes these four target categories. Shared files are included in the importing component's registry item and preserve relative imports. With a custom UI directory such as `src/custom-components/ui`, the shared directories become siblings under `src/custom-components/`. Directories are created only when an installed item needs them. CSS files are copied as source, not injected into a global stylesheet.
+
+## GitHub Actions
+
+[Build component registry](https://github.com/moyarich/moyaforge/actions/workflows/build-component-registry.yml)
+uses the same CLI, verifies generated content, validates the shadcn schema,
+and commits the output file declared by the configuration when changed.
+It runs on relevant pushes to `main` and supports manual dispatch.
+
+Registry generation and freshness enforcement run on `main`, not feature branches. PR CI does not reject changes solely because the generated registry is stale. Run `npm run registry:check` locally to inspect freshness. This process is independent of `postbuild` and Vite.
+
+### Workflow safety
+
+To verify manually, open **Actions → Build component registry → Run workflow** and select `main`.
+
+| Result | Expected behavior |
+| --- | --- |
+| Registry unchanged | No commit. |
+| Registry changed | Commit only the configured output (normally `registry.json`). |
+| Validation fails | Stop before committing. |
+| Branch changes during the run | Reject the non-force push rather than overwrite changes. |
+
+Runs are serialized by ref and use the current `main` tip. Branch protection must permit the bot update. The workflow uses `GITHUB_TOKEN` with `contents: write`; it never uses npm credentials or publishes packages.

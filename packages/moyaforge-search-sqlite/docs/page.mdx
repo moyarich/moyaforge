@@ -1,0 +1,139 @@
+---
+title: SQLite search setup
+description: Add SQLite search to a Vite documentation site or query your own documents with SQL.js.
+---
+
+# SQLite search setup
+
+Add local, browser-based search to your documentation. The search package builds an index from your sources and returns document keys; MoyaForge resolves those keys to pages.
+
+## Add the Vite plugin
+
+Install the SQLite search package in your Vite documentation app:
+
+```sh
+npm install @moyarich/moyaforge-search-sqlite
+```
+
+Use your existing `registry.config.ts` for both page discovery and indexing. If you already have a Vite config, add `sqliteSearchPlugin` to its plugins and pass it the same registry and root as the MDX plugin.
+
+```ts filename="vite.config.ts"
+import mdx from "@mdx-js/rollup";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import {
+  createContentDiscovery,
+  createMdxOptions,
+} from "@moyarich/moyaforge-mdx";
+import { mdxRegistryPlugin } from "@moyarich/moyaforge-mdx/vite";
+import { sqliteSearchPlugin } from "@moyarich/moyaforge-search-sqlite/vite";
+import registry from "./registry.config.ts";
+
+const root = import.meta.dirname;
+const discovery = createContentDiscovery(registry, root);
+
+export default defineConfig({
+  plugins: [
+    mdxRegistryPlugin({ registry, root, discovery }),
+    sqliteSearchPlugin({ registry, root, discovery }),
+    { ...mdx(createMdxOptions()), enforce: "pre" },
+    react({ include: /\.(?:js|jsx|md|mdx|ts|tsx)$/ }),
+  ],
+});
+```
+
+The plugin serves the index during development and writes a SQLite asset when you build the site.
+
+The Vite adapter indexes canonical `page.md` and `page.mdx` files.
+Pages with `navigation: disabled` are excluded. Hidden pages remain searchable.
+The browser client loads the development or production index through
+`virtual:moyaforge-search/database`, using the base path configured in Vite.
+
+## Connect the documentation search
+
+[DocumentationSite](/ui/components/documentation-site) is the UI shell that renders the search field. Its `onSearch` prop takes an async function. The shell calls it with the current query, and the function returns matching pages. In this example, `findMatchingPages` maps SQLite result keys to page links. `RegistryRoutes` supplies the page content, and React Router handles navigation when someone selects a result.
+
+```tsx filename="src/App.tsx"
+import {
+  HashRouter,
+  Navigate,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+import { createContentRouting } from "@moyarich/moyaforge/headless";
+import { RegistryRoutes } from "@moyarich/moyaforge/registry-routes";
+import { searchPages } from "@moyarich/moyaforge-search-sqlite/client";
+import { DocumentationSite } from "@moyarich/moyaforge-ui/components/Layout/DocumentationSite";
+import "@moyarich/moyaforge-ui/components/Layout/DocumentationSite/styles.css";
+import { routes } from "virtual:moyaforge-mdx/metadata";
+
+const contentRouting = createContentRouting(routes);
+
+async function findMatchingPages(query: string) {
+  return contentRouting.searchResultPages(await searchPages(query));
+}
+
+function Docs() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const firstPage = routes.find((page) => page.navigation === "visible");
+
+  if (pathname === "/" && firstPage && firstPage.path !== "/") {
+    return <Navigate to={firstPage.path} replace />;
+  }
+
+  return (
+    <DocumentationSite
+      title="My docs"
+      pages={routes}
+      currentPath={pathname}
+      onNavigate={navigate}
+      onSearch={findMatchingPages}
+    >
+      <RegistryRoutes />
+    </DocumentationSite>
+  );
+}
+
+export function App() {
+  return (
+    <HashRouter>
+      <Docs />
+    </HashRouter>
+  );
+}
+```
+
+Press **Cmd+K** or **Ctrl+K** to focus search, and **Escape** in the field to clear it. Try the [live SQLite search example](/ui/components/search/search-documentation-with-sqlite) to see how the client returns results.
+
+## Use the standalone API
+
+Build and query an index without React, MDX, or Vite. Install `sql.js` in your app. The core API accepts an initialized SQL.js instance and indexed documents.
+
+```js
+import initSqlJs from "sql.js";
+import {
+  buildSearchDatabase,
+  querySearchDatabase,
+} from "@moyarich/moyaforge-search-sqlite";
+
+const SQL = await initSqlJs();
+const bytes = buildSearchDatabase(SQL, [
+  {
+    key: "docs/page.mdx",
+    title: "Welcome",
+    description: "",
+    body: "Welcome to the documentation",
+  },
+]);
+const database = new SQL.Database(bytes);
+try {
+  console.log(querySearchDatabase(database, "documentation"));
+} finally {
+  database.close();
+}
+```
+
+## Keep routing in the framework
+
+`createContentRouting(routes).searchResultPages(keys)` keeps the order returned by your search backend and skips keys that have no routable page.

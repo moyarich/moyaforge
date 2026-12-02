@@ -1,0 +1,55 @@
+---
+title: moyaforge-search-sqlite internals
+description: Optional SQLite indexing, source discovery, Vite assets, HMR, and browser cache lifecycle.
+---
+
+# moyaforge-search-sqlite internals
+
+`@moyarich/moyaforge-search-sqlite` provides independent search database building and querying. The core API needs SQL.js but **not** React or Vite; the optional Vite adapter owns discovery, static assets, and development updates. The host application owns search UI and routing.
+
+## Index lifecycle
+
+```text
+Registered content sources
+    |
+    v
+sqliteSearchPlugin (build and dev)
+    |  canonical page.md / page.mdx only
+    |  YAML frontmatter, visibility checks
+    v
+SQLite bytes -> dev endpoint / production hashed asset
+    |
+    v
+virtual:moyaforge-search/database -> databaseUrl
+    |
+    v
+searchPages(query) -> page keys -> createContentRouting(routes)
+```
+
+The SQLite adapter indexes canonical `page.md`/`page.mdx` files even if the **documentation registry** opts into all Markdown. As a result, standalone `notes.md` docs can be routable without necessarily appearing in search; adding an all-Markdown page policy does not change the search index policy.
+
+`navigation: disabled` pages are excluded from the index, while hidden pages remain searchable. Invalid or duplicate YAML keys produce source-path errors. A search result key must still resolve through the host's route inventory before it becomes a clickable result.
+
+## Source ownership
+
+| Code | Responsibility |
+| --- | --- |
+| [Database and query logic](../../../../packages/moyaforge-search-sqlite/src/database.ts) | Build the SQLite index and query it. |
+| [Vite integration](../../../../packages/moyaforge-search-sqlite/vite-plugin/vite-sqlite-search.ts) | Discover indexable pages, serve the development database, emit production assets, and invalidate the index on changes. |
+| [Browser client](../../../../packages/moyaforge-search-sqlite/src/search/search-client.tsx) | Load SQL.js and the index on the first nonempty query and manage the cached database. |
+
+The virtual module exports a development endpoint or a content-hashed asset URL
+under the Vite base path. The plugin sends `moyaforge-search:updated` when content
+changes. The browser client exposes `reloadSearch` for refreshing cached data.
+
+## Test changes
+
+Run the search package tests from the repository root.
+
+```sh
+npm test --workspace @moyarich/moyaforge-search-sqlite
+```
+
+The suite covers database queries, Vite integration, index and manifest
+consistency, and the browser client. For application configuration and public API
+examples, see [SQLite search setup](../../../../packages/moyaforge-search-sqlite/docs/page.mdx).

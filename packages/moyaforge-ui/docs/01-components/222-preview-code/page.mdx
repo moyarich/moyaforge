@@ -1,0 +1,209 @@
+---
+title: Preview Code
+description: Set up PreviewCode in React or Vite and find examples by preview type.
+---
+
+# PreviewCode
+
+PreviewCode pairs a rendered example with copyable source. Use it directly in
+React, or register it with the MDX compiler to author previews in Markdown and
+MDX.
+
+## Installation
+
+<CodeGroup label="Install PreviewCode">
+<CodeTab label="npm">
+
+```sh
+npm install @moyarich/moyaforge-ui
+```
+
+</CodeTab>
+<CodeTab label="MoyaForge CLI">
+
+```sh
+npx @moyarich/moyaforge-cli@latest add preview-code
+```
+
+</CodeTab>
+<CodeTab label="shadcn">
+
+```sh
+npx shadcn@latest add moyarich/moyaforge/preview-code
+```
+
+</CodeTab>
+</CodeGroup>
+
+The React example below uses the npm import. A source install copies the
+component into your configured UI directory, typically
+`src/components/ui/PreviewCode`. Import from that local directory if you
+installed the source.
+
+## Vite setup for inline previews
+
+These examples start from a Vite React app. Install the MDX tooling in that app
+if it is missing.
+
+```sh
+npm install @mdx-js/react
+npm install -D @mdx-js/rollup @moyarich/moyaforge-mdx
+```
+
+Save this complete config as `vite.config.ts` next to `package.json`. Use it for
+inline Markdown and JSX, selected Markdown or HTML fences, and the refresh example.
+
+```ts filename="vite.config.ts"
+import mdx from "@mdx-js/rollup";
+import react from "@vitejs/plugin-react";
+import { createMdxOptions } from "@moyarich/moyaforge-mdx";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [
+    {
+      ...mdx(
+        createMdxOptions({
+          componentMappings: {
+            "preview-code": {
+              component: "PreviewCode",
+              directPreviewCode: true,
+              titleProp: "title",
+              booleanProps: ["refresh"],
+            },
+          },
+        }),
+      ),
+      enforce: "pre",
+    },
+    react({ include: /\.(?:[jt]sx?|mdx?)$/ }),
+  ],
+});
+```
+
+Save your Markdown document as `src/example.md`. Register `PreviewCode` in
+the MDX provider and render the compiled document. In a Vite React starter,
+use this `src/App.tsx` to load your document.
+
+```tsx filename="src/App.tsx"
+import { MDXProvider } from "@mdx-js/react";
+import { PreviewCode } from "@moyarich/moyaforge-ui/components/PreviewCode";
+import Example from "./example.md";
+
+export default function App() {
+  return (
+    <MDXProvider components={{ PreviewCode }}>
+      <Example />
+    </MDXProvider>
+  );
+}
+```
+
+If you installed the component source, use the local import path. Run
+`npm run dev` from the app directory and open the URL Vite prints.
+
+## Vite setup for files and modules
+
+Use your app’s existing content registry to discover pages and their sibling example files. For a new registry, this example discovers Markdown and MDX under `docs/`.
+
+```ts filename="registry.config.ts"
+import type { RegistryConfiguration } from "@moyarich/moyaforge-mdx/vite";
+
+export default {
+  sources: {
+    docs: {
+      base: "docs",
+      include: ["**/*.md", "**/*.mdx"],
+      pageFiles: "all",
+      navigation: { label: "Docs" },
+    },
+  },
+} satisfies RegistryConfiguration;
+```
+
+Save this complete config as `vite.config.ts` beside `registry.config.ts`.
+It replaces the inline config and also supports its simpler examples.
+Use it for file-backed components, local source files, and selected React or
+MDX modules. Save documents under `docs/` and point the App example above at
+the document you want to render, such as `../docs/page.md`.
+
+```ts filename="vite.config.ts"
+import mdx from "@mdx-js/rollup";
+import react from "@vitejs/plugin-react";
+import { createContentDiscovery, createMdxOptions } from "@moyarich/moyaforge-mdx";
+import {
+  createPreviewCodePlugin,
+  createPreviewCodeRegistry,
+  resolvePreviewCodeSource,
+} from "@moyarich/moyaforge-mdx/vite";
+import { defineConfig } from "vite";
+import registry from "./registry.config.ts";
+
+export default defineConfig(async () => {
+  const root = import.meta.dirname;
+  const discovery = createContentDiscovery(registry, root);
+  const { registry: discovered } = await discovery.get();
+  const codePreview = createPreviewCodeRegistry({
+    root,
+    sources: registry.sources,
+    pages: discovered.pages,
+  });
+
+  return {
+    plugins: [
+      createPreviewCodePlugin({ codePreview }),
+      {
+        ...mdx(
+          createMdxOptions({
+            // For trusted docs that use raw inline styles, enable this option.
+            // allowInlinePreviewStyles: true,
+            componentMappings: {
+              "preview-code": {
+                component: "PreviewCode",
+                directPreviewCode: true,
+                titleProp: "title",
+                booleanProps: ["refresh"],
+                localSources: true,
+                registerInlineReact: codePreview.inlineReact.register,
+                resolvePreviewCodeComponent: (reference, authoredFile) =>
+                  resolvePreviewCodeSource({
+                    context: codePreview,
+                    reference,
+                    authoredFile,
+                  }),
+              },
+            },
+          }),
+        ),
+        enforce: "pre",
+      },
+      react({ include: /\.(?:[jt]sx?|mdx?)$/ }),
+    ],
+  };
+});
+```
+
+### Register component roots
+
+The Vite config above discovers examples beside registered pages. To expose a
+shared component folder, add a `componentRoots` option to its existing
+`createPreviewCodePlugin()` call. Include `...codePreview.componentRoots` before
+your extra directories to keep sibling examples available. Use absolute paths
+or paths relative to the project root. For example, add
+`"../../packages/moyaforge-ui/src/components"` when that workspace path exists.
+
+### Trusted inline CSS
+
+Use the files-and-modules config above and enable `allowInlinePreviewStyles`
+where shown. Enable this option only for reviewed content. Raw script blocks
+stay in the Code view as source.
+
+## Optional output
+
+Pass `output`, `outputLabel` and `defaultOutputOpen` to `PreviewCode` in React to display a persistent, toggleable output panel alongside the example and its source. These use the same [Preview output slots](/ui/components/preview#toggleable-output); the host owns logging and execution.
+
+## Styling
+
+Set `--mf-preview-border`, `--mf-preview-radius`, or `--mf-preview-padding` on a containing element to style the preview frame.
+
+For a custom toolbar or source panel, use the individual [Preview slots](/ui/components/preview) and install them with `add preview`.

@@ -1,0 +1,79 @@
+---
+title: React with inline dependencies
+---
+
+# React with inline dependencies
+
+The selected React module imports TypeScript and JSON from sibling named fences. The selected CSS styles the checklist.
+
+Use the [Vite setup](../page.mdx#vite-setup-for-files-and-modules).
+
+::::preview-code[Project checklist]{preview="Checklist.tsx,checklist.css"}
+
+```tsx filename="Checklist.tsx"
+import { useState } from "react";
+import { tasks } from "./tasks.ts";
+import settings from "./settings.json";
+
+export default function Checklist() {
+  const [done, setDone] = useState<string[]>([]);
+  return (
+    <section className="preview-checklist">
+      <h3>{settings.title}</h3>
+      <p>
+        {done.length} of {tasks.length} complete
+      </p>
+      {tasks.map((task) => (
+        <label key={task}>
+          <input
+            type="checkbox"
+            checked={done.includes(task)}
+            onChange={() =>
+              setDone((current) =>
+                current.includes(task)
+                  ? current.filter((item) => item !== task)
+                  : [...current, task],
+              )
+            }
+          />
+          {task}
+        </label>
+      ))}
+    </section>
+  );
+}
+```
+
+```ts filename="tasks.ts"
+export const tasks: string[] = [
+  "Install dependencies",
+  "Write your first page",
+  "Build the site",
+];
+```
+
+```json filename="settings.json"
+{ "title": "Ready to publish?" }
+```
+
+```css filename="checklist.css"
+.preview-checklist {
+  width: min(100%, 24rem);
+  display: grid;
+  gap: 0.75rem;
+}
+.preview-checklist h3,
+.preview-checklist p {
+  margin: 0;
+}
+.preview-checklist label {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+}
+.preview-checklist input {
+  accent-color: #0f766e;
+}
+```
+
+::::

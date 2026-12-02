@@ -1,0 +1,21 @@
+---
+title: Inline React previews
+---
+
+# Inline React previews
+
+Use the [Vite setup for files and modules](../page.mdx#vite-setup-for-files-and-modules). Select a named TSX fence with `preview` to render its default-exported component. Each module keeps its imports separate from the page and other previews.
+
+::::preview-code[Counter with isolated imports]{preview="Example.tsx"}
+
+```tsx filename="Example.tsx"
+import Counter from "../../CounterExample.tsx";
+
+export default function Example() {
+  return (
+    <Counter />
+  );
+}
+```
+
+::::

@@ -20,11 +20,29 @@ describe("component documentation examples", () => {
       const source = readFileSync(resolve(docs, page), "utf8");
       // The counter's canonical source lives outside its example directory.
       // Keep the raw imports rather than copying it or weakening path guards.
-      if (page === "220-preview-code/10-counter-in-mdx/page.mdx") {
+      if (/^\d+-preview-code\/10-counter-in-mdx\/page\.mdx$/.test(page)) {
         if (
           !source.includes("<PreviewCode") ||
           !source.includes("../../CounterExample.tsx?raw") ||
           !source.includes("../../counterExample.css?raw")
+        ) {
+          missing.push(page);
+        }
+        continue;
+      }
+      // Direct React examples attach their own implementation as a raw source tab.
+      const rawExample = /import Example from "\.\/Example\.tsx";/.test(source)
+        && /import exampleSource from "\.\/Example\.tsx\?raw";/.test(source)
+        && source.includes("<Example source={exampleSource} ");
+      if (rawExample) {
+        const example = readFileSync(resolve(docs, dirname(page), "Example.tsx"), "utf8");
+        if (
+          !(
+            (/<Preview(?:Code|Interactive)\b/.test(example) &&
+              /files=\{[\s\S]*?(?:"Example\.tsx": source|code: source)/.test(example)) ||
+            (/<PreviewCodeEditor\b/.test(example) &&
+              /usageSource=\{usageSource\}/.test(example))
+          )
         ) {
           missing.push(page);
         }
@@ -35,8 +53,8 @@ describe("component documentation examples", () => {
         continue;
       }
       // React and inline Markdown (including raw style/script tags) capture
-      // their authored body automatically. File-backed previews must attach
-      // their source files explicitly.
+      // their authored body automatically. Named inline fences also supply source
+      // tabs. File-backed previews must attach their source files explicitly.
       const hasInlineMarkdown =
         /:{3,4}preview-code\[[^\]\n]+\][^\n]*\r?\n\s*\r?\n\s*<(?:style|script)>/.test(
           source,
@@ -51,8 +69,10 @@ describe("component documentation examples", () => {
       const hasSelectedSources =
         selected?.length &&
         selected.every((name) => namedFences.includes(name));
+      const hasInlineSourceFences = !selected?.length && namedFences.length > 0;
       if (
         !hasSelectedSources &&
+        !hasInlineSourceFences &&
         !/\{react(?:\s|\})/.test(source) &&
         !hasInlineMarkdown &&
         !/::preview-code-sources\{files=/.test(source)
@@ -74,6 +94,11 @@ describe("component documentation examples", () => {
       const references = [
         ...mdx.matchAll(/::preview-code-sources\{files="([^"]+)"/g),
       ].flatMap((match) => match[1].split(",").map((path) => path.trim()));
+
+      const rawImports = [...mdx.matchAll(/from "\.\/([^"/]+)\?raw"/g)].map(
+        (match) => `./${match[1]}`,
+      );
+      references.push(...rawImports);
 
       for (const reference of references) {
         if (!existsSync(resolve(directory, reference))) {

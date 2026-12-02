@@ -1,0 +1,113 @@
+---
+title: How Code Preview works
+description: Follow a preview from the authored MDX directive to the live example and source tabs.
+---
+
+# How Code Preview works
+
+One `:::preview-code` directive produces two views of the same example.
+**Preview** renders the compiled example. **Code** shows the captured source,
+including any extra files the author asks to display. `moyaforge-mdx` prepares
+both views, and `moyaforge-ui` renders them.
+
+```text
+Authored Markdown or MDX
+    → moyaforge-mdx parses the directive and captures its source
+    → Vite resolves any referenced files or component modules
+    → moyaforge-ui renders the live example and source tabs
+```
+
+## 1. Compile the directive and capture source
+
+MoyaForge configures `@mdx-js/mdx` with remark plugins that recognize the
+preview directive. The parser keeps the original text and offsets, even when
+it temporarily masks raw CSS or script bodies for parsing.
+`collectPreviewContent` uses those offsets to capture the authored source for
+the Code tab, typically as `Example.mdx`. It also builds the preview content
+from the permitted children.
+
+A raw `<script>` remains visible as source and never runs through the raw
+preview directive. Inline `<style>` is also source-only by default. On trusted
+documentation, `allowInlinePreviewStyles` enables that CSS in the live view.
+Executable MDX and React examples run with the host app's privileges, so only
+compile them from trusted sources.
+
+## 2. Resolve external examples and files
+
+Inline Markdown and JSX compile as part of the page. When a directive refers
+to a React component or additional files, the `moyaforge-mdx` Vite plugin
+resolves them from the configured sources. It provides separate modules for
+loading the live React component and reading files as text. A file listed in
+the Code tab is available for reading and copying.
+
+## 3. Render both views
+
+The host's MDX provider supplies `PreviewCode` from `moyaforge-ui`.
+`PreviewContent` renders the compiled example. `PreviewSource` passes the
+captured files to `CodeGroup` for tabs and `HighlightedCode` for Shiki
+highlighting. Copy uses the source string. Syntax highlighting renders text
+into token spans, so it has no effect on the running example.
+
+For MDX source, `HighlightedCode` recognizes standalone style and script
+blocks and highlights their bodies as CSS and JavaScript. This is separate
+from the compile-time highlighting used for ordinary fenced code in an
+article.
+
+## Trace a real preview
+
+The playground’s [Vite configuration](../../../../../../apps/playground/vite.config.ts) maps
+`preview-code` to the `PreviewCode` component. The [multiple-file fixture](../../../../../../packages/moyaforge-ui/docs/01-components/222-preview-code/30-inline-multiple-files/page.mdx)
+uses a React component beside its MDX page. This is a reduced version of that fixture:
+
+```mdx
+import Greeting from "./GreetingCard.tsx";
+
+::::preview-code[Greeting]
+
+::preview-code-sources{files="./GreetingCard.tsx,./greeting-card.css"}
+
+<Greeting />
+
+::::
+```
+
+1. The MDX import gives the live preview a React component. When the Preview view mounts, it renders `Greeting` as the directive’s child.
+2. `preview-code-sources` selects the two files for display. The compiler produces a `files` array with labels and source text, separate from the compiled child. Listing the stylesheet here displays its text. The component’s own import loads the stylesheet for the live example.
+3. `PreviewCode` renders the child and uses each file label to build the Code tabs. The portable replacement preset, when requested, changes the displayed file text only.
+
+Follow those handoffs in
+[`collectPreviewContent`](../../../../../../packages/moyaforge-mdx/src/plugins/remark/preview-code/collect-preview-content.ts),
+[the Vite preview module resolver](../../../../../../packages/moyaforge-mdx/src/vite/preview-code/preview-code.ts),
+and [`PreviewCode`](../../../../../../packages/moyaforge-ui/src/components/PreviewCode/PreviewCode.tsx).
+
+## Test a change
+
+Run `npm run dev` and open the multiple-file example in the Preview Code
+gallery. Check that the live component renders, both source tabs contain the
+expected text, and Copy returns the expected source. If you changed
+highlighting, inspect the computed colors inside the affected tokens in both
+light and dark mode.
+
+From the repository root, run the checks for the layer you changed.
+
+```sh
+npm exec --workspace @moyarich/moyaforge-mdx -- vitest run tests/compiler/direct-preview-code.test.js tests/vite/preview-code-component-roots.test.js
+npm exec --workspace @moyarich/moyaforge-ui -- vitest run tests/unit/preview-code.test.tsx
+npm exec -- vitest run tests/integration/preview-code-refresh.test.tsx
+```
+
+The first command checks the compiled source-file props and Vite component
+resolution. The UI test checks how React presents the files, and the integration
+test checks how Refresh remounts the live preview.
+
+## Troubleshoot by symptom
+
+| Symptom | First place to check |
+| --- | --- |
+| The example renders, but the Code tab is missing or shows the wrong text | Check directive parsing, source offsets, and the files captured by `collectPreviewContent`. [Compiler and source capture](./20-compiler/page.mdx) |
+| A referenced component or source file cannot be found | Check the directive's path and the Vite plugin's configured sources. [Vite and file-backed previews](./40-vite/page.mdx) |
+| Inline CSS appears in Code but has no effect in Preview | Check whether trusted inline styles are enabled for the host's MDX compiler. [CSS and JavaScript security](./30-security/page.mdx) |
+| The `<style>` tag has color, but its contents do not | Check that the displayed file uses the MDX grammar and that the tags occupy their own lines. Inspect computed token colors inside the CSS body. [Rendering and highlighting](./50-rendering/page.mdx) |
+
+To write a preview in your own docs, start with the
+[Code preview authoring example](../10-authoring/page.mdx).

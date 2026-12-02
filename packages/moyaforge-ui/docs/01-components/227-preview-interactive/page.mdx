@@ -1,0 +1,76 @@
+---
+title: Preview Interactive
+description: Show a live example alongside its controls, resolved values, and source files.
+---
+
+# Preview Interactive
+
+Use `PreviewInteractive` to document how changing an input affects a rendered
+component. Supply the controls, resolved values, and live result from your
+React state. The source panel shows the text you pass in `files`.
+
+## Installation
+
+<CodeGroup label="Install Preview Interactive">
+<CodeTab label="npm">
+
+```sh
+npm install @moyarich/moyaforge-ui
+```
+
+</CodeTab>
+<CodeTab label="MoyaForge CLI">
+
+```sh
+npx @moyarich/moyaforge-cli@latest add preview-interactive
+```
+
+</CodeTab>
+<CodeTab label="shadcn">
+
+```sh
+npx shadcn@latest add moyarich/moyaforge/preview-interactive
+```
+
+</CodeTab>
+</CodeGroup>
+
+For an npm install, import the component and its stylesheet.
+
+```tsx
+import { PreviewInteractive } from "@moyarich/moyaforge-ui/components/PreviewInteractive";
+import "@moyarich/moyaforge-ui/components/PreviewInteractive/styles.css";
+```
+
+For a source install, import from your local `PreviewInteractive` directory.
+The copied component imports its styles. Use your existing React setup; the
+component works without a preview-specific Vite plugin.
+
+## Content and layout
+
+| Prop | What to pass |
+| --- | --- |
+| `title`, `description` | A heading and an optional introduction. |
+| `controls` | Inputs that update your example state. |
+| `metadata`, `metadataTitle` | Values that explain the current configuration and an optional heading. |
+| `children` | The live React content shown under Preview. |
+| `files`, `primaryFile` | Source text keyed by filename, plus the filename to show first. |
+| `previewDescription`, `sourceDescription` | Optional descriptions for the Preview and Source regions. |
+
+When both configuration columns are present, resize them by dragging the
+divider or using the keyboard. They stack on narrow screens. Update `files`
+from the same state that drives the preview to keep the displayed source in
+sync.
+
+## Optional output
+
+Pass `output` to add a toggleable panel below the preview. `outputLabel` names
+the panel and its toolbar action. `defaultOutputOpen` sets its initial
+visibility. Supply your own status messages, results, or logs.
+
+## Styling
+
+Set `className` and override `--mf-preview-interactive-border`,
+`--mf-preview-interactive-muted`, `--mf-preview-interactive-soft`,
+`--mf-preview-interactive-accent`, or `--mf-preview-interactive-control-height`
+to customize an instance.

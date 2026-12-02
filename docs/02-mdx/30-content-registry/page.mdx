@@ -1,0 +1,60 @@
+---
+title: Content registry
+description: Follow documentation files from source discovery to routes, navigation, and page loading.
+---
+
+# Content registry
+
+The content registry turns your Markdown files into the page records used by the
+router, sidebar, search, and outline. Start with a content source, select its page
+files, then consume the generated metadata and lazy page loaders in your app.
+
+This guide follows one small source throughout:
+
+```text
+my-app/
+  registry.config.ts
+  docs/
+    page.md                      # title: Guide
+    01-installation/page.md       # title: Installation
+    02-authoring/page.md          # title: Authoring
+    notes.md
+    README.md
+```
+
+With the default page-file policy, the three `page.md` files become pages.
+`notes.md` and `README.md` stay supporting files. With source key `docs`, the
+resulting routes are `/docs`, `/docs/installation`, and `/docs/authoring`.
+
+## Follow the files through the registry
+
+| Stage | Input | Result |
+| --- | --- | --- |
+| Discovery | Source directory, include/exclude patterns, and page-file policy | Selected Markdown files, parsed frontmatter, and extracted headings. |
+| Normalization | Selected files and their metadata | Page titles, title-based routes, visibility, ordering, and parent relationships. |
+| Vite integration | The discovered registry | A metadata module and lazy page loaders. |
+| Application | Metadata and loaders | Router, sidebar, search, and rendered articles. |
+
+Discovery and normalization run outside the browser. The application receives
+prepared records; it does not scan directories at runtime.
+
+## Configure and use it
+
+1. [Select your page files](./10-source-files/page.mdx). Choose canonical page files or intentionally include ordinary Markdown.
+2. [Use metadata and load pages](./20-metadata-navigation/page.mdx). Compare `pages`, `routes`, and `navigation` in a live preview, then connect the generated modules to your application.
+
+For authoring page metadata, use the
+[frontmatter walkthrough](../10-markdown-and-mdx/page.mdx#frontmatter).
+This section explains how that metadata moves through discovery and application
+integration.
+
+## Where the configuration lives
+
+A documentation app owns its `registry.config.ts`. In this repository, the
+playground’s file is `apps/playground/registry.config.ts`; generated applications
+have their own copy.
+
+## Build navigation and author links
+
+- [Navigation and page outlines](./25-navigation-and-outlines/page.mdx) shows how to render sidebar groups and heading outlines.
+- [Authoring documentation links](./30-documentation-links/page.mdx) covers links to pages, headings, and source files.

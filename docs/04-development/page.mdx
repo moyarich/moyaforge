@@ -5,7 +5,7 @@ description: Set up, test and maintain the MoyaForge repository.
 
 # Development
 
-Start here if you are contributing to MoyaForge itself. For using the packages in your own project, see the [getting started guide](../page.mdx).
+Use this section to change, test, or release MoyaForge itself. For configuring a project that uses MoyaForge, start with [Using MoyaForge](../page.mdx).
 
 ## Get started
 
@@ -18,24 +18,11 @@ npm run dev
 
 Open the local URL printed by Vite (port 5174 by default).
 
-## Contributor guides
+For script conventions, test commands, and build checks, see
+[Local development](./10-contributing/05-local-development/page.mdx).
 
-| Guide | When to use it |
-| --- | --- |
-| [Local development](./05-local-development/page.mdx) | Run the playground, tests and build checks. |
-| [Package boundaries and scaffolding](./50-packages-and-scaffolding/page.mdx) | Find the workspace responsible for a feature. |
-| [CLI development](./80-cli-development/page.mdx) | Change commands or starter templates. |
-| [Test the CLI locally](./80-cli-development/10-test-consumer/page.mdx) | Verify the CLI in a separate consumer project. |
-| [Component registry maintenance](./70-component-registry/page.mdx) | Generate and validate installable components. |
-| [Release maintenance](./90-release-maintenance/page.mdx) | Prepare user-facing release notes and maintain release workflows. |
+## Guides
 
-## Architecture guides
-
-| Guide | What it explains |
-| --- | --- |
-| [Code preview internals](./10-preview-code-internals/page.mdx) | From authored examples to rendered previews. |
-| [Content registry](./20-content-registry/page.mdx) | Page discovery, navigation and lazy loading. |
-| [Authoring documentation links](./20-content-registry/30-documentation-links/page.mdx) | Link to pages and headings correctly. |
-| [Monaco runtime](./30-monaco-runtime/page.mdx) | Editor workers and shared VS Code services. |
-| [SQLite search](./40-sqlite-search/page.mdx) | Indexing and browser search lifecycle. |
-| [Component styling](./60-component-styling/page.mdx) | CSS classes and custom properties. |
+- [Contributing](./10-contributing/page.mdx). Set up the repository and work on packages, the CLI, and component styles.
+- [Architecture](./20-architecture/page.mdx). Find the framework, MDX, preview, and search implementation guides.
+- [Maintenance](./30-maintenance/page.mdx). Maintain the installable component registry and prepare releases.
