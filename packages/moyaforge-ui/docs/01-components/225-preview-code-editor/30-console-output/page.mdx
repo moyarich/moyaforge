@@ -6,8 +6,12 @@ description: Capture JavaScript console messages in an editable example using th
 import "./ConsoleOutputExample.css";
 import Example from "./Example.tsx";
 import exampleSource from "./Example.tsx?raw";
+import HookConsoleExample from "./HookConsoleExample.tsx";
+import hookSource from "./HookConsoleExample.tsx?raw";
 
 # Console output
+
+## Capture messages with a console proxy
 
 Select **Run** or press Ctrl/Cmd + Enter to see the log, warning, and error.
 Use **Errors only** to filter the output or **Clear logs** to start over.
@@ -16,6 +20,18 @@ Open **Example.tsx** for the integration code. Edit **console.css** and select *
 <div className="console-output-doc-example">
   <Example source={exampleSource} />
 </div>
+
+## Capture messages with useConsoleMessages
+
+Use the hook when you want React to manage console history without creating an event emitter or subscribing to messages yourself. Edit `example.js` and select **Run** to log strings, objects and arrays. Each run clears the previous messages; the Console toolbar can also clear the output. Open **HookConsoleExample.tsx** to see the complete integration.
+
+<div className="console-output-doc-example">
+  <HookConsoleExample source={hookSource} />
+</div>
+
+The hook supplies `messages`, a scoped `console` proxy and `clear`. Pass the proxy into your execution function and render the captured messages with `Console`. This keeps the global browser console untouched. Like the first example, this runner is intended for synchronous, trusted JavaScript.
+
+See the [console.log example](https://moyarich.github.io/console/#/package-console/console-methods/basic-output/console-log) for more basic logging examples.
 
 ## Installation
 
@@ -33,6 +49,6 @@ screens. The editor’s `height` prop sets the Monaco viewport height.
 
 ## How it works
 
-Each Run creates a fresh message collection and console proxy. The execution function returns the captured messages, and the output renderer passes them to Console. Runtime exceptions are logged without discarding earlier messages. The example returns both its toolbar and its console from `renderOutput({ state, clear })`. **Clear logs** resets the run, while **Errors only** changes which messages are shown. This example captures synchronous JavaScript from trusted input. Use a host-managed runtime for asynchronous work and a sandbox for untrusted code.
+In the first example, each Run creates a fresh message collection and console proxy. The execution function returns the captured messages, and the output renderer passes them to Console. Runtime exceptions are logged without discarding earlier messages. The example returns both its toolbar and its console from `renderOutput({ state, clear })`. **Clear logs** resets the run, while **Errors only** changes which messages are shown. This example captures synchronous JavaScript from trusted input. Use a host-managed runtime for asynchronous work and a sandbox for untrusted code.
 
 See the [Console documentation](https://moyarich.github.io/console/) for capture, transports and custom rendering.
