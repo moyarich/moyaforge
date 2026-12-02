@@ -1,6 +1,6 @@
 {
   "name": "@moyarich/moyaforge-mdx",
-  "version": "0.1.1",
+  "version": "0.1.0",
   "private": false,
   "type": "module",
   "description": "Framework-independent Markdown and MDX compiler conventions",
