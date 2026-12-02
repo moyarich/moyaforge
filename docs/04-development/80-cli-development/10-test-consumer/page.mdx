@@ -56,8 +56,9 @@ Add these options to any `init` command below:
 | `--docs-dir /absolute/path/to/docs` | Use an absolute documentation directory. |
 | `--no-search` | Use lightweight search instead of SQLite. |
 | `--dry-run` | Preview the planned changes without writing files. |
+| `--overwrite` | Replace existing scaffold and UI component files with the generated versions. |
 
-The default documentation directory is `docs/`. Relative paths resolve against the consumer project, or the directory specified by `--project-dir`. Existing files are preserved unless you explicitly request `--overwrite`.
+The default documentation directory is `docs/`. Relative paths resolve against the consumer project, or the directory specified by `--project-dir`. Existing files are preserved by default. Use `--dry-run --diff` to review changes before running with `--overwrite`, which can replace local customizations.
 
 
 ---
