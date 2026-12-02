@@ -4,9 +4,9 @@ import type { RegistryPage } from "@moyarich/moyaforge-mdx";
 import { buildDocumentationGroups } from "@moyarich/moyaforge-mdx/navigation";
 import { getTableOfContents } from "@moyarich/moyaforge-mdx/toc";
 import { routes, headings } from "virtual:moyaforge-mdx/metadata";
-import { DocumentationSite } from "__UI__/Layout/DocumentationSite/index.js";
-import { SidebarV1, Navigation } from "__UI__/SidebarV1/index.js";
-import { DocOutline, DocOutlineShell } from "__UI__/DocOutline/index.js";
+import { DocumentationSite } from "@/ui/Layout/DocumentationSite/index.js";
+import { SidebarV1, Navigation } from "@/ui/SidebarV1/index.js";
+import { DocOutline, DocOutlineShell } from "@/ui/DocOutline/index.js";
 import registry from "../registry.config.js";
 import { SearchAdapter } from "./SearchAdapter.js";
 

@@ -111,3 +111,7 @@ npx @moyarich/moyaforge-cli@latest init --cwd ./my-docs --template playground
 cd my-docs
 npm run dev
 ```
+
+## Import aliases
+
+The generated Vite and TypeScript configurations share the same resolved component destinations. Use `@/ui`, `@/components`, `@/utils`, `@/hooks`, and `@/styles` in starter code. When scaffolding into an existing app, the generated configuration is under `moyaforge/` and resolves aliases relative to the host project. If you edit the component destinations after scaffolding, update both generated configurations to match; existing files are not relocated automatically.

@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import { PreviewCode } from "__UI__/PreviewCode/index.js";
+import { PreviewCode } from "@/ui/PreviewCode/index.js";
 import { BookOpen } from "lucide-react";
 import { MDXProvider } from "@mdx-js/react";
 import { DocumentationLink } from "@moyarich/moyaforge/headless";
-import { CodeBlock } from "__UI__/CodeBlock/index.js";
-import { CodeGroup, CodeTab } from "__UI__/CodeGroup/index.js";
-import { Card } from "__UI__/Card/index.js";
-import { CustomBlock } from "__UI__/CustomBlock/index.js";
+import { CodeBlock } from "@/ui/CodeBlock/index.js";
+import { CodeGroup, CodeTab } from "@/ui/CodeGroup/index.js";
+import { Card } from "@/ui/Card/index.js";
+import { CustomBlock } from "@/ui/CustomBlock/index.js";
 
 const components = {
   PreviewCode,

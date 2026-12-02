@@ -14,7 +14,7 @@ import {
   safeDocumentationDestination,
   within,
 } from "../registry/registry.js";
-import { createComponentConfig, type Aliases, type Registries } from "./component-config.js";
+import { createComponentConfig, defaultAliases, type Aliases, type Registries } from "./component-config.js";
 import { mergeDependencies } from "./dependencies.js";
 
 export interface ScaffoldOptions {
@@ -59,14 +59,25 @@ export async function planProject({
   const appRoot = within(root, template === "existing" ? "moyaforge" : ".");
   const docsRoot = resolve(root, docsDir);
   const docsBase = relative(appRoot, docsRoot).replaceAll("\\", "/") || ".";
-  const uiPath = relative(
-    resolve(appRoot, "src"),
-    within(root, path),
-  ).replaceAll("\\", "/");
+  // Use one mapping for Vite and TypeScript, relative to the generated app.
+  const destinations = aliases ?? defaultAliases(root, path);
+  const appRelative = (destination: string) => {
+    const value = relative(appRoot, within(root, destination)).replaceAll("\\", "/") || ".";
+    return value.startsWith(".") ? value : "./" + value;
+  };
+  const importAliases = Object.fromEntries([
+    ["@", appRelative("src")],
+    ...Object.entries(destinations).map(([key, value]) => ["@/" + key, appRelative(value)]),
+  ]);
+  const tsPaths = Object.fromEntries(
+    Object.entries(importAliases).map(([key, value]) => [key + "/*", [value + "/*"]]),
+  );
+  const tsIncludes = [...new Set(["src", "*.ts", ...Object.values(destinations).map(appRelative)])];
   const tokens: Record<string, string> = {
-    __UI__: uiPath.startsWith(".") ? uiPath : `./${uiPath}`,
+    __IMPORT_ALIASES__: JSON.stringify(importAliases, null, 2),
+    __TS_PATHS__: JSON.stringify(tsPaths, null, 2),
+    __TS_INCLUDES__: JSON.stringify(tsIncludes),
     __PROJECT_ROOT__: template === "existing" ? ".." : ".",
-    __SOURCE_ALIAS__: template === "existing" ? "../src" : "./src",
     __DOCS_BASE__: JSON.stringify(docsBase),
     __MONACO_TYPES__: ', "@moyarich/moyaforge-monaco/vite/react-types"',
     __SEARCH_PLUGIN_IMPORT__: search

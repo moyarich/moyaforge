@@ -93,7 +93,7 @@ test("existing integration preserves host scripts and uses the full starter", as
   expect(manifest.dependencies.react).toBe("^18.3.1");
   expect(manifest.dependencies["react-dom"]).toBe("^18.3.1");
   expect(manifest.dependencies).toHaveProperty("@moyarich/moyaforge");
-  expect(await read(root, "moyaforge/src/PlaygroundShell.tsx")).toContain("../../src/components/ui/Layout/DocumentationSite");
+  expect(await read(root, "moyaforge/src/PlaygroundShell.tsx")).toContain("@/ui/Layout/DocumentationSite");
   expect(await read(root, "moyaforge/vite.config.ts")).toContain("createPreviewCodePlugin");
   expect(await read(root, "docs/components/Greeting.tsx")).toContain("Greeting");
 });
@@ -385,4 +385,33 @@ test("old component configuration keys are rejected", async () => {
   const result = run(root, "add", "code-block", "--no-install");
   expect(result.status).not.toBe(0);
   expect(result.stderr).toContain("Unknown component configuration key");
+});
+
+ test("scaffolded Vite and TypeScript aliases agree for custom component locations", async () => {
+  for (const template of ["playground", "existing"]) {
+    const root = await project();
+    await writeFile(join(root, "moyaforge.components.json"), JSON.stringify({
+      aliases: { components: "@/components", ui: "@/custom/ui", utils: "@/lib", hooks: "@/shared/hooks", styles: "assets/styles" },
+    }));
+    const result = run(root, "init", "--template", template, "--no-install");
+    expect(result.status, result.stderr).toBe(0);
+    const app = template === "existing" ? join(root, "moyaforge") : root;
+    const prefix = template === "existing" ? ".." : ".";
+    const tsconfig = JSON.parse(await read(app, "tsconfig.json"));
+    expect(tsconfig.compilerOptions.paths).toEqual({
+      "@/*": [prefix + "/src/*"],
+      "@/components/*": [prefix + "/src/components/*"],
+      "@/ui/*": [prefix + "/src/custom/ui/*"],
+      "@/utils/*": [prefix + "/src/lib/*"],
+      "@/hooks/*": [prefix + "/src/shared/hooks/*"],
+      "@/styles/*": [prefix + "/assets/styles/*"],
+    });
+    expect(tsconfig.include).toContain(prefix + "/src/custom/ui");
+    const vite = await read(app, "vite.config.ts");
+    const mappings = JSON.parse(/const importAliases = (\{[\s\S]*?\});/.exec(vite)[1]);
+    for (const [key, value] of Object.entries(mappings))
+      expect(tsconfig.compilerOptions.paths[key + "/*"]).toEqual([value + "/*"]);
+    expect(await read(app, "src/PlaygroundShell.tsx")).toContain("@/ui/Layout/DocumentationSite");
+    expect(await read(root, "src/custom/ui/Layout/DocumentationSite/DocumentationSite.tsx")).toContain("DocumentationSite");
+  }
 });

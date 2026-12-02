@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Generate matching Vite and TypeScript import aliases from component configuration for both starter placements.
+
 ### Changed
 
 - **Breaking:** Replace flat component configuration with schema-backed `aliases` and named `registries`. Install namespaced items with `add @namespace/item`; configure shared destinations separately. No legacy configuration keys are accepted.
