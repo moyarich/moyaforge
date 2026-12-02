@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- **Breaking:** Align CLI flags with shadcn: use `--cwd` (`-c`) instead of `--project-dir` and `--path` (`-p`) instead of `--ui-dir`. Programmatic options are now `cwd` and `path`; the saved `uiDir` configuration key is unchanged.
+
 ## 0.2.0
 
 ### Changed
