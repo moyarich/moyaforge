@@ -1,28 +1,27 @@
 # Changelog
 
-## Unreleased 0.2.0
+## 0.2.0 (Unreleased)
 
-- Generate matching Vite and TypeScript import aliases from component configuration for both starter placements.
+### Breaking changes
 
-### Changed
-
-- **Breaking:** Replace flat component configuration with schema-backed `aliases` and named `registries`. Install namespaced items with `add @namespace/item`; configure shared destinations separately. No legacy configuration keys are accepted.
-
-- **Breaking:** Align CLI flags with shadcn: use `--cwd` (`-c`) instead of `--project-dir` and `--path` (`-p`) instead of `--ui-dir`. Programmatic options are now `cwd` and `path`; configuration uses `aliases.ui` instead of `uiDir`. No backward-compatible aliases or configuration migration are provided.
-
-- **Breaking:** Replace `--cwd` with `--project-dir` across CLI commands and `--directory` with `--ui-dir` for component installation. Update programmatic options to `projectDir` and `uiDir`, and the saved component configuration key to `uiDir`. Existing configurations must rename the old `directory` key; old CLI flags are not supported.
-
-- Enable SQLite full-text search by default in playgrounds; use `--no-search` to retain lightweight page-title search.
-
-- Consolidate documentation starters into the full-featured playground, including grouped navigation, outlines and live code previews. Existing-app placement uses the same starter without replacing host scripts. Remove the redundant `docs`, `hybrid` and routing-mode choices.
+- Replace `--directory` on `init` and `add` with `--path` (`-p`). The programmatic option is now `path` instead of `directory`. The existing `--cwd` option remains supported and gains the `-c` shorthand.
+- Replace the flat `registry` and `directory` keys in `moyaforge.components.json` with `registries` and `aliases.ui`. Existing configurations must be updated manually.
+- Remove the `docs` and `hybrid` starter choices and the `--mode source|package` option. Use `--template playground` for a standalone site or `--template existing` for a playground alongside an existing app.
 
 ### Added
 
-- Choose where starter documentation is written with `init --docs-dir`, using relative or absolute paths, including directories outside the project.
+- Install components from named registries with `add @namespace/item`, including registries serving individual items through a `{name}` URL template.
+- Configure separate destinations for components, UI, utilities, hooks and styles. Generated playgrounds use matching Vite and TypeScript import aliases.
+- Set the documentation destination with `init --docs-dir`, using a project-relative or absolute path, including an explicitly selected directory outside the project.
+
+### Changed
+
+- Use the same full-featured playground starter for standalone and existing-app placement, without replacing existing host scripts.
+- Enable SQLite full-text search by default for the standalone playground; use `--no-search` for page-title search or `--search` to enable full-text search in an existing-app starter.
 
 ### Fixed
 
-- Fix npm dependency resolution failures when initializing playgrounds by requiring the corrected Monaco integration (0.1.1 or newer), Monaco Editor 0.58 and the compatible React wrapper.
+- Generate Monaco 0.58-compatible dependencies for both starter placements, including the updated Monaco integration and React wrapper.
 
 ## 0.1.0
 
