@@ -3,6 +3,7 @@ import remarkParse from "remark-parse";
 import type { DirectiveNode } from "../plugins/remark/remark-directive/directive-node.js";
 import { directiveHeaderRules } from "../plugins/remark/directive-header-rules.js";
 import remarkDirective from "remark-directive";
+import { remarkHtmlComments } from "../plugins/remark/remark-html-comments.js";
 import { remarkNormalizeDirectiveNodes } from "../plugins/remark/custom-block/remark-normalize-directive-nodes.js";
 import { remarkNormalizeDirectiveHeaders } from "../plugins/remark/remark-directive/remark-normalize-directive-headers.js";
 import remarkFrontmatter from "remark-frontmatter";
@@ -63,6 +64,7 @@ export function createMdxOptions({
     remarkFrontmatter,
     remarkGfm,
     remarkDirective,
+    remarkHtmlComments,
     [
       remarkNormalizeDirectiveHeaders,
       directiveHeaderRules,
