@@ -1,17 +1,15 @@
 # Changelog
 
-## 0.1.2
+## 0.1.1 (Unreleased)
+
+### Changed
+
+- Require Monaco Editor 0.58.0 or newer instead of the previous 0.52.x peer range. Update Monaco in existing integrations when upgrading.
 
 ### Fixed
 
-- Preserve each file’s draft when switching editor tabs. A content-change notification from the newly selected model can no longer overwrite the previous file.
-
-## 0.1.1
-
-### Fixed
-
-- Allow Monaco Editor 0.58.0 and newer through the peer dependency range, preventing npm peer dependency conflicts when installing the React editor.
-- Update the standalone React editor's TypeScript worker configuration to use Monaco's new TypeScript API, preserving TSX compiler options and declaration libraries.
+- Configure TypeScript workers using Monaco's current TypeScript API, preserving compiler options and declaration libraries.
+- Preserve independent file drafts when switching editor tabs; ignore change notifications originating from a different model.
 
 ## 0.1.0
 
