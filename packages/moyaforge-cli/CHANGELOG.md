@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## Unreleased 0.2.0
 
 - Generate matching Vite and TypeScript import aliases from component configuration for both starter placements.
 
@@ -10,15 +10,7 @@
 
 - **Breaking:** Align CLI flags with shadcn: use `--cwd` (`-c`) instead of `--project-dir` and `--path` (`-p`) instead of `--ui-dir`. Programmatic options are now `cwd` and `path`; configuration uses `aliases.ui` instead of `uiDir`. No backward-compatible aliases or configuration migration are provided.
 
-## 0.2.0
-
-### Changed
-
 - **Breaking:** Replace `--cwd` with `--project-dir` across CLI commands and `--directory` with `--ui-dir` for component installation. Update programmatic options to `projectDir` and `uiDir`, and the saved component configuration key to `uiDir`. Existing configurations must rename the old `directory` key; old CLI flags are not supported.
-
-## 0.1.1
-
-### Changed
 
 - Enable SQLite full-text search by default in playgrounds; use `--no-search` to retain lightweight page-title search.
 
