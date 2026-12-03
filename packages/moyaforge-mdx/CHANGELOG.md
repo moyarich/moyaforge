@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.1.0
+Notable changes to this package are recorded here.
+
+This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-11-30
 
 ### Added
 
@@ -13,3 +19,6 @@
 - Load documentation pages eagerly or on demand through Vite, or access metadata without loading React components.
 - Generate static publication metadata and llms.txt content for published documentation.
 - Customize compilation with additional remark and rehype plugins, optional syntax highlighting and opt-in frontmatter exports.
+
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.0...HEAD
+[0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-mdx%400.1.0

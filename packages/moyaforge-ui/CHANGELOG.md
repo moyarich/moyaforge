@@ -1,23 +1,21 @@
 # Changelog
 
-## 0.2.0
+Notable changes to this package are recorded here.
 
-### Changed
+This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-- Build custom controls and toolbars inside `PreviewCodeEditor`’s `renderOutput` callback. Explicit execution passes `state` and `clear` to that callback so hosts can provide their own Clear action.
-- Keep the source editor and output visible in stacked execution previews by giving the resizable workspace a defined height.
+## [Unreleased]
 
-### Documentation
+### Removed
 
-- Added dedicated examples for editable JavaScript and CSS, host-managed console output, preview controls and resolved metadata, and custom preview styling.
-
-## 0.1.1
+- **Breaking:** Remove the built-in **Clear output** button from `PreviewCodeEditor`. Use the existing `clear` callback passed to `renderOutput({ state, clear })` to provide a custom clear control.
 
 ### Fixed
 
-- Require the updated Monaco integration for editor components and registry installations to avoid Monaco 0.58 peer dependency conflicts.
+- Keep the editor and output visible in vertical execution layouts by assigning the resizable workspace a definite height. Customize it with `--mf-preview-code-editor-workspace-height`.
+- Require `@moyarich/moyaforge-monaco` 0.1.1 or compatible later versions for Monaco editor integration.
 
-## 0.1.0
+## [0.1.0] - 2026-11-30
 
 ### Added
 
@@ -30,3 +28,6 @@
 - Add a customizable documentation search interface that works with your own search backend or SQLite search.
 - Animate content with fade, slide, reveal and typewriter components.
 - Install individual components and styles through npm or copy editable source using the MoyaForge CLI or shadcn-compatible registry.
+
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.1.0...HEAD
+[0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-ui%400.1.0
