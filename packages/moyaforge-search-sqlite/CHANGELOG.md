@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 (Unreleased)
 
 ### Fixed
 
-- Allow compatible MDX patch releases instead of requiring exactly version 0.1.0.
+- Accept compatible MDX versions in the 0.1.x series instead of pinning `@moyarich/moyaforge-mdx` to exactly 0.1.0.
 
 ## 0.1.0
 
