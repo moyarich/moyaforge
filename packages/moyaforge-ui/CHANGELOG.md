@@ -1,17 +1,21 @@
 # Changelog
 
-## 0.2.0 (Unreleased)
+Notable changes to this package are recorded here.
 
-### Breaking changes
+This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-- Remove the built-in **Clear output** button from `PreviewCodeEditor`. Use the existing `clear` callback passed to `renderOutput({ state, clear })` to provide a custom clear control.
+## [Unreleased]
+
+### Removed
+
+- **Breaking:** Remove the built-in **Clear output** button from `PreviewCodeEditor`. Use the existing `clear` callback passed to `renderOutput({ state, clear })` to provide a custom clear control.
 
 ### Fixed
 
 - Keep the editor and output visible in vertical execution layouts by assigning the resizable workspace a definite height. Customize it with `--mf-preview-code-editor-workspace-height`.
 - Require `@moyarich/moyaforge-monaco` 0.1.1 or compatible later versions for Monaco editor integration.
 
-## 0.1.0
+## [0.1.0] - 2026-11-30
 
 ### Added
 
@@ -24,3 +28,6 @@
 - Add a customizable documentation search interface that works with your own search backend or SQLite search.
 - Animate content with fade, slide, reveal and typewriter components.
 - Install individual components and styles through npm or copy editable source using the MoyaForge CLI or shadcn-compatible registry.
+
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.1.0...HEAD
+[0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-ui%400.1.0
