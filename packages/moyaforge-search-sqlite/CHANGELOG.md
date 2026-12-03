@@ -1,12 +1,16 @@
 # Changelog
 
-## 0.1.1 (Unreleased)
+Notable changes to this package are recorded here.
+
+This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
 
 ### Fixed
 
 - Accept compatible MDX versions in the 0.1.x series instead of pinning `@moyarich/moyaforge-mdx` to exactly 0.1.0.
 
-## 0.1.0
+## [0.1.0] - 2026-11-30
 
 ### Added
 
@@ -16,3 +20,6 @@
 - Run search in the browser without a dedicated search server, with the database loaded on the first non-empty query.
 - Refresh the search index as documentation changes during development and emit a deployable database during production builds.
 - Integrate ranked document identifiers with your own search interface and navigation.
+
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-search-sqlite%400.1.0...HEAD
+[0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-search-sqlite%400.1.0
