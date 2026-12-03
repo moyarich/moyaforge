@@ -1,12 +1,18 @@
 # Changelog
 
-## 0.2.0 (Unreleased)
+Notable changes to this package are recorded here.
 
-### Breaking changes
+This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Changed
 
 - Replace `--directory` on `init` and `add` with `--path` (`-p`). The programmatic option is now `path` instead of `directory`. The existing `--cwd` option remains supported and gains the `-c` shorthand.
-- Replace the flat `registry` and `directory` keys in `moyaforge.components.json` with `registries` and `aliases.ui`. Existing configurations must be updated manually.
-- Remove the `docs` and `hybrid` starter choices and the `--mode source|package` option. Use `--template playground` for a standalone site or `--template existing` for a playground alongside an existing app.
+- **Breaking:** Replace the flat `registry` and `directory` keys in `moyaforge.components.json` with `registries` and `aliases.ui`. Existing configurations must be updated manually.
+### Removed
+
+- **Breaking:** Remove the `docs` and `hybrid` starter choices and the `--mode source|package` option. Use `--template playground` for a standalone site or `--template existing` for a playground alongside an existing app.
 
 ### Added
 
@@ -23,7 +29,7 @@
 
 - Generate Monaco 0.58-compatible dependencies for both starter placements, including the updated Monaco integration and React wrapper.
 
-## 0.1.0
+## [0.1.0] - 2026-11-30
 
 ### Added
 
@@ -35,3 +41,6 @@
 - Install components into another project or a custom directory, preview file changes before applying them, and optionally skip automatic npm installation.
 - Keep local component customizations unless you explicitly request an overwrite.
 - Enable searchable documentation with the `--search` option.
+
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.1.0...HEAD
+[0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-cli%400.1.0
