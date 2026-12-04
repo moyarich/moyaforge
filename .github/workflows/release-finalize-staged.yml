@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       backfill-existing:
-        description: Recover npm publication metadata on verified drafts
+        description: Recover publication metadata on drafts verified against both required registries
         type: boolean
         default: false
       dry-run:
@@ -20,24 +20,20 @@ jobs:
   backfill:
     name: Record existing staged release metadata
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.backfill-existing }}
-    runs-on: ubuntu-latest
     permissions:
       contents: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - name: Discover drafts and verify npm publication
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DRY_RUN: ${{ inputs.dry-run }}
-        shell: bash
-        run: |
-          if [ "$DRY_RUN" = true ]; then
-            python3 .github/scripts/backfill-staged-releases.py
-          else
-            python3 .github/scripts/backfill-staged-releases.py --apply
-          fi
+      packages: read
+    uses: moyarich/reusable-workflows/.github/workflows/reusable_release-finalize-staged.yml@e147129b2a95767bc6c25d8750f4dba78a5c7eab
+    with:
+      dry-run: ${{ inputs.dry-run }}
+      backfill-package-pattern: '@moyarich/moyaforge(?:-[a-z0-9-]+)?'
+      backfill-targets: >-
+        [
+          {"alias":"npm","registry":"npm","url":"https://registry.npmjs.org","query":{"type":"npm"},"tokenSource":"npm-token"},
+          {"alias":"github","registry":"github","url":"https://npm.pkg.github.com","query":{"type":"npm"},"tokenSource":"github-token"}
+        ]
+    secrets:
+      npm-token: ${{ secrets._NPM_TOKEN }}
 
   finalize:
     needs: backfill
