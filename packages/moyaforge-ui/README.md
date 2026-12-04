@@ -10,7 +10,7 @@ React components and styles for documentation sites and interactive examples. Us
 npm install @moyarich/moyaforge-ui
 ```
 
-Import individual components and their styles using the package's component entry points. React 18 or newer is required. Editor and routing components may require additional peer dependencies.
+Import individual components and their styles using the package's component entry points. Node.js 24.11 or later and React 18 or newer are required. Editor and routing components may require additional peer dependencies.
 
 ## Install editable components
 
@@ -22,6 +22,14 @@ npx @moyarich/moyaforge-cli@latest add code-block
 The CLI copies component source, required styles and shared files into your project. Customize the installed files to suit your application. Existing modifications are preserved unless you pass `--overwrite`.
 
 See the [CLI guide](https://github.com/moyarich/moyaforge/tree/main/packages/moyaforge-cli) for installation options and the component documentation for examples.
+
+## Upgrading to 0.2.0
+
+`PreviewCodeEditor` no longer renders a built-in Clear output button. For execution examples, provide your own clear control using the `clear` callback received by `renderOutput({ state, clear })`.
+
+Vertical execution layouts keep the editor and output visible in a resizable workspace. Override `--mf-preview-code-editor-workspace-height` to customize its height.
+
+For Monaco editor integrations, use `@moyarich/moyaforge-monaco` 0.1.1 or a compatible later version.
 
 ## Release notes
 

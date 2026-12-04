@@ -6,14 +6,16 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.1.1]
+
 ### Changed
 
-- Require Monaco Editor 0.58.0 or newer instead of the previous 0.52.x peer range. Update Monaco in existing integrations when upgrading.
+- The standalone React Monaco integration now requires `monaco-editor >=0.58.0` instead of the previous 0.52.x peer range. Applications upgrading from Monaco 0.52 must update their Monaco dependency to use this release.
 
 ### Fixed
 
-- Configure TypeScript workers using Monaco's current TypeScript API, preserving compiler options and declaration libraries.
-- Preserve independent file drafts when switching editor tabs; ignore change notifications originating from a different model.
+- TypeScript worker initialization now uses Monaco 0.58's TypeScript API. Custom `typescript.compilerOptions` and `typescript.declarationLibraries` passed to `configureReactWorkers()` continue to work, preserving custom type-checking settings and editor declarations.
+- Switching files in `MonacoEditorReact` no longer allows a delayed change notification from the previous editor model to overwrite the newly selected file's draft. Edits to each file remain independent when moving between tabs.
 
 ## [0.1.0] - 2026-11-30
 
@@ -26,5 +28,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Customize language workers, TypeScript compiler options, module paths and additional declaration libraries.
 - Supply React and React DOM type declarations to editors through Vite for typed code completion.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.0...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.1...HEAD
+[0.1.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.0...%40moyarich%2Fmoyaforge-monaco%400.1.1
 [0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-monaco%400.1.0

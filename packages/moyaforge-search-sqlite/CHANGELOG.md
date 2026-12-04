@@ -6,9 +6,11 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.1.1]
+
 ### Fixed
 
-- Accept compatible MDX versions in the 0.1.x series instead of pinning `@moyarich/moyaforge-mdx` to exactly 0.1.0.
+- The documentation indexer now depends on `@moyarich/moyaforge-mdx ^0.1.1` rather than pinning MDX to `0.1.0`. This allows applications using the SQLite search Vite plugin to share a compatible MDX 0.1.x version with their documentation compiler, including the HTML-comment parsing fixes in MDX 0.1.1.
 
 ## [0.1.0] - 2026-11-30
 
@@ -21,5 +23,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Refresh the search index as documentation changes during development and emit a deployable database during production builds.
 - Integrate ranked document identifiers with your own search interface and navigation.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-search-sqlite%400.1.0...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-search-sqlite%400.1.1...HEAD
+[0.1.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-search-sqlite%400.1.0...%40moyarich%2Fmoyaforge-search-sqlite%400.1.1
 [0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-search-sqlite%400.1.0

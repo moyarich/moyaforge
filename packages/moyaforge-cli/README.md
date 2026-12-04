@@ -9,7 +9,14 @@ npx @moyarich/moyaforge-cli@latest init --template playground
 npm run dev
 ```
 
-The playground includes grouped navigation, page outlines, interactive code previews and editable registry UI. SQLite-backed full-text search is enabled by default for playgrounds; use `--no-search` for lightweight page-title search, or use `--template existing` to create the same site under `moyaforge/` without replacing host entry files or scripts.
+The playground includes grouped navigation, page outlines, interactive code previews and editable registry UI. Standalone playgrounds enable SQLite full-text search by default; use `--no-search` for lightweight page-title search. To add documentation alongside an existing app without replacing its entry files or scripts:
+
+```sh
+npx @moyarich/moyaforge-cli@latest init --template existing --search
+npm run docs:dev
+```
+
+Omit `--search` for lightweight page-title search in an existing-app starter.
 
 To add components without generating an application:
 
@@ -45,6 +52,31 @@ Relative paths resolve against the project directory (`--cwd`); absolute paths a
 The generated Vite and TypeScript configs resolve `@/` to your project's
 `src/` directory. With the default component destination, use imports such as
 `import { PreviewCode } from "@/components/ui/PreviewCode";`.
+
+## Registries and component destinations
+
+Use `--path` (`-p`) with `init` or `add` to choose the UI destination. Use `--cwd` (`-c`) to target another project.
+
+```sh
+npx @moyarich/moyaforge-cli@latest add code-block --path src/components/ui
+```
+
+Configure `moyaforge.components.json` to add named registries and customize destinations. Registry URLs may point to a registry index or contain a `{name}` placeholder for individual items. Install a named item with `add @namespace/item`.
+
+The `aliases` object supports `components`, `ui`, `utils`, `hooks` and `styles`. Paths are relative to your project; `@/` is shorthand for `src/`.
+
+## Upgrading from 0.1.x
+
+| Previous option | Replacement |
+| --- | --- |
+| `--directory` | `--path` (`-p`) |
+| Programmatic `directory` | `path` |
+| Configuration `directory` | `aliases.ui` |
+| Configuration `registry` | `registries` (use `@moyaforge` for the default registry) |
+| `--template docs` or `hybrid` | `--template playground` |
+| `--mode source` or `package` | Removed; starters use package-managed routing with editable UI |
+
+Update existing configuration files before using the new CLI.
 
 ## Documentation
 

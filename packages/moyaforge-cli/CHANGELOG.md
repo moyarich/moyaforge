@@ -6,28 +6,41 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
-### Changed
-
-- Replace `--directory` on `init` and `add` with `--path` (`-p`). The programmatic option is now `path` instead of `directory`. The existing `--cwd` option remains supported and gains the `-c` shorthand.
-- **Breaking:** Replace the flat `registry` and `directory` keys in `moyaforge.components.json` with `registries` and `aliases.ui`. Existing configurations must be updated manually.
-### Removed
-
-- **Breaking:** Remove the `docs` and `hybrid` starter choices and the `--mode source|package` option. Use `--template playground` for a standalone site or `--template existing` for a playground alongside an existing app.
+## [0.2.0]
 
 ### Added
 
-- Install components from named registries with `add @namespace/item`, including registries serving individual items through a `{name}` URL template.
-- Configure separate destinations for components, UI, utilities, hooks and styles. Generated playgrounds use matching Vite and TypeScript import aliases.
-- Set the documentation destination with `init --docs-dir`, using a project-relative or absolute path, including an explicitly selected directory outside the project.
+- Install components from multiple registries in the same project using namespaced item names, such as `moyaforge add @acme/button`. A registry can provide an entire index or individual item URLs containing a `{name}` placeholder.
+- Configure independent destinations for component source, UI, utilities, hooks and styles. For example, `aliases.ui: "@/components/ui"` and `aliases.hooks: "@/hooks"` place UI and shared hooks in separate directories. The `@/` prefix resolves to the project's `src/` directory; generated playgrounds configure matching Vite and TypeScript aliases.
+- Choose where documentation lives with `moyaforge init --template playground --docs-dir src/docs`. The default is `docs/`; absolute paths, including explicitly selected directories outside the project, are also supported.
 
 ### Changed
 
-- Use the same full-featured playground starter for standalone and existing-app placement, without replacing existing host scripts.
-- Enable SQLite full-text search by default for the standalone playground; use `--no-search` for page-title search or `--search` to enable full-text search in an existing-app starter.
+- **Breaking:** Both `init` and `add` now use `--path` (short form `-p`) instead of `--directory` to select the component destination. For programmatic calls to the CLI API, rename the `directory` option to `path`. The project-directory option `--cwd` remains available and now also accepts `-c`.
+- **Breaking:** Existing `moyaforge.components.json` files must be migrated from the flat `registry` and `directory` keys to `registries` and `aliases`. For example, this is the equivalent of a configuration that used the default registry and `src/components/ui` as its destination:
+
+  ```json
+  {
+    "registries": {
+      "@moyaforge": "https://raw.githubusercontent.com/moyarich/moyaforge/main/registry.json"
+    },
+    "aliases": {
+      "ui": "@/components/ui"
+    }
+  }
+  ```
+
+  Keep your existing registry URL and destination when migrating a customized configuration.
+- Standalone and existing-app starters now share the same documentation and interactive playground features. Use `--template playground` for a standalone site, or `--template existing` to create a separate entry under `moyaforge/` without replacing the host application's entry point or scripts.
+- Standalone playgrounds now include SQLite full-text search by default. Pass `--no-search` to search page titles instead. Existing-app starters retain lightweight page-title search by default; pass `--search` to enable full-text search.
+
+### Removed
+
+- **Breaking:** The `docs` and `hybrid` starter templates and `--mode source|package` have been removed. Select `playground` or `existing` according to where the site should run. Both use package-managed routing while retaining editable UI component source.
 
 ### Fixed
 
-- Generate Monaco 0.58-compatible dependencies for both starter placements, including the updated Monaco integration and React wrapper.
+- Newly scaffolded sites now use mutually compatible Monaco 0.58, React Monaco and MoyaForge editor dependencies, including when documentation is added to an existing application.
 
 ## [0.1.0] - 2026-11-30
 
@@ -42,5 +55,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Keep local component customizations unless you explicitly request an overwrite.
 - Enable searchable documentation with the `--search` option.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.1.0...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.2.0...HEAD
+[0.2.0]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.1.0...%40moyarich%2Fmoyaforge-cli%400.2.0
 [0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-cli%400.1.0

@@ -6,14 +6,27 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.2.0]
+
 ### Removed
 
-- **Breaking:** Remove the built-in **Clear output** button from `PreviewCodeEditor`. Use the existing `clear` callback passed to `renderOutput({ state, clear })` to provide a custom clear control.
+- **Breaking:** `PreviewCodeEditor` no longer renders a built-in **Clear output** button for execution examples using `runSource` and `renderOutput`. Applications that need this control can render their own button using the existing `clear` callback, for example:
+
+  ```tsx
+  renderOutput={({ state, clear }) => (
+    <>
+      <button type="button" onClick={clear}>Clear output</button>
+      {/* Render the execution state here. */}
+    </>
+  )}
+  ```
+
+  This lets the application choose the placement and styling of its output controls.
 
 ### Fixed
 
-- Keep the editor and output visible in vertical execution layouts by assigning the resizable workspace a definite height. Customize it with `--mf-preview-code-editor-workspace-height`.
-- Require `@moyarich/moyaforge-monaco` 0.1.1 or compatible later versions for Monaco editor integration.
+- Execution examples configured with `direction="vertical"` now give the resizable editor/output workspace a definite height, preventing panels from collapsing and hiding their contents. The default height is `36rem`; override the `--mf-preview-code-editor-workspace-height` CSS custom property to customize it.
+- Monaco-backed UI components now require `@moyarich/moyaforge-monaco ^0.1.1`, aligning the editor wrappers with the Monaco 0.58 integration and its multi-file editing fixes.
 
 ## [0.1.0] - 2026-11-30
 
@@ -29,5 +42,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Animate content with fade, slide, reveal and typewriter components.
 - Install individual components and styles through npm or copy editable source using the MoyaForge CLI or shadcn-compatible registry.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.1.0...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.2.0...HEAD
+[0.2.0]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.1.0...%40moyarich%2Fmoyaforge-ui%400.2.0
 [0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-ui%400.1.0

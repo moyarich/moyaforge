@@ -6,6 +6,14 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.1.1]
+
+### Fixed
+
+- Markdown and MDX pages containing ordinary HTML comments (`<!-- author note -->`) now compile without a parser error. Authors can leave private notes in the source or temporarily comment out content without converting it to JSX comment syntax.
+- Headings inside multiline HTML comments no longer appear in generated page outlines or tables of contents. Visible headings continue to receive anchors normally.
+- HTML comment syntax shown inside inline code or fenced code blocks remains visible as example text rather than being removed from the rendered documentation.
+
 ## [0.1.0] - 2026-11-30
 
 ### Added
@@ -20,5 +28,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Generate static publication metadata and llms.txt content for published documentation.
 - Customize compilation with additional remark and rehype plugins, optional syntax highlighting and opt-in frontmatter exports.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.0...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.1...HEAD
+[0.1.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.0...%40moyarich%2Fmoyaforge-mdx%400.1.1
 [0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-mdx%400.1.0
