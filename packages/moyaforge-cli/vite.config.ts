@@ -2,10 +2,22 @@ import { chmod } from "node:fs/promises";
 import { builtinModules } from "node:module";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
+import { createTemplateDependencies } from "./scripts/template-dependencies.js";
 
 /** Build Node entry points without relocating their package-relative assets. */
 export default defineConfig({
   plugins: [
+    {
+      name: "template-dependencies",
+      generateBundle() {
+        const repository = fileURLToPath(new URL("../../", import.meta.url));
+        this.emitFile({
+          type: "asset",
+          fileName: "template-dependencies.json",
+          source: JSON.stringify(createTemplateDependencies(repository), null, 2) + "\n",
+        });
+      },
+    },
     {
       name: "executable-cli",
       generateBundle(_options, bundle) {

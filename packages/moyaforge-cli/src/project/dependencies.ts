@@ -1,4 +1,4 @@
-import { OPTIONAL_DEPENDENCIES } from "../constants/index.js";
+import { OPTIONAL_DEPENDENCIES, TEMPLATE_DEPENDENCIES } from "../constants/index.js";
 import type { PackageManifest } from "../types/types.js";
 
 type Deps = Record<string, string>;
@@ -27,17 +27,12 @@ export function mergeDependencies(
     : (base.scripts?.typecheck ?? "tsc --noEmit -p tsconfig.json");
 
   const runtime: Deps = {
-    ...base.dependencies,
+    ...TEMPLATE_DEPENDENCIES.runtime,
     ...OPTIONAL_DEPENDENCIES.package,
     ...(search && OPTIONAL_DEPENDENCIES.search),
   };
   const development: Deps = {
-    ...base.devDependencies,
-    shiki: "^4.5.0",
-    csstype: "^3.2.3",
-    "@moyarich/moyaforge-monaco": "^0.1.1",
-    "@monaco-editor/react": "^4.7.0",
-    "monaco-editor": "^0.58.0",
+    ...TEMPLATE_DEPENDENCIES.development,
   };
   for (const spec of componentDependencies) {
     const separator = spec.indexOf("@", 1);
@@ -45,6 +40,7 @@ export function mergeDependencies(
     if (Object.hasOwn(development, name)) continue;
     runtime[name] ??= separator < 0 ? "*" : spec.slice(separator + 1);
   }
+  manifest.engines ??= TEMPLATE_DEPENDENCIES.engines;
   manifest.dependencies ??= {};
   manifest.devDependencies ??= {};
 

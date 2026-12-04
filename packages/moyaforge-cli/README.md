@@ -37,6 +37,10 @@ src/components/
 
 Shared files are installed automatically when required. Custom UI destinations keep the shared directories as siblings, so relative imports continue to work.
 
+## Starter dependency versions
+
+The CLI build derives starter dependency ranges from the maintained playground manifest and the MoyaForge workspace package versions. The resulting dependency snapshot is included in the published CLI, so scaffolding does not need to fetch version metadata from GitHub or maintain a separate version list. Existing consumer dependency ranges remain unchanged.
+
 ## Choose a documentation directory
 
 `docs/` is the default. Use `--docs-dir` to place pages elsewhere:
