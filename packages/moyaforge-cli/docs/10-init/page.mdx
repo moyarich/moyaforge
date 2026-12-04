@@ -56,6 +56,10 @@ The `existing` template puts its entry under `moyaforge/` and adds `docs:*` scri
 npx @moyarich/moyaforge-cli@latest init --template playground --docs-dir src/docs
 ```
 
+```sh
+npx @moyarich/moyaforge-cli@latest init --template playground --docs-dir ../docs
+```
+
 Use an absolute path such as `/path/to/shared/docs` or a relative path such as `../shared-docs` to store documentation outside the project. Relative paths resolve against `--cwd` (the current project by default). The default remains `docs/`. The registry and starter examples use the selected location; route URLs remain unchanged. Existing files are preserved unless `--overwrite` is passed. Symlink destinations are rejected.
 
 ## Common flags
