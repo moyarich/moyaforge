@@ -36,8 +36,8 @@ jobs:
           const repo = process.env.GITHUB_REPOSITORY;
           const commit = "b9f76e4ae45252d9a577d564d3b9eb5ef490437f";
           const targets = [
-            {alias:"npm",registry:"npm",url:"https://registry.npmjs.org",publishGithubRelease:false,query:{type:"npm"},tokenSource:"npm-token"},
-            {alias:"github",registry:"github",url:"https://npm.pkg.github.com",publishGithubRelease:true,query:{type:"npm"},tokenSource:"github-token"}
+            {alias:"npm",registry:"npm",url:"https://registry.npmjs.org",query:{type:"npm"},tokenSource:"npm-token"},
+            {alias:"github",registry:"github",url:"https://npm.pkg.github.com",query:{type:"npm"},tokenSource:"github-token"}
           ];
           const packages = [
             ["467680757","cli","0.2.0"],
