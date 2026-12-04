@@ -39,7 +39,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@moyarich/moyaforge-mdx": "^0.1.0",
+    "@moyarich/moyaforge-mdx": "^0.1.1",
     "sql.js": "^1.15.0"
   },
   "devDependencies": {
