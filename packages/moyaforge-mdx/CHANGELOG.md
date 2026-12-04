@@ -10,8 +10,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Fixed
 
-- Accept ordinary HTML comments in Markdown and MDX without compilation errors.
-- Exclude commented-out headings from navigation outlines and preserve literal HTML comments inside inline code and fenced examples.
+- Markdown and MDX pages containing ordinary HTML comments (`<!-- author note -->`) now compile without a parser error. Authors can leave private notes in the source or temporarily comment out content without converting it to JSX comment syntax.
+- Headings inside multiline HTML comments no longer appear in generated page outlines or tables of contents. Visible headings continue to receive anchors normally.
+- HTML comment syntax shown inside inline code or fenced code blocks remains visible as example text rather than being removed from the rendered documentation.
 
 ## [0.1.0] - 2026-11-30
 

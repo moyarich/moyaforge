@@ -10,7 +10,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Fixed
 
-- Support MoyaForge MDX 0.1.1 and compatible later 0.1.x versions for documentation indexing.
+- The documentation indexer now depends on `@moyarich/moyaforge-mdx ^0.1.1` rather than pinning MDX to `0.1.0`. This allows applications using the SQLite search Vite plugin to share a compatible MDX 0.1.x version with their documentation compiler, including the HTML-comment parsing fixes in MDX 0.1.1.
 
 ## [0.1.0] - 2026-11-30
 

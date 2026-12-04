@@ -10,12 +10,23 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Removed
 
-- **Breaking:** `PreviewCodeEditor` no longer includes a built-in Clear output button. Custom output renderers can use the `clear` callback passed to `renderOutput`.
+- **Breaking:** `PreviewCodeEditor` no longer renders a built-in **Clear output** button for execution examples using `runSource` and `renderOutput`. Applications that need this control can render their own button using the existing `clear` callback, for example:
+
+  ```tsx
+  renderOutput={({ state, clear }) => (
+    <>
+      <button type="button" onClick={clear}>Clear output</button>
+      {/* Render the execution state here. */}
+    </>
+  )}
+  ```
+
+  This lets the application choose the placement and styling of its output controls.
 
 ### Fixed
 
-- Keep the editor and output visible in vertically arranged execution examples. Customize the workspace height with `--mf-preview-code-editor-workspace-height`.
-- Support the updated Monaco integration through `@moyarich/moyaforge-monaco` 0.1.1 or compatible later versions.
+- Execution examples configured with `direction="vertical"` now give the resizable editor/output workspace a definite height, preventing panels from collapsing and hiding their contents. The default height is `36rem`; override the `--mf-preview-code-editor-workspace-height` CSS custom property to customize it.
+- Monaco-backed UI components now require `@moyarich/moyaforge-monaco ^0.1.1`, aligning the editor wrappers with the Monaco 0.58 integration and its multi-file editing fixes.
 
 ## [0.1.0] - 2026-11-30
 

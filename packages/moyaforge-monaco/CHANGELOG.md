@@ -10,12 +10,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
-- Require Monaco Editor 0.58 or newer; existing integrations using 0.52 must upgrade.
+- The standalone React Monaco integration now requires `monaco-editor >=0.58.0` instead of the previous 0.52.x peer range. Applications upgrading from Monaco 0.52 must update their Monaco dependency to use this release.
 
 ### Fixed
 
-- Preserve TypeScript compiler settings and declaration libraries with the updated Monaco worker API.
-- Keep independent file drafts intact when switching editor tabs, including late change notifications from another file.
+- TypeScript worker initialization now uses Monaco 0.58's TypeScript API. Custom `typescript.compilerOptions` and `typescript.declarationLibraries` passed to `configureReactWorkers()` continue to work, preserving custom type-checking settings and editor declarations.
+- Switching files in `MonacoEditorReact` no longer allows a delayed change notification from the previous editor model to overwrite the newly selected file's draft. Edits to each file remain independent when moving between tabs.
 
 ## [0.1.0] - 2026-11-30
 

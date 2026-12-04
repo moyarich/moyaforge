@@ -10,24 +10,37 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Added
 
-- Install components from named registries with `add @namespace/item`, including registries with per-item URL templates.
-- Configure separate destinations for UI components, utilities, hooks and styles.
-- Choose a documentation directory with `init --docs-dir`, including an absolute path outside the project.
+- Install components from multiple registries in the same project using namespaced item names, such as `moyaforge add @acme/button`. A registry can provide an entire index or individual item URLs containing a `{name}` placeholder.
+- Configure independent destinations for component source, UI, utilities, hooks and styles. For example, `aliases.ui: "@/components/ui"` and `aliases.hooks: "@/hooks"` place UI and shared hooks in separate directories. The `@/` prefix resolves to the project's `src/` directory; generated playgrounds configure matching Vite and TypeScript aliases.
+- Choose where documentation lives with `moyaforge init --template playground --docs-dir src/docs`. The default is `docs/`; absolute paths, including explicitly selected directories outside the project, are also supported.
 
 ### Changed
 
-- **Breaking:** Use `--path` (`-p`) instead of `--directory` on `init` and `add`; programmatic callers must use `path` instead of `directory`. `--cwd` also accepts `-c`.
-- **Breaking:** Replace the flat `registry` and `directory` configuration keys with `registries` and `aliases.ui`.
-- Use a shared playground starter for standalone documentation and documentation alongside an existing app, preserving existing host scripts.
-- Standalone playgrounds enable SQLite full-text search by default; existing-app starters can opt in with `--search`.
+- **Breaking:** Both `init` and `add` now use `--path` (short form `-p`) instead of `--directory` to select the component destination. For programmatic calls to the CLI API, rename the `directory` option to `path`. The project-directory option `--cwd` remains available and now also accepts `-c`.
+- **Breaking:** Existing `moyaforge.components.json` files must be migrated from the flat `registry` and `directory` keys to `registries` and `aliases`. For example, this is the equivalent of a configuration that used the default registry and `src/components/ui` as its destination:
+
+  ```json
+  {
+    "registries": {
+      "@moyaforge": "https://raw.githubusercontent.com/moyarich/moyaforge/main/registry.json"
+    },
+    "aliases": {
+      "ui": "@/components/ui"
+    }
+  }
+  ```
+
+  Keep your existing registry URL and destination when migrating a customized configuration.
+- Standalone and existing-app starters now share the same documentation and interactive playground features. Use `--template playground` for a standalone site, or `--template existing` to create a separate entry under `moyaforge/` without replacing the host application's entry point or scripts.
+- Standalone playgrounds now include SQLite full-text search by default. Pass `--no-search` to search page titles instead. Existing-app starters retain lightweight page-title search by default; pass `--search` to enable full-text search.
 
 ### Removed
 
-- **Breaking:** Replace the `docs` and `hybrid` templates and `--mode source|package` with `--template playground` and `--template existing`.
+- **Breaking:** The `docs` and `hybrid` starter templates and `--mode source|package` have been removed. Select `playground` or `existing` according to where the site should run. Both use package-managed routing while retaining editable UI component source.
 
 ### Fixed
 
-- Scaffold projects with compatible Monaco 0.58 editor integrations.
+- Newly scaffolded sites now use mutually compatible Monaco 0.58, React Monaco and MoyaForge editor dependencies, including when documentation is added to an existing application.
 
 ## [0.1.0] - 2026-11-30
 
