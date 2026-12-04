@@ -40,7 +40,7 @@ npx @moyarich/moyaforge-cli@latest init --template existing
 npm run docs:dev
 ```
 
-Both entry placements use the same full-featured starter and package-managed routing. UI components remain editable. Use `--docs-dir src/docs` to choose where documentation is written.
+Both entry placements use the same full-featured starter and package-managed routing. Existing-app starters use page-title search by default; pass `--search` to enable SQLite full-text search. UI components remain editable. Use `--docs-dir src/docs` to choose where documentation is written.
 
 See [project setup and CLI options](packages/moyaforge-cli/docs/10-init/page.mdx).
 
@@ -87,7 +87,7 @@ export default function App() {
 }
 ```
 
-The CLI copies editable source, styles and required shared files into your project. Existing changes are preserved unless you explicitly request an overwrite.
+The CLI copies editable source, styles and required shared files into your project. Use `--path` (`-p`) to choose the UI destination, or configure named registries and destination aliases in `moyaforge.components.json`. Existing changes are preserved unless you explicitly request an overwrite.
 
 Prefer shadcn? Install the same component source through the compatible registry:
 

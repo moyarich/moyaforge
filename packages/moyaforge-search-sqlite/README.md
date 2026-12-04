@@ -8,6 +8,8 @@ Add searchable documentation to your site using SQLite. Use the core API with yo
 npm install @moyarich/moyaforge-search-sqlite sql.js
 ```
 
+Requires Node.js 24.11 or later. The Vite integration supports Vite 8 and uses MoyaForge MDX 0.1.1 or a compatible later 0.1.x release.
+
 ## Search your own documents
 
 ```ts

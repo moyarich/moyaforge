@@ -39,6 +39,22 @@ const plugin = mdx(options);
 
 Shared defaults cover GFM, YAML frontmatter parsing in the compiler, heading slugs, and table-of-contents extraction/export. A compiled JavaScript `frontmatter` export is **opt-in**. Consumers supply optional compiler plugins and own application routing and rendering.
 
+## HTML comments
+
+Use ordinary HTML comments in Markdown or MDX to leave authoring notes or temporarily hide content:
+
+```md
+<!-- Author note: update this example later. -->
+
+## Visible heading
+
+<!--
+## Hidden heading
+-->
+```
+
+Comments are omitted from compiled content and heading outlines. Comments inside inline code or fenced code examples remain literal text.
+
 ## Directive component props
 
 Map a directive to a React component once. New props require no compiler configuration change.
