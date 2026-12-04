@@ -79,7 +79,7 @@ jobs:
 
   finalize:
     needs: backfill
-    if: ${{ always() && (needs.backfill.result == 'success' || needs.backfill.result == 'skipped') }}
+    if: ${{ always() && (needs.backfill.result == 'success' || needs.backfill.result == 'skipped') && !(github.event_name == 'workflow_dispatch' && inputs.backfill-existing && inputs.dry-run) }}
     permissions:
       contents: write
       packages: read
