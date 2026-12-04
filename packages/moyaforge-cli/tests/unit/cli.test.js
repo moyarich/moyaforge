@@ -284,7 +284,7 @@ test("starter preserves host dependencies and adds SQLite search by default", as
   expect(manifest.dependencies.react).toBe("^18.3.1");
   expect(manifest.dependencies["react-dom"]).toBe("^18.3.1");
   expect(manifest.dependencies["@moyarich/moyaforge"]).toBe("^0.1.0");
-  expect(manifest.dependencies["@moyarich/moyaforge-search-sqlite"]).toBe("^0.1.0");
+  expect(manifest.dependencies["@moyarich/moyaforge-search-sqlite"]).toBe("^0.1.1");
 });
 test("playground init uses consumer-owned content and registry-installed components", async () => {
   const root = await project();
