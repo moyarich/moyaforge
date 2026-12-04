@@ -6,6 +6,13 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.1.1]
+
+### Fixed
+
+- Accept ordinary HTML comments in Markdown and MDX without compilation errors.
+- Exclude commented-out headings from navigation outlines and preserve literal HTML comments inside inline code and fenced examples.
+
 ## [0.1.0] - 2026-11-30
 
 ### Added
@@ -20,5 +27,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Generate static publication metadata and llms.txt content for published documentation.
 - Customize compilation with additional remark and rehype plugins, optional syntax highlighting and opt-in frontmatter exports.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.0...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.1...HEAD
+[0.1.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.0...%40moyarich%2Fmoyaforge-mdx%400.1.1
 [0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-mdx%400.1.0

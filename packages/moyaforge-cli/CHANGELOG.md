@@ -6,28 +6,28 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
-### Changed
-
-- Replace `--directory` on `init` and `add` with `--path` (`-p`). The programmatic option is now `path` instead of `directory`. The existing `--cwd` option remains supported and gains the `-c` shorthand.
-- **Breaking:** Replace the flat `registry` and `directory` keys in `moyaforge.components.json` with `registries` and `aliases.ui`. Existing configurations must be updated manually.
-### Removed
-
-- **Breaking:** Remove the `docs` and `hybrid` starter choices and the `--mode source|package` option. Use `--template playground` for a standalone site or `--template existing` for a playground alongside an existing app.
+## [0.2.0]
 
 ### Added
 
-- Install components from named registries with `add @namespace/item`, including registries serving individual items through a `{name}` URL template.
-- Configure separate destinations for components, UI, utilities, hooks and styles. Generated playgrounds use matching Vite and TypeScript import aliases.
-- Set the documentation destination with `init --docs-dir`, using a project-relative or absolute path, including an explicitly selected directory outside the project.
+- Install components from named registries with `add @namespace/item`, including registries with per-item URL templates.
+- Configure separate destinations for UI components, utilities, hooks and styles.
+- Choose a documentation directory with `init --docs-dir`, including an absolute path outside the project.
 
 ### Changed
 
-- Use the same full-featured playground starter for standalone and existing-app placement, without replacing existing host scripts.
-- Enable SQLite full-text search by default for the standalone playground; use `--no-search` for page-title search or `--search` to enable full-text search in an existing-app starter.
+- **Breaking:** Use `--path` (`-p`) instead of `--directory` on `init` and `add`; programmatic callers must use `path` instead of `directory`. `--cwd` also accepts `-c`.
+- **Breaking:** Replace the flat `registry` and `directory` configuration keys with `registries` and `aliases.ui`.
+- Use a shared playground starter for standalone documentation and documentation alongside an existing app, preserving existing host scripts.
+- Standalone playgrounds enable SQLite full-text search by default; existing-app starters can opt in with `--search`.
+
+### Removed
+
+- **Breaking:** Replace the `docs` and `hybrid` templates and `--mode source|package` with `--template playground` and `--template existing`.
 
 ### Fixed
 
-- Generate Monaco 0.58-compatible dependencies for both starter placements, including the updated Monaco integration and React wrapper.
+- Scaffold projects with compatible Monaco 0.58 editor integrations.
 
 ## [0.1.0] - 2026-11-30
 
@@ -42,5 +42,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Keep local component customizations unless you explicitly request an overwrite.
 - Enable searchable documentation with the `--search` option.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.1.0...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.2.0...HEAD
+[0.2.0]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.1.0...%40moyarich%2Fmoyaforge-cli%400.2.0
 [0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-cli%400.1.0

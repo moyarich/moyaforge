@@ -6,14 +6,16 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.2.0]
+
 ### Removed
 
-- **Breaking:** Remove the built-in **Clear output** button from `PreviewCodeEditor`. Use the existing `clear` callback passed to `renderOutput({ state, clear })` to provide a custom clear control.
+- **Breaking:** `PreviewCodeEditor` no longer includes a built-in Clear output button. Custom output renderers can use the `clear` callback passed to `renderOutput`.
 
 ### Fixed
 
-- Keep the editor and output visible in vertical execution layouts by assigning the resizable workspace a definite height. Customize it with `--mf-preview-code-editor-workspace-height`.
-- Require `@moyarich/moyaforge-monaco` 0.1.1 or compatible later versions for Monaco editor integration.
+- Keep the editor and output visible in vertically arranged execution examples. Customize the workspace height with `--mf-preview-code-editor-workspace-height`.
+- Support the updated Monaco integration through `@moyarich/moyaforge-monaco` 0.1.1 or compatible later versions.
 
 ## [0.1.0] - 2026-11-30
 
@@ -29,5 +31,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Animate content with fade, slide, reveal and typewriter components.
 - Install individual components and styles through npm or copy editable source using the MoyaForge CLI or shadcn-compatible registry.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.1.0...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.2.0...HEAD
+[0.2.0]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.1.0...%40moyarich%2Fmoyaforge-ui%400.2.0
 [0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-ui%400.1.0

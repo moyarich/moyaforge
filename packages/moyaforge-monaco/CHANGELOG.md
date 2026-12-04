@@ -6,14 +6,16 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.1.1]
+
 ### Changed
 
-- Require Monaco Editor 0.58.0 or newer instead of the previous 0.52.x peer range. Update Monaco in existing integrations when upgrading.
+- Require Monaco Editor 0.58 or newer; existing integrations using 0.52 must upgrade.
 
 ### Fixed
 
-- Configure TypeScript workers using Monaco's current TypeScript API, preserving compiler options and declaration libraries.
-- Preserve independent file drafts when switching editor tabs; ignore change notifications originating from a different model.
+- Preserve TypeScript compiler settings and declaration libraries with the updated Monaco worker API.
+- Keep independent file drafts intact when switching editor tabs, including late change notifications from another file.
 
 ## [0.1.0] - 2026-11-30
 
@@ -26,5 +28,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Customize language workers, TypeScript compiler options, module paths and additional declaration libraries.
 - Supply React and React DOM type declarations to editors through Vite for typed code completion.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.0...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.1...HEAD
+[0.1.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.0...%40moyarich%2Fmoyaforge-monaco%400.1.1
 [0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-monaco%400.1.0
