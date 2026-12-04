@@ -283,8 +283,8 @@ test("starter preserves host dependencies and adds SQLite search by default", as
   expect(manifest.scripts.dev).toBe("custom-server");
   expect(manifest.dependencies.react).toBe("^18.3.1");
   expect(manifest.dependencies["react-dom"]).toBe("^18.3.1");
-  expect(manifest.dependencies["@moyarich/moyaforge"]).toBe("^0.1.0");
-  expect(manifest.dependencies["@moyarich/moyaforge-search-sqlite"]).toBe("^0.1.0");
+  expect(manifest.dependencies["@moyarich/moyaforge"]).toBe("^" + JSON.parse(await read(repository, "packages/moyaforge/package.json")).version);
+  expect(manifest.dependencies["@moyarich/moyaforge-search-sqlite"]).toBe("^" + JSON.parse(await read(repository, "packages/moyaforge-search-sqlite/package.json")).version);
 });
 test("playground init uses consumer-owned content and registry-installed components", async () => {
   const root = await project();
@@ -414,4 +414,26 @@ test("old component configuration keys are rejected", async () => {
     expect(await read(app, "src/PlaygroundShell.tsx")).toContain("@/ui/Layout/DocumentationSite");
     expect(await read(root, "src/custom/ui/Layout/DocumentationSite/DocumentationSite.tsx")).toContain("DocumentationSite");
   }
+});
+
+test("fresh scaffolds use the maintained workspace dependency ranges", async () => {
+  const root = await project();
+  const result = run(root, "init", "--template", "playground", "--no-install");
+  expect(result.status, result.stderr).toBe(0);
+  const manifest = JSON.parse(await read(root, "package.json"));
+  const playground = JSON.parse(await read(repository, "apps/playground/package.json"));
+  for (const name of ["react", "react-dom", "react-router-dom", "lucide-react"]) {
+    expect(manifest.dependencies[name]).toBe(playground.dependencies[name]);
+  }
+  for (const name of ["vite", "@vitejs/plugin-react", "typescript", "@types/node", "@shikijs/rehype"]) {
+    expect(manifest.devDependencies[name]).toBe(playground.devDependencies[name]);
+  }
+  for (const [name, version] of Object.entries({...manifest.dependencies, ...manifest.devDependencies})) {
+    if (name.startsWith("@moyarich/moyaforge")) {
+      const workspace = JSON.parse(await read(repository, "packages/" + name.split("/")[1] + "/package.json"));
+      expect(version).toBe("^" + workspace.version);
+    }
+  }
+  expect(manifest.dependencies).not.toHaveProperty("@moyarich/moyaforge-ui");
+  expect(manifest.devDependencies).not.toHaveProperty("@moyarich/moyaforge-ui");
 });
