@@ -33,6 +33,9 @@ jobs:
           set -euo pipefail
           node --input-type=module <<'NODE'
           import { execFileSync } from "node:child_process";
+          import { appendFileSync } from "node:fs";
+          const summary = text => appendFileSync(process.env.GITHUB_STEP_SUMMARY, text+"\n");
+          summary("## Existing staged releases\n\n| Package | Version | Release | Metadata recovery |\n| --- | --- | --- | --- |");
           const repo = process.env.GITHUB_REPOSITORY;
           const commit = "b9f76e4ae45252d9a577d564d3b9eb5ef490437f";
           const targets = [
@@ -54,7 +57,10 @@ jobs:
             const tag = name+"@"+version;
             const release = get("releases/"+id);
             if (release.tag_name !== tag && !(release.draft && /^untagged-[a-f0-9]+$/.test(release.tag_name))) throw Error("Release identity changed: "+id);
-            if (!release.draft) continue;
+            if (!release.draft) {
+              summary(`| ${name} | ${version} | [Published](${release.html_url}) | Not needed |`);
+              continue;
+            }
             if (get("commits/"+encodeURIComponent(tag)).sha !== commit) throw Error("Tag changed: "+tag);
             const asset = release.assets.filter(a=>a.state==="uploaded" && a.name===name.slice(1).replace("/","-")+"-"+version+".tgz" && /^sha256:[a-f0-9]{64}$/.test(a.digest));
             if (asset.length!==1) throw Error("Missing canonical archive: "+tag);
@@ -63,17 +69,22 @@ jobs:
             const existing = [...(release.body??"").matchAll(/<!-- release-publication:v1 ([A-Za-z0-9+/=]+) -->/g)];
             if (existing.length>1 || (existing.length===1 && existing[0][1]!==encoded)) throw Error("Conflicting metadata: "+tag);
             if (release.tag_name !== tag && !existing.length) throw Error("Missing trusted publication metadata: "+tag);
-            if (!existing.length || release.tag_name !== tag) plan.push({id,tag,oldTag:release.tag_name,body:release.body??"",encoded,hasMetadata:!!existing.length,assetId:asset[0].id,digest:asset[0].digest});
+            if (!existing.length || release.tag_name !== tag) plan.push({id,tag,name,version,url:release.html_url,oldTag:release.tag_name,body:release.body??"",encoded,hasMetadata:!!existing.length,assetId:asset[0].id,digest:asset[0].digest});
+            else summary(`| ${name} | ${version} | [Draft](${release.html_url}) | Already recorded |`);
           }
           for (const entry of plan) {
             console.log((process.env.DRY_RUN==="true"?"Preview: ":"Record: ")+entry.tag);
-            if (process.env.DRY_RUN==="true") continue;
+            if (process.env.DRY_RUN==="true") {
+              summary(`| ${entry.name} | ${entry.version} | [Draft](${entry.url}) | Verified (preview; no changes) |`);
+              continue;
+            }
             const current=get("releases/"+entry.id);
             if (!current.draft || current.tag_name!==entry.oldTag || (current.body??"")!==entry.body) throw Error("Release changed during backfill");
             if (get("commits/"+encodeURIComponent(entry.tag)).sha !== commit || !current.assets.some(a=>a.id===entry.assetId && a.digest===entry.digest)) throw Error("Tag or archive changed during recovery");
             const body = entry.hasMetadata ? entry.body : entry.body+"\n\n<!-- release-publication:v1 "+entry.encoded+" -->\n";
             const result = JSON.parse(gh("api","--method","PATCH","repos/"+repo+"/releases/"+entry.id,"-f","tag_name="+entry.tag,"-f","body="+body,"-F","draft=true"));
             if (!result.draft || result.tag_name!==entry.tag || !result.assets.some(a=>a.id===entry.assetId && a.digest===entry.digest)) throw Error("Tag restoration not confirmed: "+entry.tag);
+            summary(`| ${entry.name} | ${entry.version} | [Draft](${entry.url}) | Recorded |`);
           }
           NODE
 
@@ -89,3 +100,39 @@ jobs:
     secrets:
       npm-token: ${{ secrets._NPM_TOKEN }}
       custom-registry-token: ${{ secrets._CUSTOM_REGISTRY_TOKEN }}
+
+  report:
+    name: Release finalization summary
+    if: ${{ always() }}
+    needs: [backfill, finalize]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Summarize execution
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
+          BACKFILL: ${{ github.event_name == 'workflow_dispatch' && inputs.backfill-existing }}
+          BACKFILL_RESULT: ${{ needs.backfill.result }}
+          FINALIZE_RESULT: ${{ needs.finalize.result }}
+        run: |
+          {
+            echo "## Staged release finalization"
+            echo
+            echo "| Setting | Value |"
+            echo "| --- | --- |"
+            echo "| Dry run | $DRY_RUN |"
+            echo "| Backfill requested | $BACKFILL |"
+            echo "| Metadata recovery | $BACKFILL_RESULT |"
+            echo "| Registry verification and finalization | $FINALIZE_RESULT |"
+            echo
+            if [ "$DRY_RUN" = true ] && [ "$BACKFILL" = true ]; then
+              echo "Backfill preview only. Registry verification was intentionally skipped; no releases were published."
+              echo "To preview registry publication, run with backfill disabled and dry-run enabled."
+            elif [ "$FINALIZE_RESULT" = success ]; then
+              echo "See the finalizer job summary for individual release and registry outcomes. A successful job does not necessarily mean every release was published."
+            elif [ "$FINALIZE_RESULT" = failure ]; then
+              echo "Finalization encountered an error. Review the finalizer job for details."
+            else
+              echo "Finalization did not complete. Review the job outcomes above."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
