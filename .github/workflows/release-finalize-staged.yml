@@ -5,39 +5,15 @@ on:
     - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
-      backfill-existing:
-        description: Recover publication metadata on drafts verified against both required registries
-        type: boolean
-        default: false
       dry-run:
-        description: Preview the selected operation without changing releases
+        description: Verify registry publication without publishing releases
         type: boolean
         default: true
 
 permissions: {}
 
 jobs:
-  backfill:
-    name: Record existing staged release metadata
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.backfill-existing }}
-    permissions:
-      contents: write
-      packages: read
-    uses: moyarich/reusable-workflows/.github/workflows/reusable_release-finalize-staged.yml@e147129b2a95767bc6c25d8750f4dba78a5c7eab
-    with:
-      dry-run: ${{ inputs.dry-run }}
-      backfill-package-pattern: '@moyarich/moyaforge(?:-[a-z0-9-]+)?'
-      backfill-targets: >-
-        [
-          {"alias":"npm","registry":"npm","url":"https://registry.npmjs.org","query":{"type":"npm"},"tokenSource":"npm-token"},
-          {"alias":"github","registry":"github","url":"https://npm.pkg.github.com","query":{"type":"npm"},"tokenSource":"github-token"}
-        ]
-    secrets:
-      npm-token: ${{ secrets._NPM_TOKEN }}
-
   finalize:
-    needs: backfill
-    if: ${{ always() && !(github.event_name == 'workflow_dispatch' && inputs.backfill-existing) }}
     permissions:
       contents: write
       packages: read
@@ -47,38 +23,6 @@ jobs:
     secrets:
       npm-token: ${{ secrets._NPM_TOKEN }}
       custom-registry-token: ${{ secrets._CUSTOM_REGISTRY_TOKEN }}
-
-  report:
-    name: Release finalization summary
-    if: ${{ always() }}
-    needs: [backfill, finalize]
-    runs-on: ubuntu-latest
-    permissions: {}
-    steps:
-      - name: Summarize execution
-        env:
-          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
-          BACKFILL: ${{ github.event_name == 'workflow_dispatch' && inputs.backfill-existing }}
-          BACKFILL_RESULT: ${{ needs.backfill.result }}
-          FINALIZE_RESULT: ${{ needs.finalize.result }}
-        run: |
-          {
-            echo "## Staged release finalization"
-            echo
-            echo "| Setting | Value |"
-            echo "| --- | --- |"
-            echo "| Dry run | $DRY_RUN |"
-            echo "| Backfill requested | $BACKFILL |"
-            echo "| Metadata recovery | $BACKFILL_RESULT |"
-            echo "| Registry verification and finalization | $FINALIZE_RESULT |"
-            echo
-            if [ "$BACKFILL" = true ]; then
-              echo "See the metadata recovery summary for each draft. This dispatch preserves draft status."
-            elif [ "$FINALIZE_RESULT" = success ]; then
-              echo "See the finalizer job summary for individual release and registry outcomes. A successful job does not necessarily mean every release was published."
-            elif [ "$FINALIZE_RESULT" = failure ]; then
-              echo "Finalization encountered an error. Review the finalizer job for details."
-            else
-              echo "Finalization did not complete. Review the job outcomes above."
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
+      chrome-client-id: ${{ secrets._CHROME_CLIENT_ID }}
+      chrome-client-secret: ${{ secrets._CHROME_CLIENT_SECRET }}
+      chrome-refresh-token: ${{ secrets._CHROME_REFRESH_TOKEN }}

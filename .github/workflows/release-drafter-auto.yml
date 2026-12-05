@@ -36,12 +36,7 @@ on:
         default: all
         options:
           - all
-          - packages/moyaforge
-          - packages/moyaforge-cli
-          - packages/moyaforge-mdx
-          - packages/moyaforge-monaco
-          - packages/moyaforge-search-sqlite
-          - packages/moyaforge-ui
+          - packages/example
       version-mode:
         description: Version mode (auto uses shared release planning for npm packages)
         required: true
