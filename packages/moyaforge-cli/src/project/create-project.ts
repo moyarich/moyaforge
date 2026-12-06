@@ -1,4 +1,6 @@
-import { planComponentInstallation } from "../registry/registry.js";
+import { resolve } from "node:path";
+import { existsSync } from "node:fs";
+import { planComponentInstallation, safeDestination } from "../registry/registry.js";
 import { planProject } from "./scaffold.js";
 import {
   executePlan,
@@ -15,9 +17,14 @@ import {
  */
 export async function createProject(options: InstallOptions): Promise<void> {
   const search = options.search ?? true;
-  const { root, registry, path, aliases, registries } = await resolveConsumer(options);
+  const host = resolve(options.cwd ?? ".");
+  if (!existsSync(host)) throw Error(`Project directory does not exist: ${host}`);
+  const app = await safeDestination(host, options.appDir ?? "moyaforge");
+  const docsDir = resolve(host, options.docsDir ?? "docs");
+  const { root, registry, path, aliases, registries } = await resolveConsumer({ ...options, cwd: app }, true);
   const components = await planComponentInstallation({
     root,
+    safetyRoot: host,
     registry,
     path,
     aliases,
@@ -42,7 +49,9 @@ export async function createProject(options: InstallOptions): Promise<void> {
     registries,
     template: options.template,
     search,
-    docsDir: options.docsDir,
+    docsDir,
+    starterDocs: options.starterDocs,
+    hostRoot: host,
     componentDependencies: components.dependencies,
   });
   await executePlan(
@@ -51,8 +60,9 @@ export async function createProject(options: InstallOptions): Promise<void> {
       dependencies: project.dependencies,
       instructions: components.instructions,
     },
-    options,
-    root,
+    { ...options, docsDir },
+    host,
     "project",
+    root,
   );
 }
