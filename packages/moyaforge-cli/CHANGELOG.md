@@ -8,18 +8,25 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Added
 
-- Explicit application placement with `--app-dir`; default `moyaforge/`.
-- Automatic reuse of existing Markdown/MDX and `--no-starter-docs` to skip starter content.
+- Choose application placement explicitly with `--app-dir` (default: `moyaforge/`), independently of the content directory and starter template.
+- Automatically reuse existing Markdown and MDX, including nested pages. Use `--no-starter-docs` to suppress sample content even when the directory is empty; content discovery remains configured.
 
 ### Changed
 
-- **Breaking:** Plain init scaffolds a self-contained application with its own manifest and component configuration. Use `--app-dir .` for root placement. Documentation is never overwritten.
-
-- **Breaking:** Existing-app starters now enable SQLite full-text search by default, matching playgrounds. Pass `--no-search` to retain lightweight search.
+- **Breaking:** Plain `init` now scaffolds a complete playground instead of only writing component registry settings. The application has its own package manifest, component configuration, Vite and TypeScript files, and dependencies; the host manifest and lockfile are not intentionally modified. Use `--app-dir .` for root placement.
+- **Breaking:** SQLite full-text search is enabled by default for every application placement. Use `--no-search` for lightweight search.
+- **Breaking:** `--overwrite` applies to generated application files and components, not existing documentation.
+- Resolve `--docs-dir` relative to `--cwd` (or use an absolute path), and resolve component destinations relative to the generated application. Run subsequent component and Vite commands from the application directory or pass its path using `--cwd`.
 
 ### Removed
 
-- **Breaking:** Remove the `existing` template and redundant `--search` CLI flag. Omit it to enable SQLite search; use `--no-search` to disable SQLite.
+- **Breaking:** Remove `--template existing`; use the default isolated application or choose `--app-dir` explicitly. The default template is `playground`.
+- **Breaking:** Remove the redundant `--search` flag. Omit it for SQLite or pass `--no-search` to opt out.
+
+### Fixed
+
+- Keep packed CLI and browser consumer fixtures aligned with the isolated application layout, including programmatic initialization and dry-run behavior.
+- Update CLI, playground and contributor guides to use the new paths, commands and documentation-preservation rules.
 
 ## [0.2.0]
 
