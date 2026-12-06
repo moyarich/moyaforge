@@ -39,5 +39,11 @@ jobs:
       - run: npm run build
       - run: npm run typecheck
       - run: npm test --workspaces --if-present --include-workspace-root
-      - run: npx --no-install playwright install --with-deps chromium
-      - run: npm run test:cli:browser
+      # Full Playwright coverage also runs in ci_playwright.yml. Exercise the
+      # packed CLI browser consumer here only on the minimum supported runtime.
+      - name: Install Chromium on minimum Node.js version
+        if: matrix.node-version == '22.20.0'
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Test CLI browser consumer on minimum Node.js version
+        if: matrix.node-version == '22.20.0'
+        run: npm run test:cli:browser
