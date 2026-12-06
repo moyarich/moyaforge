@@ -139,6 +139,7 @@ export async function planComponentInstallation({
   registry,
   path = defaultComponentPath,
   aliases,
+  safetyRoot = root,
   registries = {},
 }: {
   root: string;
@@ -147,6 +148,7 @@ export async function planComponentInstallation({
   path?: string;
   aliases?: Aliases;
   registries?: Registries;
+  safetyRoot?: string;
 }): Promise<InstallPlan & { items: string[]; instructions: string[] }> {
   const sources = new Map<string, Awaited<ReturnType<typeof loadRegistry>>>();
   const items: Array<{ item: RegistryItem; source: Awaited<ReturnType<typeof loadRegistry>>; name: string }> = [];
@@ -225,7 +227,7 @@ export async function planComponentInstallation({
         suffix.includes("\\")
       )
         throw Error(`Invalid component target: ${suffix}`);
-      const target = await safeDestination(root, destination);
+      const target = await safeDestination(safetyRoot, destination);
       let content =
         typeof file.content === "string"
           ? file.content
@@ -287,7 +289,7 @@ export function reportPlan(
           ? "unchanged"
           : file.merge
             ? "merge"
-            : overwrite
+            : overwrite && !file.documentation
               ? "replace"
               : "preserve";
     log(`${state}: ${relative(root, file.path)}`);
@@ -316,7 +318,7 @@ export async function applyPlan(
   for (const file of plan.files) {
     if (
       file.previous !== undefined &&
-      ((!overwrite && !file.merge) || file.previous === file.content)
+      (file.documentation || (!overwrite && !file.merge) || file.previous === file.content)
     )
       continue;
     await mkdir(dirname(file.path), { recursive: true });
