@@ -6,6 +6,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Changed
+
+- Enable SQLite full-text search by default for both starter templates. Pass `--no-search` to use lightweight search; `--search` remains accepted for backward compatibility.
+
 ## [0.2.0]
 
 ### Added
