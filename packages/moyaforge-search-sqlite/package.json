@@ -39,10 +39,10 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@moyarich/moyaforge-mdx": "^0.1.1",
     "sql.js": "^1.15.0"
   },
   "devDependencies": {
+    "@moyarich/moyaforge-mdx": "^0.1.1",
     "@types/sql.js": "^1.4.11",
     "typescript": "^7.0.2",
     "vite": "^8.3.4"
@@ -52,9 +52,13 @@
     "registry": "https://registry.npmjs.org"
   },
   "peerDependencies": {
+    "@moyarich/moyaforge-mdx": "^0.1.1",
     "vite": "^8.0.0"
   },
   "peerDependenciesMeta": {
+    "@moyarich/moyaforge-mdx": {
+      "optional": true
+    },
     "vite": {
       "optional": true
     }
