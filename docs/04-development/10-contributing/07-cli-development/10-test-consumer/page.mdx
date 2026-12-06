@@ -50,15 +50,17 @@ Add these options to any `init` command below:
 | Option | Effect |
 | --- | --- |
 | `--cwd ~/projects/my-docs` | Target an existing consumer directory from any working directory. |
-| `--path src/ui` | Install editable UI components inside the project at a custom location. |
+| `--app-dir .` | Scaffold at the target root instead of the default `moyaforge/`. |
+| `--path src/ui` | Install editable UI components at a custom location relative to the application. |
+| `--no-starter-docs` | Skip sample content while retaining the content registry. |
 | `--docs-dir src/docs` | Store documentation inside the source directory. |
 | `--docs-dir ../docs` | Store documentation beside the consumer project. |
 | `--docs-dir /absolute/path/to/docs` | Use an absolute documentation directory. |
 | `--no-search` | Use lightweight search instead of SQLite. |
 | `--dry-run` | Preview the planned changes without writing files. |
-| `--overwrite` | Replace existing scaffold and UI component files with the generated versions. |
+| `--overwrite` | Replace existing generated application and UI files, never documentation. |
 
-The default documentation directory is `docs/`. Relative paths resolve against the consumer project, or the directory specified by `--cwd`. Existing files are preserved by default. Use `--dry-run --diff` to review changes before running with `--overwrite`, which can replace local customizations.
+The default documentation directory is `docs/`. Relative paths resolve against the consumer project, or the directory specified by `--cwd`. Existing Markdown or MDX suppresses starter generation. Existing documentation is always preserved. Other existing files are preserved by default. Use `--dry-run --diff` to review changes before running with `--overwrite`, which can replace local customizations.
 
 
 ---
@@ -80,7 +82,7 @@ Use for the quickest feedback on local CLI changes without installing the execut
 
 ```bash
 node "$repo/packages/moyaforge-cli/dist/bin/moyaforge.js" \
-  init --template playground --registry "$repo" --no-install
+  init --registry "$repo" --no-install
 ```
 
 :::
@@ -92,7 +94,7 @@ Use to test a linked executable without creating a package archive. The link is 
 ```bash
 (cd "$repo/packages/moyaforge-cli" && \
   npm_config_prefix="$tmp_dir/link" npm link --ignore-scripts)
-"$tmp_dir/link/bin/moyaforge" init --template playground \
+"$tmp_dir/link/bin/moyaforge" init \
   --registry "$repo" --no-install
 ```
 
@@ -107,7 +109,7 @@ Use to verify the files and executable included in the published CLI package.
   --pack-destination "$tmp_dir" --workspace @moyarich/moyaforge-cli)
 cli_tarballs=("$tmp_dir"/moyarich-moyaforge-cli-[0-9]*.tgz)
 npm exec --yes --package="${cli_tarballs[0]}" -- \
-  moyaforge init --template playground --registry "$repo" --no-install
+  moyaforge init --registry "$repo" --no-install
 ```
 
 :::
@@ -120,7 +122,7 @@ Use to verify the root package used by the GitHub installation method.
 (cd "$repo" && npm pack --ignore-scripts --pack-destination "$tmp_dir")
 cli_tarballs=("$tmp_dir"/moyaforge-workspace-[0-9]*.tgz)
 npm exec --yes --package="${cli_tarballs[0]}" -- \
-  moyaforge init --template playground --registry "$repo" --no-install
+  moyaforge init --registry "$repo" --no-install
 ```
 
 :::
@@ -129,7 +131,7 @@ npm exec --yes --package="${cli_tarballs[0]}" -- \
 
 ## 4. Install the dependencies
 
-Stay in your consumer project. Choose the installation method that matches the dependencies you want to test.
+Enter the generated application directory (`cd moyaforge` with default placement). Choose the installation method that matches the dependencies you want to test.
 
 :::: code-group
 
@@ -159,11 +161,11 @@ npm install \
 
 ::::
 
-SQLite full-text search is enabled by default for both templates. If you initialized with `--no-search`, omit the SQLite tarball.
+SQLite full-text search is enabled by default. If you initialized with `--no-search`, omit the SQLite tarball.
 
 ## 5. Verify the generated site
 
-From the consumer project:
+From the generated application directory:
 
 ```bash
 npm run typecheck
@@ -184,8 +186,8 @@ From the actual consumer directory:
 ```bash
 cd ~/projects/my-docs
 npm exec --yes --package=github:moyarich/moyaforge -- \
-  moyaforge init --template playground
-npm run dev
+  moyaforge init
+npm --prefix moyaforge run dev
 ```
 
 The Git installation builds the CLI using the repository's `prepare` script. The generated application's dependencies still come from npm. Append `#main` or a commit SHA to select a revision. Monaco Editor 0.58 requires `@moyarich/moyaforge-monaco` 0.1.1 or newer; if that version is not published, use the local package method instead.
