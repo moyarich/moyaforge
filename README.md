@@ -16,7 +16,7 @@ Start with a complete site or add just the components you need to an existing Re
 
 ## Quick start
 
-Requires Node.js 22.20+ (22.x), 24.12+ (24.x), or 26+ and npm.
+Requires Node.js 22.20 or later and npm.
 
 ```sh
 npx @moyarich/moyaforge-cli@latest init
