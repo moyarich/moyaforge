@@ -72,7 +72,34 @@ test("packed CLI runs init using only compiled files and packaged templates", as
       "__UI__",
     );
     expect(await readFile(join(consumer, "package.json"), "utf8")).toBe(hostManifest);
-    expect(await readFile(join(consumer, "moyaforge/package.json"), "utf8")).toContain("@moyarich/moyaforge-search-sqlite");
+    const generated = JSON.parse(
+      await readFile(join(consumer, "moyaforge/package.json"), "utf8"),
+    );
+    const playground = JSON.parse(
+      await readFile(join(repository, "apps/playground/package.json"), "utf8"),
+    );
+    expect(generated.engines).toEqual(playground.engines);
+    for (const name of ["moyaforge", "moyaforge-mdx", "moyaforge-search-sqlite"]) {
+      const workspace = JSON.parse(
+        await readFile(join(repository, "packages", name, "package.json"), "utf8"),
+      );
+      expect(generated.dependencies[workspace.name]).toBe("^" + workspace.version);
+    }
+    expect(generated.devDependencies.vite).toBe(playground.devDependencies.vite);
+    expect(generated.devDependencies["@types/node"]).toBe(playground.devDependencies["@types/node"]);
+    const withoutSearch = join(temporary, "without-search");
+    await mkdir(withoutSearch);
+    run(process.execPath, [
+      cli, "init", "--cwd", withoutSearch, "--registry", repository,
+      "--no-install", "--no-search",
+    ]);
+    const lightweight = JSON.parse(
+      await readFile(join(withoutSearch, "moyaforge/package.json"), "utf8"),
+    );
+    expect(lightweight.dependencies["@moyarich/moyaforge-search-sqlite"]).toBeUndefined();
+    expect(lightweight.dependencies["@moyarich/moyaforge-mdx"]).toBe(generated.dependencies["@moyarich/moyaforge-mdx"]);
+    expect(lightweight.devDependencies.vite).toBe(generated.devDependencies.vite);
+    expect(lightweight.engines).toEqual(generated.engines);
     expect(await readFile(join(consumer, "moyaforge/registry.config.ts"), "utf8")).toContain('base: "../docs"');
     expect((await stat(cli)).mode & 0o111).not.toBe(0);
     const programmatic = join(temporary, "programmatic");
