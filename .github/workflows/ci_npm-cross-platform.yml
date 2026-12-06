@@ -17,7 +17,7 @@ on:
       node-versions-json:
         description: JSON array of Node.js versions
         type: string
-        default: '["24"]'
+        default: '["22","24","26"]'
       browser-only-packages:
         description: JSON array of browser-only package names
         type: string
