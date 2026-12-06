@@ -8,7 +8,11 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
-- Enable SQLite full-text search by default for both starter templates. Pass `--no-search` to use lightweight search; `--search` remains accepted for backward compatibility.
+- **Breaking:** Existing-app starters now enable SQLite full-text search by default, matching playgrounds. Pass `--no-search` to retain lightweight search.
+
+### Removed
+
+- **Breaking:** Remove the redundant `--search` CLI flag. Omit it to enable SQLite search; use `--no-search` to disable SQLite.
 
 ## [0.2.0]
 
