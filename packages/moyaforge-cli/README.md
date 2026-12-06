@@ -9,14 +9,14 @@ npx @moyarich/moyaforge-cli@latest init --template playground
 npm run dev
 ```
 
-The playground includes grouped navigation, page outlines, interactive code previews and editable registry UI. Standalone playgrounds enable SQLite full-text search by default; use `--no-search` for lightweight page-title search. To add documentation alongside an existing app without replacing its entry files or scripts:
+The playground includes grouped navigation, page outlines, interactive code previews and editable registry UI. Both templates enable SQLite full-text search by default; use `--no-search` for lightweight page-title search. To add documentation alongside an existing app without replacing its entry files or scripts:
 
 ```sh
-npx @moyarich/moyaforge-cli@latest init --template existing --search
+npx @moyarich/moyaforge-cli@latest init --template existing
 npm run docs:dev
 ```
 
-Omit `--search` for lightweight page-title search in an existing-app starter.
+Pass `--no-search` for lightweight page-title search in either template.
 
 To add components without generating an application:
 
