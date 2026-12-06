@@ -7,7 +7,80 @@ description: Run an unpublished CLI against a consumer project and verify the ge
 
 Test MoyaForge in the project where you want to use it, not inside the MoyaForge repository. You can run an unpublished CLI build locally or install a pushed revision from GitHub.
 
-## 1. Build the local CLI
+## Quick test from your current checkout
+
+Run this complete Bash command from the MoyaForge repository root, on the branch you want to test. It uses your current source (including uncommitted changes), builds and packs local workspaces, scaffolds a fresh consumer outside the repository, installs the local packages, checks the generated app and starts Vite. No clone or branch switch is needed. Requires Node.js 24.11+, npm and Bash.
+
+```bash
+tmp_dir=$(mktemp -d) &&
+repo="$PWD" &&
+packages="$tmp_dir/packages" &&
+consumer="$tmp_dir/consumer" &&
+
+mkdir -p "$packages" "$consumer" &&
+
+npm ci &&
+
+npm run build --workspace @moyarich/moyaforge-mdx &&
+npm run build --workspace @moyarich/moyaforge-monaco &&
+npm run build --workspace @moyarich/moyaforge &&
+npm run build --workspace @moyarich/moyaforge-search-sqlite &&
+npm run build --workspace @moyarich/moyaforge-cli &&
+
+npm pack --ignore-scripts \
+  --pack-destination "$packages" \
+  --workspace @moyarich/moyaforge-mdx \
+  --workspace @moyarich/moyaforge-monaco \
+  --workspace @moyarich/moyaforge \
+  --workspace @moyarich/moyaforge-search-sqlite \
+  --workspace @moyarich/moyaforge-cli &&
+
+node "$repo/packages/moyaforge-cli/dist/bin/moyaforge.js" \
+  init \
+  --cwd "$consumer" \
+  --registry "$repo" \
+  --no-install &&
+
+cd "$consumer/moyaforge" &&
+
+npm install \
+  "$packages"/moyarich-moyaforge-mdx-[0-9]*.tgz \
+  "$packages"/moyarich-moyaforge-monaco-[0-9]*.tgz \
+  "$packages"/moyarich-moyaforge-[0-9]*.tgz \
+  "$packages"/moyarich-moyaforge-search-sqlite-[0-9]*.tgz \
+  "$packages"/moyarich-moyaforge-cli-[0-9]*.tgz &&
+
+npm run typecheck &&
+npm run build &&
+
+echo "Consumer: $consumer" &&
+echo "Application: $consumer/moyaforge" &&
+echo "Documentation: $consumer/docs" &&
+
+npm run dev
+```
+
+The generated consumer keeps documentation in `docs/` and the independent application, manifest, lockfile and dependencies in `moyaforge/`. SQLite is enabled by default. The `&&` chain stops on a failed command. `npm ci` refreshes dependencies in your checkout; omit it only if they are already current.
+
+After stopping Vite with Ctrl+C, return to your repository:
+
+```bash
+cd "$repo"
+```
+
+When finished testing, remove the temporary consumer and its package archives from the same Bash session:
+
+```bash
+cd "$repo" && rm -rf -- "${tmp_dir:?}"
+```
+
+Keep the temporary directory if you plan to reinstall or inspect the consumer. The generated manifest references the local package archives.
+
+## Step-by-step testing in another project
+
+Use the following steps instead of the quick test if you want to initialize a specific existing project, choose a different CLI execution method, or install published dependencies.
+
+### 1. Build the local CLI
 
 From the root of your MoyaForge checkout, run the following in Bash. Keep using the same terminal for the local testing steps.
 
@@ -23,7 +96,7 @@ printf 'repo=%q\ntmp_dir=%q\n\n' "$repo" "$tmp_dir"
 
 The temporary directory stores package archives and optional links only. It is not the consumer project.
 
-## 2. Prepare unpublished dependencies
+### 2. Prepare unpublished dependencies
 
 Skip this step if all the package versions required by your CLI are already published and you want to test normal npm installation. Otherwise, build and pack the local dependencies so the consumer uses your current checkout.
 
@@ -41,9 +114,9 @@ npm pack --ignore-scripts --pack-destination "$tmp_dir" \
   --workspace @moyarich/moyaforge-search-sqlite
 ```
 
-## 3. Scaffold the application
+### 3. Scaffold the application
 
-### Customization options for scaffolding
+#### Customization options for scaffolding
 
 Add these options to any `init` command below:
 
@@ -64,14 +137,14 @@ The default documentation directory is `docs/`. Relative paths resolve against t
 
 
 ---
-### Open the project you want to initialize
+#### Open the project you want to initialize
 Replace the example path below with your own directory, preferably an empty directory for a standalone playground.
 The CLI writes files relative to this directory. Alternatively, pass `--cwd /path/to/your/project` to any init command to target that project from another directory.
 
 ```bash
 cd ~/projects/my-docs
 ```
-### Run the local moyaforge-cli
+#### Run the local moyaforge-cli
 Choose one of the following ways to run your local CLI. These examples use `--no-install` so you can choose which dependency versions to install in the next step.
 
 :::: code-group
@@ -129,7 +202,7 @@ npm exec --yes --package="${cli_tarballs[0]}" -- \
 
 ::::
 
-## 4. Install the dependencies
+### 4. Install the dependencies
 
 Enter the generated application directory (`cd moyaforge` with default placement). Choose the installation method that matches the dependencies you want to test.
 
@@ -163,7 +236,7 @@ npm install \
 
 SQLite full-text search is enabled by default. If you initialized with `--no-search`, omit the SQLite tarball.
 
-## 5. Verify the generated site
+### 5. Verify the generated site
 
 From the generated application directory:
 
