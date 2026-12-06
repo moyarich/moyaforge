@@ -6,13 +6,20 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Added
+
+- Explicit application placement with `--app-dir`; default `moyaforge/`.
+- Automatic reuse of existing Markdown/MDX and `--no-starter-docs` to skip starter content.
+
 ### Changed
+
+- **Breaking:** Plain init scaffolds a self-contained application with its own manifest and component configuration. Use `--app-dir .` for root placement. Documentation is never overwritten.
 
 - **Breaking:** Existing-app starters now enable SQLite full-text search by default, matching playgrounds. Pass `--no-search` to retain lightweight search.
 
 ### Removed
 
-- **Breaking:** Remove the redundant `--search` CLI flag. Omit it to enable SQLite search; use `--no-search` to disable SQLite.
+- **Breaking:** Remove the `existing` template and redundant `--search` CLI flag. Omit it to enable SQLite search; use `--no-search` to disable SQLite.
 
 ## [0.2.0]
 
