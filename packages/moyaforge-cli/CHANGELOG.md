@@ -6,10 +6,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
-### Changed
-
-- Expand the Node.js runtime range to 22.20+ (22.x), 24.12+ (24.x), or 26+. Generated applications inherit the CLI engine range. CI validates the minimum Node.js 22 release and current Node.js 22, 24 and 26 releases, including packed consumers.
-
 ### Added
 
 - Choose application placement explicitly with `--app-dir` (default: `moyaforge/`), independently of the content directory and starter template.
@@ -17,6 +13,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
+- Lower the minimum CLI Node.js version to 22.20.0, without an upper bound. Generated applications have independent engine requirements and explicitly declare shared integration dependencies, including MDX and Vite.
 - **Breaking:** Plain `init` now scaffolds a complete playground instead of only writing component registry settings. The application has its own package manifest, component configuration, Vite and TypeScript files, and dependencies; the host manifest and lockfile are not intentionally modified. Use `--app-dir .` for root placement.
 - **Breaking:** SQLite full-text search is enabled by default for every application placement. Use `--no-search` for lightweight search.
 - **Breaking:** `--overwrite` applies to generated application files and components, not existing documentation.
