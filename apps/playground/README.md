@@ -2,7 +2,7 @@
 
 Explore MoyaForge's documentation, interactive examples and UI components in the [live playground](https://moyarich.github.io/moyaforge/).
 
-To create your own playground, use Node.js 22.20+ (22.x), 24.12+ (24.x), or 26+ and npm:
+To create your own playground, use Node.js 22.20 or later and npm:
 
 ```sh
 npx @moyarich/moyaforge-cli@latest init
