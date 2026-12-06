@@ -6,6 +6,11 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Changed
+
+- Make MoyaForge MDX an optional peer dependency used by the Vite adapter, rather than a mandatory dependency of the standalone SQLite search engine. Applications using the adapter must install a compatible MDX version explicitly.
+- Lower the core Node.js engine minimum to 22.20.0; adapter users must also meet the optional peers' runtime requirements.
+
 ## [0.1.1]
 
 ### Fixed
