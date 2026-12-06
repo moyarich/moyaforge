@@ -23,7 +23,7 @@ npm install @moyarich/moyaforge @moyarich/moyaforge-mdx @mdx-js/react react-rout
 npm install -D @mdx-js/rollup
 ```
 
-Requires Node.js 24.11+, React and React DOM 18+, React Router 7.18.4 or a compatible 7.x version, and Vite 8 for the registry integration.
+Requires Node.js 22.20+ (22.x), 24.12+ (24.x), or 26+, React and React DOM 18+, React Router 7.18.4 or a compatible 7.x version, and Vite 8 for the registry integration.
 
 ## Add documentation to your app
 
