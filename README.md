@@ -18,29 +18,12 @@ Start with a complete site or add just the components you need to an existing Re
 
 Requires Node.js 24.11 or later and npm.
 
-Create a new documentation site:
-
 ```sh
-mkdir my-docs
-cd my-docs
-npx @moyarich/moyaforge-cli@latest init --template playground
-npm run dev
+npx @moyarich/moyaforge-cli@latest init
+npm --prefix moyaforge run dev
 ```
 
-Open the URL printed by Vite. Your starter pages, layout and editable components are ready to customize.
-
-### Search and existing applications
-
-Both templates include SQLite full-text search by default. Use `--no-search` for lightweight page-title search.
-
-Or, from the root of an existing React app, add a separate documentation entry without replacing its existing scripts:
-
-```sh
-npx @moyarich/moyaforge-cli@latest init --template existing
-npm run docs:dev
-```
-
-Both entry placements use the same full-featured starter and package-managed routing. Use `--no-search` to select lightweight page-title search in either template. UI components remain editable. Use `--docs-dir src/docs` to choose where documentation is written.
+The documentation application lives in `moyaforge/`, with its own package.json and configuration. Content lives in `docs/`; existing Markdown and MDX are reused automatically. SQLite search is enabled by default. Use `--app-dir .` for root placement, `--docs-dir` to select content, `--no-starter-docs` to skip sample pages, or `--no-search` for lightweight search.
 
 See [project setup and CLI options](packages/moyaforge-cli/docs/10-init/page.mdx).
 
@@ -72,7 +55,6 @@ See the [Markdown and MDX guide](docs/02-mdx/10-markdown-and-mdx/page.mdx).
 You do not need to scaffold a site to use MoyaForge components. From your React application's root:
 
 ```sh
-npx @moyarich/moyaforge-cli@latest init
 npx @moyarich/moyaforge-cli@latest list
 npx @moyarich/moyaforge-cli@latest add copy-button code-group
 ```
