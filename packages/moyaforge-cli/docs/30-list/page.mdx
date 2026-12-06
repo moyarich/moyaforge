@@ -10,7 +10,7 @@ List available registry items to find names you can pass to `add`.
 npx @moyarich/moyaforge-cli@latest list
 ```
 
-Use `--cwd <path>` to read settings from another project or `--registry <source>` to list items from a different registry.
+Use `--cwd moyaforge` from the host root to read settings from the default scaffold, or `--cwd <path>` for another project or `--registry <source>` to list items from a different registry.
 
 ## Install an item you find
 
@@ -30,7 +30,7 @@ npx @moyarich/moyaforge-cli@latest list --registry ./registry.json
 npx @moyarich/moyaforge-cli@latest add code-block --registry ./registry.json
 ```
 
-To reuse that registry for future commands, save it with `init --registry ./registry.json`. The registry can also be a directory containing `registry.json`.
+To reuse that registry for future commands, set it in the application’s `moyaforge.components.json`, or save it when scaffolding with `init --registry ./registry.json`. The registry can also be a directory containing `registry.json`.
 
 ### Use a GitHub-hosted registry
 
@@ -49,6 +49,7 @@ A branch URL such as `main` follows the latest changes. For reproducible compone
 
 ```sh
 npx @moyarich/moyaforge-cli@latest init --registry https://raw.githubusercontent.com/moyarich/moyaforge/COMMIT_SHA/registry.json
+cd moyaforge
 npx @moyarich/moyaforge-cli@latest list
 npx @moyarich/moyaforge-cli@latest add code-block
 ```
