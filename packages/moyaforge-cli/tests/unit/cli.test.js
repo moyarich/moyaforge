@@ -88,7 +88,9 @@ test("existing integration preserves host scripts and uses the full starter", as
   expect(run(root, "init", "--template", "existing", "--no-install").status).toBe(0);
   const manifest = JSON.parse(await read(root, "package.json"));
   expect(manifest.scripts.dev).toBe("my-host-server");
-  expect(manifest.dependencies).not.toHaveProperty("@moyarich/moyaforge-search-sqlite");
+  expect(manifest.dependencies).toHaveProperty("@moyarich/moyaforge-search-sqlite");
+  expect(await read(root, "moyaforge/src/SearchAdapter.tsx")).toContain("searchPages");
+  expect(await read(root, "moyaforge/vite.config.ts")).toContain("sqliteSearchPlugin");
   expect(manifest.scripts["docs:dev"]).toContain("moyaforge/vite.config.ts");
   expect(manifest.dependencies.react).toBe("^18.3.1");
   expect(manifest.dependencies["react-dom"]).toBe("^18.3.1");
@@ -317,6 +319,15 @@ test("playground init uses consumer-owned content and registry-installed compone
   expect(plainManifest.dependencies["is-hotkey"]).toBe("^0.2.1");
   expect(await read(plain, "src/SearchAdapter.tsx")).not.toContain("searchPages");
   expect(await read(plain, "vite.config.ts")).not.toContain("sqliteSearchPlugin");
+});
+
+test("existing starter supports opting out of SQLite search", async () => {
+  const root = await project();
+  expect(run(root, "init", "--template", "existing", "--no-search", "--no-install").status).toBe(0);
+  const manifest = JSON.parse(await read(root, "package.json"));
+  expect(manifest.dependencies).not.toHaveProperty("@moyarich/moyaforge-search-sqlite");
+  expect(await read(root, "moyaforge/src/SearchAdapter.tsx")).not.toContain("searchPages");
+  expect(await read(root, "moyaforge/vite.config.ts")).not.toContain("sqliteSearchPlugin");
 });
 
 test("both entry placements include Monaco integration", async () => {
