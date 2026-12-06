@@ -14,7 +14,6 @@ export function initCommand(): Command {
         "existing",
       ]),
     )
-    .addOption(new Option("--search", "Enable SQLite full-text search").hideHelp())
     .option("--no-search", "Use lightweight page-title search instead of SQLite")
     .option("--dry-run", "Preview without writing")
     .option("--diff", "Show changes")
