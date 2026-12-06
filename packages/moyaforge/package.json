@@ -34,6 +34,7 @@
   },
   "description": "Reusable MDX and documentation infrastructure for MoyaForge-powered sites.",
   "peerDependencies": {
+    "@moyarich/moyaforge-mdx": "^0.1.0",
     "react": ">=18",
     "react-dom": ">=18",
     "react-router-dom": "^7.18.4"
@@ -45,6 +46,7 @@
     "prepack": "npm run build"
   },
   "devDependencies": {
+    "@moyarich/moyaforge-mdx": "^0.1.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "typescript": "^7.0.2",
@@ -55,7 +57,6 @@
     "registry": "https://registry.npmjs.org"
   },
   "dependencies": {
-    "@moyarich/moyaforge-mdx": "^0.1.0",
     "lucide-react": "^1.72.0"
   },
   "publisher": "moyarich",
@@ -74,7 +75,7 @@
     "url": "https://github.com/moyarich/moyaforge/issues"
   },
   "engines": {
-    "node": ">=24.11.0"
+    "node": ">=22.20.0"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts"

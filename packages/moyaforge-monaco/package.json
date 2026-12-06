@@ -115,7 +115,7 @@
     }
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
+    "@types/node": "^22.0.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.4"
   },
@@ -128,7 +128,7 @@
     "directory": "packages/moyaforge-monaco"
   },
   "engines": {
-    "node": ">=24.11.0"
+    "node": ">=22.20.0"
   },
   "author": "Moya Richards",
   "publisher": "moyarich",

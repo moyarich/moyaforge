@@ -6,6 +6,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Changed
+
+- Lower the minimum Node.js version to 22.20.0 while retaining support for newer Node.js versions.
+
 ## [0.1.1]
 
 ### Fixed

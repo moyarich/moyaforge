@@ -1,0 +1,49 @@
+name: CI / Node runtime compatibility
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: ci-node-compatibility-${{ github.repository }}-${{ github.workflow_ref }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["22.20.0", "22", "24", "26"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - name: Install dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          npm_config_userconfig: ${{ runner.temp }}/compat-npmrc
+          npm_config_engine_strict: "true"
+        shell: bash
+        run: |
+          umask 077
+          printf '%s\n' '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > "$npm_config_userconfig"
+          trap 'rm -f "$npm_config_userconfig"' EXIT
+          npm ci --include=optional --no-audit --no-fund
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test --workspaces --if-present --include-workspace-root
+      # Full Playwright coverage also runs in ci_playwright.yml. Exercise the
+      # packed CLI browser consumer here only on the minimum supported runtime.
+      - name: Install Chromium on minimum Node.js version
+        if: matrix.node-version == '22.20.0'
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Test CLI browser consumer on minimum Node.js version
+        if: matrix.node-version == '22.20.0'
+        run: npm run test:cli:browser

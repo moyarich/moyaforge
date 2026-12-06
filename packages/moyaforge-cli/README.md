@@ -1,6 +1,6 @@
 # @moyarich/moyaforge-cli
 
-The MoyaForge CLI creates React/Vite/MDX documentation sites and installs editable UI components from the public component registry. Requires Node.js 24.11+ and npm.
+The MoyaForge CLI creates React/Vite/MDX documentation sites and installs editable UI components from the public component registry. Requires Node.js 22.20 or later and npm. Generated applications declare their own Node.js minimum and explicitly install shared MDX and Vite dependencies.
 
 ## Quick start
 

@@ -4,6 +4,8 @@ Compile Markdown and MDX, discover documentation pages, and generate navigation 
 
 ## Installation
 
+Requires Node.js 22.20 or later. Vite integrations must also satisfy the installed Vite version's engine requirements.
+
 ```sh
 npm install @moyarich/moyaforge-mdx @mdx-js/rollup
 ```

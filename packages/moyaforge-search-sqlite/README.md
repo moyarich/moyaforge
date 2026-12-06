@@ -8,7 +8,7 @@ Add searchable documentation to your site using SQLite. Use the core API with yo
 npm install @moyarich/moyaforge-search-sqlite sql.js
 ```
 
-Requires Node.js 24.11 or later. The Vite integration supports Vite 8 and uses MoyaForge MDX 0.1.1 or a compatible later 0.1.x release.
+Requires Node.js 22.20 or later. Core indexing and querying do not require MDX or Vite.
 
 ## Search your own documents
 
@@ -40,6 +40,14 @@ Search supports prefix matching and fuzzy title matching. The database is genera
 
 ## Optional Vite integration
 
+Install the optional peers before using the Vite adapter:
+
+```sh
+npm install @moyarich/moyaforge-mdx@^0.1.1 vite@^8
+```
+
+The adapter requires both peers at runtime; their engine requirements also apply. For Node.js 22, use an MDX release that supports Node.js 22.
+
 The standalone `@moyarich/moyaforge-search-sqlite/vite` entry point handles
 registry-driven SQLite indexing, development middleware, file watching, and
 production asset emission. The adapter remains Vite-specific.
@@ -56,8 +64,7 @@ The Vite virtual module `virtual:moyaforge-search/database` exports
 `databaseUrl`, which resolves to the development endpoint or a hashed
 production asset with Vite's base path applied. Search UIs may subscribe to
 the `moyaforge-search:updated` custom HMR event and reload their databases.
-Vite is an optional peer dependency and is not required to use core indexing
-or querying functions.
+Vite and MoyaForge MDX are optional peer dependencies and are not required to use core indexing or querying functions.
 
 The Vite adapter indexes canonical `page.md` and `page.mdx` files only, even when configured source globs include other Markdown files such as `README.md` or `notes.mdx`. This keeps its searchable documents aligned with MoyaForge content-page discovery.
 

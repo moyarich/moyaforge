@@ -21,7 +21,8 @@ test.each(publishablePackages)(
     );
 
     expect(manifest.type).toBe("module");
-    expect(manifest.engines.node).toBe(">=24.11.0");
+    // Each package owns its minimum runtime, not the repository or CLI.
+    expect(manifest.engines.node).toMatch(/^>=\d+\.\d+\.\d+$/);
 
     const exports = Object.entries(manifest.exports);
     expect(exports.length).toBeGreaterThan(0);

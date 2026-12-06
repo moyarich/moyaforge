@@ -13,6 +13,7 @@ const manifests = Object.fromEntries(
       "moyaforge-search-sqlite",
       "moyaforge-cli",
       "moyaforge-monaco",
+      "moyaforge-ui",
     ].map(async (name) => [
       name,
       JSON.parse(
@@ -37,7 +38,7 @@ test("headless packages remain UI independent and search consumes MDX metadata o
     assert.equal(dependencies.react, undefined, name);
   }
   assert.ok(
-    manifests["moyaforge-search-sqlite"].dependencies?.[
+    manifests["moyaforge-search-sqlite"].peerDependencies?.[
       "@moyarich/moyaforge-mdx"
     ],
     "Search must declare its MDX metadata dependency",
@@ -50,6 +51,7 @@ test("headless packages remain UI independent and search consumes MDX metadata o
 
 test("published package export targets and command entry points exist after builds", async () => {
   for (const [name, manifest] of Object.entries(manifests)) {
+    if (name === "moyaforge-ui") continue; // Wildcard exports are checked by UI tests.
     const entries = Object.values(manifest.exports ?? {}).flatMap((value) =>
       typeof value === "string" ? [value] : Object.values(value),
     );
@@ -85,5 +87,27 @@ test("installer ownership and optional editor peers stay outside basic UI instal
     "@mdx-js/react",
   ]) {
     assert.equal(allDeps(manifests.moyaforge)[name], undefined, name);
+  }
+});
+
+test("shared workspace integrations use compatible application-owned peers", () => {
+  const mdx = "@moyarich/moyaforge-mdx";
+  for (const name of ["moyaforge", "moyaforge-search-sqlite"]) {
+    const manifest = manifests[name];
+    assert.equal(manifest.dependencies?.[mdx], undefined);
+    assert.match(manifest.peerDependencies[mdx], /^\^0\.1\./);
+    assert.equal(manifest.devDependencies[mdx], manifest.peerDependencies[mdx]);
+  }
+  assert.equal(manifests.moyaforge.peerDependenciesMeta?.[mdx]?.optional, undefined);
+  assert.equal(manifests["moyaforge-search-sqlite"].peerDependenciesMeta[mdx].optional, true);
+  assert.equal(manifests["moyaforge-ui"].peerDependenciesMeta["@moyarich/moyaforge-monaco"].optional, true);
+  for (const manifest of Object.values(manifests)) {
+    for (const section of ["dependencies", "peerDependencies", "optionalDependencies"]) {
+      for (const [name, range] of Object.entries(manifest[section] ?? {})) {
+        if (name.startsWith("@moyarich/moyaforge")) {
+          assert.match(range, /^\^\d+\.\d+\.\d+/, `${manifest.name}: ${name}`);
+        }
+      }
+    }
   }
 });

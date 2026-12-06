@@ -1,6 +1,6 @@
 {
   "name": "@moyarich/moyaforge-cli",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": false,
   "description": "Initialize MoyaForge sites and install editable documentation components from GitHub",
   "type": "module",
@@ -22,7 +22,7 @@
     "CHANGELOG.md"
   ],
   "engines": {
-    "node": ">=24.11.0"
+    "node": ">=22.20.0"
   },
   "repository": {
     "type": "git",

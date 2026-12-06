@@ -9,11 +9,14 @@ Add local, browser-based search to your documentation. The search package builds
 
 ## Add the Vite plugin
 
-Install the SQLite search package in your Vite documentation app:
+Install SQLite search and its optional MDX and Vite peers in your documentation app (omit peers that are already installed):
 
 ```sh
-npm install @moyarich/moyaforge-search-sqlite
+npm install @moyarich/moyaforge-search-sqlite @moyarich/moyaforge-mdx
+npm install -D vite@^8
 ```
+
+The Vite adapter requires an MDX version compatible with your Node.js runtime; the standalone search API does not require MDX.
 
 Use your existing `registry.config.ts` for both page discovery and indexing. If you already have a Vite config, add `sqliteSearchPlugin` to its plugins and pass it the same registry and root as the MDX plugin.
 

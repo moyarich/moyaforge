@@ -9,7 +9,7 @@ Test MoyaForge in the project where you want to use it, not inside the MoyaForge
 
 ## Quick test from your current checkout
 
-Run this complete Bash command from the MoyaForge repository root, on the branch you want to test. It uses your current source (including uncommitted changes), builds and packs local workspaces, scaffolds a fresh consumer outside the repository, installs the local packages, checks the generated app and starts Vite. No clone or branch switch is needed. Requires Node.js 24.11+, npm and Bash.
+Run this complete Bash command from the MoyaForge repository root, on the branch you want to test. It uses your current source (including uncommitted changes), builds and packs local workspaces, scaffolds a fresh consumer outside the repository, installs the local packages, checks the generated app and starts Vite. No clone or branch switch is needed. Requires Node.js 22.20 or later, npm and Bash.
 
 ```bash
 tmp_dir=$(mktemp -d) &&
@@ -19,7 +19,7 @@ consumer="$tmp_dir/consumer" &&
 
 mkdir -p "$packages" "$consumer" &&
 
-npm ci &&
+npm ci --engine-strict &&
 
 npm run build --workspace @moyarich/moyaforge-mdx &&
 npm run build --workspace @moyarich/moyaforge-monaco &&
@@ -43,7 +43,7 @@ node "$repo/packages/moyaforge-cli/dist/bin/moyaforge.js" \
 
 cd "$consumer/moyaforge" &&
 
-npm install \
+npm install --engine-strict \
   "$packages"/moyarich-moyaforge-mdx-[0-9]*.tgz \
   "$packages"/moyarich-moyaforge-monaco-[0-9]*.tgz \
   "$packages"/moyarich-moyaforge-[0-9]*.tgz \
@@ -111,7 +111,8 @@ npm pack --ignore-scripts --pack-destination "$tmp_dir" \
   --workspace @moyarich/moyaforge \
   --workspace @moyarich/moyaforge-mdx \
   --workspace @moyarich/moyaforge-monaco \
-  --workspace @moyarich/moyaforge-search-sqlite
+  --workspace @moyarich/moyaforge-search-sqlite \
+  --workspace @moyarich/moyaforge-cli
 ```
 
 ### 3. Scaffold the application
@@ -220,14 +221,15 @@ npm install
 
 ::: tab[Local packages]
 
-Use when testing unpublished changes to the framework, MDX, Monaco or SQLite search packages. This uses the tarballs from step 2.
+Use when testing unpublished changes to the framework, MDX, Monaco, SQLite search or CLI packages. This uses the tarballs from step 2.
 
 ```bash
-npm install \
+npm install --engine-strict \
   "$tmp_dir"/moyarich-moyaforge-[0-9]*.tgz \
   "$tmp_dir"/moyarich-moyaforge-mdx-[0-9]*.tgz \
   "$tmp_dir"/moyarich-moyaforge-monaco-[0-9]*.tgz \
-  "$tmp_dir"/moyarich-moyaforge-search-sqlite-[0-9]*.tgz
+  "$tmp_dir"/moyarich-moyaforge-search-sqlite-[0-9]*.tgz \
+  "$tmp_dir"/moyarich-moyaforge-cli-[0-9]*.tgz
 ```
 
 :::
@@ -246,7 +248,7 @@ npm run build
 npm run dev
 ```
 
-Open the URL printed by Vite. Verify navigation, search and interactive examples. Stop the server with Ctrl+C.
+Open the URL printed by Vite. Verify navigation, search and interactive examples. Stop the server with Ctrl+C. If Vite reports another process for the same project, use the existing server or stop it before restarting; changing the port alone does not bypass the project lock.
 
 Local tarball installations reference the archives in `package.json` and `package-lock.json`. Keep those archives until you no longer need to reinstall the consumer, or replace the local references with published package versions before removing them. Do not commit temporary tarball paths to a shared project.
 

@@ -6,6 +6,11 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Changed
+
+- Use the standalone SQLite indexing and querying API without installing MoyaForge MDX or Vite. The Vite adapter now requires the application to provide compatible MDX and Vite peers explicitly.
+- Lower the minimum Node.js version to 22.20.0; optional integrations retain their own runtime requirements.
+
 ## [0.1.1]
 
 ### Fixed
