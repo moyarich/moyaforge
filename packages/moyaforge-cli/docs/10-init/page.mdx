@@ -31,7 +31,7 @@ Use `--template playground` for a standalone site or `--template existing` for t
 
 ### Search
 
-SQLite full-text search is enabled by default for playgrounds. To use lightweight page-title and description search instead:
+SQLite full-text search is enabled by default for both templates. To use lightweight page-title and description search instead:
 
 ```sh
 npx @moyarich/moyaforge-cli@latest init --template playground --no-search
@@ -46,7 +46,7 @@ npx @moyarich/moyaforge-cli@latest init --template existing
 npm run docs:dev
 ```
 
-The `playground` template uses consumer-owned `registry.config.ts` and `docs/` content, MDX directives, source links, Shiki highlighting, and components installed via the same registry mechanism as `moyaforge add`. SQLite full-text search is enabled by default for playgrounds; `--no-search` selects the lightweight search adapter. For existing-app placement, use `--search` to opt into SQLite. It does not depend on the MoyaForge monorepo's `apps/playground` paths.
+The `playground` template uses consumer-owned `registry.config.ts` and `docs/` content, MDX directives, source links, Shiki highlighting, and components installed via the same registry mechanism as `moyaforge add`. SQLite full-text search is enabled by default for playgrounds; `--no-search` selects the lightweight search adapter. It does not depend on the MoyaForge monorepo's `apps/playground` paths.
 
 The `existing` template puts its entry under `moyaforge/` and adds `docs:*` scripts without replacing the host application's existing scripts or dependency versions.
 
@@ -65,7 +65,6 @@ Use an absolute path such as `/path/to/shared/docs` or a relative path such as `
 ## Common flags
 
 - `--template playground|existing` chooses the generated site.
-- `--search` enables SQLite full-text search (default for playgrounds).
 - `--no-search` uses lightweight page-title search instead.
 - `--cwd <path>` (`-c`) chooses the destination project.
 - `--registry <source>` selects a registry directory, `registry.json` file, or URL.
