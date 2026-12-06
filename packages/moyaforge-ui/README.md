@@ -10,7 +10,7 @@ React components and styles for documentation sites and interactive examples. Us
 npm install @moyarich/moyaforge-ui
 ```
 
-Import individual components and their styles using the package's component entry points. Node.js 22.20+ (22.x), 24.12+ (24.x), or 26+ and React 18 or newer are required. Editor and routing components may require additional peer dependencies.
+Import individual components and their styles using the package's component entry points. Node.js 22.20 or later and React 18 or newer are required. Editor and routing components may require additional peer dependencies.
 
 ## Install editable components
 
