@@ -8,7 +8,7 @@ Headless Monaco React and TypeFox editor runtimes, with models and application-l
 npm install @moyarich/moyaforge-monaco
 ```
 
-Requires Node.js 22.20+ (22.x), 24.12+ (24.x), or 26+ and React 18 or later. For standalone React Monaco, use Monaco Editor 0.58 or newer. Existing integrations using Monaco 0.52 must update to a compatible version.
+Requires Node.js 22.20 or later and React 18 or later. For standalone React Monaco, use Monaco Editor 0.58 or newer. Existing integrations using Monaco 0.52 must update to a compatible version.
 
 Choose React Monaco for a standalone editor or TypeFox for VS Code service integration. Install the optional peer dependencies required by your chosen runtime.
 
