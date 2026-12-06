@@ -5,37 +5,17 @@ The MoyaForge CLI creates React/Vite/MDX documentation sites and installs editab
 ## Quick start
 
 ```sh
-npx @moyarich/moyaforge-cli@latest init --template playground
-npm run dev
-```
-
-The playground includes grouped navigation, page outlines, interactive code previews and editable registry UI. Both templates enable SQLite full-text search by default; use `--no-search` for lightweight page-title search. To add documentation alongside an existing app without replacing its entry files or scripts:
-
-```sh
-npx @moyarich/moyaforge-cli@latest init --template existing
-npm run docs:dev
-```
-
-Pass `--no-search` for lightweight page-title search in either template. The former `--search` flag has been removed; omit it to enable SQLite.
-
-To add components without generating an application:
-
-```sh
 npx @moyarich/moyaforge-cli@latest init
-npx @moyarich/moyaforge-cli@latest add code-block
+npm --prefix moyaforge run dev
 ```
 
-The CLI installs component source from the MoyaForge registry. Components own their CSS imports, and user modifications are preserved unless `--overwrite` is provided.
+The application is isolated in `moyaforge/` with its own manifest and configuration. Existing Markdown and MDX in `docs/` are reused. Set `--app-dir .` for root placement, `--docs-dir` for custom content, `--no-starter-docs` to skip sample content and `--no-search` to opt out of SQLite.
 
-```text
-src/components/
-├── ui/      # Component source and component-local CSS
-├── hooks/   # Shared React hooks
-├── utils/   # Shared utilities
-└── styles/  # Shared CSS imported by components
+Install additional editable components using:
+
+```sh
+npx @moyarich/moyaforge-cli@latest add code-block --cwd moyaforge
 ```
-
-Shared files are installed automatically when required. Custom UI destinations keep the shared directories as siblings, so relative imports continue to work.
 
 ## Starter dependency versions
 
@@ -49,7 +29,7 @@ The CLI build derives starter dependency ranges from the maintained playground m
 npx @moyarich/moyaforge-cli@latest init --template playground --docs-dir src/docs
 ```
 
-Relative paths resolve against the project directory (`--cwd`); absolute paths are also accepted, including directories outside the project. The generated registry uses the selected directory without changing documentation URLs.
+Relative documentation paths resolve against the project directory (`--cwd`); absolute paths are also accepted, including directories outside the project. The generated registry uses the selected directory without changing documentation URLs.
 
 ## Import generated components
 
