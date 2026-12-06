@@ -156,13 +156,14 @@ export async function preparePackedConsumer(
   scenario: ConsumerScenario,
   index: ConsumerIndex,
 ): Promise<PreparedConsumer> {
-  const root = join(artifacts.directory, `consumer-${index}`);
+  const host = join(artifacts.directory, `consumer-${index}`);
+  const root = scenario.template === "existing" ? join(host, "moyaforge") : host;
   let server: ChildProcess | undefined;
   try {
-    await mkdir(root);
+    await mkdir(host);
     if (scenario.template === "existing")
       await writeFile(
-        join(root, "package.json"),
+        join(host, "package.json"),
         JSON.stringify({
           name: "host-app",
           version: "0.0.0",
@@ -178,11 +179,11 @@ export async function preparePackedConsumer(
         artifacts.cli,
         "init",
         "--cwd",
-        root,
+        host,
         "--registry",
         repo,
-        "--template",
-        scenario.template,
+        "--app-dir",
+        scenario.template === "existing" ? "moyaforge" : ".",
         "--no-install",
         ...(scenario.search ? [] : ["--no-search"]),
       ],
@@ -225,11 +226,11 @@ export async function preparePackedConsumer(
       /Usage: moyaforge/,
     );
 
-    const prefix = scenario.template === "existing" ? "docs:" : "";
+    const prefix = "";
     await run("npm", ["run", `${prefix}typecheck`], root);
     await run("npm", ["run", `${prefix}build`], root);
     if (scenario.template === "existing")
-      assert.equal(manifest.scripts.dev, "echo host-app");
+      assert.equal(JSON.parse(await readFile(join(host, "package.json"), "utf8")).scripts.dev, "echo host-app");
 
     const port =
       4280 +
@@ -254,11 +255,11 @@ export async function preparePackedConsumer(
     );
     const url = `http://127.0.0.1:${port}`;
     await waitForServer(url);
-    return { root, url, server, scenario };
+    return { root: host, url, server, scenario };
   } catch (error) {
     stopServer(server);
     if (!process.env.MOYAFORGE_KEEP_CONSUMERS)
-      await rm(root, { recursive: true, force: true });
+      await rm(host, { recursive: true, force: true });
     throw error;
   }
 }
