@@ -74,7 +74,7 @@
     "url": "https://github.com/moyarich/moyaforge/issues"
   },
   "engines": {
-    "node": "^22.20.0 || ^24.12.0 || >=26.0.0"
+    "node": ">=22.20.0"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts"
