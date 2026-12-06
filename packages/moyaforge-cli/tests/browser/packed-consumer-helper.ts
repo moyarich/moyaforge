@@ -16,7 +16,7 @@ const packageNames = [
 ] as const;
 
 export interface ConsumerScenario {
-  template: "playground" | "existing";
+  appDir: "." | "moyaforge";
   search: boolean;
 }
 
@@ -157,11 +157,11 @@ export async function preparePackedConsumer(
   index: ConsumerIndex,
 ): Promise<PreparedConsumer> {
   const host = join(artifacts.directory, `consumer-${index}`);
-  const root = scenario.template === "existing" ? join(host, "moyaforge") : host;
+  const root = scenario.appDir === "moyaforge" ? join(host, "moyaforge") : host;
   let server: ChildProcess | undefined;
   try {
     await mkdir(host);
-    if (scenario.template === "existing")
+    if (scenario.appDir === "moyaforge")
       await writeFile(
         join(host, "package.json"),
         JSON.stringify({
@@ -182,8 +182,7 @@ export async function preparePackedConsumer(
         host,
         "--registry",
         repo,
-        "--app-dir",
-        scenario.template === "existing" ? "moyaforge" : ".",
+        ...(scenario.appDir === "." ? ["--app-dir", "."] : []),
         "--no-install",
         ...(scenario.search ? [] : ["--no-search"]),
       ],
@@ -226,10 +225,9 @@ export async function preparePackedConsumer(
       /Usage: moyaforge/,
     );
 
-    const prefix = "";
-    await run("npm", ["run", `${prefix}typecheck`], root);
-    await run("npm", ["run", `${prefix}build`], root);
-    if (scenario.template === "existing")
+    await run("npm", ["run", "typecheck"], root);
+    await run("npm", ["run", "build"], root);
+    if (scenario.appDir === "moyaforge")
       assert.equal(JSON.parse(await readFile(join(host, "package.json"), "utf8")).scripts.dev, "echo host-app");
 
     const port =
@@ -243,7 +241,7 @@ export async function preparePackedConsumer(
       "npm",
       [
         "run",
-        `${prefix}dev`,
+        "dev",
         "--",
         "--host",
         "127.0.0.1",
@@ -314,6 +312,6 @@ export async function verifyPackedConsumer(
   await page.getByText("Hello from a React component.", { exact: true }).first().waitFor();
   assert.deepEqual(errors, []);
   console.log(
-    `Passed packed CLI consumer: ${scenario.template}${scenario.search ? " + SQLite search" : ""}`,
+    `Passed packed CLI consumer: ${scenario.appDir}${scenario.search ? " + SQLite search" : ""}`,
   );
 }
