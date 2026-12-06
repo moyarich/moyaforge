@@ -31,7 +31,7 @@ Open the URL printed by Vite. Your starter pages, layout and editable components
 
 ### Search and existing applications
 
-Playgrounds include SQLite full-text search by default. Use `--no-search` for lightweight page-title search.
+Both templates include SQLite full-text search by default. Use `--no-search` for lightweight page-title search.
 
 Or, from the root of an existing React app, add a separate documentation entry without replacing its existing scripts:
 
@@ -40,7 +40,7 @@ npx @moyarich/moyaforge-cli@latest init --template existing
 npm run docs:dev
 ```
 
-Both entry placements use the same full-featured starter and package-managed routing. Existing-app starters use page-title search by default; pass `--search` to enable SQLite full-text search. UI components remain editable. Use `--docs-dir src/docs` to choose where documentation is written.
+Both entry placements use the same full-featured starter and package-managed routing. Use `--no-search` to select lightweight page-title search in either template. UI components remain editable. Use `--docs-dir src/docs` to choose where documentation is written.
 
 See [project setup and CLI options](packages/moyaforge-cli/docs/10-init/page.mdx).
 
