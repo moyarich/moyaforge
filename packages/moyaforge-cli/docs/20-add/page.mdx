@@ -6,7 +6,7 @@ title: moyaforge add
 
 Install one or more components from the registry.
 
-Run from your React application root. Configure the CLI and browse available names first:
+Run from your React application root, or from `moyaforge/` for a default scaffold. You can also pass `--cwd moyaforge` from the host root. No init is required to install individual components:
 
 ```sh
 npx @moyarich/moyaforge-cli@latest add search
@@ -49,7 +49,7 @@ export default function App() {
 
 Adjust the relative import when your application file is in another folder.
 
-`search` installs the reusable UI input. It does not install or configure the SQLite index by itself; `init --template playground --search` also enables the search adapter and generates the app-specific result wiring.
+`search` installs the reusable UI input. It does not install or configure the SQLite index by itself; `init` enables the search adapter and generates the app-specific result wiring.
 
 ## Install several components together
 
@@ -79,14 +79,15 @@ npx @moyarich/moyaforge-cli@latest add code-group --overwrite
 
 `--path` changes the component installation root. `--registry` accepts a local repository directory, a `registry.json` file, or its URL. Use `--cwd <path>` to target another project.
 
-Save a destination for future installations:
+For a new documentation application, save a destination during scaffolding:
 
 ```sh
 npx @moyarich/moyaforge-cli@latest init --path src/ui
+cd moyaforge
 npx @moyarich/moyaforge-cli@latest add code-group copy-button
 ```
 
-The button is now at `src/ui/CopyButton/CopyButton.tsx`. Shared files, when required, go into `src/hooks/`, `src/utils/`, and `src/styles/`. From `src/App.tsx`, import it with `./ui/CopyButton/CopyButton.js`.
+Within the application directory, the button is now at `src/ui/CopyButton/CopyButton.tsx`. Shared files, when required, go into `src/hooks/`, `src/utils/`, and `src/styles/`. From `src/App.tsx`, import it with `./ui/CopyButton/CopyButton.js`.
 
 To install into another existing project without changing directories:
 
