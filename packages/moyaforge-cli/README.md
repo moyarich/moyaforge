@@ -16,7 +16,7 @@ npx @moyarich/moyaforge-cli@latest init --template existing
 npm run docs:dev
 ```
 
-Pass `--no-search` for lightweight page-title search in either template.
+Pass `--no-search` for lightweight page-title search in either template. The former `--search` flag has been removed; omit it to enable SQLite.
 
 To add components without generating an application:
 
