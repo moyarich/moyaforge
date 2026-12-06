@@ -128,7 +128,7 @@
     "directory": "packages/moyaforge-monaco"
   },
   "engines": {
-    "node": "^22.20.0 || ^24.12.0 || >=26.0.0"
+    "node": ">=22.20.0"
   },
   "author": "Moya Richards",
   "publisher": "moyarich",
