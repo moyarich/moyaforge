@@ -8,8 +8,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
-- Declare MoyaForge MDX as a required peer dependency shared with the consuming application, and retain it as a development dependency for local builds and tests. Compatible MDX updates no longer require changing the framework's dependency declaration.
-- Declare Node.js 22.20.0 as the minimum runtime, subject to the requirements of installed peers.
+- Lower the minimum Node.js version to 22.20.0, subject to the requirements of installed peers.
+- Share MoyaForge MDX with the consuming application as a required peer dependency instead of installing it as a private dependency. Compatible MDX releases within the supported range can be adopted independently.
 
 ## [0.1.0] - 2026-11-30
 
