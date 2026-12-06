@@ -21,6 +21,7 @@ export async function createProject(options: InstallOptions): Promise<void> {
   if (!existsSync(host)) throw Error(`Project directory does not exist: ${host}`);
   const app = await safeDestination(host, options.appDir ?? "moyaforge");
   const docsDir = resolve(host, options.docsDir ?? "docs");
+  if (docsDir === app) throw Error("Application and documentation directories must be distinct");
   const { root, registry, path, aliases, registries } = await resolveConsumer({ ...options, cwd: app }, true);
   const components = await planComponentInstallation({
     root,
