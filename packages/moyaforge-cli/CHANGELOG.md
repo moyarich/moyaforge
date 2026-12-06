@@ -6,6 +6,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Changed
+
+- Expand the Node.js runtime range to 22.20+ (22.x), 24.12+ (24.x), or 26+. Generated applications inherit the CLI engine range. CI validates the minimum Node.js 22 release and current Node.js 22, 24 and 26 releases, including packed consumers.
+
 ### Added
 
 - Choose application placement explicitly with `--app-dir` (default: `moyaforge/`), independently of the content directory and starter template.
