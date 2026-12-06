@@ -17,6 +17,22 @@ Release only public workspaces under `packages/`. Never select the private playg
 
 The approved-release workflow reads the selected packages and final versions from the merged PR. Preparing a PR does not itself publish an npm package.
 
+## Independent package releases
+
+Each public workspace owns its version, engine requirement and compatibility contract. Keep npm workspaces and ordinary publishable semver ranges. Release only packages whose implementation, public contract or required compatibility floor changes; a compatible dependency update alone does not require a dependent release.
+
+Use regular dependencies for private implementation details and required peers for shared infrastructure owned by the host. Mark a peer optional only when consumers can use a supported entry point without it. Keep build/test dependencies available in the workspace. In particular, the framework requires an MDX peer, SQLite requires MDX only for its Vite adapter, and the CLI owns Commander but not the generated application's dependencies.
+
+Before publishing:
+
+1. Select release versions independently and review the minimum supported versions of required dependencies and peers. A caret range does not guarantee that its oldest supported version meets a newly lowered engine floor.
+2. Build and pack the selected packages. The CLI template is generated from workspace package versions and the playground engine, not the CLI engine.
+3. Test the packed artifacts together in a fresh consumer on the minimum supported Node.js version, including a standalone SQLite install without MDX.
+4. Publish any newly required dependency versions before their consumers. Publish the CLI only after the versions referenced by its template are available on npm.
+5. Verify installation from the public registry with strict engine checking.
+
+Do not replace genuine implementation dependencies with peers merely to bypass lint. Update a peer range only when compatibility changes. For packages already published with a higher Node.js minimum, publish the compatible version and raise the dependent minimum if necessary before claiming support for the lower runtime.
+
 ## Write release notes
 
 Keep package changelogs and GitHub release drafts focused on behavior that matters to consumers.
