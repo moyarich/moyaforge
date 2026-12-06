@@ -61,8 +61,9 @@ export function createTemplateDependencies(repository: string) {
   }
   const select = (names: string[]) =>
     Object.fromEntries(names.map(name => [name, range(name)]));
-  const engines = read("packages/moyaforge-cli/package.json").engines;
-  if (!engines?.node) throw Error("Missing CLI Node.js requirement");
+  // The generated application has its own runtime requirements, independent of the CLI.
+  const engines = app.engines;
+  if (!engines?.node) throw Error("Missing playground Node.js requirement");
   return {
     runtime: select(runtime),
     development: select(development),
