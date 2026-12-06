@@ -55,23 +55,25 @@ test("packed CLI runs init using only compiled files and packaged templates", as
     expect(run(process.execPath, [cli, "--version"]).trim()).toBe(
       manifest.version,
     );
+    const hostManifest = await readFile(join(consumer, "package.json"), "utf8");
     run(process.execPath, [
       cli,
       "init",
-      "--template",
-      "playground",
       "--cwd",
       consumer,
       "--registry",
       repository,
       "--no-install",
     ]);
-    expect(await readFile(join(consumer, "vite.config.ts"), "utf8")).toContain(
+    expect(await readFile(join(consumer, "moyaforge/vite.config.ts"), "utf8")).toContain(
       "defineConfig",
     );
-    expect(await readFile(join(consumer, "src/App.tsx"), "utf8")).not.toContain(
+    expect(await readFile(join(consumer, "moyaforge/src/App.tsx"), "utf8")).not.toContain(
       "__UI__",
     );
+    expect(await readFile(join(consumer, "package.json"), "utf8")).toBe(hostManifest);
+    expect(await readFile(join(consumer, "moyaforge/package.json"), "utf8")).toContain("@moyarich/moyaforge-search-sqlite");
+    expect(await readFile(join(consumer, "moyaforge/registry.config.ts"), "utf8")).toContain('base: "../docs"');
     expect((await stat(cli)).mode & 0o111).not.toBe(0);
     const programmatic = join(temporary, "programmatic");
     await mkdir(programmatic);
@@ -96,9 +98,9 @@ export const create = () => createProject(options);
       "programmatic.mts",
     ], consumer);
     run(process.execPath, ["programmatic.mts"], consumer);
-    await expect(stat(join(programmatic, "vite.config.ts"))).rejects.toMatchObject({ code: "ENOENT" });
+    await expect(stat(join(programmatic, "moyaforge/vite.config.ts"))).rejects.toMatchObject({ code: "ENOENT" });
     run(process.execPath, ["--input-type=module", "-e", "await (await import('./programmatic.mts')).create()"], consumer);
-    expect(await readFile(join(programmatic, "vite.config.ts"), "utf8")).toContain(
+    expect(await readFile(join(programmatic, "moyaforge/vite.config.ts"), "utf8")).toContain(
       "defineConfig",
     );
   } finally {
