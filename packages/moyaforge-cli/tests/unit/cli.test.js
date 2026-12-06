@@ -290,7 +290,7 @@ test("starter preserves host dependencies and adds SQLite search by default", as
 });
 test("playground init uses consumer-owned content and registry-installed components", async () => {
   const root = await project();
-  const result = run(root, "init", "--template", "playground", "--search", "--no-install");
+  const result = run(root, "init", "--template", "playground", "--no-install");
   expect(result.status, result.stderr).toBe(0);
   const registry = await read(root, "registry.config.ts");
   expect(registry).toContain('base: "docs"');
@@ -321,6 +321,11 @@ test("playground init uses consumer-owned content and registry-installed compone
   expect(await read(plain, "vite.config.ts")).not.toContain("sqliteSearchPlugin");
 });
 
+test("removed positive search flag is rejected", async () => {
+  const root = await project();
+  expect(run(root, "init", "--template", "existing", "--search", "--no-install").status).not.toBe(0);
+});
+
 test("existing starter supports opting out of SQLite search", async () => {
   const root = await project();
   expect(run(root, "init", "--template", "existing", "--no-search", "--no-install").status).toBe(0);
@@ -346,7 +351,7 @@ test("custom documentation directories support relative and external absolute pa
     const root = await project();
     const external = await project();
     const docsDir = template === "playground" ? join(external, "content") : "src/docs";
-    const result = run(root, "init", "--template", template, "--docs-dir", docsDir, "--no-install", "--search");
+    const result = run(root, "init", "--template", template, "--docs-dir", docsDir, "--no-install");
     expect(result.status, result.stderr).toBe(0);
     const target = resolve(root, docsDir);
     expect(await read(target, "page.mdx")).toBeTruthy();
