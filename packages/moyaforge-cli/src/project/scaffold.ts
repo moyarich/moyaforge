@@ -144,16 +144,16 @@ export async function planProject({
 
   await safeDocumentationDestination(hostRoot, docsRoot, docsRoot);
   if (starterDocs && !(await hasDocumentation(docsRoot))) {
-  const docsFolder = join(templates, "docs");
-  const codePreviewExample = await readFile(join(templates, "playground-preview-code.mdx"), "utf8");
-  for await (const file of filesIn(docsFolder)) {
-    const content = await readFile(file, "utf8");
-    await add(
-      resolve(docsRoot, relative(docsFolder, file)),
-      content.replace("__CODE_PREVIEW_EXAMPLE__", codePreviewExample ? codePreviewExample + "\n" : ""),
-      false,
-      true,
-    );
+    const docsFolder = join(templates, "docs");
+    const codePreviewExample = await readFile(join(templates, "playground-preview-code.mdx"), "utf8");
+    for await (const file of filesIn(docsFolder)) {
+      const content = await readFile(file, "utf8");
+      await add(
+        resolve(docsRoot, relative(docsFolder, file)),
+        content.replace("__CODE_PREVIEW_EXAMPLE__", codePreviewExample ? codePreviewExample + "\n" : ""),
+        false,
+        true,
+      );
   }
 
   await add(
