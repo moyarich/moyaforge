@@ -6,6 +6,28 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Added
+
+- Choose application placement explicitly with `--app-dir` (default: `moyaforge/`), independently of the content directory and starter template.
+- Automatically reuse existing Markdown and MDX, including nested pages. Use `--no-starter-docs` to suppress sample content even when the directory is empty; content discovery remains configured.
+
+### Changed
+
+- **Breaking:** Plain `init` now scaffolds a complete playground instead of only writing component registry settings. The application has its own package manifest, component configuration, Vite and TypeScript files, and dependencies; the host manifest and lockfile are not intentionally modified. Use `--app-dir .` for root placement.
+- **Breaking:** SQLite full-text search is enabled by default for every application placement. Use `--no-search` for lightweight search.
+- **Breaking:** `--overwrite` applies to generated application files and components, not existing documentation.
+- Resolve `--docs-dir` relative to `--cwd` (or use an absolute path), and resolve component destinations relative to the generated application. Run subsequent component and Vite commands from the application directory or pass its path using `--cwd`.
+
+### Removed
+
+- **Breaking:** Remove `--template existing`; use the default isolated application or choose `--app-dir` explicitly. The default template is `playground`.
+- **Breaking:** Remove the redundant `--search` flag. Omit it for SQLite or pass `--no-search` to opt out.
+
+### Fixed
+
+- Keep packed CLI and browser consumer fixtures aligned with the isolated application layout, including programmatic initialization and dry-run behavior.
+- Update CLI, playground and contributor guides to use the new paths, commands and documentation-preservation rules.
+
 ## [0.2.0]
 
 ### Added

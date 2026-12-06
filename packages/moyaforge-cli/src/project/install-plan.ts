@@ -22,8 +22,12 @@ export interface InstallOptions {
   /** Documentation destination, relative to the project or absolute. Defaults to docs. */
   docsDir?: string;
   /** Starter template used when creating a project. */
-  template?: "playground" | "existing";
-  /** Use SQLite full-text search (default for playground); false uses page-title search. */
+  template?: "playground";
+  /** Application destination relative to cwd. */
+  appDir?: string;
+  /** Set false to skip sample documentation. */
+  starterDocs?: boolean;
+  /** Use SQLite full-text search (enabled by default); false uses page-title search. */
   search?: boolean;
   /** Report planned changes without writing files or installing dependencies. */
   dryRun?: boolean;
@@ -35,9 +39,9 @@ export interface InstallOptions {
   install?: boolean;
 }
 
-export async function resolveConsumer(options: InstallOptions) {
+export async function resolveConsumer(options: InstallOptions, allowMissing = false) {
   const root = resolve(options.cwd ?? ".");
-  if (!existsSync(root))
+  if (!allowMissing && !existsSync(root))
     throw Error(`Project directory does not exist: ${root}`);
   const config = validateConfig(JSON.parse(
     (await readOptional(resolve(root, "moyaforge.components.json"))) ?? "{}",
@@ -63,6 +67,7 @@ export async function executePlan(
   options: InstallOptions,
   root: string,
   kind: "configuration" | "project" | "components",
+  installRoot = root,
 ): Promise<void> {
   reportPlan(plan, { root, diff: options.diff, overwrite: options.overwrite });
   const notes = () => {
@@ -89,7 +94,7 @@ export async function executePlan(
     docsDir: kind === "project" ? options.docsDir : undefined,
   });
   if (options.install !== false) {
-    if (kind === "project") installDependencies(root, [], false, true);
+    if (kind === "project") installDependencies(installRoot, [], false, true);
     else if (kind === "components") {
       const manifest = JSON.parse(
         (await readOptional(resolve(root, "package.json"))) ?? "{}",
@@ -109,7 +114,7 @@ export async function executePlan(
   }
   console.log(
     kind === "project"
-      ? "MoyaForge app created. Run npm install if skipped, then npm run dev (or npm run docs:dev for an existing app)."
+      ? "MoyaForge app created. Run npm install if skipped, then npm run dev from the application directory."
       : kind === "configuration"
         ? "MoyaForge configured. Use moyaforge add to install components."
         : "Components installed. Import the component source; styles are loaded automatically.",

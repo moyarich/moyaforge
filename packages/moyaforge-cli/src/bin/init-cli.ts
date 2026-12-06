@@ -3,22 +3,22 @@ import { initializeProject } from "../project/init.js";
 
 export function initCommand(): Command {
   return new Command("init")
-    .description("Configure components or scaffold a React/Vite/MDX project")
+    .description("Scaffold a self-contained documentation application")
     .option("-c, --cwd <path>", "Consumer project directory")
     .option("--registry <source>", "Registry directory or registry.json URL")
     .option("-p, --path <path>", "Component destination")
+    .option("--app-dir <path>", "Application directory relative to --cwd (default: moyaforge)")
+    .option("--no-starter-docs", "Never generate sample documentation")
     .option("--docs-dir <path>", "Documentation directory (relative to --cwd or absolute; default: docs)")
     .addOption(
       new Option("--template <template>").choices([
         "playground",
-        "existing",
-      ]),
+      ]).default("playground"),
     )
-    .option("--search", "Enable SQLite full-text search (default for playground)")
     .option("--no-search", "Use lightweight page-title search instead of SQLite")
     .option("--dry-run", "Preview without writing")
     .option("--diff", "Show changes")
-    .option("--overwrite", "Replace existing files")
+    .option("--overwrite", "Replace generated application files (never documentation)")
     .option("--no-install", "Skip npm install")
     .action((options, command) => initializeProject({
       ...options,

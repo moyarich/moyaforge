@@ -14,13 +14,13 @@ Run these commands from the folder where you keep your projects:
 ```sh
 mkdir my-docs
 cd my-docs
-npx @moyarich/moyaforge-cli@latest init --template playground
+npx @moyarich/moyaforge-cli@latest init --app-dir .
 npm run dev
 ```
 
 `init` generates the application and installs its dependencies. Open the local URL printed by Vite. Edit `docs/page.mdx` to change the landing page, then save to see the result in your browser.
 
-The playground template includes navigation, code previews, syntax highlighting, and starter documentation. SQLite full-text search is enabled by default for playgrounds. Use `--no-search` for lightweight page-title search.
+The playground template includes navigation, code previews, syntax highlighting, and starter documentation. SQLite full-text search is enabled by default. Use `--no-search` for lightweight page-title search.
 
 ### Find your files
 
@@ -48,12 +48,11 @@ The production output is in `dist/`. `preview` lets you inspect that build local
 Run these commands in the folder containing your application's `package.json`:
 
 ```sh
-npx @moyarich/moyaforge-cli@latest init
 npx @moyarich/moyaforge-cli@latest list
 npx @moyarich/moyaforge-cli@latest add copy-button
 ```
 
-Plain `init` creates the CLI configuration. `add` copies the selected component and its required component files into `src/components/ui/`, then installs its npm dependencies.
+`add` copies the selected component and its required component files into `src/components/ui/`, then installs its npm dependencies.
 
 For example, use the installed button in `src/App.tsx`:
 
@@ -69,7 +68,7 @@ The component imports its own CSS. You own the installed files and can edit them
 
 ## Customize your setup
 
-- Use `--template existing` to add the full documentation starter to an existing React project, or `--docs-dir` to customize the content location. See [initialization options](./10-init/page.mdx).
+- Use `--app-dir` to choose the isolated application destination or `--docs-dir` to customize the content location. See [initialization options](./10-init/page.mdx).
 - Install several components together with `add code-block code-group`.
 - Use a local or remote registry and save its URL and component destination with `init`. See [custom registries](./30-list/page.mdx).
 - Preview changes with `--dry-run --diff`, skip automatic npm installation with `--no-install`, or target another project with `--cwd`. See [component installation](./20-add/page.mdx).
@@ -80,7 +79,7 @@ See [GitHub releases](https://github.com/moyarich/moyaforge/releases) for CLI ve
 
 ## Choose your next step
 
-- [Initialize a project](/packages/moyaforge-cli/moyaforge-cli/moyaforge-init): choose a template, enable search, or add a separate docs entry to an existing app.
+- [Initialize a project](/packages/moyaforge-cli/moyaforge-cli/moyaforge-init): choose application placement, content location and search settings.
 - [Install components](/packages/moyaforge-cli/moyaforge-cli/moyaforge-add): change the destination and update files safely.
 - [Browse the registry](/packages/moyaforge-cli/moyaforge-cli/moyaforge-list): find component names and use a custom registry.
 - [Run development](/packages/moyaforge-cli/moyaforge-cli/moyaforge-dev): select a project and forward Vite options.

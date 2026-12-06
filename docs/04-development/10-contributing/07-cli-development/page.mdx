@@ -28,7 +28,7 @@ Vite produces the Node executable and registry API under `dist/`, while TypeScri
 
 ## Template organization
 
-The CLI reads shared entry files from `templates/base/` and the single documentation starter from `templates/playground/`. When search is enabled, `templates/playground/search/` replaces the default search adapter with SQLite search. Both standalone and existing-app placements use these same files. Documentation pages come from `templates/docs/`; the default package manifest is `templates/base/package.json`.
+The CLI reads shared entry files from `templates/base/` and the single documentation starter from `templates/playground/`. When search is enabled, `templates/playground/search/` replaces the default search adapter with SQLite search. Application placement is explicit via `--app-dir` (default `moyaforge/`); the app has its own manifest, configuration and dependencies. Starter documentation pages come from `templates/docs/` only when no existing Markdown/MDX is present and `--no-starter-docs` is not supplied; the default package manifest is `templates/base/package.json`.
 
 The packaged file `templates/base/tsconfig.json.template` is written as `tsconfig.json` in consumer projects. Files belonging to the CLI are read directly; consumer files are inspected before changes are applied.
 

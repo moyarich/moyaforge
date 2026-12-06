@@ -53,7 +53,7 @@ Avoid reintroducing removed framework export paths solely for convenience.
 
 ## CLI scaffolding
 
-Generated app content, configuration and aliases belong to the consumer. The generated Vite configuration maps `@/` to the consumer's configured source directory.
+The CLI scaffolds a self-contained application under `--app-dir` (default `moyaforge/`), with a separate manifest and configuration. Content lives under `--docs-dir` (default `docs/`), resolved against `--cwd`. The Vite configuration maps `@/` to the application's source directory. Existing documentation is reused and never overwritten.
 
 Installed components own their CSS and remain editable. Existing changes are preserved unless the user explicitly requests overwrite. Consumers can also import published UI components instead of copying source.
 

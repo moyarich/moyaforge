@@ -13,7 +13,7 @@ test.beforeAll(async ({ packedArtifacts }) => {
   test.setTimeout(10 * 60_000);
   consumer = await preparePackedConsumer(
     packedArtifacts,
-    {"template":"existing","search":false},
+    { appDir: "moyaforge", search: true },
     "existing-app",
   );
 });
@@ -22,6 +22,6 @@ test.afterAll(async () => {
   await cleanupPackedConsumer(consumer);
 });
 
-test("existing app packed CLI consumer", async ({ page }) => {
+test("isolated app packed CLI consumer with default SQLite", async ({ page }) => {
   await verifyPackedConsumer(page, consumer);
 });

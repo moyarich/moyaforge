@@ -4,118 +4,35 @@ title: moyaforge init
 
 # `moyaforge init`
 
-Use `init` to configure MoyaForge in an existing project or scaffold a complete React/Vite/MDX documentation application.
-
-## Configure an existing project
-
-Run this command from the root of your project:
+Initialize a self-contained React/Vite/MDX documentation application.
 
 ```sh
 npx @moyarich/moyaforge-cli@latest init
+npm --prefix moyaforge run dev
 ```
 
-Without a template, `init` creates `moyaforge.components.json`, which stores the component registry and installation directory used by `moyaforge add`. Use `--template` when you want to generate an application as well.
+The default application directory is `moyaforge/`, with its own package.json, dependencies, registry configuration and editable UI. Documentation is stored separately in `docs/`. No host framework detection is performed.
 
-## Generate a documentation project
+## Options
 
-```sh
-npx @moyarich/moyaforge-cli@latest init --template playground
-npm run dev
-```
+| Option | Default | Purpose |
+| --- | --- | --- |
+| `--cwd` | `.` | Target project directory |
+| `--app-dir` | `moyaforge` | Application directory within the project |
+| `--docs-dir` | `docs` | Content directory relative to cwd or absolute |
+| `--template` | `playground` | Starter application type |
+| `--path` | `src/components/ui` | Component destination relative to the application |
+| `--registry` | Official registry | Component registry |
+| `--no-starter-docs` | Off | Never generate sample content |
+| `--no-search` | Off | Use lightweight search instead of SQLite |
+| `--overwrite` | Off | Replace generated application files, never docs |
+| `--no-install` | Off | Skip npm installation |
+| `--dry-run --diff` | Off | Preview changes without writing |
 
-The playground starter generates a documentation application with grouped navigation, page outlines, interactive code previews and editable UI components.
+Existing Markdown and MDX anywhere in the content directory suppress starter generation. The registry still points to the selected docs directory even with `--no-starter-docs`. Existing documentation files are never replaced.
 
-## Choose an application placement
+Use `--app-dir .` for root placement, or choose a nested application directory explicitly. For component installation and listing, use the application directory as `--cwd`.
 
-Use `--template playground` for a standalone site or `--template existing` for the same starter under `moyaforge/` in an existing React project. Both use package-managed routing and editable UI components.
+## Migration
 
-### Search
-
-SQLite full-text search is enabled by default for playgrounds. To use lightweight page-title and description search instead:
-
-```sh
-npx @moyarich/moyaforge-cli@latest init --template playground --no-search
-```
-
-### Add documentation to an existing app
-
-From your application's root directory, run:
-
-```sh
-npx @moyarich/moyaforge-cli@latest init --template existing
-npm run docs:dev
-```
-
-The `playground` template uses consumer-owned `registry.config.ts` and `docs/` content, MDX directives, source links, Shiki highlighting, and components installed via the same registry mechanism as `moyaforge add`. SQLite full-text search is enabled by default for playgrounds; `--no-search` selects the lightweight search adapter. For existing-app placement, use `--search` to opt into SQLite. It does not depend on the MoyaForge monorepo's `apps/playground` paths.
-
-The `existing` template puts its entry under `moyaforge/` and adds `docs:*` scripts without replacing the host application's existing scripts or dependency versions.
-
-## Choose where documentation is stored
-
-```sh
-npx @moyarich/moyaforge-cli@latest init --template playground --docs-dir src/docs
-```
-
-```sh
-npx @moyarich/moyaforge-cli@latest init --template playground --docs-dir ../docs
-```
-
-Use an absolute path such as `/path/to/shared/docs` or a relative path such as `../shared-docs` to store documentation outside the project. Relative paths resolve against `--cwd` (the current project by default). The default remains `docs/`. The registry and starter examples use the selected location; route URLs remain unchanged. Existing files are preserved unless `--overwrite` is passed. Symlink destinations are rejected.
-
-## Common flags
-
-- `--template playground|existing` chooses the generated site.
-- `--search` enables SQLite full-text search (default for playgrounds).
-- `--no-search` uses lightweight page-title search instead.
-- `--cwd <path>` (`-c`) chooses the destination project.
-- `--registry <source>` selects a registry directory, `registry.json` file, or URL.
-- `--path <path>` (`-p`) selects where editable UI components are installed (default: `src/components/ui`, within the project).
-- `--docs-dir <path>` selects the documentation directory (relative or absolute).
-- `--dry-run --diff` previews file changes without writing.
-- `--no-install` skips npm installation.
-- `--overwrite` permits replacing existing files.
-
-Generated components remain editable, and existing files are preserved unless `--overwrite` is supplied.
-
-## Save a custom registry and destination
-
-To configure component installation without generating a site:
-
-```sh
-npx @moyarich/moyaforge-cli@latest init --registry ./registry.json --path src/ui
-npx @moyarich/moyaforge-cli@latest list
-```
-
-The CLI saves `aliases` and `registries` in `moyaforge.components.json`. The default namespace is `@moyaforge`; aliases use project-relative paths or `@/` as shorthand for `src/`. Use `--registry` or `--path` on an individual command to override the saved settings. See [custom registry examples](../30-list/page.mdx) for remote URLs.
-
-## Inspect changes before applying them
-
-```sh
-npx @moyarich/moyaforge-cli@latest init --template playground --dry-run --diff
-npx @moyarich/moyaforge-cli@latest init --template playground
-```
-
-The first command prints the planned changes. The second writes them and installs dependencies. Review existing files before using `--overwrite`.
-
-## Install dependencies separately
-
-```sh
-npx @moyarich/moyaforge-cli@latest init --template playground --no-install
-npm install
-npm run dev
-```
-
-## Target another directory
-
-Create the destination first. `--cwd` selects an existing directory:
-
-```sh
-mkdir my-docs
-npx @moyarich/moyaforge-cli@latest init --cwd ./my-docs --template playground
-cd my-docs
-npm run dev
-```
-
-## Import aliases
-
-The generated Vite and TypeScript configurations share the same resolved component destinations. Use `@/ui`, `@/components`, `@/utils`, `@/hooks`, and `@/styles` in starter code. When scaffolding into an existing app, the generated configuration is under `moyaforge/` and resolves aliases relative to the host project. If you edit the component destinations after scaffolding, update both generated configurations to match; existing files are not relocated automatically.
+The `existing` template and `--search` flag have been removed. Plain init now scaffolds the application rather than only component configuration. Use `--no-search` to opt out of SQLite.

@@ -16,7 +16,7 @@ const packageNames = [
 ] as const;
 
 export interface ConsumerScenario {
-  template: "playground" | "existing";
+  appDir: "." | "moyaforge";
   search: boolean;
 }
 
@@ -156,13 +156,14 @@ export async function preparePackedConsumer(
   scenario: ConsumerScenario,
   index: ConsumerIndex,
 ): Promise<PreparedConsumer> {
-  const root = join(artifacts.directory, `consumer-${index}`);
+  const host = join(artifacts.directory, `consumer-${index}`);
+  const root = scenario.appDir === "moyaforge" ? join(host, "moyaforge") : host;
   let server: ChildProcess | undefined;
   try {
-    await mkdir(root);
-    if (scenario.template === "existing")
+    await mkdir(host);
+    if (scenario.appDir === "moyaforge")
       await writeFile(
-        join(root, "package.json"),
+        join(host, "package.json"),
         JSON.stringify({
           name: "host-app",
           version: "0.0.0",
@@ -178,13 +179,12 @@ export async function preparePackedConsumer(
         artifacts.cli,
         "init",
         "--cwd",
-        root,
+        host,
         "--registry",
         repo,
-        "--template",
-        scenario.template,
+        ...(scenario.appDir === "." ? ["--app-dir", "."] : []),
         "--no-install",
-        ...(scenario.search ? (scenario.template === "existing" ? ["--search"] : []) : ["--no-search"]),
+        ...(scenario.search ? [] : ["--no-search"]),
       ],
       repo,
     );
@@ -225,11 +225,10 @@ export async function preparePackedConsumer(
       /Usage: moyaforge/,
     );
 
-    const prefix = scenario.template === "existing" ? "docs:" : "";
-    await run("npm", ["run", `${prefix}typecheck`], root);
-    await run("npm", ["run", `${prefix}build`], root);
-    if (scenario.template === "existing")
-      assert.equal(manifest.scripts.dev, "echo host-app");
+    await run("npm", ["run", "typecheck"], root);
+    await run("npm", ["run", "build"], root);
+    if (scenario.appDir === "moyaforge")
+      assert.equal(JSON.parse(await readFile(join(host, "package.json"), "utf8")).scripts.dev, "echo host-app");
 
     const port =
       4280 +
@@ -242,7 +241,7 @@ export async function preparePackedConsumer(
       "npm",
       [
         "run",
-        `${prefix}dev`,
+        "dev",
         "--",
         "--host",
         "127.0.0.1",
@@ -254,11 +253,11 @@ export async function preparePackedConsumer(
     );
     const url = `http://127.0.0.1:${port}`;
     await waitForServer(url);
-    return { root, url, server, scenario };
+    return { root: host, url, server, scenario };
   } catch (error) {
     stopServer(server);
     if (!process.env.MOYAFORGE_KEEP_CONSUMERS)
-      await rm(root, { recursive: true, force: true });
+      await rm(host, { recursive: true, force: true });
     throw error;
   }
 }
@@ -313,6 +312,6 @@ export async function verifyPackedConsumer(
   await page.getByText("Hello from a React component.", { exact: true }).first().waitFor();
   assert.deepEqual(errors, []);
   console.log(
-    `Passed packed CLI consumer: ${scenario.template}${scenario.search ? " + SQLite search" : ""}`,
+    `Passed packed CLI consumer: ${scenario.appDir}${scenario.search ? " + SQLite search" : ""}`,
   );
 }

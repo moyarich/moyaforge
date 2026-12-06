@@ -5,8 +5,8 @@ Explore MoyaForge's documentation, interactive examples and UI components in the
 To create your own playground, use Node.js 24.11+ and npm:
 
 ```sh
-npx @moyarich/moyaforge-cli@latest init --template playground --search
-npm run dev
+npx @moyarich/moyaforge-cli@latest init
+npm --prefix moyaforge run dev
 ```
 
 See the [CLI guide](../../packages/moyaforge-cli/README.md) and [component gallery](../../packages/moyaforge-ui/docs/page.mdx).
