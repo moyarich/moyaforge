@@ -14,7 +14,7 @@ import {
  * @example await createProject({ template: "playground", dryRun: true });
  */
 export async function createProject(options: InstallOptions): Promise<void> {
-  const search = options.search ?? (options.template !== "existing");
+  const search = options.search ?? true;
   const { root, registry, path, aliases, registries } = await resolveConsumer(options);
   const components = await planComponentInstallation({
     root,
