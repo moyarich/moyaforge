@@ -7,24 +7,15 @@ type Deps = Record<string, string>;
 export function mergeDependencies(
   manifest: PackageManifest,
   base: PackageManifest,
-  template: "playground" | "existing",
   search: boolean,
   componentDependencies: string[] = [],
 ) {
-  const existing = template === "existing";
-  const prefix = existing ? "docs:" : "";
-  const config = existing ? " --config moyaforge/vite.config.ts" : "";
-
   manifest.scripts ??= {};
   for (const action of ["dev", "build", "preview"]) {
-    manifest.scripts[`${prefix}${action}`] ??= existing
-      ? `vite${action === "dev" ? "" : ` ${action}`}${config}`
-      : (base.scripts?.[action] ??
-        `vite${action === "dev" ? "" : ` ${action}`}`);
+    manifest.scripts[action] ??= base.scripts?.[action] ??
+      `vite${action === "dev" ? "" : ` ${action}`}`;
   }
-  manifest.scripts[`${prefix}typecheck`] ??= existing
-    ? "tsc --noEmit -p moyaforge/tsconfig.json"
-    : (base.scripts?.typecheck ?? "tsc --noEmit -p tsconfig.json");
+  manifest.scripts.typecheck ??= base.scripts?.typecheck ?? "tsc --noEmit -p tsconfig.json";
 
   const runtime: Deps = {
     ...TEMPLATE_DEPENDENCIES.runtime,
