@@ -21,7 +21,7 @@ test.each(publishablePackages)(
     );
 
     expect(manifest.type).toBe("module");
-    expect(manifest.engines.node).toBe("^22.20.0 || ^24.12.0 || >=26.0.0");
+    expect(manifest.engines.node).toBe(">=22.20.0");
 
     const exports = Object.entries(manifest.exports);
     expect(exports.length).toBeGreaterThan(0);
