@@ -13,7 +13,7 @@ test.beforeAll(async ({ packedArtifacts }) => {
   test.setTimeout(10 * 60_000);
   consumer = await preparePackedConsumer(
     packedArtifacts,
-    {"template":"playground","search":false},
+    { appDir: ".", search: false },
     "source-docs",
   );
 });
