@@ -82,20 +82,35 @@ export function maskInlinePreviewAssets(
         previewWidth = undefined;
       } else {
         // Preserve raw source, but never turn <script> into executable MDX.
-        // Require standalone, attribute-free script tags to avoid accidental
-        // execution by HTML/JSX while rejecting external scripts and handlers.
+        // Accept a complete script on its own line or a multiline block.
+        // Keep the tags as an inert AST placeholder and mask every body byte.
         const rawScript = /<script(?=[\s/>])/i.test(text);
         if (rawScript) {
-          const opener = /^([ \t]*)<script>[ \t]*$/.exec(text);
-          if (!opener)
-            throw new Error(
-              "Inline <script> must use standalone, attribute-free tags in preview-code; scripts are source-only and never execute.",
-            );
-          openAsset = {
-            tag: "script",
-            offset: offset + opener[1].length,
-            lines: [],
-          };
+          const inline = /^([ \t]*)<script>(.*?)<\/script>[ \t]*$/.exec(text);
+          if (inline && !/<\/script(?=[\s/>])/i.test(inline[2])) {
+            assets.push({
+              tag: "script",
+              offset: offset + inline[1].length,
+              code: inline[2],
+              render: false,
+            });
+            const start = inline[1].length + "<script>".length;
+            masked[index] =
+              line.slice(0, start) +
+              " ".repeat(inline[2].length) +
+              line.slice(start + inline[2].length);
+          } else {
+            const opener = /^([ \t]*)<script>[ \t]*$/.exec(text);
+            if (!opener)
+              throw new Error(
+                "Inline <script> must use standalone, attribute-free tags in preview-code; scripts are source-only and never execute.",
+              );
+            openAsset = {
+              tag: "script",
+              offset: offset + opener[1].length,
+              lines: [],
+            };
+          }
         } else if (/<style(?=[\s/>])/i.test(text)) {
           const opener = /^([ \t]*)<style>[ \t]*$/.exec(text);
           // Legacy MDX JSX style expressions (e.g. <style>{...}</style>)
