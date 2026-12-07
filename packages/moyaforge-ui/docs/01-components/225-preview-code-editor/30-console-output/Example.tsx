@@ -37,7 +37,9 @@ export default function Example({ source: usageSource }: { source: string }) {
         const messages: ConsoleMessageData[] = [];
         const events = createConsoleEventEmitter();
         events.on("message", (message) => messages.push(message));
-        events.on("clear", () => { messages.length = 0; });
+        events.on("clear", () => {
+          messages.length = 0;
+        });
         const output = createConsoleProxy({ events });
         try {
           const script = files.find((file) => file.name === "example.js");
@@ -49,7 +51,9 @@ export default function Example({ source: usageSource }: { source: string }) {
         }
         return {
           messages,
-          stylesheet: files.find((file) => file.name === "console.css")?.value ?? consoleStyles,
+          stylesheet:
+            files.find((file) => file.name === "console.css")?.value ??
+            consoleStyles,
         };
       }}
       renderOutput={({ state, clear }) => (
@@ -57,7 +61,9 @@ export default function Example({ source: usageSource }: { source: string }) {
           <PreviewActions role="group" aria-label="Output actions">
             <button
               type="button"
-              className={errorsOnly ? "mf-preview-action is-active" : "mf-preview-action"}
+              className={
+                errorsOnly ? "mf-preview-action is-active" : "mf-preview-action"
+              }
               aria-pressed={errorsOnly}
               onClick={() => setErrorsOnly((current) => !current)}
             >
@@ -76,10 +82,18 @@ export default function Example({ source: usageSource }: { source: string }) {
             <style>{`@scope ([id="${consoleScope}"]) { ${state.status === "success" ? state.output.stylesheet : consoleStyles} }`}</style>
             <Console
               messages={state.status === "success" ? state.output.messages : []}
-              filter={errorsOnly ? ({ message }) => message.method === "error" : undefined}
+              filter={
+                errorsOnly
+                  ? ({ message }) => message.method === "error"
+                  : undefined
+              }
               showHeader={false}
               className="example-console"
-              emptyMessage={errorsOnly ? "No errors to show." : "Run the example to see its logs."}
+              emptyMessage={
+                errorsOnly
+                  ? "No errors to show."
+                  : "Run the example to see its logs."
+              }
             />
           </div>
         </>

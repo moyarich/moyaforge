@@ -48,12 +48,19 @@ export function remarkMapFilePreviewDirectives({
       }
       const children = [...(node.children ?? [])];
       const label = directiveTitle(children[0]);
-      const header = (node as DirectiveNode).directiveHeader ?? directiveHeader(children[0] as DirectiveNode, file);
+      const header =
+        (node as DirectiveNode).directiveHeader ??
+        directiveHeader(children[0] as DirectiveNode, file);
       if (label !== undefined) children.shift();
       const refs: Record<string, string> = {};
       for (const child of children) {
         if (child.type !== "paragraph" || !child.children) continue;
-        const text = child.children.map(/** Extract literal paragraph text for reference parsing. */ (n) => n.value ?? "").join("");
+        const text = child.children
+          .map(
+            /** Extract literal paragraph text for reference parsing. */ (n) =>
+              n.value ?? "",
+          )
+          .join("");
         const match = /^(example|source):\s*(\S+)\s*$/.exec(text);
         if (!match) continue;
         const value = match[2];
@@ -66,7 +73,9 @@ export function remarkMapFilePreviewDirectives({
             .slice(2)
             .split("/")
             .some(
-              /** Reject empty, hidden or parent directory path segments. */ (part) => part === ".." || part.startsWith(".") || part === "",
+              /** Reject empty, hidden or parent directory path segments. */ (
+                part,
+              ) => part === ".." || part.startsWith(".") || part === "",
             ) ||
           /[?#]/.test(value)
         )
@@ -98,17 +107,27 @@ export function remarkMapFilePreviewDirectives({
         ...(label
           ? [{ type: "mdxJsxAttribute" as const, name: "title", value: label }]
           : []),
-        ...Object.entries(refs).map(/** Convert resolved references to literal JSX attributes. */ ([name, value]) => ({
-          type: "mdxJsxAttribute" as const,
-          name,
-          value,
-        })),
+        ...Object.entries(refs).map(
+          /** Convert resolved references to literal JSX attributes. */ ([
+            name,
+            value,
+          ]) => ({
+            type: "mdxJsxAttribute" as const,
+            name,
+            value,
+          }),
+        ),
       ];
       for (const [name, value] of Object.entries(header?.props ?? {})) {
         if (["example", "source", "no-title"].includes(name)) continue;
-        const index = attributes.findIndex(/** Find an existing attribute to replace with an explicit authored prop. */ attribute => attribute.name === name);
+        const index = attributes.findIndex(
+          /** Find an existing attribute to replace with an explicit authored prop. */ (
+            attribute,
+          ) => attribute.name === name,
+        );
         const attribute = directivePropAttribute(name, value);
-        if (index < 0) attributes.push(attribute); else attributes[index] = attribute;
+        if (index < 0) attributes.push(attribute);
+        else attributes[index] = attribute;
       }
       return {
         type: "mdxJsxFlowElement",

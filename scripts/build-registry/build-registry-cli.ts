@@ -25,7 +25,9 @@ const append = (value: string, entries: string[]) => [...entries, value];
 
 await new Command()
   .name("build-registry")
-  .description("Generate a component registry from registry.config.ts or CLI options")
+  .description(
+    "Generate a component registry from registry.config.ts or CLI options",
+  )
   .option(
     "--config <path>",
     "Explicit config file (auto-detect registry.config.ts when omitted)",
@@ -45,13 +47,23 @@ await new Command()
     append,
     [] as string[],
   )
-  .option("--templates-dir <directory>", "Override the registry template directory")
+  .option(
+    "--templates-dir <directory>",
+    "Override the registry template directory",
+  )
   .option("--no-templates", "Skip registry templates")
-  .option("--docs-dir <directory>", "Override the registry documentation directory")
+  .option(
+    "--docs-dir <directory>",
+    "Override the registry documentation directory",
+  )
   .option("--no-docs", "Skip registry documentation")
   .option("--output-file <path>", "Override the generated registry filename")
   .option("--target-dir <path>", "Override component installation targets")
-  .option("--print-output", "Print the effective output filename without generating files", false)
+  .option(
+    "--print-output",
+    "Print the effective output filename without generating files",
+    false,
+  )
   .action(async (options: CliOptions) => {
     const configPath = resolve(
       process.cwd(),
@@ -69,9 +81,11 @@ await new Command()
       throw Error(`Registry config file not found: ${configPath}`);
 
     const configured: BuildRegistryOptions = hasConfig
-      ? ((await import(pathToFileURL(configPath).href)) as {
-          default: BuildRegistryOptions;
-        }).default
+      ? (
+          (await import(pathToFileURL(configPath).href)) as {
+            default: BuildRegistryOptions;
+          }
+        ).default
       : {};
 
     if (!configured || typeof configured !== "object")
@@ -94,12 +108,14 @@ await new Command()
       ...(options.dependencyManifest.length > 0 && {
         dependencyManifests: options.dependencyManifest,
       }),
-      templatesDir: options.templates === false
-        ? false
-        : (options.templatesDir ?? configured.templatesDir),
-      docsDir: options.docs === false
-        ? false
-        : (options.docsDir ?? configured.docsDir),
+      templatesDir:
+        options.templates === false
+          ? false
+          : (options.templatesDir ?? configured.templatesDir),
+      docsDir:
+        options.docs === false
+          ? false
+          : (options.docsDir ?? configured.docsDir),
       outputFile: options.outputFile ?? configured.outputFile,
       targetDir: options.targetDir ?? configured.targetDir,
       check: options.check ?? configured.check,

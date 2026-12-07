@@ -1,6 +1,9 @@
 import { resolve } from "node:path";
 import { existsSync } from "node:fs";
-import { planComponentInstallation, safeDestination } from "../registry/registry.js";
+import {
+  planComponentInstallation,
+  safeDestination,
+} from "../registry/registry.js";
 import { planProject } from "./scaffold.js";
 import {
   executePlan,
@@ -18,11 +21,16 @@ import {
 export async function createProject(options: InstallOptions): Promise<void> {
   const search = options.search ?? true;
   const host = resolve(options.cwd ?? ".");
-  if (!existsSync(host)) throw Error(`Project directory does not exist: ${host}`);
+  if (!existsSync(host))
+    throw Error(`Project directory does not exist: ${host}`);
   const app = await safeDestination(host, options.appDir ?? "moyaforge");
   const docsDir = resolve(host, options.docsDir ?? "docs");
-  if (docsDir === app) throw Error("Application and documentation directories must be distinct");
-  const { root, registry, path, aliases, registries } = await resolveConsumer({ ...options, cwd: app }, true);
+  if (docsDir === app)
+    throw Error("Application and documentation directories must be distinct");
+  const { root, registry, path, aliases, registries } = await resolveConsumer(
+    { ...options, cwd: app },
+    true,
+  );
   const components = await planComponentInstallation({
     root,
     safetyRoot: host,

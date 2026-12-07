@@ -3,7 +3,6 @@ title: Markdown and MDX
 description: Configure page names, navigation, sidebar groups, and outlines with frontmatter.
 ---
 
-
 import {
   PreviewPageMetadata,
   PreviewNavigation,
@@ -88,11 +87,11 @@ you edit it yourself. Normally, keep the body heading and frontmatter title alig
 The source key supplies `/docs`. Child pages append their title-based IDs;
 a source’s landing page stays at `/docs` regardless of its title:
 
-| File | Title | URL |
-| --- | --- | --- |
-| `docs/page.md` | `Guide` | `/docs` |
-| `docs/01-installation/page.md` | `Installation` | `/docs/installation` |
-| `docs/01-installation/01-vite/page.md` | `Vite setup` | `/docs/installation/vite-setup` |
+| File                                   | Title          | URL                             |
+| -------------------------------------- | -------------- | ------------------------------- |
+| `docs/page.md`                         | `Guide`        | `/docs`                         |
+| `docs/01-installation/page.md`         | `Installation` | `/docs/installation`            |
+| `docs/01-installation/01-vite/page.md` | `Vite setup`   | `/docs/installation/vite-setup` |
 
 IDs use lowercase letters and hyphens, normalize accents, and retain non-Latin
 letters. `page.md` and `page.mdx` name their containing page; they do not add a
@@ -109,11 +108,11 @@ the current registered route.
 Next, decide how readers should reach Installation. `navigation` controls whether
 the page has a route and whether the sidebar lists it:
 
-| Value | Direct link works | Listed in navigation |
-| --- | --- | --- |
-| `visible` (default) | Yes | Yes |
-| `hidden` | Yes | No |
-| `disabled` | No | No |
+| Value               | Direct link works | Listed in navigation |
+| ------------------- | ----------------- | -------------------- |
+| `visible` (default) | Yes               | Yes                  |
+| `hidden`            | Yes               | No                   |
+| `disabled`          | No                | No                   |
 
 Leave it visible for a normal guide. Use `hidden` for a page linked from another
 guide, or `disabled` to keep the document out of the routable inventory.
@@ -248,14 +247,14 @@ Use `title` for the page name; page-level `label` and `sidebar.label` are reject
 
 ### Outline defaults
 
-| `toc` option | Built-in default |
-| --- | --- |
-| `placement` | `right` |
-| `label` | `On this page` |
-| `minDepth` | `2` |
-| `maxDepth` | `3` |
-| `collapsible` | `false` |
-| `defaultOpen` | `true` |
+| `toc` option  | Built-in default |
+| ------------- | ---------------- |
+| `placement`   | `right`          |
+| `label`       | `On this page`   |
+| `minDepth`    | `2`              |
+| `maxDepth`    | `3`              |
+| `collapsible` | `false`          |
+| `defaultOpen` | `true`           |
 
 `minDepth` and `maxDepth` must be integers from 1 to 6, with `maxDepth` at least
 `minDepth`. The documentation shell renders placement and disclosure; custom

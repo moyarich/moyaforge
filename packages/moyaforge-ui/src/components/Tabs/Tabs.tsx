@@ -14,7 +14,14 @@ export interface TabsProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
 }
 /** Coordinate TabsList, TabsTrigger and TabsContent using matching values. */
-export function Tabs({ value, defaultValue = "", onValueChange, children, className, ...props }: TabsProps) {
+export function Tabs({
+  value,
+  defaultValue = "",
+  onValueChange,
+  children,
+  className,
+  ...props
+}: TabsProps) {
   const [internal, setInternal] = useState(defaultValue);
   const id = useId();
   const select = (next: string) => {
@@ -23,7 +30,11 @@ export function Tabs({ value, defaultValue = "", onValueChange, children, classN
   };
   return (
     <TabsContext.Provider value={{ value: value ?? internal, select, id }}>
-      <div {...props} data-moyaforge-tabs="" className={["mf-tabs", className].filter(Boolean).join(" ")}>
+      <div
+        {...props}
+        data-moyaforge-tabs=""
+        className={["mf-tabs", className].filter(Boolean).join(" ")}
+      >
         {children}
       </div>
     </TabsContext.Provider>

@@ -12,7 +12,9 @@
   --mf-editor-border: transparent;
 }
 
-.mf-preview-code-editor-workspace { min-inline-size: 0; }
+.mf-preview-code-editor-workspace {
+  min-inline-size: 0;
+}
 .mf-preview-code-editor-workspace > .mf-resizable-group-vertical {
   /* Percentage-based split panes need a definite block size. */
   block-size: var(--mf-preview-code-editor-workspace-height, 36rem);

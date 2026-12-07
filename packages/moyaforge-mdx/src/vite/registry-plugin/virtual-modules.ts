@@ -11,7 +11,11 @@ export const virtualModules = {
 } as const;
 
 export const virtualModuleIds: string[] = Object.values(virtualModules);
-export const resolvedModuleIds = virtualModuleIds.map(/** Convert each public virtual module ID to its internal Vite representation. */ (id) => "\0" + id);
+export const resolvedModuleIds = virtualModuleIds.map(
+  /** Convert each public virtual module ID to its internal Vite representation. */ (
+    id,
+  ) => "\0" + id,
+);
 
 /**
  * Walk upward from the supplied directory to find a .git entry.
@@ -43,7 +47,11 @@ function withSourcePath(
   repositoryRoot?: string,
 ) {
   if (!repositoryRoot) return page;
-  const absolute = resolve(appRoot, registry.sources[page.source].base, page.file);
+  const absolute = resolve(
+    appRoot,
+    registry.sources[page.source].base,
+    page.file,
+  );
   const path = relative(repositoryRoot, absolute).split(sep).join("/");
   return path.startsWith("../") || path === ".."
     ? page
@@ -75,7 +83,9 @@ export function createPageModule(
 
     for (const page of content.registry.routes) {
       if (page.source !== name) continue;
-      const file = JSON.stringify(resolve(base, page.file).replaceAll("\\", "/"));
+      const file = JSON.stringify(
+        resolve(base, page.file).replaceAll("\\", "/"),
+      );
       const key = JSON.stringify(page.file);
       const id = nextId++;
 
@@ -93,7 +103,11 @@ export function createPageModule(
     sources.push(`${JSON.stringify(name)}: { ${fields.join(", ")} }`);
   }
 
-  return [...imports, `export const sources = { ${sources.join(", ")} };`, ""].join("\n");
+  return [
+    ...imports,
+    `export const sources = { ${sources.join(", ")} };`,
+    "",
+  ].join("\n");
 }
 
 /**
@@ -126,7 +140,14 @@ export function createMetadataModule(
     sourceMetadata: metadata,
   };
 
-  return Object.entries(exports)
-    .map(/** Serialize each metadata export as a named JavaScript constant. */ ([name, value]) => `export const ${name} = ${JSON.stringify(value)};`)
-    .join("\n") + "\n";
+  return (
+    Object.entries(exports)
+      .map(
+        /** Serialize each metadata export as a named JavaScript constant. */ ([
+          name,
+          value,
+        ]) => `export const ${name} = ${JSON.stringify(value)};`,
+      )
+      .join("\n") + "\n"
+  );
 }

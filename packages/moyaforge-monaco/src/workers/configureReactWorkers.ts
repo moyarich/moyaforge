@@ -42,7 +42,12 @@ export function configureReactWorkers({
   if (configured) return;
   // Monaco prefers getWorker over TypeFox's getWorkerUrl. Never silently
   // replace an existing VS Code-compatible worker factory.
-  if (typeof (environment.MonacoEnvironment as (monaco.Environment & { getWorkerOptions?: unknown }) | undefined)?.getWorkerOptions === "function") {
+  if (
+    typeof (
+      environment.MonacoEnvironment as
+        (monaco.Environment & { getWorkerOptions?: unknown }) | undefined
+    )?.getWorkerOptions === "function"
+  ) {
     throw new Error(
       "TypeFox workers are already configured. Use initializeMonacoVscodeRuntime() before mounting either editor.",
     );
@@ -56,7 +61,9 @@ export function configureReactWorkers({
     ...typescript,
   });
   typescriptDefaults.setCompilerOptions(typeScript.compilerOptions);
-  for (const [filePath, content] of Object.entries(typeScript.declarationLibraries)) {
+  for (const [filePath, content] of Object.entries(
+    typeScript.declarationLibraries,
+  )) {
     typescriptDefaults.addExtraLib(content, filePath);
   }
 
@@ -77,14 +84,15 @@ export function configureReactWorkers({
  * @param label - Monaco worker label.
  * @returns Browser Worker for the requested language service or the editor fallback.
  */
-export const getDefaultReactWorker: NonNullable<monaco.Environment["getWorker"]> =
-  (_moduleId, label) => {
-    if (label === "typescript" || label === "javascript")
-      return new TypeScriptWorker();
-    if (["css", "scss", "less"].includes(label)) return new CssWorker();
-    if (label === "json") return new JsonWorker();
-    if (["html", "handlebars", "razor"].includes(label)) return new HtmlWorker();
-    return new EditorWorker();
-  };
+export const getDefaultReactWorker: NonNullable<
+  monaco.Environment["getWorker"]
+> = (_moduleId, label) => {
+  if (label === "typescript" || label === "javascript")
+    return new TypeScriptWorker();
+  if (["css", "scss", "less"].includes(label)) return new CssWorker();
+  if (label === "json") return new JsonWorker();
+  if (["html", "handlebars", "razor"].includes(label)) return new HtmlWorker();
+  return new EditorWorker();
+};
 
 export { monaco };

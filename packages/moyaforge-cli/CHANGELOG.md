@@ -54,6 +54,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
   ```
 
   Keep your existing registry URL and destination when migrating a customized configuration.
+
 - Standalone and existing-app starters now share the same documentation and interactive playground features. Use `--template playground` for a standalone site, or `--template existing` to create a separate entry under `moyaforge/` without replacing the host application's entry point or scripts.
 - Standalone playgrounds now include SQLite full-text search by default. Pass `--no-search` to search page titles instead. Existing-app starters retain lightweight page-title search by default; pass `--search` to enable full-text search.
 

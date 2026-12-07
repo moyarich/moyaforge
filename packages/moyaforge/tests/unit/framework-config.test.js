@@ -17,10 +17,12 @@ test("framework defaults are independent of repository layout", () => {
 });
 
 test("consumer overrides keep unrelated defaults", () => {
-  expect(defineMoyaForgeConfig({
-    mode: "docs",
-    paths: { source: "frontend", output: "build" },
-  })).toMatchObject({
+  expect(
+    defineMoyaForgeConfig({
+      mode: "docs",
+      paths: { source: "frontend", output: "build" },
+    }),
+  ).toMatchObject({
     mode: "docs",
     paths: {
       source: "frontend",

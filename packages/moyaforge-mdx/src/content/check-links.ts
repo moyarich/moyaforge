@@ -16,15 +16,19 @@ export async function checkContentLinks(
 ): Promise<LinkIssue[]> {
   const { registry, headings } = await discoverContent(config, root);
   const documents = await Promise.all(
-    registry.pages.map(/** Read each registered page from its configured source directory. */ async (page) => ({
-      source: page.source,
-      file: page.file,
-      filename: resolve(root, config.sources[page.source].base, page.file),
-      content: await readFile(
-        resolve(root, config.sources[page.source].base, page.file),
-        "utf8",
-      ),
-    })),
+    registry.pages.map(
+      /** Read each registered page from its configured source directory. */ async (
+        page,
+      ) => ({
+        source: page.source,
+        file: page.file,
+        filename: resolve(root, config.sources[page.source].base, page.file),
+        content: await readFile(
+          resolve(root, config.sources[page.source].base, page.file),
+          "utf8",
+        ),
+      }),
+    ),
   );
   return validateInternalLinks(documents, registry, headings);
 }
@@ -36,6 +40,12 @@ export async function checkContentLinks(
  */
 export function formatLinkIssues(issues: readonly LinkIssue[]): string {
   return issues
-    .map(/** Format one link issue with its authored file, reason and destination. */ ({ file, href, reason }) => `${file}: ${reason}: ${href}`)
+    .map(
+      /** Format one link issue with its authored file, reason and destination. */ ({
+        file,
+        href,
+        reason,
+      }) => `${file}: ${reason}: ${href}`,
+    )
     .join("\n");
 }

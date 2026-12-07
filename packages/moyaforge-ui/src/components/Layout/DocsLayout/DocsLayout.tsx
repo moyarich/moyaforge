@@ -252,7 +252,9 @@ export function DocsLayout({
         {outline !== undefined ? (
           outline
         ) : placement === "right" && configuredOutline ? (
-          <aside data-moyaforge-doc-outline="" className="mf-doc-outline">{configuredOutline}</aside>
+          <aside data-moyaforge-doc-outline="" className="mf-doc-outline">
+            {configuredOutline}
+          </aside>
         ) : null}
       </div>
     </div>

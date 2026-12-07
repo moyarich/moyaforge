@@ -44,12 +44,15 @@ export async function extractPageHeadings(
     const markdownTree = headingProcessor.parse(markdownFile);
     await headingProcessor.run(markdownTree, markdownFile);
   } catch (error) {
-    throw new MdxDiagnosticError(createDiagnostic(error, {
-      code: "MDX_HEADING_PARSE_FAILED",
-      phase: "discovery",
-      location: { file: filename },
-      source: markdownSource,
-    }), error);
+    throw new MdxDiagnosticError(
+      createDiagnostic(error, {
+        code: "MDX_HEADING_PARSE_FAILED",
+        phase: "discovery",
+        location: { file: filename },
+        source: markdownSource,
+      }),
+      error,
+    );
   }
 
   type ExtractedHeading = {
@@ -63,18 +66,22 @@ export async function extractPageHeadings(
   const normalizeHeadings = (
     headings: readonly ExtractedHeading[],
   ): TocHeading[] =>
-    headings.flatMap(/** Normalize one heading and recursively preserve its eligible descendants. */ (heading) => {
-      const childHeadings = normalizeHeadings(heading.children ?? []);
-      if (!heading.id) return childHeadings;
-      return [
-        {
-          id: heading.id,
-          value: heading.value,
-          depth: heading.depth,
-          ...(childHeadings.length ? { children: childHeadings } : {}),
-        },
-      ];
-    });
+    headings.flatMap(
+      /** Normalize one heading and recursively preserve its eligible descendants. */ (
+        heading,
+      ) => {
+        const childHeadings = normalizeHeadings(heading.children ?? []);
+        if (!heading.id) return childHeadings;
+        return [
+          {
+            id: heading.id,
+            value: heading.value,
+            depth: heading.depth,
+            ...(childHeadings.length ? { children: childHeadings } : {}),
+          },
+        ];
+      },
+    );
 
   return normalizeHeadings((markdownFile.data.toc ?? []) as ExtractedHeading[]);
 }

@@ -7,13 +7,16 @@ const root = resolve(import.meta.dirname, "../../packages/moyaforge-monaco");
 test.each([
   "components/MonacoFileSession/MonacoFileSession.css",
   "styles/MonacoLoading.css",
-])("Monaco publishes CSS imports and resolvable asset declarations: %s", async (path) => {
-  const css = resolve(root, "dist", path);
-  expect((await stat(css)).isFile()).toBe(true);
-  expect((await readFile(css, "utf8")).length).toBeGreaterThan(0);
-  const declaration = css.replace(/\.css$/, ".d.css.ts");
-  expect(await readFile(declaration, "utf8")).toContain("export {}");
-});
+])(
+  "Monaco publishes CSS imports and resolvable asset declarations: %s",
+  async (path) => {
+    const css = resolve(root, "dist", path);
+    expect((await stat(css)).isFile()).toBe(true);
+    expect((await readFile(css, "utf8")).length).toBeGreaterThan(0);
+    const declaration = css.replace(/\.css$/, ".d.css.ts");
+    expect(await readFile(declaration, "utf8")).toContain("export {}");
+  },
+);
 
 test("the public Monaco CSS aggregate is published", async () => {
   const path = resolve(root, "dist/styles.css");

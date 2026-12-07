@@ -1,4 +1,8 @@
-import { createDiagnostic, DiagnosticCollector, formatGitHubActionsDiagnostic } from "../diagnostics/index.js";
+import {
+  createDiagnostic,
+  DiagnosticCollector,
+  formatGitHubActionsDiagnostic,
+} from "../diagnostics/index.js";
 import { extractPageHeadings } from "./headings.js";
 import { isContentPageFile } from "./source-files.js";
 import type { TocHeading } from "../navigation/toc/index.js";
@@ -130,19 +134,38 @@ export async function discoverContent(
         phase = "frontmatter";
         const frontmatter = parsePageFrontmatter(raw, file);
         phase = "discovery";
-        headings[`${sourceName}/${name}`] = await extractPageHeadings(raw, file);
+        headings[`${sourceName}/${name}`] = await extractPageHeadings(
+          raw,
+          file,
+        );
         pages.push({ file: name, frontmatter });
       } catch (error) {
         const diagnostic = createDiagnostic(error, {
-          code: phase === "frontmatter" ? "MDX_INVALID_FRONTMATTER" : "MDX_DISCOVERY_FAILED",
+          code:
+            phase === "frontmatter"
+              ? "MDX_INVALID_FRONTMATTER"
+              : "MDX_DISCOVERY_FAILED",
           phase,
           location: { file },
           source: raw,
         });
         diagnostics.add(diagnostic);
-        if (config.githubActionsAnnotations ?? process.env.GITHUB_ACTIONS === "true") {
+        if (
+          config.githubActionsAnnotations ??
+          process.env.GITHUB_ACTIONS === "true"
+        ) {
           const workspace = process.env.GITHUB_WORKSPACE;
-          const annotation = workspace ? { ...diagnostic, location: { ...diagnostic.location, file: relative(workspace, diagnostic.location.file).split(sep).join("/") } } : diagnostic;
+          const annotation = workspace
+            ? {
+                ...diagnostic,
+                location: {
+                  ...diagnostic.location,
+                  file: relative(workspace, diagnostic.location.file)
+                    .split(sep)
+                    .join("/"),
+                },
+              }
+            : diagnostic;
           console.error(formatGitHubActionsDiagnostic(annotation));
         }
         if (config.collectDiagnostics === false) diagnostics.throwIfErrors();
@@ -203,10 +226,14 @@ export function createContentDiscovery(
      */
     get() {
       /** Discard rejected cached discovery promises so a later request can retry. */
-      return (pending ??= discoverContent(config, root).catch(/** .catch callback resets the failed discovery cache and rethrows the original error. */ (error) => {
-        pending = undefined;
-        throw error;
-      }));
+      return (pending ??= discoverContent(config, root).catch(
+        /** .catch callback resets the failed discovery cache and rethrows the original error. */ (
+          error,
+        ) => {
+          pending = undefined;
+          throw error;
+        },
+      ));
     },
     /** Clear the cached discovery promise so the next request rescans content. */
     invalidate() {

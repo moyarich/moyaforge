@@ -24,8 +24,12 @@ const files = [
 test("real editor delegates language inference and enforces workspace, file and options read-only settings", () => {
   const render = (props = {}) =>
     renderToStaticMarkup(h(MonacoEditorReact, { files, ...props }));
-  expect(render()).not.toContain('data-language=');
-  expect(render({ files: [{ name: "example.txt", value: "", language: "typescript" }] })).toContain('data-language="typescript"');
+  expect(render()).not.toContain("data-language=");
+  expect(
+    render({
+      files: [{ name: "example.txt", value: "", language: "typescript" }],
+    }),
+  ).toContain('data-language="typescript"');
   expect(render()).not.toContain('readOnly=""');
   expect(render({ readOnly: true })).toContain('readOnly=""');
   expect(render({ options: { readOnly: true } })).toContain('readOnly=""');
@@ -33,7 +37,7 @@ test("real editor delegates language inference and enforces workspace, file and 
     render({ options: { readOnly: true }, readOnly: false }),
   ).not.toContain('readOnly=""');
   expect(render({ activeFile: "locked.json" })).toContain('readOnly=""');
-  expect(render({ activeFile: "locked.json" })).not.toContain('data-language=');
+  expect(render({ activeFile: "locked.json" })).not.toContain("data-language=");
   expect(render()).not.toContain('role="tablist"');
 });
 test("separate editor instances isolate identical filenames", () => {
@@ -90,18 +94,19 @@ test("duplicate names and model paths fail instead of sharing editable state", (
   ).toThrow(/unique/);
 });
 
-
 test("React Monaco forwards native editor options and callbacks while owning file models", () => {
   nativePropsSpy.mockClear();
   const onValidate = vi.fn();
   const wrapperProps = { "aria-label": "Source editor" };
-  renderToStaticMarkup(h(MonacoEditorReact, {
-    files,
-    line: 12,
-    saveViewState: false,
-    onValidate,
-    wrapperProps,
-  }));
+  renderToStaticMarkup(
+    h(MonacoEditorReact, {
+      files,
+      line: 12,
+      saveViewState: false,
+      onValidate,
+      wrapperProps,
+    }),
+  );
   const native = nativePropsSpy.mock.calls[0][0];
   expect(native.line).toBe(12);
   expect(native.saveViewState).toBe(false);

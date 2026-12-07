@@ -13,10 +13,8 @@ import {
 } from "../MonacoFileSession/MonacoFileSession.js";
 
 /** Workspace props and native TypeFox editor options for a VS Code-compatible editor. */
-export interface MonacoEditorTypeFoxProps extends Omit<
-  MonacoFileSessionProps,
-  "renderEditor"
->, MonacoEditorProps {
+export interface MonacoEditorTypeFoxProps
+  extends Omit<MonacoFileSessionProps, "renderEditor">, MonacoEditorProps {
   /** Editor height; defaults to 320. */
   height?: number | string;
   /** Container width; defaults to 100%. */
@@ -72,7 +70,14 @@ function TypeFoxEditor({
   }, [value]);
   useEffect(() => {
     setRevision((previous) => previous + 1);
-  }, [theme, options, readOnly, editorAppConfig, file.language, triggerReprocessConfig]);
+  }, [
+    theme,
+    options,
+    readOnly,
+    editorAppConfig,
+    file.language,
+    triggerReprocessConfig,
+  ]);
   return (
     <div style={{ height, minHeight: 0, position: "relative" }}>
       {!ready && !error && (
@@ -100,7 +105,9 @@ function TypeFoxEditor({
             modified: {
               text: value,
               uri,
-              ...(file.language !== undefined && { enforceLanguageId: file.language }),
+              ...(file.language !== undefined && {
+                enforceLanguageId: file.language,
+              }),
             },
           },
           editorOptions: {
@@ -176,7 +183,12 @@ export function MonacoEditorTypeFox({
     >
       <MonacoFileSession
         {...props}
-        readOnly={props.readOnly ?? options?.readOnly ?? props.editorAppConfig?.editorOptions?.readOnly ?? false}
+        readOnly={
+          props.readOnly ??
+          options?.readOnly ??
+          props.editorAppConfig?.editorOptions?.readOnly ??
+          false
+        }
         renderEditor={(state) => (
           <TypeFoxEditor
             key={state.file.name}

@@ -18,8 +18,12 @@ const files = [
 test("TypeFox uses workspace drafts, native language inference and file locks", () => {
   const render = (props = {}) =>
     renderToStaticMarkup(h(MonacoEditorTypeFox, { files, ...props }));
-  expect(render()).not.toContain('data-language=');
-  expect(render({ files: [{ name: "example.txt", value: "", language: "typescript" }] })).toContain('data-language="typescript"');
+  expect(render()).not.toContain("data-language=");
+  expect(
+    render({
+      files: [{ name: "example.txt", value: "", language: "typescript" }],
+    }),
+  ).toContain('data-language="typescript"');
   expect(render()).not.toContain('readOnly=""');
   expect(render({ readOnly: true })).toContain('readOnly=""');
   expect(render({ options: { readOnly: true } })).toContain('readOnly=""');

@@ -51,7 +51,9 @@ export function Preview({
   source,
   language = "tsx",
   defaultView = "preview",
-  output, outputLabel = "Output", defaultOutputOpen = true,
+  output,
+  outputLabel = "Output",
+  defaultOutputOpen = true,
   className,
   ...props
 }: PreviewProps) {
@@ -59,7 +61,16 @@ export function Preview({
   const contentId = useId();
   const outputId = useId();
   const [outputOpen, setOutputOpen] = useState(defaultOutputOpen);
-  const state: PreviewState = { view, setView, contentId, source, outputId, outputOpen, setOutputOpen, outputLabel };
+  const state: PreviewState = {
+    view,
+    setView,
+    contentId,
+    source,
+    outputId,
+    outputOpen,
+    setOutputOpen,
+    outputLabel,
+  };
   const hasSlots = Array.isArray(children)
     ? children.some((child) => isPreviewSlot(child))
     : isPreviewSlot(children);
@@ -80,7 +91,12 @@ export function Preview({
               <PreviewTitle>{title}</PreviewTitle>
               {(source !== undefined || output != null) && (
                 <PreviewActions>
-                  {source !== undefined && <><PreviewCodeToggle /><PreviewCopyButton /></>}
+                  {source !== undefined && (
+                    <>
+                      <PreviewCodeToggle />
+                      <PreviewCopyButton />
+                    </>
+                  )}
                   {output != null && <PreviewOutputToggle />}
                 </PreviewActions>
               )}

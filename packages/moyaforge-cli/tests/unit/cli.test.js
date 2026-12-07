@@ -68,8 +68,7 @@ test("source installation is canonical, preserves edits, shows diffs, and explic
 test("custom destinations retain portable relative imports", async () => {
   const root = await project();
   expect(
-    run(root, "add", "docs-shell", "--path", "ui/docs", "--no-install")
-      .status,
+    run(root, "add", "docs-shell", "--path", "ui/docs", "--no-install").status,
   ).toBe(0);
   expect(await read(root, "ui/docs/DocsShell/DocsShell.tsx")).toContain(
     "./Layout/DocsLayout/DocsLayout.js",
@@ -86,10 +85,16 @@ test("default init isolates the app and preserves host manifest", async () => {
   expect(run(root, "init", "--no-install").status).toBe(0);
   expect(await read(root, "package.json")).toBe(host);
   const manifest = JSON.parse(await read(root, "moyaforge/package.json"));
-  expect(manifest.dependencies).toHaveProperty("@moyarich/moyaforge-search-sqlite");
-  expect(await read(root, "moyaforge/registry.config.ts")).toContain('base: "../docs"');
+  expect(manifest.dependencies).toHaveProperty(
+    "@moyarich/moyaforge-search-sqlite",
+  );
+  expect(await read(root, "moyaforge/registry.config.ts")).toContain(
+    'base: "../docs"',
+  );
   expect(await read(root, "moyaforge/src/App.tsx")).toContain("RegistryRoutes");
-  expect(await read(root, "moyaforge/moyaforge.components.json")).toContain("@/components/ui");
+  expect(await read(root, "moyaforge/moyaforge.components.json")).toContain(
+    "@/components/ui",
+  );
   expect(await read(root, "docs/page.mdx")).toBeTruthy();
 });
 test("invalid items and dependency cycles fail before writes", async () => {
@@ -113,7 +118,11 @@ test("registry targets cannot traverse directories or follow consumer symlinks",
   await mkdir(join(root, "src"));
   await symlink(outside, join(root, "src/components"), "dir");
   await expect(
-    planComponentInstallation({ root, names: ["code-block"], registry: repository }),
+    planComponentInstallation({
+      root,
+      names: ["code-block"],
+      registry: repository,
+    }),
   ).rejects.toThrow(/symlink/);
   const malicious = await project();
   await writeFile(
@@ -134,7 +143,11 @@ test("registry targets cannot traverse directories or follow consumer symlinks",
     }),
   );
   await expect(
-    planComponentInstallation({ root: outside, names: ["bad"], registry: malicious }),
+    planComponentInstallation({
+      root: outside,
+      names: ["bad"],
+      registry: malicious,
+    }),
   ).rejects.toThrow(/Invalid component target/);
 });
 
@@ -182,8 +195,12 @@ test("monaco source installation copies its declared dependencies and shared ass
   const installed = run(root, "add", "monaco-editor-react", "--no-install");
   expect(installed.status).toBe(0);
   expect(installed.stdout).toContain("src/components/styles/MonacoLoading.css");
-  expect(await read(root, "src/components/hooks/useEditorTheme.ts")).toMatch(/\S/);
-  expect(await read(root, "src/components/styles/MonacoLoading.css")).toMatch(/\S/);
+  expect(await read(root, "src/components/hooks/useEditorTheme.ts")).toMatch(
+    /\S/,
+  );
+  expect(await read(root, "src/components/styles/MonacoLoading.css")).toMatch(
+    /\S/,
+  );
   await expect(
     read(root, "src/components/ui/MonacoEditorReact/README.md"),
   ).rejects.toThrow();
@@ -225,9 +242,17 @@ test("shared CSS and hooks remain siblings of custom UI destinations", async () 
     registry: repository,
     path: "src/custom-components/ui",
   });
-  const targets = plan.files.map(file => file.path.replaceAll("\\", "/"));
-  expect(targets.some(path => path.endsWith("/src/custom-components/styles/MonacoLoading.css"))).toBe(true);
-  expect(targets.some(path => path.endsWith("/src/custom-components/hooks/useEditorTheme.ts"))).toBe(true);
+  const targets = plan.files.map((file) => file.path.replaceAll("\\", "/"));
+  expect(
+    targets.some((path) =>
+      path.endsWith("/src/custom-components/styles/MonacoLoading.css"),
+    ),
+  ).toBe(true);
+  expect(
+    targets.some((path) =>
+      path.endsWith("/src/custom-components/hooks/useEditorTheme.ts"),
+    ),
+  ).toBe(true);
 });
 
 test("init preserves existing nested documentation even with overwrite", async () => {
@@ -240,9 +265,20 @@ test("init preserves existing nested documentation even with overwrite", async (
 });
 test("custom app and docs directories with no starter docs", async () => {
   const root = await project();
-  const result = run(root, "init", "--app-dir", "apps/site", "--docs-dir", "content", "--no-starter-docs", "--no-install");
+  const result = run(
+    root,
+    "init",
+    "--app-dir",
+    "apps/site",
+    "--docs-dir",
+    "content",
+    "--no-starter-docs",
+    "--no-install",
+  );
   expect(result.status, result.stderr).toBe(0);
-  expect(await read(root, "apps/site/registry.config.ts")).toContain('base: "../../content"');
+  expect(await read(root, "apps/site/registry.config.ts")).toContain(
+    'base: "../../content"',
+  );
   await expect(read(root, "content/page.mdx")).rejects.toThrow();
   await expect(read(root, "package.json")).rejects.toThrow();
 });
@@ -268,30 +304,66 @@ test("Commander root assembles fresh, independently defined commands", async () 
   const one = createRootCliCommand();
   const two = createRootCliCommand();
   expect(one).not.toBe(two);
-  expect(one.commands.map(command => command.name())).toEqual([
-    "init", "add", "list", "dev", "preview",
+  expect(one.commands.map((command) => command.name())).toEqual([
+    "init",
+    "add",
+    "list",
+    "dev",
+    "preview",
   ]);
   expect(one.commands[1]).not.toBe(two.commands[1]);
 });
 
 test("starter preserves host dependencies and adds SQLite search by default", async () => {
   const root = await project();
-  await writeFile(join(root, "package.json"), JSON.stringify({
-    name: "consumer-app", version: "1.2.3", scripts: { dev: "custom-server" },
-    dependencies: { react: "^18.3.1" },
-  }));
-  expect(run(root, "init", "--app-dir", ".", "--template", "playground", "--no-install").status).toBe(0);
+  await writeFile(
+    join(root, "package.json"),
+    JSON.stringify({
+      name: "consumer-app",
+      version: "1.2.3",
+      scripts: { dev: "custom-server" },
+      dependencies: { react: "^18.3.1" },
+    }),
+  );
+  expect(
+    run(
+      root,
+      "init",
+      "--app-dir",
+      ".",
+      "--template",
+      "playground",
+      "--no-install",
+    ).status,
+  ).toBe(0);
   const manifest = JSON.parse(await read(root, "package.json"));
   expect(manifest.name).toBe("consumer-app");
   expect(manifest.scripts.dev).toBe("custom-server");
   expect(manifest.dependencies.react).toBe("^18.3.1");
   expect(manifest.dependencies["react-dom"]).toBe("^18.3.1");
-  expect(manifest.dependencies["@moyarich/moyaforge"]).toBe("^" + JSON.parse(await read(repository, "packages/moyaforge/package.json")).version);
-  expect(manifest.dependencies["@moyarich/moyaforge-search-sqlite"]).toBe("^" + JSON.parse(await read(repository, "packages/moyaforge-search-sqlite/package.json")).version);
+  expect(manifest.dependencies["@moyarich/moyaforge"]).toBe(
+    "^" +
+      JSON.parse(await read(repository, "packages/moyaforge/package.json"))
+        .version,
+  );
+  expect(manifest.dependencies["@moyarich/moyaforge-search-sqlite"]).toBe(
+    "^" +
+      JSON.parse(
+        await read(repository, "packages/moyaforge-search-sqlite/package.json"),
+      ).version,
+  );
 });
 test("playground init uses consumer-owned content and registry-installed components", async () => {
   const root = await project();
-  const result = run(root, "init", "--app-dir", ".", "--template", "playground", "--no-install");
+  const result = run(
+    root,
+    "init",
+    "--app-dir",
+    ".",
+    "--template",
+    "playground",
+    "--no-install",
+  );
   expect(result.status, result.stderr).toBe(0);
   const registry = await read(root, "registry.config.ts");
   expect(registry).toContain('base: "docs"');
@@ -304,22 +376,50 @@ test("playground init uses consumer-owned content and registry-installed compone
   expect(app).toContain("RegistryRoutes");
   expect(app).toContain("PlaygroundShell");
   expect(app).not.toContain("apps/playground");
-  expect(await read(root, "src/components/ui/Layout/DocumentationSite/DocumentationSite.tsx")).toContain("DocumentationSite");
-  expect(await read(root, "src/components/ui/SidebarV1/SidebarV1.tsx")).toContain("SidebarV1");
-  expect(await read(root, "src/components/ui/CustomBlock/CustomBlock.tsx")).toContain("CustomBlock");
+  expect(
+    await read(
+      root,
+      "src/components/ui/Layout/DocumentationSite/DocumentationSite.tsx",
+    ),
+  ).toContain("DocumentationSite");
+  expect(
+    await read(root, "src/components/ui/SidebarV1/SidebarV1.tsx"),
+  ).toContain("SidebarV1");
+  expect(
+    await read(root, "src/components/ui/CustomBlock/CustomBlock.tsx"),
+  ).toContain("CustomBlock");
   const adapter = await read(root, "src/SearchAdapter.tsx");
   expect(adapter).toContain("searchPages");
   const manifest = JSON.parse(await read(root, "package.json"));
   expect(manifest.dependencies).toHaveProperty("@moyarich/moyaforge");
-  expect(manifest.dependencies).toHaveProperty("@moyarich/moyaforge-search-sqlite");
+  expect(manifest.dependencies).toHaveProperty(
+    "@moyarich/moyaforge-search-sqlite",
+  );
   expect(manifest.devDependencies).toHaveProperty("shiki");
   const plain = await project();
-  expect(run(plain, "init", "--app-dir", ".", "--template", "playground", "--no-search", "--no-install").status).toBe(0);
+  expect(
+    run(
+      plain,
+      "init",
+      "--app-dir",
+      ".",
+      "--template",
+      "playground",
+      "--no-search",
+      "--no-install",
+    ).status,
+  ).toBe(0);
   const plainManifest = JSON.parse(await read(plain, "package.json"));
-  expect(plainManifest.dependencies).not.toHaveProperty("@moyarich/moyaforge-search-sqlite");
+  expect(plainManifest.dependencies).not.toHaveProperty(
+    "@moyarich/moyaforge-search-sqlite",
+  );
   expect(plainManifest.dependencies["is-hotkey"]).toBe("^0.2.1");
-  expect(await read(plain, "src/SearchAdapter.tsx")).not.toContain("searchPages");
-  expect(await read(plain, "vite.config.ts")).not.toContain("sqliteSearchPlugin");
+  expect(await read(plain, "src/SearchAdapter.tsx")).not.toContain(
+    "searchPages",
+  );
+  expect(await read(plain, "vite.config.ts")).not.toContain(
+    "sqliteSearchPlugin",
+  );
 });
 
 test("removed positive search flag is rejected", async () => {
@@ -331,37 +431,77 @@ test("existing starter supports opting out of SQLite search", async () => {
   const root = await project();
   expect(run(root, "init", "--no-search", "--no-install").status).toBe(0);
   const manifest = JSON.parse(await read(root, "moyaforge/package.json"));
-  expect(manifest.dependencies).not.toHaveProperty("@moyarich/moyaforge-search-sqlite");
-  expect(await read(root, "moyaforge/src/SearchAdapter.tsx")).not.toContain("searchPages");
-  expect(await read(root, "moyaforge/vite.config.ts")).not.toContain("sqliteSearchPlugin");
+  expect(manifest.dependencies).not.toHaveProperty(
+    "@moyarich/moyaforge-search-sqlite",
+  );
+  expect(await read(root, "moyaforge/src/SearchAdapter.tsx")).not.toContain(
+    "searchPages",
+  );
+  expect(await read(root, "moyaforge/vite.config.ts")).not.toContain(
+    "sqliteSearchPlugin",
+  );
 });
 
 test("both entry placements include Monaco integration", async () => {
   for (const template of ["playground", "existing"]) {
     const root = await project();
-    expect(run(root, "init", "--app-dir", template === "existing" ? "moyaforge" : ".", "--no-install").status).toBe(0);
-    const manifest = JSON.parse(await read(root, template === "existing" ? "moyaforge/package.json" : "package.json"));
-    expect(manifest.devDependencies["@moyarich/moyaforge-monaco"]).toBe("^0.1.1");
+    expect(
+      run(
+        root,
+        "init",
+        "--app-dir",
+        template === "existing" ? "moyaforge" : ".",
+        "--no-install",
+      ).status,
+    ).toBe(0);
+    const manifest = JSON.parse(
+      await read(
+        root,
+        template === "existing" ? "moyaforge/package.json" : "package.json",
+      ),
+    );
+    expect(manifest.devDependencies["@moyarich/moyaforge-monaco"]).toBe(
+      "^0.1.1",
+    );
     expect(manifest.devDependencies["@monaco-editor/react"]).toBe("^4.7.0");
     expect(manifest.devDependencies["monaco-editor"]).toBe("^0.58.0");
-    expect(await read(root, template === "existing" ? "moyaforge/tsconfig.json" : "tsconfig.json")).toContain("@moyarich/moyaforge-monaco/vite/react-types");
+    expect(
+      await read(
+        root,
+        template === "existing" ? "moyaforge/tsconfig.json" : "tsconfig.json",
+      ),
+    ).toContain("@moyarich/moyaforge-monaco/vite/react-types");
   }
 });
 test("custom documentation directories support relative and external absolute paths", async () => {
   for (const template of ["playground", "existing"]) {
     const root = await project();
     const external = await project();
-    const docsDir = template === "playground" ? join(external, "content") : "src/docs";
-    const result = run(root, "init", "--app-dir", template === "existing" ? "moyaforge" : ".", "--docs-dir", docsDir, "--no-install");
+    const docsDir =
+      template === "playground" ? join(external, "content") : "src/docs";
+    const result = run(
+      root,
+      "init",
+      "--app-dir",
+      template === "existing" ? "moyaforge" : ".",
+      "--docs-dir",
+      docsDir,
+      "--no-install",
+    );
     expect(result.status, result.stderr).toBe(0);
     const target = resolve(root, docsDir);
     expect(await read(target, "page.mdx")).toBeTruthy();
     await expect(read(root, "docs/page.mdx")).rejects.toThrow();
     const configRoot = template === "existing" ? join(root, "moyaforge") : root;
     const config = await read(configRoot, "registry.config.ts");
-    expect(config).toContain("base: " + JSON.stringify(relative(configRoot, target).replaceAll("\\", "/")));
+    expect(config).toContain(
+      "base: " +
+        JSON.stringify(relative(configRoot, target).replaceAll("\\", "/")),
+    );
     if (template === "playground")
-      expect(await read(target, "20-components/Greeting.tsx")).toContain("Greeting");
+      expect(await read(target, "20-components/Greeting.tsx")).toContain(
+        "Greeting",
+      );
   }
 });
 
@@ -373,46 +513,83 @@ test("custom documentation dry runs and existing edits are preserved", async () 
   await expect(read(docsDir, "page.mdx")).rejects.toThrow();
   await mkdir(docsDir);
   await writeFile(join(docsDir, "page.mdx"), "# Existing documentation\n");
-  expect(run(root, "init", "--docs-dir", docsDir, "--no-install").status).toBe(0);
+  expect(run(root, "init", "--docs-dir", docsDir, "--no-install").status).toBe(
+    0,
+  );
   expect(await read(docsDir, "page.mdx")).toBe("# Existing documentation\n");
 });
 
- test("named registries resolve manifest and item endpoints with separate alias destinations", async () => {
+test("named registries resolve manifest and item endpoints with separate alias destinations", async () => {
   const root = await project();
   const custom = await project();
-  await writeFile(join(custom, "badge.json"), JSON.stringify({
-    name: "badge",
-    files: [
-      { path: "Badge.tsx", target: "~/src/components/ui/Badge/Badge.tsx", content: 'import { helper } from "../../utils/helper.js"; export const badge = helper;' },
-      { path: "helper.ts", target: "~/src/components/utils/helper.ts", content: "export const helper = 1;" },
-    ],
-  }));
-  await writeFile(join(root, "moyaforge.components.json"), JSON.stringify({
-    aliases: { ui: "@/ui", utils: "@/lib" },
-    registries: { "@custom": join(custom, "{name}.json") },
-  }));
+  await writeFile(
+    join(custom, "badge.json"),
+    JSON.stringify({
+      name: "badge",
+      files: [
+        {
+          path: "Badge.tsx",
+          target: "~/src/components/ui/Badge/Badge.tsx",
+          content:
+            'import { helper } from "../../utils/helper.js"; export const badge = helper;',
+        },
+        {
+          path: "helper.ts",
+          target: "~/src/components/utils/helper.ts",
+          content: "export const helper = 1;",
+        },
+      ],
+    }),
+  );
+  await writeFile(
+    join(root, "moyaforge.components.json"),
+    JSON.stringify({
+      aliases: { ui: "@/ui", utils: "@/lib" },
+      registries: { "@custom": join(custom, "{name}.json") },
+    }),
+  );
   const result = run(root, "add", "@custom/badge", "--no-install");
   expect(result.status, result.stderr).toBe(0);
-  expect(await read(root, "src/ui/Badge/Badge.tsx")).toContain("../../lib/helper.js");
+  expect(await read(root, "src/ui/Badge/Badge.tsx")).toContain(
+    "../../lib/helper.js",
+  );
   expect(await read(root, "src/lib/helper.ts")).toContain("helper");
 });
 test("old component configuration keys are rejected", async () => {
   const root = await project();
-  await writeFile(join(root, "moyaforge.components.json"), JSON.stringify({ path: "src/ui" }));
+  await writeFile(
+    join(root, "moyaforge.components.json"),
+    JSON.stringify({ path: "src/ui" }),
+  );
   const result = run(root, "add", "code-block", "--no-install");
   expect(result.status).not.toBe(0);
   expect(result.stderr).toContain("Unknown component configuration key");
 });
 
- test("scaffolded Vite and TypeScript aliases agree for custom component locations", async () => {
+test("scaffolded Vite and TypeScript aliases agree for custom component locations", async () => {
   for (const template of ["playground", "existing"]) {
     const root = await project();
     const app = template === "existing" ? join(root, "moyaforge") : root;
     await mkdir(app, { recursive: true });
-    await writeFile(join(app, "moyaforge.components.json"), JSON.stringify({
-      aliases: { components: "@/components", ui: "@/custom/ui", utils: "@/lib", hooks: "@/shared/hooks", styles: "assets/styles" },
-    }));
-    const result = run(root, "init", "--app-dir", template === "existing" ? "moyaforge" : ".", "--no-install");
+    await writeFile(
+      join(app, "moyaforge.components.json"),
+      JSON.stringify({
+        aliases: {
+          components: "@/components",
+          ui: "@/custom/ui",
+          utils: "@/lib",
+          hooks: "@/shared/hooks",
+          styles: "assets/styles",
+        },
+      }),
+    );
+    const result = run(
+      root,
+      "init",
+      "--app-dir",
+      template === "existing" ? "moyaforge" : ".",
+      "--no-install",
+    );
     expect(result.status, result.stderr).toBe(0);
     const prefix = ".";
     const tsconfig = JSON.parse(await read(app, "tsconfig.json"));
@@ -426,29 +603,71 @@ test("old component configuration keys are rejected", async () => {
     });
     expect(tsconfig.include).toContain(prefix + "/src/custom/ui");
     const vite = await read(app, "vite.config.ts");
-    const mappings = JSON.parse(/const importAliases = (\{[\s\S]*?\});/.exec(vite)[1]);
+    const mappings = JSON.parse(
+      /const importAliases = (\{[\s\S]*?\});/.exec(vite)[1],
+    );
     for (const [key, value] of Object.entries(mappings))
-      expect(tsconfig.compilerOptions.paths[key + "/*"]).toEqual([value + "/*"]);
-    expect(await read(app, "src/PlaygroundShell.tsx")).toContain("@/ui/Layout/DocumentationSite");
-    expect(await read(app, "src/custom/ui/Layout/DocumentationSite/DocumentationSite.tsx")).toContain("DocumentationSite");
+      expect(tsconfig.compilerOptions.paths[key + "/*"]).toEqual([
+        value + "/*",
+      ]);
+    expect(await read(app, "src/PlaygroundShell.tsx")).toContain(
+      "@/ui/Layout/DocumentationSite",
+    );
+    expect(
+      await read(
+        app,
+        "src/custom/ui/Layout/DocumentationSite/DocumentationSite.tsx",
+      ),
+    ).toContain("DocumentationSite");
   }
 });
 
 test("fresh scaffolds use the maintained workspace dependency ranges", async () => {
   const root = await project();
-  const result = run(root, "init", "--app-dir", ".", "--template", "playground", "--no-install");
+  const result = run(
+    root,
+    "init",
+    "--app-dir",
+    ".",
+    "--template",
+    "playground",
+    "--no-install",
+  );
   expect(result.status, result.stderr).toBe(0);
   const manifest = JSON.parse(await read(root, "package.json"));
-  const playground = JSON.parse(await read(repository, "apps/playground/package.json"));
-  for (const name of ["react", "react-dom", "react-router-dom", "lucide-react"]) {
+  const playground = JSON.parse(
+    await read(repository, "apps/playground/package.json"),
+  );
+  for (const name of [
+    "react",
+    "react-dom",
+    "react-router-dom",
+    "lucide-react",
+  ]) {
     expect(manifest.dependencies[name]).toBe(playground.dependencies[name]);
   }
-  for (const name of ["vite", "@vitejs/plugin-react", "typescript", "@types/node", "@shikijs/rehype"]) {
-    expect(manifest.devDependencies[name]).toBe(playground.devDependencies[name]);
+  for (const name of [
+    "vite",
+    "@vitejs/plugin-react",
+    "typescript",
+    "@types/node",
+    "@shikijs/rehype",
+  ]) {
+    expect(manifest.devDependencies[name]).toBe(
+      playground.devDependencies[name],
+    );
   }
-  for (const [name, version] of Object.entries({...manifest.dependencies, ...manifest.devDependencies})) {
+  for (const [name, version] of Object.entries({
+    ...manifest.dependencies,
+    ...manifest.devDependencies,
+  })) {
     if (name.startsWith("@moyarich/moyaforge")) {
-      const workspace = JSON.parse(await read(repository, "packages/" + name.split("/")[1] + "/package.json"));
+      const workspace = JSON.parse(
+        await read(
+          repository,
+          "packages/" + name.split("/")[1] + "/package.json",
+        ),
+      );
       expect(version).toBe("^" + workspace.version);
     }
   }

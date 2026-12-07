@@ -85,7 +85,9 @@ export function PreviewCode({
   sourceOnly = false,
   refresh = false,
   children,
-  output, outputLabel, defaultOutputOpen,
+  output,
+  outputLabel,
+  defaultOutputOpen,
 }: PreviewCodeProps) {
   const [revision, setRevision] = useState(0);
   if (!files.length)
@@ -99,7 +101,12 @@ export function PreviewCode({
   const primary = processed[0]?.code ?? "";
 
   return (
-    <Preview title={title} source={primary} outputLabel={outputLabel} defaultOutputOpen={defaultOutputOpen}>
+    <Preview
+      title={title}
+      source={primary}
+      outputLabel={outputLabel}
+      defaultOutputOpen={defaultOutputOpen}
+    >
       <PreviewHeader>
         <PreviewTitle>{title}</PreviewTitle>
         <PreviewActions>
@@ -117,9 +124,16 @@ export function PreviewCode({
       <PreviewContent key={revision}>
         {sourceOnly ? (
           <pre>
-            <HighlightedCode code={primary} language={processed[0].language ?? previewLanguage(processed[0].label)} />
+            <HighlightedCode
+              code={primary}
+              language={
+                processed[0].language ?? previewLanguage(processed[0].label)
+              }
+            />
           </pre>
-        ) : children}
+        ) : (
+          children
+        )}
       </PreviewContent>
 
       {processed.length > 1 ? (

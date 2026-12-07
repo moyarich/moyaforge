@@ -1,5 +1,12 @@
 export type DiagnosticSeverity = "error" | "warning";
-export type DiagnosticPhase = "discovery" | "frontmatter" | "parse" | "directive" | "resolve" | "compile" | "vite";
+export type DiagnosticPhase =
+  | "discovery"
+  | "frontmatter"
+  | "parse"
+  | "directive"
+  | "resolve"
+  | "compile"
+  | "vite";
 
 export interface SourceLocation {
   file: string;
@@ -24,7 +31,10 @@ export interface Diagnostic {
   frame?: string;
 }
 
-export type DiagnosticContext = Omit<Diagnostic, "message" | "severity" | "frame"> & {
+export type DiagnosticContext = Omit<
+  Diagnostic,
+  "message" | "severity" | "frame"
+> & {
   source?: string;
   severity?: DiagnosticSeverity;
 };

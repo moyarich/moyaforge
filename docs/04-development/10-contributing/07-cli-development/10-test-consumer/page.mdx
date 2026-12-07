@@ -121,31 +121,34 @@ npm pack --ignore-scripts --pack-destination "$tmp_dir" \
 
 Add these options to any `init` command below:
 
-| Option | Effect |
-| --- | --- |
-| `--cwd ~/projects/my-docs` | Target an existing consumer directory from any working directory. |
-| `--app-dir .` | Scaffold at the target root instead of the default `moyaforge/`. |
-| `--path src/ui` | Install editable UI components at a custom location relative to the application. |
-| `--no-starter-docs` | Skip sample content while retaining the content registry. |
-| `--docs-dir src/docs` | Store documentation inside the source directory. |
-| `--docs-dir ../docs` | Store documentation beside the consumer project. |
-| `--docs-dir /absolute/path/to/docs` | Use an absolute documentation directory. |
-| `--no-search` | Use lightweight search instead of SQLite. |
-| `--dry-run` | Preview the planned changes without writing files. |
-| `--overwrite` | Replace existing generated application and UI files, never documentation. |
+| Option                              | Effect                                                                           |
+| ----------------------------------- | -------------------------------------------------------------------------------- |
+| `--cwd ~/projects/my-docs`          | Target an existing consumer directory from any working directory.                |
+| `--app-dir .`                       | Scaffold at the target root instead of the default `moyaforge/`.                 |
+| `--path src/ui`                     | Install editable UI components at a custom location relative to the application. |
+| `--no-starter-docs`                 | Skip sample content while retaining the content registry.                        |
+| `--docs-dir src/docs`               | Store documentation inside the source directory.                                 |
+| `--docs-dir ../docs`                | Store documentation beside the consumer project.                                 |
+| `--docs-dir /absolute/path/to/docs` | Use an absolute documentation directory.                                         |
+| `--no-search`                       | Use lightweight search instead of SQLite.                                        |
+| `--dry-run`                         | Preview the planned changes without writing files.                               |
+| `--overwrite`                       | Replace existing generated application and UI files, never documentation.        |
 
 The default documentation directory is `docs/`. Relative paths resolve against the consumer project, or the directory specified by `--cwd`. Existing Markdown or MDX suppresses starter generation. Existing documentation is always preserved. Other existing files are preserved by default. Use `--dry-run --diff` to review changes before running with `--overwrite`, which can replace local customizations.
 
-
 ---
+
 #### Open the project you want to initialize
+
 Replace the example path below with your own directory, preferably an empty directory for a standalone playground.
 The CLI writes files relative to this directory. Alternatively, pass `--cwd /path/to/your/project` to any init command to target that project from another directory.
 
 ```bash
 cd ~/projects/my-docs
 ```
+
 #### Run the local moyaforge-cli
+
 Choose one of the following ways to run your local CLI. These examples use `--no-install` so you can choose which dependency versions to install in the next step.
 
 :::: code-group
@@ -266,7 +269,6 @@ npm --prefix moyaforge run dev
 ```
 
 The Git installation builds the CLI using the repository's `prepare` script. The generated application's dependencies still come from npm. Append `#main` or a commit SHA to select a revision. Monaco Editor 0.58 requires `@moyarich/moyaforge-monaco` 0.1.1 or newer; if that version is not published, use the local package method instead.
-
 
 ## Automated consumer tests
 

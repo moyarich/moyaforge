@@ -22,10 +22,17 @@ export function buildPageRegistry(
   options: { toc?: TocSetting } = {},
 ): PageRegistry {
   const pages = normalizePages(sources, options);
-  const routes = pages.filter(/** Exclude disabled pages from routable entries. */ (p) => p.navigation !== "disabled");
+  const routes = pages.filter(
+    /** Exclude disabled pages from routable entries. */ (p) =>
+      p.navigation !== "disabled",
+  );
   const tree = buildNavigationTree(routes);
   const navigation = flattenNavigation(tree);
-  const byPath = new Map(routes.map(/** Index each routable page by its canonical path. */ (p) => [p.path, p]));
+  const byPath = new Map(
+    routes.map(
+      /** Index each routable page by its canonical path. */ (p) => [p.path, p],
+    ),
+  );
   return {
     pages,
     routes,
@@ -52,7 +59,10 @@ export function buildPageRegistry(
     },
     /** Return adjacent visible pages in navigation order; unknown or nonvisible routes have no neighbors. */
     previousNext(path) {
-      const index = navigation.findIndex(/** Locate the requested page in visible navigation order. */ (p) => p.path === path);
+      const index = navigation.findIndex(
+        /** Locate the requested page in visible navigation order. */ (p) =>
+          p.path === path,
+      );
       return index < 0
         ? {}
         : { previous: navigation[index - 1], next: navigation[index + 1] };

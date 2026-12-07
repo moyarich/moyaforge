@@ -95,7 +95,9 @@ export function createInlineReactModules() {
       const candidates = [
         filename,
         ...["tsx", "ts", "jsx", "js", "json", "mdx", "md"].map(
-          /** Generate extension-qualified candidates for an extensionless sibling import. */ (extension) => `${filename}.${extension}`,
+          /** Generate extension-qualified candidates for an extensionless sibling import. */ (
+            extension,
+          ) => `${filename}.${extension}`,
         ),
       ];
       for (const candidate of candidates) {

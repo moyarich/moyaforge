@@ -25,17 +25,23 @@ vi.mock("monaco-languageclient/vscodeApiWrapper", () => ({
   },
 }));
 
-vi.mock("../../packages/moyaforge-monaco/src/workers/configureTypeFoxWorkers.ts", () => ({
-  configureTypeFoxWorkers: (config) => {
-    if (typeof globalThis.MonacoEnvironment?.getWorker === "function") {
-      throw new Error("Standalone Monaco workers are already configured");
-    }
-    mocks.typefoxSetup(config);
-    globalThis.MonacoEnvironment ??= {};
-    globalThis.MonacoEnvironment.getWorkerUrl = () => "/workers/typescript.js";
-    globalThis.MonacoEnvironment.getWorkerOptions = () => ({ type: "module" });
-  },
-}));
+vi.mock(
+  "../../packages/moyaforge-monaco/src/workers/configureTypeFoxWorkers.ts",
+  () => ({
+    configureTypeFoxWorkers: (config) => {
+      if (typeof globalThis.MonacoEnvironment?.getWorker === "function") {
+        throw new Error("Standalone Monaco workers are already configured");
+      }
+      mocks.typefoxSetup(config);
+      globalThis.MonacoEnvironment ??= {};
+      globalThis.MonacoEnvironment.getWorkerUrl = () =>
+        "/workers/typescript.js";
+      globalThis.MonacoEnvironment.getWorkerOptions = () => ({
+        type: "module",
+      });
+    },
+  }),
+);
 
 beforeEach(() => {
   vi.resetModules();
@@ -47,9 +53,8 @@ afterEach(() => {
 
 test("shared initialization preserves host configuration and starts once", async () => {
   globalThis.MonacoEnvironment = { extra: "preserved" };
-  const { initializeMonacoVscodeRuntime } = await import(
-    "../../packages/moyaforge-monaco/src/runtime/initializeMonacoVscodeRuntime.ts"
-  );
+  const { initializeMonacoVscodeRuntime } =
+    await import("../../packages/moyaforge-monaco/src/runtime/initializeMonacoVscodeRuntime.ts");
 
   const first = initializeMonacoVscodeRuntime();
   const second = initializeMonacoVscodeRuntime();
@@ -81,9 +86,8 @@ test("shared initialization preserves host configuration and starts once", async
 test("shared initialization refuses to override a standalone worker factory", async () => {
   const worker = vi.fn();
   globalThis.MonacoEnvironment = { getWorker: worker };
-  const { initializeMonacoVscodeRuntime } = await import(
-    "../../packages/moyaforge-monaco/src/runtime/initializeMonacoVscodeRuntime.ts"
-  );
+  const { initializeMonacoVscodeRuntime } =
+    await import("../../packages/moyaforge-monaco/src/runtime/initializeMonacoVscodeRuntime.ts");
 
   await expect(initializeMonacoVscodeRuntime()).rejects.toThrow(
     /Standalone Monaco workers/,
@@ -94,9 +98,8 @@ test("shared initialization refuses to override a standalone worker factory", as
 });
 
 test("shared initialization passes worker and TypeScript options to TypeFox", async () => {
-  const { initializeMonacoVscodeRuntime } = await import(
-    "../../packages/moyaforge-monaco/src/runtime/initializeMonacoVscodeRuntime.ts"
-  );
+  const { initializeMonacoVscodeRuntime } =
+    await import("../../packages/moyaforge-monaco/src/runtime/initializeMonacoVscodeRuntime.ts");
   const config = {
     workerLoaders: { custom: () => ({ url: "/custom.js" }) },
     typescript: {

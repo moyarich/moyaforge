@@ -58,9 +58,10 @@ export default function Example() {
 ::::card[Workspace]{variant="filled"}
 
 :::card[Configuration]{compact}
+
 - Markdown lists and links work normally.
 - Nested directives retain their own props.
-:::
+  :::
 
 ::::
 
@@ -68,13 +69,13 @@ export default function Example() {
 
 ## Props
 
-| Prop | Type | Default |
-| --- | --- | --- |
-| title | ReactNode | — |
-| description | ReactNode | — |
-| variant | outline, filled, ghost | outline |
-| compact | boolean | false |
-| children | ReactNode | — |
+| Prop        | Type                   | Default |
+| ----------- | ---------------------- | ------- |
+| title       | ReactNode              | —       |
+| description | ReactNode              | —       |
+| variant     | outline, filled, ghost | outline |
+| compact     | boolean                | false   |
+| children    | ReactNode              | —       |
 
 Standard div attributes such as className, id and aria-label are forwarded. The directive uses the generic attribute parser, so new declarative props do not need a parser update.
 

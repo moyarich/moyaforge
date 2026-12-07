@@ -5,11 +5,16 @@ import { join, resolve } from "node:path";
 import { afterEach, expect, test } from "vitest";
 
 const temporary: string[] = [];
-const cli = resolve(import.meta.dirname, "../../scripts/build-registry/build-registry-cli.ts");
+const cli = resolve(
+  import.meta.dirname,
+  "../../scripts/build-registry/build-registry-cli.ts",
+);
 
 afterEach(async () => {
   await Promise.all(
-    temporary.splice(0).map((root) => rm(root, { recursive: true, force: true })),
+    temporary
+      .splice(0)
+      .map((root) => rm(root, { recursive: true, force: true })),
   );
 });
 
@@ -20,10 +25,19 @@ test("one registry.config.ts drives shell, npm/bin CLI, and check mode", async (
   await mkdir(component, { recursive: true });
   await writeFile(
     join(root, "packages/example/package.json"),
-    JSON.stringify({ name: "@example/widgets", peerDependencies: { react: ">=18" } }),
+    JSON.stringify({
+      name: "@example/widgets",
+      peerDependencies: { react: ">=18" },
+    }),
   );
-  await writeFile(join(component, "index.ts"), 'export * from "./Widget.js";\n');
-  await writeFile(join(component, "Widget.tsx"), 'import { createElement } from "react";\nexport const Widget = () => createElement("div");\n');
+  await writeFile(
+    join(component, "index.ts"),
+    'export * from "./Widget.js";\n',
+  );
+  await writeFile(
+    join(component, "Widget.tsx"),
+    'import { createElement } from "react";\nexport const Widget = () => createElement("div");\n',
+  );
   await writeFile(
     join(root, "registry.config.ts"),
     `export default {
@@ -70,7 +84,10 @@ test("one registry.config.ts drives shell, npm/bin CLI, and check mode", async (
   const selected = run("--package", "packages/example", "--check");
   expect(selected.status, selected.stderr).toBe(0);
 
-  await writeFile(join(component, "Widget.tsx"), 'export const Widget = "updated";\n');
+  await writeFile(
+    join(component, "Widget.tsx"),
+    'export const Widget = "updated";\n',
+  );
   const stale = run("--check");
   expect(stale.status).not.toBe(0);
   expect(stale.stderr).toContain("Registry is stale");
@@ -154,14 +171,22 @@ test("explicit CLI flags override configuration without mutating its defaults", 
     });
 
   const args = [
-    "--name", "other-name",
-    "--homepage", "https://overridden.example",
-    "--package", "packages/widgets",
-    "--dependency-manifest", "shared/override.json",
-    "--templates-dir", "examples/templates",
-    "--docs-dir", "examples/docs",
-    "--output-file", "generated/overridden.json",
-    "--target-dir", "~/custom/ui",
+    "--name",
+    "other-name",
+    "--homepage",
+    "https://overridden.example",
+    "--package",
+    "packages/widgets",
+    "--dependency-manifest",
+    "shared/override.json",
+    "--templates-dir",
+    "examples/templates",
+    "--docs-dir",
+    "examples/docs",
+    "--output-file",
+    "generated/overridden.json",
+    "--target-dir",
+    "~/custom/ui",
   ];
 
   const output = run("--print-output", ...args);
@@ -193,10 +218,12 @@ test("explicit CLI flags override configuration without mutating its defaults", 
   expect(check.status, check.stderr).toBe(0);
 
   const withoutExtras = [
-    "--dependency-manifest", "shared/override.json",
+    "--dependency-manifest",
+    "shared/override.json",
     "--no-templates",
     "--no-docs",
-    "--output-file", "generated/minimal.json",
+    "--output-file",
+    "generated/minimal.json",
   ];
   const minimum = run(...withoutExtras);
   expect(minimum.status, minimum.stderr).toBe(0);
@@ -204,21 +231,22 @@ test("explicit CLI flags override configuration without mutating its defaults", 
     await readFile(join(root, "generated/minimal.json"), "utf8"),
   );
   expect(minimalRegistry.name).toBe("default-name");
-  expect(minimalRegistry.items.map((item: { name: string }) => item.name)).toEqual([
-    "widget-custom",
-  ]);
+  expect(
+    minimalRegistry.items.map((item: { name: string }) => item.name),
+  ).toEqual(["widget-custom"]);
   expect(minimalRegistry.items[0]).not.toHaveProperty("docs");
   expect(minimalRegistry.items[0].dependencies).toContain("shared-lib@^2.0.0");
 
   // CLI overrides must never mutate the configuration used by a normal run.
   const normal = run();
   expect(normal.status, normal.stderr).toBe(0);
-  const defaults = JSON.parse(await readFile(join(root, "registry.json"), "utf8"));
+  const defaults = JSON.parse(
+    await readFile(join(root, "registry.json"), "utf8"),
+  );
   expect(defaults.name).toBe("default-name");
   expect(defaults.homepage).toBe("https://default.example");
   expect(defaults.items[0].dependencies).toContain("shared-lib@^1.0.0");
 });
-
 
 test("CLI generates a registry from flags when no config exists", async () => {
   const root = await mkdtemp(join(tmpdir(), "registry-no-config-"));
@@ -255,9 +283,12 @@ test("CLI generates a registry from flags when no config exists", async () => {
   expect(missingPackages.stderr).toContain("Use --package");
 
   const args = [
-    "--package", "packages/simple",
-    "--name", "standalone",
-    "--output-file", "out/registry.json",
+    "--package",
+    "packages/simple",
+    "--name",
+    "standalone",
+    "--output-file",
+    "out/registry.json",
     "--no-templates",
     "--no-docs",
   ];
@@ -280,8 +311,10 @@ test("CLI generates a registry from flags when no config exists", async () => {
   );
 
   const invalidConfig = run(
-    "--config", "missing.registry.config.ts",
-    "--package", "packages/simple",
+    "--config",
+    "missing.registry.config.ts",
+    "--package",
+    "packages/simple",
   );
   expect(invalidConfig.status).not.toBe(0);
   expect(invalidConfig.stderr).toContain("Registry config file not found");

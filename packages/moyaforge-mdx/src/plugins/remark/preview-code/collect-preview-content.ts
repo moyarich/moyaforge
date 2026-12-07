@@ -81,22 +81,56 @@ export function collectPreviewContent(
         header.component,
       )
     )
-      throw directiveDiagnostic(new Error(`Invalid preview-code component: ${header.component}`), source, filePath ?? "<input>", header.offset ?? container?.position?.start.offset, "preview-code", {
-        code: "MDX_INVALID_COMPONENT_REFERENCE", phase: "resolve", attribute: "component",
-        expected: "Relative .tsx or .jsx path, optionally followed by #ExportName",
-        suggestion: 'Use component="./Example.tsx" or component="./Example.tsx#Example".',
-      });
+      throw directiveDiagnostic(
+        new Error(`Invalid preview-code component: ${header.component}`),
+        source,
+        filePath ?? "<input>",
+        header.offset ?? container?.position?.start.offset,
+        "preview-code",
+        {
+          code: "MDX_INVALID_COMPONENT_REFERENCE",
+          phase: "resolve",
+          attribute: "component",
+          expected:
+            "Relative .tsx or .jsx path, optionally followed by #ExportName",
+          suggestion:
+            'Use component="./Example.tsx" or component="./Example.tsx#Example".',
+        },
+      );
     const component =
       filePath &&
       selected.resolvePreviewCodeComponent?.(header.component, filePath);
     if (!component)
-      throw directiveDiagnostic(new Error(`Unregistered preview component: ${header.component}`), source, filePath ?? "<input>", header.offset ?? container?.position?.start.offset, "preview-code", {
-        code: "MDX_COMPONENT_NOT_REGISTERED", phase: "resolve", attribute: "component",
-        related: filePath ? [{ file: resolve(dirname(filePath), header.component.split("#")[0]) }] : undefined,
-        suggestion: "Check the path and casing, or register the containing directory in createPreviewCodePlugin({ componentRoots: [...] }).",
-      });
+      throw directiveDiagnostic(
+        new Error(`Unregistered preview component: ${header.component}`),
+        source,
+        filePath ?? "<input>",
+        header.offset ?? container?.position?.start.offset,
+        "preview-code",
+        {
+          code: "MDX_COMPONENT_NOT_REGISTERED",
+          phase: "resolve",
+          attribute: "component",
+          related: filePath
+            ? [
+                {
+                  file: resolve(
+                    dirname(filePath),
+                    header.component.split("#")[0],
+                  ),
+                },
+              ]
+            : undefined,
+          suggestion:
+            "Check the path and casing, or register the containing directory in createPreviewCodePlugin({ componentRoots: [...] }).",
+        },
+      );
     if (direct) {
-      example = importInlineReactExample(file, "virtual:moyaforge-mdx/preview-example/" + encodeURIComponent(component));
+      example = importInlineReactExample(
+        file,
+        "virtual:moyaforge-mdx/preview-example/" +
+          encodeURIComponent(component),
+      );
     } else {
       attributes.push({
         type: "mdxJsxAttribute",
@@ -138,14 +172,26 @@ export function collectPreviewContent(
     return false;
   });
   if (header?.preview) {
-    const names = header.preview.split(",").map(/** Normalize surrounding whitespace in selected fence names. */ (name) => name.trim());
-    if (names.some(/** Detect empty selected filenames. */ (name) => !name) || new Set(names).size !== names.length)
+    const names = header.preview
+      .split(",")
+      .map(
+        /** Normalize surrounding whitespace in selected fence names. */ (
+          name,
+        ) => name.trim(),
+      );
+    if (
+      names.some(/** Detect empty selected filenames. */ (name) => !name) ||
+      new Set(names).size !== names.length
+    )
       throw new Error(
         "preview-code preview requires distinct, nonempty fence filenames.",
       );
     /** Resolve each requested preview filename to exactly one named fence, rejecting missing or ambiguous references. */
     const selectedFences = names.map((name) => {
-      const matches = fences.filter(/** Find fences matching the requested filename exactly. */ (fence) => fence.label === name);
+      const matches = fences.filter(
+        /** Find fences matching the requested filename exactly. */ (fence) =>
+          fence.label === name,
+      );
       if (matches.length !== 1)
         throw new Error(
           `preview-code preview="${name}" must match exactly one named code fence.`,
@@ -153,10 +199,12 @@ export function collectPreviewContent(
       return matches[0];
     });
     const styles = selectedFences.filter(
-      /** Select stylesheet fences for scoped rendering. */ (fence) => previewLanguage(fence) === "css",
+      /** Select stylesheet fences for scoped rendering. */ (fence) =>
+        previewLanguage(fence) === "css",
     );
     const entries = selectedFences.filter(
-      /** Select non-stylesheet fences for content rendering. */ (fence) => previewLanguage(fence) !== "css",
+      /** Select non-stylesheet fences for content rendering. */ (fence) =>
+        previewLanguage(fence) !== "css",
     );
     /** Render each selected non-CSS fence according to its language, registering executable component modules through the host. */
     const rendered = entries.flatMap((fence) => {
@@ -238,7 +286,13 @@ export function collectPreviewContent(
         ? [
             renderPreviewStyles(
               rendered,
-              styles.map(/** Extract stylesheet text in authored selection order. */ (fence) => fence.code).join("\n\n"),
+              styles
+                .map(
+                  /** Extract stylesheet text in authored selection order. */ (
+                    fence,
+                  ) => fence.code,
+                )
+                .join("\n\n"),
             ),
           ]
         : rendered),
@@ -290,10 +344,27 @@ export function collectPreviewContent(
         .join("\n\n");
     const bodySource = header?.preview || hasLocalSources ? "" : body;
     if (direct) {
-      const sourceFiles = bodySource || !files.length
-        ? [{ label: "Example.mdx", code: bodySource, language: "mdx" }, ...files]
-        : files;
-      attributes.push(directivePropAttribute("files", sourceFiles.map(/** Serialize source tab fields, omitting absent language hints. */ f => ({ label: f.label, code: f.code, ...(f.language ? { language: f.language } : {}) }))));
+      const sourceFiles =
+        bodySource || !files.length
+          ? [
+              { label: "Example.mdx", code: bodySource, language: "mdx" },
+              ...files,
+            ]
+          : files;
+      attributes.push(
+        directivePropAttribute(
+          "files",
+          sourceFiles.map(
+            /** Serialize source tab fields, omitting absent language hints. */ (
+              f,
+            ) => ({
+              label: f.label,
+              code: f.code,
+              ...(f.language ? { language: f.language } : {}),
+            }),
+          ),
+        ),
+      );
     }
     if (!direct && selected.sourceProp)
       attributes.push({
@@ -308,7 +379,9 @@ export function collectPreviewContent(
   return content.flatMap((child): Node[] => {
     // The parser restores positions to offsets in the unmodified MDX source.
     const asset = assets.find(
-      /** Match a captured asset by element tag and original source offset. */ (entry) =>
+      /** Match a captured asset by element tag and original source offset. */ (
+        entry,
+      ) =>
         child.type === "mdxJsxFlowElement" &&
         child.name === entry.tag &&
         child.position?.start.offset === entry.offset,
@@ -362,8 +435,12 @@ function sourceFromPreviewContainer(
       const match = /^ {0,3}(`{3,}|~{3,})(.*)/.exec(line);
       if (match) {
         if (!fence) fence = match[1];
-        else if (match[1].startsWith(fence) && !match[2].trim()) fence = undefined;
-      } else if (!fence && new RegExp("^ {0,3}:{" + width + "}\\s*$").test(line)) {
+        else if (match[1].startsWith(fence) && !match[2].trim())
+          fence = undefined;
+      } else if (
+        !fence &&
+        new RegExp("^ {0,3}:{" + width + "}\\s*$").test(line)
+      ) {
         end = offset + line.trimEnd().length;
         break;
       }

@@ -77,20 +77,30 @@ function transform<Mapping extends DirectiveComponent>(
     const first = children[0];
     const parsedTitle = directiveTitle(first);
     const authoredHeader = node.directiveHeader ?? directiveHeader(first, file);
-    const isPreview = type === "preview-code" || type === "preview-code-sources";
+    const isPreview =
+      type === "preview-code" || type === "preview-code-sources";
     let header: ReturnType<typeof directiveHeader>;
     try {
       header = isPreview ? previewHeader(authoredHeader) : authoredHeader;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      const attribute = /Invalid preview-code (\w+) attribute/.exec(message)?.[1];
-      throw directiveDiagnostic(error, source, filePath ?? "<input>", authoredHeader?.offset ?? node.position?.start.offset, type, {
-        code: "MDX_INVALID_DIRECTIVE_ATTRIBUTE",
-        phase: "directive",
-        attribute,
-        expected: attribute ? "A quoted string" : undefined,
-        suggestion: attribute ? `Use ${attribute}="value".` : undefined,
-      });
+      const attribute = /Invalid preview-code (\w+) attribute/.exec(
+        message,
+      )?.[1];
+      throw directiveDiagnostic(
+        error,
+        source,
+        filePath ?? "<input>",
+        authoredHeader?.offset ?? node.position?.start.offset,
+        type,
+        {
+          code: "MDX_INVALID_DIRECTIVE_ATTRIBUTE",
+          phase: "directive",
+          attribute,
+          expected: attribute ? "A quoted string" : undefined,
+          suggestion: attribute ? `Use ${attribute}="value".` : undefined,
+        },
+      );
     }
     if (parsedTitle !== undefined) children.shift();
     const title = header
@@ -116,42 +126,92 @@ function transform<Mapping extends DirectiveComponent>(
       });
     }
     const reserved = new Set(["no-title"]);
-    if (isPreview) for (const name of ["react", "component", "preview", "code", "language", "files", "replacements", "sourceFiles", "replacementPreset", "sourceOnly"]) reserved.add(name);
+    if (isPreview)
+      for (const name of [
+        "react",
+        "component",
+        "preview",
+        "code",
+        "language",
+        "files",
+        "replacements",
+        "sourceFiles",
+        "replacementPreset",
+        "sourceOnly",
+      ])
+        reserved.add(name);
     for (const [name, value] of Object.entries(header?.props ?? {})) {
       if (reserved.has(name)) continue;
       // Explicit props override the optional heading, not compiler-owned type.
       if (name === selected.typeProp) continue;
-      const index = attributes.findIndex(/** Locate an existing JSX attribute before applying an explicit override. */ attribute => attribute.name === name);
+      const index = attributes.findIndex(
+        /** Locate an existing JSX attribute before applying an explicit override. */ (
+          attribute,
+        ) => attribute.name === name,
+      );
       const attribute = directivePropAttribute(name, value);
       if (index < 0) attributes.push(attribute);
       else attributes[index] = attribute;
     }
-    if (header?.offset !== undefined && node.position?.start.offset === undefined) {
+    if (
+      header?.offset !== undefined &&
+      node.position?.start.offset === undefined
+    ) {
       node.position = { start: { offset: header.offset }, end: {} };
     }
     let content: Node[];
     try {
       content = definition
-      ? transformContent(
-          definition,
-          children,
-          header,
-          file,
-          source,
-          attributes,
-          filePath,
-          node,
-        )
-      : children;
+        ? transformContent(
+            definition,
+            children,
+            header,
+            file,
+            source,
+            attributes,
+            filePath,
+            node,
+          )
+        : children;
     } catch (error) {
       if (error instanceof MdxDiagnosticError) throw error;
-      throw directiveDiagnostic(error, source, filePath ?? "<input>", authoredHeader?.offset ?? node.position?.start.offset, type, {
-        code: "MDX_DIRECTIVE_FAILED", phase: "directive",
-      });
+      throw directiveDiagnostic(
+        error,
+        source,
+        filePath ?? "<input>",
+        authoredHeader?.offset ?? node.position?.start.offset,
+        type,
+        {
+          code: "MDX_DIRECTIVE_FAILED",
+          phase: "directive",
+        },
+      );
     }
     return jsx(
       selected.component,
-      content.map(/** Transform child directives with the current component mapping as parent context. */ (child) =>
+      content.map(
+        /** Transform child directives with the current component mapping as parent context. */ (
+          child,
+        ) =>
+          transform(
+            child,
+            mappings,
+            source,
+            file,
+            transformContent,
+            resolveChild,
+            filePath,
+            definition,
+          ),
+      ),
+      attributes,
+    );
+  }
+  if (node.children)
+    node.children = node.children.map(
+      /** Transform descendants of an unmapped node without a parent component mapping. */ (
+        child,
+      ) =>
         transform(
           child,
           mappings,
@@ -160,23 +220,7 @@ function transform<Mapping extends DirectiveComponent>(
           transformContent,
           resolveChild,
           filePath,
-          definition,
         ),
-      ),
-      attributes,
-    );
-  }
-  if (node.children)
-    node.children = node.children.map(/** Transform descendants of an unmapped node without a parent component mapping. */ (child) =>
-      transform(
-        child,
-        mappings,
-        source,
-        file,
-        transformContent,
-        resolveChild,
-        filePath,
-      ),
     );
   return node;
 }
@@ -186,10 +230,13 @@ function transform<Mapping extends DirectiveComponent>(
  * generic HTML containers. Resolve nested components and transform preview content
  * before emitting JSX, preserving the source information needed by the compiler.
  */
-export function remarkRenderMappedDirectives<Mapping extends DirectiveComponent>(
+export function remarkRenderMappedDirectives<
+  Mapping extends DirectiveComponent,
+>(
   mappings: Record<string, Mapping>,
   /** Optional content transform; defaults to returning the original children. */
-  transformContent: DirectiveContentTransform<Mapping> = (_mapping, children) => children,
+  transformContent: DirectiveContentTransform<Mapping> = (_mapping, children) =>
+    children,
   /** Optional nested component resolver; defaults to no nested mapping. */
   resolveChild: NestedComponentResolver<Mapping> = () => undefined,
 ) {
@@ -197,16 +244,19 @@ export function remarkRenderMappedDirectives<Mapping extends DirectiveComponent>
   return (tree: Root, file: VFile) => {
     const source = file.toString();
     const root = tree as unknown as Node;
-    root.children = (root.children ?? []).map(/** Transform each root child using the configured directive mappings. */ (node) =>
-      transform(
+    root.children = (root.children ?? []).map(
+      /** Transform each root child using the configured directive mappings. */ (
         node,
-        mappings,
-        source,
-        file,
-        transformContent,
-        resolveChild,
-        file.path,
-      ),
+      ) =>
+        transform(
+          node,
+          mappings,
+          source,
+          file,
+          transformContent,
+          resolveChild,
+          file.path,
+        ),
     );
   };
 }

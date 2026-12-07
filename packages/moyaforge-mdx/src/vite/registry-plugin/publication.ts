@@ -39,14 +39,22 @@ export async function emitStaticPublication(
     createContentManifest({ registry: pages, headings }),
     options,
   );
-  const published = new Set(output.metadata.map(/** Collect canonical paths included in the publication. */ (page) => page.path));
+  const published = new Set(
+    output.metadata.map(
+      /** Collect canonical paths included in the publication. */ (page) =>
+        page.path,
+    ),
+  );
   const textByPath = new Map<string, string>();
 
   for (const page of pages.routes) {
     if (!published.has(page.path)) continue;
 
     const source = registry.sources[page.source];
-    const raw = await readFile(resolve(appRoot, source.base, page.file), "utf8");
+    const raw = await readFile(
+      resolve(appRoot, source.base, page.file),
+      "utf8",
+    );
     const markdown = raw.replace(frontmatter, "");
     textByPath.set(page.path, markdown);
 
@@ -59,12 +67,20 @@ export async function emitStaticPublication(
   }
 
   const bodyByUrl = new Map(
-    output.metadata.map(/** Associate each published URL with its frontmatter-free Markdown body. */ (page) => [page.url, textByPath.get(page.path) ?? ""]),
+    output.metadata.map(
+      /** Associate each published URL with its frontmatter-free Markdown body. */ (
+        page,
+      ) => [page.url, textByPath.get(page.path) ?? ""],
+    ),
   );
-  const searchIndex = output.searchIndex.map(/** Attach the published Markdown body to each search index entry. */ (entry) => ({
-    ...entry,
-    content: bodyByUrl.get(entry.url) ?? "",
-  }));
+  const searchIndex = output.searchIndex.map(
+    /** Attach the published Markdown body to each search index entry. */ (
+      entry,
+    ) => ({
+      ...entry,
+      content: bodyByUrl.get(entry.url) ?? "",
+    }),
+  );
 
   const assets = {
     "llms.txt": output.llmsTxt,

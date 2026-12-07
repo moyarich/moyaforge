@@ -19,7 +19,13 @@ export default function Counter() {
   );
 }`;
 
-function LiveComponent({ source, output }: { source: string; output: globalThis.Console }) {
+function LiveComponent({
+  source,
+  output,
+}: {
+  source: string;
+  output: globalThis.Console;
+}) {
   const result = React.useMemo(() => {
     try {
       const { code } = transform(source, {
@@ -31,7 +37,11 @@ function LiveComponent({ source, output }: { source: string; output: globalThis.
         if (name === "react") return React;
         throw new Error("Unsupported import: " + name);
       };
-      new Function("require", "exports", "console", code)(load, exports, output);
+      new Function("require", "exports", "console", code)(
+        load,
+        exports,
+        output,
+      );
       if (typeof exports.default !== "function")
         throw new Error("Export a React component as default.");
       return { Component: exports.default };
@@ -40,17 +50,28 @@ function LiveComponent({ source, output }: { source: string; output: globalThis.
     }
   }, [source, output]);
   return result.Component ? (
-    <RenderBoundary key={source}><result.Component /></RenderBoundary>
-  ) : <p role="alert">{result.error}</p>;
+    <RenderBoundary key={source}>
+      <result.Component />
+    </RenderBoundary>
+  ) : (
+    <p role="alert">{result.error}</p>
+  );
 }
 
-class RenderBoundary extends React.Component<React.PropsWithChildren, { error?: string }> {
+class RenderBoundary extends React.Component<
+  React.PropsWithChildren,
+  { error?: string }
+> {
   state: { error?: string } = {};
   static getDerivedStateFromError(error: Error) {
     return { error: error.message };
   }
   render() {
-    return this.state.error ? <p role="alert">{this.state.error}</p> : this.props.children;
+    return this.state.error ? (
+      <p role="alert">{this.state.error}</p>
+    ) : (
+      this.props.children
+    );
   }
 }
 
@@ -59,8 +80,12 @@ export default function Example() {
   return (
     <PreviewCodeEditor
       title="React counter with console"
-      files={[{ name: "Counter.tsx", language: "typescript", value: initialSource }]}
-      renderPreview={files => <LiveComponent source={files[0]?.value ?? ""} output={output} />}
+      files={[
+        { name: "Counter.tsx", language: "typescript", value: initialSource },
+      ]}
+      renderPreview={(files) => (
+        <LiveComponent source={files[0]?.value ?? ""} output={output} />
+      )}
       renderOutput={() => <Console messages={messages} onClear={clear} />}
       outputLabel="Console"
       defaultOutputOpen={false}

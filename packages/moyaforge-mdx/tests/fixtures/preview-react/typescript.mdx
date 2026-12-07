@@ -8,9 +8,7 @@ const items: Item[] = [{ name: "Example" }];
 const identity = <T,>(value: T): T => value;
 
 export default function Example() {
-  return (
-    <p>{identity(items[0].name) as string}</p>
-  );
+  return <p>{identity(items[0].name) as string}</p>;
 }
 ```
 

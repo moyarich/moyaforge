@@ -37,11 +37,11 @@ Do not replace genuine implementation dependencies with peers merely to bypass l
 
 Keep package changelogs and GitHub release drafts focused on behavior that matters to consumers.
 
-| Include | Keep in development docs |
-| --- | --- |
-| New features and public API changes | CI and workflow maintenance |
-| Bug fixes that affect users | Internal refactors and test maintenance |
-| Compatibility requirements | Contributor setup and lockfile regeneration |
+| Include                             | Keep in development docs                    |
+| ----------------------------------- | ------------------------------------------- |
+| New features and public API changes | CI and workflow maintenance                 |
+| Bug fixes that affect users         | Internal refactors and test maintenance     |
+| Compatibility requirements          | Contributor setup and lockfile regeneration |
 
 Before release, put the selected changes under the actual package version. Keep package notes separate from changes to the private playground.
 
@@ -49,16 +49,16 @@ Before release, put the selected changes under the actual package version. Keep 
 
 The repository consumes [shared reusable workflows](https://github.com/moyarich/reusable-workflows) at `main`.
 
-| Workflow | Purpose |
-| --- | --- |
-| CI | Build, test and typecheck workspaces. |
-| Release: Create Pull Request | Prepare versions and an editable review branch. |
-| Approved release | Use the merged package versions to create release drafts. |
-| Release Drafter | Maintain package-specific drafts. |
-| Manual release and npm publish | Release or publish selected packages. |
-| Reset / Restore | Recover package releases and tags. |
-| Pages | Deploy the private playground. |
-| Self-heal | Maintain formatting and the root lockfile on non-main branches. |
+| Workflow                       | Purpose                                                         |
+| ------------------------------ | --------------------------------------------------------------- |
+| CI                             | Build, test and typecheck workspaces.                           |
+| Release: Create Pull Request   | Prepare versions and an editable review branch.                 |
+| Approved release               | Use the merged package versions to create release drafts.       |
+| Release Drafter                | Maintain package-specific drafts.                               |
+| Manual release and npm publish | Release or publish selected packages.                           |
+| Reset / Restore                | Recover package releases and tags.                              |
+| Pages                          | Deploy the private playground.                                  |
+| Self-heal                      | Maintain formatting and the root lockfile on non-main branches. |
 
 Manual release, publication and recovery operations default to dry runs. Live npm publication requires the repository's `_NPM_TOKEN` secret.
 

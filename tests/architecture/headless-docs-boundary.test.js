@@ -18,4 +18,3 @@ test("registry distributes UI shells without bundling headless framework routing
     ).toBe(true);
   }
 });
-

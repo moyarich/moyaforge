@@ -16,9 +16,8 @@ import {
 import { getTableOfContents } from "@moyarich/moyaforge-mdx/toc";
 
 const SharedMonacoFixture = lazy(async () => {
-  const { initializeMonacoVscodeRuntime } = await import(
-    "@moyarich/moyaforge-monaco/runtime/initializeMonacoVscodeRuntime"
-  );
+  const { initializeMonacoVscodeRuntime } =
+    await import("@moyarich/moyaforge-monaco/runtime/initializeMonacoVscodeRuntime");
   await initializeMonacoVscodeRuntime();
   return import("../fixtures/monaco-shared.jsx");
 });

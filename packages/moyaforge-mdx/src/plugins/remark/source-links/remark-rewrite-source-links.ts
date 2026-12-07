@@ -40,7 +40,9 @@ export function remarkRewriteSourceLinks({
           node.name === "a")
       ) {
         const attr = node.attributes?.find(
-          /** Locate the literal href attribute of an MDX anchor element. */ (a: any) =>
+          /** Locate the literal href attribute of an MDX anchor element. */ (
+            a: any,
+          ) =>
             a.type === "mdxJsxAttribute" &&
             a.name === "href" &&
             typeof a.value === "string",

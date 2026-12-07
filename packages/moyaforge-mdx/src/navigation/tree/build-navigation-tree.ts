@@ -34,7 +34,10 @@ export function buildNavigationTree(
   /** Sort sibling nodes recursively by explicit or inherited page order. */
   function sort(nodes: NavigationNode[]): void {
     nodes.sort(
-      /** Compare sibling order, falling back to inherited descendant order and then route. */ (a, b) =>
+      /** Compare sibling order, falling back to inherited descendant order and then route. */ (
+        a,
+        b,
+      ) =>
         (a.page?.order ?? descendantOrder(a)) -
           (b.page?.order ?? descendantOrder(b)) || a.path.localeCompare(b.path),
     );
@@ -52,7 +55,10 @@ export function buildNavigationTree(
  */
 function descendantOrder(node: NavigationNode): number {
   return node.children.reduce(
-    /** Accumulate the lowest explicit or recursively inherited descendant order. */ (min, child) => Math.min(min, child.page?.order ?? descendantOrder(child)),
+    /** Accumulate the lowest explicit or recursively inherited descendant order. */ (
+      min,
+      child,
+    ) => Math.min(min, child.page?.order ?? descendantOrder(child)),
     Number.MAX_SAFE_INTEGER,
   );
 }

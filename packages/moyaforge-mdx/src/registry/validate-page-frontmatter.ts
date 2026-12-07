@@ -89,7 +89,9 @@ function validateToc(toc: unknown, fail: ValidationFailure): void {
     fail("invalid toc placement");
   if (
     [minDepth, maxDepth].some(
-      /** Reject supplied heading depths that are not integers within the supported range. */ (depth) =>
+      /** Reject supplied heading depths that are not integers within the supported range. */ (
+        depth,
+      ) =>
         depth !== undefined &&
         (typeof depth !== "number" ||
           !Number.isInteger(depth) ||

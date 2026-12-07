@@ -1,14 +1,31 @@
 /** Declarative attribute values, never evaluated as JavaScript. */
-export type DirectiveValue = string | number | boolean | null | DirectiveValue[] | { [key: string]: DirectiveValue };
+export type DirectiveValue =
+  | string
+  | number
+  | boolean
+  | null
+  | DirectiveValue[]
+  | { [key: string]: DirectiveValue };
 export type DirectiveProps = Record<string, DirectiveValue>;
 
-const forbidden = new Set(["__proto__", "constructor", "prototype", "dangerouslySetInnerHTML", "children", "ref"]);
+const forbidden = new Set([
+  "__proto__",
+  "constructor",
+  "prototype",
+  "dangerouslySetInnerHTML",
+  "children",
+  "ref",
+]);
 
 /** Normalize class to className and reject reserved, structural or executable prop names. */
 function safeName(name: string): string {
   const prop = name === "class" ? "className" : name;
   if (forbidden.has(prop) || /^on[A-Z]/.test(prop))
-    throw new Error("Unsupported directive prop: " + prop + ". Use trusted MDX JSX for executable or structural props.");
+    throw new Error(
+      "Unsupported directive prop: " +
+        prop +
+        ". Use trusted MDX JSX for executable or structural props.",
+    );
   return prop;
 }
 
@@ -22,7 +39,10 @@ function literal(value: string, quoted: boolean): DirectiveValue {
   if (value === "true") return true;
   if (value === "false") return false;
   if (value === "null") return null;
-  if (/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(value) && Number.isFinite(Number(value)))
+  if (
+    /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(value) &&
+    Number.isFinite(Number(value))
+  )
     return Number(value);
   return value;
 }
@@ -38,11 +58,14 @@ export function readDirectiveAttributes(source: string) {
   const flags: string[] = [];
   let index = 0;
   /** Advance the attribute scanner past whitespace. */
-  const space = () => { while (/\s/.test(source[index] ?? "") && index < source.length) index++; };
+  const space = () => {
+    while (/\s/.test(source[index] ?? "") && index < source.length) index++;
+  };
   /** Store a validated prop under its normalized name, rejecting duplicate keys. */
   const put = (name: string, value: DirectiveValue) => {
     const key = safeName(name);
-    if (Object.hasOwn(props, key)) throw new Error("Duplicate directive prop: " + key);
+    if (Object.hasOwn(props, key))
+      throw new Error("Duplicate directive prop: " + key);
     props[key] = value;
   };
   while (index < source.length) {
@@ -52,12 +75,17 @@ export function readDirectiveAttributes(source: string) {
     if (shorthand) {
       index += shorthand[0].length;
       if (shorthand[0][0] === ".") {
-        props.className = [props.className, shorthand[1]].filter(Boolean).join(" ");
+        props.className = [props.className, shorthand[1]]
+          .filter(Boolean)
+          .join(" ");
       } else put("id", shorthand[1]);
       continue;
     }
     const name = /^[A-Za-z_$][\w$-]*/.exec(source.slice(index))?.[0];
-    if (!name) throw new Error("Invalid directive attribute near: " + source.slice(index));
+    if (!name)
+      throw new Error(
+        "Invalid directive attribute near: " + source.slice(index),
+      );
     index += name.length;
     space();
     if (source[index] !== "=") {
@@ -72,7 +100,8 @@ export function readDirectiveAttributes(source: string) {
       index++;
       const start = index;
       while (index < source.length && source[index] !== quote) index++;
-      if (index === source.length) throw new Error("Unclosed directive attribute: " + name);
+      if (index === source.length)
+        throw new Error("Unclosed directive attribute: " + name);
       put(name, literal(source.slice(start, index), true));
       index++;
     } else {
@@ -86,17 +115,33 @@ export function readDirectiveAttributes(source: string) {
 
 /** Serialize values into literal ESTree, not executable source expressions. */
 function expression(value: DirectiveValue): object {
-  if (Array.isArray(value)) return { type: "ArrayExpression", elements: value.map(expression) };
+  if (Array.isArray(value))
+    return { type: "ArrayExpression", elements: value.map(expression) };
   if (value !== null && typeof value === "object")
     return {
       type: "ObjectExpression",
-      properties: Object.entries(value).map(/** Serialize each object entry as a computed literal ESTree property. */ ([key, child]) => ({
-        type: "Property", kind: "init", method: false, shorthand: false,
-        computed: true, key: { type: "Literal", value: key }, value: expression(child),
-      })),
+      properties: Object.entries(value).map(
+        /** Serialize each object entry as a computed literal ESTree property. */ ([
+          key,
+          child,
+        ]) => ({
+          type: "Property",
+          kind: "init",
+          method: false,
+          shorthand: false,
+          computed: true,
+          key: { type: "Literal", value: key },
+          value: expression(child),
+        }),
+      ),
     };
   if (typeof value === "number" && value < 0)
-    return { type: "UnaryExpression", operator: "-", prefix: true, argument: { type: "Literal", value: -value } };
+    return {
+      type: "UnaryExpression",
+      operator: "-",
+      prefix: true,
+      argument: { type: "Literal", value: -value },
+    };
   return { type: "Literal", value };
 }
 
@@ -110,12 +155,27 @@ export function directivePropAttribute(name: string, value: DirectiveValue) {
   return {
     type: "mdxJsxAttribute" as const,
     name,
-    value: typeof value === "string" ? value : value === true ? null : {
-      type: "mdxJsxAttributeValueExpression" as const,
-      value: JSON.stringify(value),
-      data: { estree: { type: "Program" as const, sourceType: "module" as const,
-        body: [{ type: "ExpressionStatement" as const, expression: expression(value) }] } },
-    },
+    value:
+      typeof value === "string"
+        ? value
+        : value === true
+          ? null
+          : {
+              type: "mdxJsxAttributeValueExpression" as const,
+              value: JSON.stringify(value),
+              data: {
+                estree: {
+                  type: "Program" as const,
+                  sourceType: "module" as const,
+                  body: [
+                    {
+                      type: "ExpressionStatement" as const,
+                      expression: expression(value),
+                    },
+                  ],
+                },
+              },
+            },
   };
 }
 
@@ -126,7 +186,9 @@ export function directivePropAttribute(name: string, value: DirectiveValue) {
  */
 export function authoredAttributeText(line: string): string | undefined {
   // The opening line's final brace group is attributes, not the label.
-  return /^(?: {0,3}):{2,}\s*[\w-]+(?:\[[^\]]*\]|[^{}]*?)?\s*\{(.*)\}\s*$/.exec(line)?.[1];
+  return /^(?: {0,3}):{2,}\s*[\w-]+(?:\[[^\]]*\]|[^{}]*?)?\s*\{(.*)\}\s*$/.exec(
+    line,
+  )?.[1];
 }
 
 /**

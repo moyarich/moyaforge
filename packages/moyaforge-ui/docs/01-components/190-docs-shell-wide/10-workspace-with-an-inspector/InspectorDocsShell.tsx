@@ -119,8 +119,8 @@ export default function InspectorDocsShell() {
             <div className="workspace-note">
               <strong>One layout, replaceable slots</strong>
               <p>
-                Select a page to inspect its properties. The preview updates
-                as you edit them.
+                Select a page to inspect its properties. The preview updates as
+                you edit them.
               </p>
             </div>
           </article>

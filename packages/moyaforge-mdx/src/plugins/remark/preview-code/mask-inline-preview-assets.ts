@@ -28,7 +28,9 @@ declare module "vfile" {
  */
 export function maskInlinePreviewAssets(
   lines: readonly string[],
-  { allowInlinePreviewStyles = false }: { allowInlinePreviewStyles?: boolean } = {},
+  {
+    allowInlinePreviewStyles = false,
+  }: { allowInlinePreviewStyles?: boolean } = {},
 ): {
   lines: string[];
   assets: InlinePreviewAsset[];
@@ -122,7 +124,9 @@ export function maskInlinePreviewAssets(
 
   if (openAsset)
     throw new Error(
-      "Unclosed <" + openAsset.tag + "> inside preview-code. Put the closing tag on its own line.",
+      "Unclosed <" +
+        openAsset.tag +
+        "> inside preview-code. Put the closing tag on its own line.",
     );
 
   return { lines: masked, assets };

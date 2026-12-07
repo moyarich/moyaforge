@@ -66,7 +66,10 @@ test("normalized metadata manifest excludes disabled pages and compiled modules"
       ["/docs"],
     );
     const plugin = mdxRegistryPlugin({ root, registry: config });
-    const id = plugin.resolveId.handler.call({}, "virtual:moyaforge-mdx/metadata");
+    const id = plugin.resolveId.handler.call(
+      {},
+      "virtual:moyaforge-mdx/metadata",
+    );
     assert.ok(id);
     const code = await plugin.load.handler.call({}, id);
     assert.doesNotMatch(code, /import \* as page|\(\) => import\(/);
@@ -103,7 +106,10 @@ test("project TOC defaults apply to Markdown and MDX with page overrides", async
     });
     assert.equal(discovered.registry.byPath.get("/docs/hidden-toc").toc, false);
     const plugin = mdxRegistryPlugin({ root, registry: config });
-    const id = plugin.resolveId.handler.call({}, "virtual:moyaforge-mdx/metadata");
+    const id = plugin.resolveId.handler.call(
+      {},
+      "virtual:moyaforge-mdx/metadata",
+    );
     const module = await plugin.load.handler.call({}, id);
     assert.match(module, /"placement":"sidebar"/);
     assert.match(module, /"placement":"inline"/);
@@ -176,7 +182,10 @@ test("configured package identity JSON is separate from page navigation metadata
     assert.equal(result.registry.routes[0].navigation, "visible");
     assert.equal(result.registry.routes[0].title, "Component docs");
     const plugin = mdxRegistryPlugin({ registry: config, root });
-    const id = plugin.resolveId.handler.call({}, "virtual:moyaforge-mdx/metadata");
+    const id = plugin.resolveId.handler.call(
+      {},
+      "virtual:moyaforge-mdx/metadata",
+    );
     const code = await plugin.load.handler.call({}, id);
     assert.match(code, /sourceMetadata/);
     assert.ok(code.includes("@example/component"));
@@ -212,8 +221,22 @@ test("documentation registries exclude README files without dropping ordinary Ma
     ]) {
       await writeFile(join(root, "docs", file), source);
     }
-    const templateText = await readFile(resolve(import.meta.dirname, "../../../moyaforge-cli/templates/playground/registry.config.ts"), "utf8");
-    const { default: playgroundTemplateRegistry } = await import("data:text/javascript," + encodeURIComponent(templateText.replace(/^import type .*\n/m, "").replace("__DOCS_BASE__", JSON.stringify("docs")).replace("as const satisfies RegistryConfiguration", "")));
+    const templateText = await readFile(
+      resolve(
+        import.meta.dirname,
+        "../../../moyaforge-cli/templates/playground/registry.config.ts",
+      ),
+      "utf8",
+    );
+    const { default: playgroundTemplateRegistry } = await import(
+      "data:text/javascript," +
+        encodeURIComponent(
+          templateText
+            .replace(/^import type .*\n/m, "")
+            .replace("__DOCS_BASE__", JSON.stringify("docs"))
+            .replace("as const satisfies RegistryConfiguration", ""),
+        )
+    );
     for (const [label, source] of [
       ["playground", playgroundRegistry.sources.docs],
       ["playground CLI template", playgroundTemplateRegistry.sources.docs],
@@ -229,24 +252,44 @@ test("documentation registries exclude README files without dropping ordinary Ma
         ["guides/page.mdx", "notes.md", "page.mdx"].sort(),
         label,
       );
-      assert.equal(result.registry.routes.some((page) => /readme/i.test(page.file)), false, label);
+      assert.equal(
+        result.registry.routes.some((page) => /readme/i.test(page.file)),
+        false,
+        label,
+      );
     }
 
     await mkdir(join(root, "packages", "moyaforge-mdx", "docs"), {
       recursive: true,
     });
-    await writeFile(join(root, "packages", "moyaforge-mdx", "README.md"), "# Package README");
-    await writeFile(join(root, "packages", "moyaforge-mdx", "docs", "page.mdx"), "# Package docs");
+    await writeFile(
+      join(root, "packages", "moyaforge-mdx", "README.md"),
+      "# Package README",
+    );
+    await writeFile(
+      join(root, "packages", "moyaforge-mdx", "docs", "page.mdx"),
+      "# Package docs",
+    );
 
-    const packages = await discoverContent({
-      sources: {
-        packages: { ...playgroundRegistry.sources.packages, base: "packages" },
+    const packages = await discoverContent(
+      {
+        sources: {
+          packages: {
+            ...playgroundRegistry.sources.packages,
+            base: "packages",
+          },
+        },
       },
-    }, root);
-    assert.deepEqual(packages.inputs.packages.map((page) => page.file), [
-      "moyaforge-mdx/docs/page.mdx",
-    ]);
-    assert.equal(packages.registry.routes.some((page) => /README/i.test(page.file)), false);
+      root,
+    );
+    assert.deepEqual(
+      packages.inputs.packages.map((page) => page.file),
+      ["moyaforge-mdx/docs/page.mdx"],
+    );
+    assert.equal(
+      packages.registry.routes.some((page) => /README/i.test(page.file)),
+      false,
+    );
   } finally {
     await rm(root, { recursive: true, force: true });
   }

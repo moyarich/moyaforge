@@ -12,7 +12,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { SpawnSyncReturns } from "node:child_process";
 
-const run = (cwd: string, command: string, args: string[] = [], env: Record<string, string> = {}) => {
+const run = (
+  cwd: string,
+  command: string,
+  args: string[] = [],
+  env: Record<string, string> = {},
+) => {
   const result = spawnSync(command, args, {
     cwd,
     encoding: "utf8",

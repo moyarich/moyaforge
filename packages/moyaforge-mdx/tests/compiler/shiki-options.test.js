@@ -7,7 +7,10 @@ test("Shiki integration is optional and maintains deterministic rehype ordering"
   const additional = () => {};
   const defaults = createMdxOptions();
   const configured = createMdxOptions({
-    highlightingPlugin: [shiki, { themes: { light: "github-light", dark: "github-dark" } }],
+    highlightingPlugin: [
+      shiki,
+      { themes: { light: "github-light", dark: "github-dark" } },
+    ],
     additionalRehypePlugins: [additional],
   });
   assert.equal(

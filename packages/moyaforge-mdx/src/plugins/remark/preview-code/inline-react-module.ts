@@ -24,7 +24,11 @@ export function importInlineReactExample(
     name = `MoyaForgeReactPreview${index++}`;
   } while (
     file.toString().includes(name) ||
-    imports.some(/** Detect a generated import name already used by another preview. */ (node) => node.name === name)
+    imports.some(
+      /** Detect a generated import name already used by another preview. */ (
+        node,
+      ) => node.name === name,
+    )
   );
   const value = `import ${name} from ${JSON.stringify(moduleId)};`;
   imports.push({

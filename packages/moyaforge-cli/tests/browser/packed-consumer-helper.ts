@@ -1,4 +1,11 @@
-import { mkdtemp, mkdir, readFile, writeFile, rm, access } from "node:fs/promises";
+import {
+  mkdtemp,
+  mkdir,
+  readFile,
+  writeFile,
+  rm,
+  access,
+} from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { spawn, type ChildProcess } from "node:child_process";
@@ -21,10 +28,7 @@ export interface ConsumerScenario {
 }
 
 export type ConsumerIndex =
-  | "source-docs"
-  | "package-docs-search"
-  | "existing-app"
-  ;
+  "source-docs" | "package-docs-search" | "existing-app";
 
 interface PackedArtifacts {
   directory: string;
@@ -91,7 +95,9 @@ export const test = base.extend<{}, { packedArtifacts: PackedArtifacts }>({
       try {
         const tarballs: Record<string, string> = {};
         for (const name of packageNames) {
-          console.log(`Building and packing @moyarich/${name} for CLI consumers`);
+          console.log(
+            `Building and packing @moyarich/${name} for CLI consumers`,
+          );
           await run(
             "npm",
             ["run", "build", "--workspace", `@moyarich/${name}`],
@@ -211,7 +217,13 @@ export async function preparePackedConsumer(
     console.log(`Installing and building packed CLI consumer: ${index}`);
     await run(
       "npm",
-      ["install", "--ignore-scripts", "--prefer-offline", "--no-audit", "--no-fund"],
+      [
+        "install",
+        "--ignore-scripts",
+        "--prefer-offline",
+        "--no-audit",
+        "--no-fund",
+      ],
       root,
     );
     await access(join(root, "node_modules/monaco-editor"));
@@ -228,15 +240,15 @@ export async function preparePackedConsumer(
     await run("npm", ["run", "typecheck"], root);
     await run("npm", ["run", "build"], root);
     if (scenario.appDir === "moyaforge")
-      assert.equal(JSON.parse(await readFile(join(host, "package.json"), "utf8")).scripts.dev, "echo host-app");
+      assert.equal(
+        JSON.parse(await readFile(join(host, "package.json"), "utf8")).scripts
+          .dev,
+        "echo host-app",
+      );
 
     const port =
       4280 +
-      [
-        "source-docs",
-        "package-docs-search",
-        "existing-app",
-      ].indexOf(index);
+      ["source-docs", "package-docs-search", "existing-app"].indexOf(index);
     server = spawn(
       "npm",
       [
@@ -287,9 +299,11 @@ export async function verifyPackedConsumer(
   assert.ok((await page.locator("svg").count()) > 0, "Lucide icons render");
   await page.getByRole("tab", { name: "pnpm", exact: true }).click();
   const command = "pnpm add @moyarich/moyaforge";
-  const panel = page.locator('[data-moyaforge-code-panel]:not([hidden])');
+  const panel = page.locator("[data-moyaforge-code-panel]:not([hidden])");
   assert.equal((await panel.locator("pre").textContent())?.trim(), command);
-  await page.getByRole("button", { name: "Copy pnpm code", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Copy pnpm code", exact: true })
+    .click();
   assert.equal(
     await page.evaluate(() => navigator.clipboard.readText()),
     command,
@@ -308,8 +322,13 @@ export async function verifyPackedConsumer(
     await page.getByRole("heading", { name: "Welcome", exact: true }).waitFor();
   }
   await page.goto(`${url}/#/docs/components`);
-  await page.getByRole("heading", { name: "Components", exact: true }).waitFor();
-  await page.getByText("Hello from a React component.", { exact: true }).first().waitFor();
+  await page
+    .getByRole("heading", { name: "Components", exact: true })
+    .waitFor();
+  await page
+    .getByText("Hello from a React component.", { exact: true })
+    .first()
+    .waitFor();
   assert.deepEqual(errors, []);
   console.log(
     `Passed packed CLI consumer: ${scenario.appDir}${scenario.search ? " + SQLite search" : ""}`,

@@ -117,8 +117,7 @@ export default function App() {
   return (
     <HashRouter>
       <nav>
-        <Link to="/">Home</Link>{" "}
-        <Link to="/docs">Documentation</Link>
+        <Link to="/">Home</Link> <Link to="/docs">Documentation</Link>
       </nav>
 
       <Routes>
@@ -149,9 +148,7 @@ RegistryRoutes accepts a renderPage callback with the matched page metadata and 
 <RegistryRoutes
   fallback={<p>Loading documentation…</p>}
   notFound={<p>Documentation page not found.</p>}
-  renderPage={(page, content) => (
-    <main aria-label={page.title}>{content}</main>
-  )}
+  renderPage={(page, content) => <main aria-label={page.title}>{content}</main>}
 />
 ```
 
@@ -197,13 +194,13 @@ Use [moyaforge-search-sqlite](https://github.com/moyarich/moyaforge/tree/main/pa
 
 ## Choose an integration
 
-| API | Use it when |
-| --- | --- |
-| RegistryRoutes | You use the Vite MDX registry and want automatic article routing. |
-| RegistryRouteView | You supply your own registry metadata and lazy page loaders. |
-| HeadlessDocsRoutes | You already have a MoyaForgeSource and supply the current pathname yourself. |
-| DocumentationLink | You want known MDX links to use React Router, with native anchors for other links. |
-| createContentRouting | You need route lookup, a first content route or search result mapping. |
+| API                   | Use it when                                                                        |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| RegistryRoutes        | You use the Vite MDX registry and want automatic article routing.                  |
+| RegistryRouteView     | You supply your own registry metadata and lazy page loaders.                       |
+| HeadlessDocsRoutes    | You already have a MoyaForgeSource and supply the current pathname yourself.       |
+| DocumentationLink     | You want known MDX links to use React Router, with native anchors for other links. |
+| createContentRouting  | You need route lookup, a first content route or search result mapping.             |
 | defineMoyaForgeConfig | You want typed site settings and default directory names for your own integration. |
 
 Import RegistryRoutes from @moyarich/moyaforge/registry-routes, the documentation link and route lookup helpers from @moyarich/moyaforge/headless, and the other route components and configuration helper from @moyarich/moyaforge.

@@ -16,8 +16,5 @@
       "@moyarich/moyaforge-monaco/vite/react-types"
     ]
   },
-  "include": [
-    "**/*.ts",
-    "**/*.tsx"
-  ]
+  "include": ["**/*.ts", "**/*.tsx"]
 }

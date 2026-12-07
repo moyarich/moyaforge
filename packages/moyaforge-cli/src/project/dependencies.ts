@@ -1,4 +1,7 @@
-import { OPTIONAL_DEPENDENCIES, TEMPLATE_DEPENDENCIES } from "../constants/index.js";
+import {
+  OPTIONAL_DEPENDENCIES,
+  TEMPLATE_DEPENDENCIES,
+} from "../constants/index.js";
 import type { PackageManifest } from "../types/types.js";
 
 type Deps = Record<string, string>;
@@ -12,10 +15,11 @@ export function mergeDependencies(
 ) {
   manifest.scripts ??= {};
   for (const action of ["dev", "build", "preview"]) {
-    manifest.scripts[action] ??= base.scripts?.[action] ??
-      `vite${action === "dev" ? "" : ` ${action}`}`;
+    manifest.scripts[action] ??=
+      base.scripts?.[action] ?? `vite${action === "dev" ? "" : ` ${action}`}`;
   }
-  manifest.scripts.typecheck ??= base.scripts?.typecheck ?? "tsc --noEmit -p tsconfig.json";
+  manifest.scripts.typecheck ??=
+    base.scripts?.typecheck ?? "tsc --noEmit -p tsconfig.json";
 
   const runtime: Deps = {
     ...TEMPLATE_DEPENDENCIES.runtime,

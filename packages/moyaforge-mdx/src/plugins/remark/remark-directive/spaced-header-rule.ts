@@ -6,8 +6,9 @@ export function spacedHeaderRule(): DirectiveHeaderRule {
   /** Parse a supported container header into its directive type, optional title, flags and declarative props. */
   return (tail, width) => {
     if (width < 3) return;
-    const match = /^\s*([\w-]+)(?:\[([^\]]*)\]|\s+(.*?))?\s*\{(.*)\}\s*$/.exec(tail)
-      ?? /^\s*([\w-]+)\[([^\]]*)\]\s*$/.exec(tail);
+    const match =
+      /^\s*([\w-]+)(?:\[([^\]]*)\]|\s+(.*?))?\s*\{(.*)\}\s*$/.exec(tail) ??
+      /^\s*([\w-]+)\[([^\]]*)\]\s*$/.exec(tail);
     if (!match) return;
     const type = match[1];
     const { props, flags } = readDirectiveAttributes(match[4] ?? "");

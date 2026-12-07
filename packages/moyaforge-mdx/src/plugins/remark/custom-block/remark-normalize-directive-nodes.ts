@@ -1,6 +1,9 @@
 import type { Root } from "mdast";
 import type { VFile } from "vfile";
-import { authoredAttributeText, readDirectiveAttributes } from "../remark-directive/directive-attributes.js";
+import {
+  authoredAttributeText,
+  readDirectiveAttributes,
+} from "../remark-directive/directive-attributes.js";
 import { customBlockOptions } from "./custom-blocks.js";
 import type { DirectiveNode } from "../remark-directive/directive-node.js";
 
@@ -19,7 +22,12 @@ export function remarkNormalizeDirectiveNodes() {
         const attrs = node.attributes ?? {};
         const label = node.children?.[0];
         const title = label?.data?.directiveLabel
-          ? label.children?.map(/** Extract text from each directive label child. */ (child) => child.value ?? "").join("")
+          ? label.children
+              ?.map(
+                /** Extract text from each directive label child. */ (child) =>
+                  child.value ?? "",
+              )
+              .join("")
           : undefined;
         if (label?.data?.directiveLabel) {
           label.data.hProperties = {
@@ -28,11 +36,26 @@ export function remarkNormalizeDirectiveNodes() {
           label.data.hName = customBlockOptions.titleTagName;
         }
         const start = node.position?.start.offset;
-        const line = start === undefined ? "" : source.slice(start).split(/\r?\n/, 1)[0];
+        const line =
+          start === undefined ? "" : source.slice(start).split(/\r?\n/, 1)[0];
         const authored = authoredAttributeText(line);
-        const parsed = authored === undefined
-          ? { props: Object.fromEntries(Object.entries(attrs).map(/** Convert native empty attributes into boolean props. */ ([key, value]) => [key, value === null || value === "" ? true : value])), flags: Object.keys(attrs).filter(/** Collect bare attribute names as flags. */ key => attrs[key] === "" || attrs[key] === null) }
-          : readDirectiveAttributes(authored);
+        const parsed =
+          authored === undefined
+            ? {
+                props: Object.fromEntries(
+                  Object.entries(attrs).map(
+                    /** Convert native empty attributes into boolean props. */ ([
+                      key,
+                      value,
+                    ]) => [key, value === null || value === "" ? true : value],
+                  ),
+                ),
+                flags: Object.keys(attrs).filter(
+                  /** Collect bare attribute names as flags. */ (key) =>
+                    attrs[key] === "" || attrs[key] === null,
+                ),
+              }
+            : readDirectiveAttributes(authored);
         node.directiveHeader = {
           title,
           ...parsed,

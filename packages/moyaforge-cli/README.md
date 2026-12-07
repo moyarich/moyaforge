@@ -51,14 +51,14 @@ The `aliases` object supports `components`, `ui`, `utils`, `hooks` and `styles`.
 
 ## Upgrading from 0.1.x
 
-| Previous option | Replacement |
-| --- | --- |
-| `--directory` | `--path` (`-p`) |
-| Programmatic `directory` | `path` |
-| Configuration `directory` | `aliases.ui` |
-| Configuration `registry` | `registries` (use `@moyaforge` for the default registry) |
-| `--template docs` or `hybrid` | `--template playground` |
-| `--mode source` or `package` | Removed; starters use package-managed routing with editable UI |
+| Previous option               | Replacement                                                    |
+| ----------------------------- | -------------------------------------------------------------- |
+| `--directory`                 | `--path` (`-p`)                                                |
+| Programmatic `directory`      | `path`                                                         |
+| Configuration `directory`     | `aliases.ui`                                                   |
+| Configuration `registry`      | `registries` (use `@moyaforge` for the default registry)       |
+| `--template docs` or `hybrid` | `--template playground`                                        |
+| `--mode source` or `package`  | Removed; starters use package-managed routing with editable UI |
 
 Update existing configuration files before using the new CLI.
 

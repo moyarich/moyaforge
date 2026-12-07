@@ -1,7 +1,14 @@
 import type { InstallPlan } from "../types/types.js";
 import { resolve } from "node:path";
 import { existsSync } from "node:fs";
-import { defaultAliases, resolveAlias, resolveRegistryLocation, validateConfig, type Aliases, type Registries } from "./component-config.js";
+import {
+  defaultAliases,
+  resolveAlias,
+  resolveRegistryLocation,
+  validateConfig,
+  type Aliases,
+  type Registries,
+} from "./component-config.js";
 import {
   applyPlan,
   defaultRegistry,
@@ -39,26 +46,56 @@ export interface InstallOptions {
   install?: boolean;
 }
 
-export async function resolveConsumer(options: InstallOptions, allowMissing = false) {
+export async function resolveConsumer(
+  options: InstallOptions,
+  allowMissing = false,
+) {
   const root = resolve(options.cwd ?? ".");
   if (!allowMissing && !existsSync(root))
     throw Error(`Project directory does not exist: ${root}`);
-  const config = validateConfig(JSON.parse(
-    (await readOptional(resolve(root, "moyaforge.components.json"))) ?? "{}",
-  ));
-  const registries: Registries = Object.fromEntries(
-    Object.entries({ "@moyaforge": defaultRegistry, ...config.registries }).map(([name, source]) => [name, resolveRegistryLocation(root, source)]),
+  const config = validateConfig(
+    JSON.parse(
+      (await readOptional(resolve(root, "moyaforge.components.json"))) ?? "{}",
+    ),
   );
-  if (options.registry) registries["@moyaforge"] = resolveRegistryLocation(process.cwd(), options.registry);
-  const aliases = defaultAliases(root, options.path ?? config.aliases?.ui ?? (config.aliases?.components ? resolveAlias(root, config.aliases.components) + "/ui" : defaultComponentPath));
+  const registries: Registries = Object.fromEntries(
+    Object.entries({ "@moyaforge": defaultRegistry, ...config.registries }).map(
+      ([name, source]) => [name, resolveRegistryLocation(root, source)],
+    ),
+  );
+  if (options.registry)
+    registries["@moyaforge"] = resolveRegistryLocation(
+      process.cwd(),
+      options.registry,
+    );
+  const aliases = defaultAliases(
+    root,
+    options.path ??
+      config.aliases?.ui ??
+      (config.aliases?.components
+        ? resolveAlias(root, config.aliases.components) + "/ui"
+        : defaultComponentPath),
+  );
   if (!options.path) {
     if (config.aliases?.components) {
       const components = resolveAlias(root, config.aliases.components);
-      Object.assign(aliases, { components, utils: components + "/utils", hooks: components + "/hooks", styles: components + "/styles" });
+      Object.assign(aliases, {
+        components,
+        utils: components + "/utils",
+        hooks: components + "/hooks",
+        styles: components + "/styles",
+      });
     }
-    for (const [key, value] of Object.entries(config.aliases ?? {})) aliases[key as keyof Aliases] = resolveAlias(root, value);
+    for (const [key, value] of Object.entries(config.aliases ?? {}))
+      aliases[key as keyof Aliases] = resolveAlias(root, value);
   }
-  return { root, registry: registries["@moyaforge"]!, path: aliases.ui, aliases, registries };
+  return {
+    root,
+    registry: registries["@moyaforge"]!,
+    path: aliases.ui,
+    aliases,
+    registries,
+  };
 }
 
 /** Apply a command-created plan, with safety and npm installation handled centrally. */

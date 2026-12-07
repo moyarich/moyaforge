@@ -7,7 +7,11 @@ console.log("Numbers", [1, 2, 3]);
 console.warn("Example warning");`;
 
 export default function HookConsoleExample({ source }: { source: string }) {
-  const { messages, console: output, clear } = useConsoleMessages({
+  const {
+    messages,
+    console: output,
+    clear,
+  } = useConsoleMessages({
     source: "preview-code-editor",
   });
 

@@ -23,10 +23,10 @@ npm install @moyarich/moyaforge-search-sqlite
 
 | Package                             | What it provides                                                    |
 | ----------------------------------- | ------------------------------------------------------------------- |
-| `@moyarich/moyaforge` | Headless React routing and documentation helpers |
-| `@moyarich/moyaforge-ui` | React documentation layouts, components and styles |
-| `@moyarich/moyaforge-cli` | Site scaffolding and editable component installation |
-| `@moyarich/moyaforge-monaco` | Optional Monaco and TypeFox editor runtimes |
+| `@moyarich/moyaforge`               | Headless React routing and documentation helpers                    |
+| `@moyarich/moyaforge-ui`            | React documentation layouts, components and styles                  |
+| `@moyarich/moyaforge-cli`           | Site scaffolding and editable component installation                |
+| `@moyarich/moyaforge-monaco`        | Optional Monaco and TypeFox editor runtimes                         |
 | `@moyarich/moyaforge-mdx`           | MDX compiler conventions, content discovery, metadata, and headings |
 | `@moyarich/moyaforge-search-sqlite` | Standalone SQLite indexing, queries, and a Vite adapter             |
 
@@ -66,8 +66,12 @@ function Documentation() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   return (
-    <DocumentationSite title="My documentation" pages={routes}
-      currentPath={pathname} onNavigate={navigate}>
+    <DocumentationSite
+      title="My documentation"
+      pages={routes}
+      currentPath={pathname}
+      onNavigate={navigate}
+    >
       <RegistryRoutes />
     </DocumentationSite>
   );

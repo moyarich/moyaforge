@@ -5,7 +5,8 @@ import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 vi.mock("@monaco-editor/react", () => ({
-  Editor: ({ value }) => h("textarea", { "data-engine": "react", defaultValue: value }),
+  Editor: ({ value }) =>
+    h("textarea", { "data-engine": "react", defaultValue: value }),
 }));
 vi.mock("@typefox/monaco-editor-react", () => ({
   MonacoEditorReactComp: (props) => {
@@ -25,7 +26,9 @@ import {
 
 test("React Monaco and TypeFox can be mounted together in one React tree", () => {
   const html = renderToStaticMarkup(
-    h("main", null,
+    h(
+      "main",
+      null,
       h(MonacoEditorReact, {
         files: [{ name: "react.tsx", value: "const react = true;" }],
       }),
@@ -41,7 +44,6 @@ test("React Monaco and TypeFox can be mounted together in one React tree", () =>
   expect(html).toContain("const react = true;");
   expect(html).toContain("const typefox = true;");
 });
-
 
 test("TypeFox forwards the language-client config unchanged to the underlying editor", () => {
   typefoxPropsSpy.mockClear();
@@ -62,7 +64,6 @@ test("TypeFox forwards the language-client config unchanged to the underlying ed
   );
 });
 
-
 test("TypeFox forwards native lifecycle, logging and editor configuration", () => {
   typefoxPropsSpy.mockClear();
   const onVscodeApiInitDone = vi.fn();
@@ -70,16 +71,18 @@ test("TypeFox forwards native lifecycle, logging and editor configuration", () =
   const onEditorStartDone = vi.fn();
   const onTextChanged = vi.fn();
   const onDisposeEditor = vi.fn();
-  renderToStaticMarkup(h(MonacoEditorTypeFox, {
-    files: [{ name: "example.ts", value: "const x = 1;", readOnly: true }],
-    onVscodeApiInitDone,
-    onLanguageClientsStartDone,
-    onEditorStartDone,
-    onTextChanged,
-    onDisposeEditor,
-    logLevel: 2,
-    editorAppConfig: { editorOptions: { fontSize: 18, readOnly: false } },
-  }));
+  renderToStaticMarkup(
+    h(MonacoEditorTypeFox, {
+      files: [{ name: "example.ts", value: "const x = 1;", readOnly: true }],
+      onVscodeApiInitDone,
+      onLanguageClientsStartDone,
+      onEditorStartDone,
+      onTextChanged,
+      onDisposeEditor,
+      logLevel: 2,
+      editorAppConfig: { editorOptions: { fontSize: 18, readOnly: false } },
+    }),
+  );
   const native = typefoxPropsSpy.mock.calls[0][0];
   expect(native.onVscodeApiInitDone).toBe(onVscodeApiInitDone);
   expect(native.onLanguageClientsStartDone).toBe(onLanguageClientsStartDone);
@@ -87,5 +90,7 @@ test("TypeFox forwards native lifecycle, logging and editor configuration", () =
   expect(native.logLevel).toBe(2);
   expect(native.editorAppConfig.editorOptions.fontSize).toBe(18);
   expect(native.editorAppConfig.editorOptions.readOnly).toBe(true);
-  expect(native.editorAppConfig.codeResources.modified.text).toBe("const x = 1;");
+  expect(native.editorAppConfig.codeResources.modified.text).toBe(
+    "const x = 1;",
+  );
 });

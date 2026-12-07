@@ -15,15 +15,25 @@ function loadTemplateDependencies(): TemplateDependencies {
   let directory = dirname(fileURLToPath(import.meta.url));
   while (true) {
     try {
-      const manifest = JSON.parse(readFileSync(join(directory, "package.json"), "utf8"));
+      const manifest = JSON.parse(
+        readFileSync(join(directory, "package.json"), "utf8"),
+      );
       if (manifest.name === "@moyarich/moyaforge-cli") {
-        return JSON.parse(readFileSync(join(directory, "dist/template-dependencies.json"), "utf8"));
+        return JSON.parse(
+          readFileSync(
+            join(directory, "dist/template-dependencies.json"),
+            "utf8",
+          ),
+        );
       }
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }
     const parent = dirname(directory);
-    if (parent === directory) throw Error("Missing built MoyaForge template dependencies; build the CLI first.");
+    if (parent === directory)
+      throw Error(
+        "Missing built MoyaForge template dependencies; build the CLI first.",
+      );
     directory = parent;
   }
 }

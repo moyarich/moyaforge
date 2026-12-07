@@ -1,7 +1,14 @@
 import "./PreviewInteractive.css";
 import type { ReactNode } from "react";
 import { Settings2, PanelLeft, Code2 } from "lucide-react";
-import { Preview, PreviewHeader, PreviewActions, PreviewContent, PreviewOutput, PreviewOutputToggle } from "../Preview/index.js";
+import {
+  Preview,
+  PreviewHeader,
+  PreviewActions,
+  PreviewContent,
+  PreviewOutput,
+  PreviewOutputToggle,
+} from "../Preview/index.js";
 import { CodeGroup, CodeTab } from "../CodeGroup/index.js";
 import {
   HighlightedCode,
@@ -67,7 +74,9 @@ export function PreviewInteractive({
   sourceDescription = "Source files",
   primaryFile,
   className,
-  output, outputLabel, defaultOutputOpen,
+  output,
+  outputLabel,
+  defaultOutputOpen,
 }: PreviewInteractiveProps) {
   const orderedFiles = Object.entries(files).sort(
     ([left], [right]) =>
@@ -107,7 +116,11 @@ export function PreviewInteractive({
           <strong>{title}</strong>
           {description != null && <p>{description}</p>}
         </div>
-        {output != null && <PreviewActions><PreviewOutputToggle /></PreviewActions>}
+        {output != null && (
+          <PreviewActions>
+            <PreviewOutputToggle />
+          </PreviewActions>
+        )}
       </PreviewHeader>
       {(controlsContent || metadataContent) && (
         <div className="preview-interactive-configuration">
@@ -138,19 +151,23 @@ export function PreviewInteractive({
         </div>
       )}
       <PreviewContent asChild>
-      <section
-        className="preview-interactive-row"
-        aria-label={`${title} result`}
-      >
-        <div className="preview-interactive-row-title">
-          <PanelLeft aria-hidden="true" />
-          <strong>Preview</strong>
-          {previewDescription != null && <span>{previewDescription}</span>}
-        </div>
-        {children}
-      </section>
+        <section
+          className="preview-interactive-row"
+          aria-label={`${title} result`}
+        >
+          <div className="preview-interactive-row-title">
+            <PanelLeft aria-hidden="true" />
+            <strong>Preview</strong>
+            {previewDescription != null && <span>{previewDescription}</span>}
+          </div>
+          {children}
+        </section>
       </PreviewContent>
-      {output != null && <PreviewOutput className="preview-interactive-row">{output}</PreviewOutput>}
+      {output != null && (
+        <PreviewOutput className="preview-interactive-row">
+          {output}
+        </PreviewOutput>
+      )}
       <section
         className="preview-interactive-row preview-interactive-code"
         aria-label={`${title} source`}

@@ -154,7 +154,13 @@ async function prepareShadcnConsumer(): Promise<ShadcnConsumer> {
     );
     await run(
       "npm",
-      ["install", "--ignore-scripts", "--prefer-offline", "--no-audit", "--no-fund"],
+      [
+        "install",
+        "--ignore-scripts",
+        "--prefer-offline",
+        "--no-audit",
+        "--no-fund",
+      ],
       root,
     );
     const installed = await run(
@@ -216,7 +222,9 @@ test.afterAll(async () => {
   if (!consumer) return;
   stopServer(consumer.server);
   if (consumer.registryServer)
-    await new Promise<void>((done) => consumer.registryServer!.close(() => done()));
+    await new Promise<void>((done) =>
+      consumer.registryServer!.close(() => done()),
+    );
   if (!process.env.MOYAFORGE_KEEP_CONSUMERS)
     await rm(consumer.root, { recursive: true, force: true });
   else console.log(`Shadcn fixture retained at ${consumer.root}`);

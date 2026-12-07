@@ -6,14 +6,18 @@
   gap: var(--_mf-card-gap);
   min-inline-size: 0;
   padding: var(--_mf-card-padding);
-  border: 1px solid var(--mf-card-border, color-mix(in srgb, currentColor 18%, transparent));
+  border: 1px solid
+    var(--mf-card-border, color-mix(in srgb, currentColor 18%, transparent));
   border-radius: var(--mf-card-radius, 0.75rem);
   background: var(--mf-card-background, transparent);
   overflow-wrap: anywhere;
 }
 
 .mf-card.mf-card-filled {
-  background: var(--mf-card-filled-background, color-mix(in srgb, currentColor 5%, transparent));
+  background: var(
+    --mf-card-filled-background,
+    color-mix(in srgb, currentColor 5%, transparent)
+  );
   border-color: transparent;
 }
 

@@ -7,7 +7,8 @@ const reactFiles = [
   {
     name: "App.tsx",
     language: "typescript",
-    value: 'import React from "react";\nexport function App() {\n  return <h1>Hello Monaco</h1>;\n}',
+    value:
+      'import React from "react";\nexport function App() {\n  return <h1>Hello Monaco</h1>;\n}',
   },
   {
     name: "styles.css",
@@ -20,7 +21,8 @@ const typefoxFiles = [
   {
     name: "Greeting.tsx",
     language: "typescript",
-    value: 'import React from "react";\nexport const Greeting = () => <p>Hello TypeFox</p>;',
+    value:
+      'import React from "react";\nexport const Greeting = () => <p>Hello TypeFox</p>;',
   },
   {
     name: "settings.json",

@@ -6,7 +6,10 @@ import type { MonacoFile } from "@moyarich/moyaforge-monaco/components/MonacoEdi
 import { EditorPanel, type EditorPanelProps } from "../EditorPanel/index.js";
 
 /** EditorPanel file controls plus TypeFox Monaco and language-service settings. */
-export interface TypeFoxEditorPanelProps extends Omit<EditorPanelProps<MonacoFile>, "renderEditor"> {
+export interface TypeFoxEditorPanelProps extends Omit<
+  EditorPanelProps<MonacoFile>,
+  "renderEditor"
+> {
   /** Editor height; defaults to 320. */
   height?: MonacoEditorTypeFoxProps["height"];
   /** Editor width; defaults to 100%. */
@@ -27,17 +30,40 @@ export interface TypeFoxEditorPanelProps extends Omit<EditorPanelProps<MonacoFil
 
 /** TypeFox runtime embedded in the same UI-owned editor chrome. */
 export function TypeFoxEditorPanel({
-  files, height, width, theme, options, vscodeApiConfig, languageClientConfig,
-  onReady, onError, ...props
+  files,
+  height,
+  width,
+  theme,
+  options,
+  vscodeApiConfig,
+  languageClientConfig,
+  onReady,
+  onError,
+  ...props
 }: TypeFoxEditorPanelProps) {
   return (
-    <EditorPanel {...props} files={files}
-      renderEditor={({ files: currentFiles, activeFile, onFileChange, readOnly }) => (
+    <EditorPanel
+      {...props}
+      files={files}
+      renderEditor={({
+        files: currentFiles,
+        activeFile,
+        onFileChange,
+        readOnly,
+      }) => (
         <MonacoEditorTypeFox
-          files={currentFiles} activeFile={activeFile.name} onFileChange={onFileChange}
-          readOnly={readOnly} height={height} width={width} theme={theme} options={options}
-          vscodeApiConfig={vscodeApiConfig} languageClientConfig={languageClientConfig}
-          onReady={onReady} onError={onError}
+          files={currentFiles}
+          activeFile={activeFile.name}
+          onFileChange={onFileChange}
+          readOnly={readOnly}
+          height={height}
+          width={width}
+          theme={theme}
+          options={options}
+          vscodeApiConfig={vscodeApiConfig}
+          languageClientConfig={languageClientConfig}
+          onReady={onReady}
+          onError={onError}
         />
       )}
     />

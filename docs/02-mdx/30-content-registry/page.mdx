@@ -28,12 +28,12 @@ resulting routes are `/docs`, `/docs/installation`, and `/docs/authoring`.
 
 ## Follow the files through the registry
 
-| Stage | Input | Result |
-| --- | --- | --- |
-| Discovery | Source directory, include/exclude patterns, and page-file policy | Selected Markdown files, parsed frontmatter, and extracted headings. |
-| Normalization | Selected files and their metadata | Page titles, title-based routes, visibility, ordering, and parent relationships. |
-| Vite integration | The discovered registry | A metadata module and lazy page loaders. |
-| Application | Metadata and loaders | Router, sidebar, search, and rendered articles. |
+| Stage            | Input                                                            | Result                                                                           |
+| ---------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Discovery        | Source directory, include/exclude patterns, and page-file policy | Selected Markdown files, parsed frontmatter, and extracted headings.             |
+| Normalization    | Selected files and their metadata                                | Page titles, title-based routes, visibility, ordering, and parent relationships. |
+| Vite integration | The discovered registry                                          | A metadata module and lazy page loaders.                                         |
+| Application      | Metadata and loaders                                             | Router, sidebar, search, and rendered articles.                                  |
 
 Discovery and normalization run outside the browser. The application receives
 prepared records; it does not scan directories at runtime.

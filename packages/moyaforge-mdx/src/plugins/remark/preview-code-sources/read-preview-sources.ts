@@ -61,8 +61,9 @@ export function readPreviewSources(
   file: VFile,
   filePath?: string,
 ) {
-  const refs =
-    previewHeader(child.directiveHeader ?? directiveHeader(child.children?.[0], file));
+  const refs = previewHeader(
+    child.directiveHeader ?? directiveHeader(child.children?.[0], file),
+  );
   if (!refs?.sources || !filePath)
     throw new Error(
       "preview-code-sources requires local files and an MDX filename.",
@@ -70,8 +71,15 @@ export function readPreviewSources(
 
   const files = refs.sources
     .split(",")
-    .map(/** Trim whitespace around each authored source reference. */ (value) => value.trim())
-    .map(/** Read each source reference relative to the authored page. */ (reference) => readPreviewFile(reference, filePath));
+    .map(
+      /** Trim whitespace around each authored source reference. */ (value) =>
+        value.trim(),
+    )
+    .map(
+      /** Read each source reference relative to the authored page. */ (
+        reference,
+      ) => readPreviewFile(reference, filePath),
+    );
 
   return { files, replacements: refs.replacements };
 }

@@ -57,7 +57,10 @@ test("broad globs expose only canonical page.md and page.mdx modules", async () 
       },
     });
     for (const name of ["registry", "lazy-registry"]) {
-      const id = plugin.resolveId.handler.call({}, `virtual:moyaforge-mdx/${name}`);
+      const id = plugin.resolveId.handler.call(
+        {},
+        `virtual:moyaforge-mdx/${name}`,
+      );
       const code = await plugin.load.handler.call({}, id);
       assert.match(code, /page\.md/);
       assert.match(code, /page\.mdx/);
@@ -92,13 +95,19 @@ test("Vite registries load hidden routes but never load disabled pages", async (
       },
     });
     for (const name of ["registry", "lazy-registry"]) {
-      const id = plugin.resolveId.handler.call({}, `virtual:moyaforge-mdx/${name}`);
+      const id = plugin.resolveId.handler.call(
+        {},
+        `virtual:moyaforge-mdx/${name}`,
+      );
       const code = await plugin.load.handler.call({}, id);
       assert.match(code, /01-visible\/page\.md/);
       assert.match(code, /02-hidden\/page\.mdx/);
       assert.doesNotMatch(code, /03-disabled\/page\.mdx/);
     }
-    const id = plugin.resolveId.handler.call({}, "virtual:moyaforge-mdx/metadata");
+    const id = plugin.resolveId.handler.call(
+      {},
+      "virtual:moyaforge-mdx/metadata",
+    );
     const metadata = await plugin.load.handler.call({}, id);
     assert.match(metadata, /03-disabled\/page\.mdx/); // inventory retains disabled pages
   } finally {

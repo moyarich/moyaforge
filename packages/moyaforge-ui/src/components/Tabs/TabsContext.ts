@@ -8,6 +8,7 @@ export interface TabsContextValue {
 export const TabsContext = createContext<TabsContextValue | null>(null);
 export function useTabs() {
   const context = useContext(TabsContext);
-  if (!context) throw new Error("Tabs components must be rendered inside Tabs.");
+  if (!context)
+    throw new Error("Tabs components must be rendered inside Tabs.");
   return context;
 }

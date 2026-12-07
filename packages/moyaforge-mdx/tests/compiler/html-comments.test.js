@@ -26,9 +26,17 @@ for (const extension of ["md", "mdx"]) {
     ].join("\n");
     const path = `page.${extension}`;
     const headings = await extractPageHeadings(source, path);
-    assert.deepEqual(headings[0].children.map((entry) => entry.id), ["setup"]);
-    const output = String(await compile({ value: source, path }, createMdxOptions()));
-    assert.doesNotMatch(output, /release-preparation|Hidden heading|hidden inline/);
+    assert.deepEqual(
+      headings[0].children.map((entry) => entry.id),
+      ["setup"],
+    );
+    const output = String(
+      await compile({ value: source, path }, createMdxOptions()),
+    );
+    assert.doesNotMatch(
+      output,
+      /release-preparation|Hidden heading|hidden inline/,
+    );
     assert.match(output, /literal inline/);
     assert.match(output, /literal fence/);
   });

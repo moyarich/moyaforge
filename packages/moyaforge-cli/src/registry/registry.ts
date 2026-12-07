@@ -50,7 +50,11 @@ export async function safeDestination(root: string, path: string) {
   return destination;
 }
 /** Validate explicitly selected documentation writes without relaxing registry target safety. */
-export async function safeDocumentationDestination(root: string, docsDir: string, path: string) {
+export async function safeDocumentationDestination(
+  root: string,
+  docsDir: string,
+  path: string,
+) {
   const docsRoot = resolve(root, docsDir);
   const destination = within(docsRoot, path);
   const rel = relative(root, destination);
@@ -151,7 +155,11 @@ export async function planComponentInstallation({
   safetyRoot?: string;
 }): Promise<InstallPlan & { items: string[]; instructions: string[] }> {
   const sources = new Map<string, Awaited<ReturnType<typeof loadRegistry>>>();
-  const items: Array<{ item: RegistryItem; source: Awaited<ReturnType<typeof loadRegistry>>; name: string }> = [];
+  const items: Array<{
+    item: RegistryItem;
+    source: Awaited<ReturnType<typeof loadRegistry>>;
+    name: string;
+  }> = [];
   const done = new Set<string>();
   const visiting = new Set<string>();
   async function visit(reference: string, namespace = "@moyaforge") {
@@ -161,27 +169,34 @@ export async function planComponentInstallation({
     }
     if (reference.startsWith("@")) {
       const slash = reference.indexOf("/");
-      if (slash < 0) throw Error("Expected a namespaced registry item: " + reference);
+      if (slash < 0)
+        throw Error("Expected a namespaced registry item: " + reference);
       namespace = reference.slice(0, slash);
       reference = reference.slice(slash + 1);
     }
-    if (!/^[a-z0-9][a-z0-9._-]*$/i.test(reference)) throw Error("Invalid registry item: " + reference);
+    if (!/^[a-z0-9][a-z0-9._-]*$/i.test(reference))
+      throw Error("Invalid registry item: " + reference);
     const name = namespace + "/" + reference;
     if (done.has(name)) return;
     if (visiting.has(name)) throw Error("Registry dependency cycle at " + name);
     visiting.add(name);
-    const location = registries[namespace] ?? (namespace === "@moyaforge" ? registry ?? defaultRegistry : undefined);
+    const location =
+      registries[namespace] ??
+      (namespace === "@moyaforge" ? (registry ?? defaultRegistry) : undefined);
     if (!location) throw Error("Unknown registry: " + namespace);
     const endpoint = location.includes("{name}");
-    const key = endpoint ? location.replaceAll("{name}", encodeURIComponent(reference)) : location;
+    const key = endpoint
+      ? location.replaceAll("{name}", encodeURIComponent(reference))
+      : location;
     let source = sources.get(key);
     if (!source) {
       source = await loadRegistry(key);
       sources.set(key, source);
     }
-    const item = source.registry.items.find(item => item.name === reference);
+    const item = source.registry.items.find((item) => item.name === reference);
     if (!item) throw Error("Unknown registry item: " + name);
-    for (const dependency of item.registryDependencies ?? []) await visit(dependency, namespace);
+    for (const dependency of item.registryDependencies ?? [])
+      await visit(dependency, namespace);
     visiting.delete(name);
     done.add(name);
     items.push({ item, source, name });
@@ -208,7 +223,9 @@ export async function planComponentInstallation({
       if (typeof file.path !== "string" || typeof targetPath !== "string")
         throw Error(`Unsupported registry file target: ${targetPath}`);
       const uiPrefix = `~/${defaultComponentPath}/`;
-      const shared = /^(?:~\/src\/components\/)(utils|hooks|styles)\//.exec(targetPath);
+      const shared = /^(?:~\/src\/components\/)(utils|hooks|styles)\//.exec(
+        targetPath,
+      );
       let destination: string;
       let suffix: string;
       if (targetPath.startsWith(uiPrefix)) {
@@ -216,7 +233,12 @@ export async function planComponentInstallation({
         destination = resolve(root, aliases?.ui ?? path, suffix);
       } else if (shared) {
         suffix = targetPath.slice(shared[0].length);
-        destination = resolve(root, aliases?.[shared[1] as "utils" | "hooks" | "styles"] ?? resolve(root, path, "..", shared[1]!), suffix);
+        destination = resolve(
+          root,
+          aliases?.[shared[1] as "utils" | "hooks" | "styles"] ??
+            resolve(root, path, "..", shared[1]!),
+          suffix,
+        );
       } else {
         throw Error(`Unsupported registry file target: ${targetPath}`);
       }
@@ -239,14 +261,26 @@ export async function planComponentInstallation({
           if (!specifier.startsWith(".")) return specifier;
           const source = resolve(dirname(canonical), specifier);
           const sourceRel = relative(root, source).replaceAll("\\", "/");
-          const match = /^src\/components\/(ui|utils|hooks|styles)\/(.+)$/.exec(sourceRel);
+          const match = /^src\/components\/(ui|utils|hooks|styles)\/(.+)$/.exec(
+            sourceRel,
+          );
           if (!match) return specifier;
-          const mapped = resolve(root, aliases[match[1] as keyof Aliases], match[2]!);
-          const result = relative(dirname(target), mapped).replaceAll("\\", "/");
+          const mapped = resolve(
+            root,
+            aliases[match[1] as keyof Aliases],
+            match[2]!,
+          );
+          const result = relative(dirname(target), mapped).replaceAll(
+            "\\",
+            "/",
+          );
           return result.startsWith(".") ? result : "./" + result;
         };
-        content = content.replace(/(\b(?:from\s*|import\s*(?:\(\s*)?|@import\s+|url\(\s*))(["'])(\.[^"'\r\n]+)\2/g,
-          (_match, prefix: string, quote: string, specifier: string) => prefix + quote + remap(specifier) + quote);
+        content = content.replace(
+          /(\b(?:from\s*|import\s*(?:\(\s*)?|@import\s+|url\(\s*))(["'])(\.[^"'\r\n]+)\2/g,
+          (_match, prefix: string, quote: string, specifier: string) =>
+            prefix + quote + remap(specifier) + quote,
+        );
       }
       if (files.has(target) && files.get(target)!.content !== content)
         throw Error(`Conflicting registry files for ${target}`);
@@ -305,7 +339,11 @@ export function reportPlan(
 /** Validate the complete plan before writing; preserve edits unless authorized. */
 export async function applyPlan(
   plan: InstallPlan,
-  { root, overwrite = false, docsDir }: { root: string; overwrite?: boolean; docsDir?: string },
+  {
+    root,
+    overwrite = false,
+    docsDir,
+  }: { root: string; overwrite?: boolean; docsDir?: string },
 ) {
   // Complete validation before any mutation. Existing edits are preserved unless explicitly replaced.
   for (const file of plan.files) {
@@ -318,7 +356,9 @@ export async function applyPlan(
   for (const file of plan.files) {
     if (
       file.previous !== undefined &&
-      (file.documentation || (!overwrite && !file.merge) || file.previous === file.content)
+      (file.documentation ||
+        (!overwrite && !file.merge) ||
+        file.previous === file.content)
     )
       continue;
     await mkdir(dirname(file.path), { recursive: true });

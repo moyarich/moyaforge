@@ -17,9 +17,11 @@ for (const [fixture, code] of [
   ["resolution/missing-component.mdx", "MDX_COMPONENT_NOT_REGISTERED"],
 ]) {
   test("preview diagnostic: " + code, async () => {
-    const path = fileURLToPath(new URL("../fixtures/diagnostics/" + fixture, import.meta.url));
+    const path = fileURLToPath(
+      new URL("../fixtures/diagnostics/" + fixture, import.meta.url),
+    );
     const source = await readFile(path, "utf8");
-    await assert.rejects(compile({ value: source, path }, options), error => {
+    await assert.rejects(compile({ value: source, path }, options), (error) => {
       assert.ok(error instanceof MdxDiagnosticError);
       const d = error.diagnostic;
       assert.equal(d.code, code);

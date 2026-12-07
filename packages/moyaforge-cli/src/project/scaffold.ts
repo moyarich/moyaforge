@@ -13,7 +13,12 @@ import {
   safeDestination,
   safeDocumentationDestination,
 } from "../registry/registry.js";
-import { createComponentConfig, defaultAliases, type Aliases, type Registries } from "./component-config.js";
+import {
+  createComponentConfig,
+  defaultAliases,
+  type Aliases,
+  type Registries,
+} from "./component-config.js";
 import { mergeDependencies } from "./dependencies.js";
 
 export interface ScaffoldOptions {
@@ -45,7 +50,8 @@ async function* filesIn(directory: string): AsyncGenerator<string> {
 async function hasDocumentation(directory: string): Promise<boolean> {
   try {
     const info = await lstat(directory);
-    if (info.isSymbolicLink() || !info.isDirectory()) throw Error("Invalid documentation directory: " + directory);
+    if (info.isSymbolicLink() || !info.isDirectory())
+      throw Error("Invalid documentation directory: " + directory);
     for await (const file of filesIn(directory)) {
       if (/\.mdx?$/i.test(file)) return true;
     }
@@ -78,17 +84,31 @@ export async function planProject({
   // Use one mapping for Vite and TypeScript, relative to the generated app.
   const destinations = aliases ?? defaultAliases(root, path);
   const appRelative = (destination: string) => {
-    const value = relative(appRoot, resolve(root, destination)).replaceAll("\\", "/") || ".";
+    const value =
+      relative(appRoot, resolve(root, destination)).replaceAll("\\", "/") ||
+      ".";
     return value.startsWith(".") ? value : "./" + value;
   };
   const importAliases = Object.fromEntries([
     ["@", appRelative("src")],
-    ...Object.entries(destinations).map(([key, value]) => ["@/" + key, appRelative(value)]),
+    ...Object.entries(destinations).map(([key, value]) => [
+      "@/" + key,
+      appRelative(value),
+    ]),
   ]);
   const tsPaths = Object.fromEntries(
-    Object.entries(importAliases).map(([key, value]) => [key + "/*", [value + "/*"]]),
+    Object.entries(importAliases).map(([key, value]) => [
+      key + "/*",
+      [value + "/*"],
+    ]),
   );
-  const tsIncludes = [...new Set(["src", "*.ts", ...Object.values(destinations).map(appRelative)])];
+  const tsIncludes = [
+    ...new Set([
+      "src",
+      "*.ts",
+      ...Object.values(destinations).map(appRelative),
+    ]),
+  ];
   const tokens: Record<string, string> = {
     __IMPORT_ALIASES__: JSON.stringify(importAliases, null, 2),
     __TS_PATHS__: JSON.stringify(tsPaths, null, 2),
@@ -105,9 +125,18 @@ export async function planProject({
   };
 
   const files: PlannedFile[] = [];
-  const add = async (path: string, content: string, merge = false, documentation = false) => {
+  const add = async (
+    path: string,
+    content: string,
+    merge = false,
+    documentation = false,
+  ) => {
     const destination = documentation
-      ? await safeDocumentationDestination(hostRoot, resolve(root, docsDir), path)
+      ? await safeDocumentationDestination(
+          hostRoot,
+          resolve(root, docsDir),
+          path,
+        )
       : await safeDestination(hostRoot, path);
     files.push({
       path: destination,
@@ -145,24 +174,29 @@ export async function planProject({
   await safeDocumentationDestination(hostRoot, docsRoot, docsRoot);
   if (starterDocs && !(await hasDocumentation(docsRoot))) {
     const docsFolder = join(templates, "docs");
-    const codePreviewExample = await readFile(join(templates, "playground-preview-code.mdx"), "utf8");
+    const codePreviewExample = await readFile(
+      join(templates, "playground-preview-code.mdx"),
+      "utf8",
+    );
     for await (const file of filesIn(docsFolder)) {
       const content = await readFile(file, "utf8");
       await add(
         resolve(docsRoot, relative(docsFolder, file)),
-        content.replace("__CODE_PREVIEW_EXAMPLE__", codePreviewExample ? codePreviewExample + "\n" : ""),
+        content.replace(
+          "__CODE_PREVIEW_EXAMPLE__",
+          codePreviewExample ? codePreviewExample + "\n" : "",
+        ),
         false,
         true,
       );
-  }
+    }
 
-  await add(
-    resolve(docsRoot, "20-components/Greeting.tsx"),
-    await readFile(join(templates, "playground-greeting.tsx"), "utf8"),
-    false,
-    true,
-  );
-
+    await add(
+      resolve(docsRoot, "20-components/Greeting.tsx"),
+      await readFile(join(templates, "playground-greeting.tsx"), "utf8"),
+      false,
+      true,
+    );
   }
 
   const manifestPath = resolve(root, "package.json");
@@ -207,7 +241,9 @@ export async function planConfiguration({
     files: [
       {
         path: configPath,
-        content: json(createComponentConfig(root, path, registry, aliases, registries)),
+        content: json(
+          createComponentConfig(root, path, registry, aliases, registries),
+        ),
         previous: await readOptional(configPath),
       },
     ],

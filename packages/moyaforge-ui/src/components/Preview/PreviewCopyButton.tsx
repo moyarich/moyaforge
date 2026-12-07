@@ -17,13 +17,19 @@ export function PreviewCopyButton(
     className,
     children = "Copy",
     icon = (
-      <span
-        className="mf-preview-copy-icons"
-        aria-hidden="true"
-      >
-        <Copy size={15} className="mf-preview-copy-icon mf-preview-copy-icon--idle" />
-        <Check size={15} className="mf-preview-copy-icon mf-preview-copy-icon--copied" />
-        <CircleAlert size={15} className="mf-preview-copy-icon mf-preview-copy-icon--error" />
+      <span className="mf-preview-copy-icons" aria-hidden="true">
+        <Copy
+          size={15}
+          className="mf-preview-copy-icon mf-preview-copy-icon--idle"
+        />
+        <Check
+          size={15}
+          className="mf-preview-copy-icon mf-preview-copy-icon--copied"
+        />
+        <CircleAlert
+          size={15}
+          className="mf-preview-copy-icon mf-preview-copy-icon--error"
+        />
       </span>
     ),
     ...rest

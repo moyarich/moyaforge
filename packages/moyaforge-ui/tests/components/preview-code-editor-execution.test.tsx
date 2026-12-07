@@ -11,8 +11,12 @@ const files = [{ name: "input.json", language: "json", value: "{}" }];
 test("explicit mode exposes a custom output renderer without running on mount", () => {
   const runSource = vi.fn(() => 42);
   const html = renderToStaticMarkup(
-    <PreviewCodeEditor title="Parser" files={files} runSource={runSource}
-      renderOutput={({ state }) => <div>Output: {state.status}</div>} />,
+    <PreviewCodeEditor
+      title="Parser"
+      files={files}
+      runSource={runSource}
+      renderOutput={({ state }) => <div>Output: {state.status}</div>}
+    />,
   );
   expect(html).toContain("Mock editor");
   expect(html).toContain("Output: idle");
@@ -39,25 +43,34 @@ test("renderOutput can render host actions in the output pane", () => {
     state: { status: "idle" },
     clear: expect.any(Function),
   });
-  expect(html).toMatch(/<section[^>]*data-moyaforge-preview-output[^>]*>[\s\S]*?Clear logs/);
+  expect(html).toMatch(
+    /<section[^>]*data-moyaforge-preview-output[^>]*>[\s\S]*?Clear logs/,
+  );
   expect(html).not.toContain("Clear output");
 });
 
 test("existing live preview remains available", () => {
   const html = renderToStaticMarkup(
-    <PreviewCodeEditor title="Live" files={files}
-      renderPreview={current => <div>Live: {current[0]?.value}</div>} />,
+    <PreviewCodeEditor
+      title="Live"
+      files={files}
+      renderPreview={(current) => <div>Live: {current[0]?.value}</div>}
+    />,
   );
   expect(html).toContain("Live: {}");
   expect(html).not.toContain("Clear output");
 });
 
- test("live preview offers a collapsed configurable console without discarding its renderer", () => {
+test("live preview offers a collapsed configurable console without discarding its renderer", () => {
   const html = renderToStaticMarkup(
-    <PreviewCodeEditor title="Live" files={files}
+    <PreviewCodeEditor
+      title="Live"
+      files={files}
       renderPreview={() => <button>Counter</button>}
       renderOutput={() => <div>Captured logs</div>}
-      outputLabel="Console" defaultOutputOpen={false} />,
+      outputLabel="Console"
+      defaultOutputOpen={false}
+    />,
   );
   expect(html).toContain("Show Console");
   expect(html).toContain('aria-expanded="false"');

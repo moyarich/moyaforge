@@ -14,17 +14,17 @@ Choose React Monaco for a standalone editor or TypeFox for VS Code service integ
 
 ## Package entry points
 
-| Import suffix | Purpose |
-| --- | --- |
-| `/components/MonacoEditorReact` | Headless React Monaco editor |
-| `/components/MonacoEditorTypeFox` | Headless TypeFox editor backed by VS Code services |
-| `/styles.css` | Combined Monaco component styles |
-| `/workers/configureReactWorkers` | Standalone React Monaco worker setup |
-| `/workers/configureTypeFoxWorkers` | Standalone TypeFox worker setup |
-| `/workers/createMonacoVscodeWorkerConfig` | Lazy worker loaders for host-managed registration |
-| `/runtime/initializeMonacoVscodeRuntime` | Shared VS Code-compatible runtime for React Monaco and TypeFox |
-| `/vite/monacoReactTypesPlugin` | Vite plugin that supplies React declarations to the editor |
-| `/vite/react-types` | Type declaration for the Vite virtual module |
+| Import suffix                             | Purpose                                                        |
+| ----------------------------------------- | -------------------------------------------------------------- |
+| `/components/MonacoEditorReact`           | Headless React Monaco editor                                   |
+| `/components/MonacoEditorTypeFox`         | Headless TypeFox editor backed by VS Code services             |
+| `/styles.css`                             | Combined Monaco component styles                               |
+| `/workers/configureReactWorkers`          | Standalone React Monaco worker setup                           |
+| `/workers/configureTypeFoxWorkers`        | Standalone TypeFox worker setup                                |
+| `/workers/createMonacoVscodeWorkerConfig` | Lazy worker loaders for host-managed registration              |
+| `/runtime/initializeMonacoVscodeRuntime`  | Shared VS Code-compatible runtime for React Monaco and TypeFox |
+| `/vite/monacoReactTypesPlugin`            | Vite plugin that supplies React declarations to the editor     |
+| `/vite/react-types`                       | Type declaration for the Vite virtual module                   |
 
 ## Application setup
 
@@ -32,11 +32,11 @@ Pick the startup function for the editors your app mounts. Call it once at
 application startup, before rendering. Install the optional peers for that
 setup and configure the [Vite plugin](#vite).
 
-| Editors | Monaco runtime | Startup function |
-| --- | --- | --- |
-| React Monaco only | Microsoft's `monaco-editor` | `configureReactWorkers()` |
-| TypeFox only | `@codingame/monaco-vscode-editor-api` | `configureTypeFoxWorkers()` |
-| Both | One shared `@codingame/monaco-vscode-editor-api` instance | `await initializeMonacoVscodeRuntime()` |
+| Editors           | Monaco runtime                                            | Startup function                        |
+| ----------------- | --------------------------------------------------------- | --------------------------------------- |
+| React Monaco only | Microsoft's `monaco-editor`                               | `configureReactWorkers()`               |
+| TypeFox only      | `@codingame/monaco-vscode-editor-api`                     | `configureTypeFoxWorkers()`             |
+| Both              | One shared `@codingame/monaco-vscode-editor-api` instance | `await initializeMonacoVscodeRuntime()` |
 
 Microsoft's package provides a standalone browser editor with models and
 language workers. CodinGame's compatible editor API can integrate with VS Code

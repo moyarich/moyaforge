@@ -60,10 +60,12 @@ export default function Example() {
       renderPreview={(files) => (
         <PreviewMonacoExample
           source={
-            files.find((file) => file.name === "CounterExample.tsx")?.value ?? ""
+            files.find((file) => file.name === "CounterExample.tsx")?.value ??
+            ""
           }
           styles={
-            files.find((file) => file.name === "counterExample.css")?.value ?? ""
+            files.find((file) => file.name === "counterExample.css")?.value ??
+            ""
           }
         />
       )}

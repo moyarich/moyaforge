@@ -32,11 +32,11 @@ The SQLite adapter indexes canonical `page.md`/`page.mdx` files even if the **do
 
 ## Source ownership
 
-| Code | Responsibility |
-| --- | --- |
-| [Database and query logic](../../../../packages/moyaforge-search-sqlite/src/database.ts) | Build the SQLite index and query it. |
+| Code                                                                                               | Responsibility                                                                                                         |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [Database and query logic](../../../../packages/moyaforge-search-sqlite/src/database.ts)           | Build the SQLite index and query it.                                                                                   |
 | [Vite integration](../../../../packages/moyaforge-search-sqlite/vite-plugin/vite-sqlite-search.ts) | Discover indexable pages, serve the development database, emit production assets, and invalidate the index on changes. |
-| [Browser client](../../../../packages/moyaforge-search-sqlite/src/search/search-client.tsx) | Load SQL.js and the index on the first nonempty query and manage the cached database. |
+| [Browser client](../../../../packages/moyaforge-search-sqlite/src/search/search-client.tsx)        | Load SQL.js and the index on the first nonempty query and manage the cached database.                                  |
 
 The virtual module exports a development endpoint or a content-hashed asset URL
 under the Vite base path. The plugin sends `moyaforge-search:updated` when content

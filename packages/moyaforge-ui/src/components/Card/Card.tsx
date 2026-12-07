@@ -2,7 +2,10 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import "./Card.css";
 
 /** Card content, appearance and native div attributes (except the native title). */
-export interface CardProps extends Omit<ComponentPropsWithoutRef<"div">, "title"> {
+export interface CardProps extends Omit<
+  ComponentPropsWithoutRef<"div">,
+  "title"
+> {
   /** Optional card heading. */
   title?: ReactNode;
   /** Optional supporting text below the heading. */
@@ -34,7 +37,14 @@ export function Card({
   return (
     <div
       {...props}
-      className={["mf-card", `mf-card-${variant}`, compact && "mf-card-compact", className].filter(Boolean).join(" ")}
+      className={[
+        "mf-card",
+        `mf-card-${variant}`,
+        compact && "mf-card-compact",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
       data-variant={variant}
       data-compact={compact ? "" : undefined}
     >

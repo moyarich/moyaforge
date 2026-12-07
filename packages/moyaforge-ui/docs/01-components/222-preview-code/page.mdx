@@ -130,7 +130,10 @@ the document you want to render, such as `../docs/page.md`.
 ```ts filename="vite.config.ts"
 import mdx from "@mdx-js/rollup";
 import react from "@vitejs/plugin-react";
-import { createContentDiscovery, createMdxOptions } from "@moyarich/moyaforge-mdx";
+import {
+  createContentDiscovery,
+  createMdxOptions,
+} from "@moyarich/moyaforge-mdx";
 import {
   createPreviewCodePlugin,
   createPreviewCodeRegistry,

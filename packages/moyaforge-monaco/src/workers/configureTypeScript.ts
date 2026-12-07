@@ -1,4 +1,9 @@
-import type { CompilerOptions, JsxEmit, ModuleResolutionKind, ScriptTarget } from "@codingame/monaco-vscode-standalone-typescript-language-features";
+import type {
+  CompilerOptions,
+  JsxEmit,
+  ModuleResolutionKind,
+  ScriptTarget,
+} from "@codingame/monaco-vscode-standalone-typescript-language-features";
 import reactWorkerLibraries from "virtual:moyaforge-monaco/react-types";
 
 type TypeScriptApi = {
@@ -30,7 +35,9 @@ export function configureTypeScript({
     allowSyntheticDefaultImports: true,
     paths: {
       react: ["file:///node_modules/@types/react/index.d.ts"],
-      "react/jsx-runtime": ["file:///node_modules/@types/react/jsx-runtime.d.ts"],
+      "react/jsx-runtime": [
+        "file:///node_modules/@types/react/jsx-runtime.d.ts",
+      ],
       "react/jsx-dev-runtime": [
         "file:///node_modules/@types/react/jsx-dev-runtime.d.ts",
       ],

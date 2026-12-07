@@ -8,11 +8,18 @@ const temporary: string[] = [];
 
 afterEach(async () => {
   await Promise.all(
-    temporary.splice(0).map((root) => rm(root, { recursive: true, force: true })),
+    temporary
+      .splice(0)
+      .map((root) => rm(root, { recursive: true, force: true })),
   );
 });
 
-async function packageSource(root: string, name: string, componentDir: string, version: string) {
+async function packageSource(
+  root: string,
+  name: string,
+  componentDir: string,
+  version: string,
+) {
   const packageRoot = join(root, "packages", name);
   const widget = join(packageRoot, componentDir, "Sample");
   await mkdir(widget, { recursive: true });
@@ -21,7 +28,10 @@ async function packageSource(root: string, name: string, componentDir: string, v
     JSON.stringify({ name, peerDependencies: { react: version } }),
   );
   await writeFile(join(widget, "index.ts"), 'export * from "./Sample.js";\n');
-  await writeFile(join(widget, "Sample.tsx"), 'import React from "react";\nexport const Sample = () => null;\n');
+  await writeFile(
+    join(widget, "Sample.tsx"),
+    'import React from "react";\nexport const Sample = () => null;\n',
+  );
 }
 
 test("registry generation accepts component directories and names from multiple packages", async () => {
@@ -32,7 +42,10 @@ test("registry generation accepts component directories and names from multiple 
   // Name collision is resolved by a public name override, not a hardcoded package rule.
   const result = await buildRegistry(root, {
     packages: [
-      { packagePath: "packages/first", nameOverrides: { Sample: "first-sample" } },
+      {
+        packagePath: "packages/first",
+        nameOverrides: { Sample: "first-sample" },
+      },
       {
         packagePath: "packages/second",
         componentsPath: "src/widgets",
@@ -63,15 +76,22 @@ test("registry generation accepts component directories and names from multiple 
       }),
     ]),
   );
-  expect(JSON.parse(await readFile(join(root, "registry.json"), "utf8"))).toEqual(
-    expect.objectContaining({ items: result.items }),
-  );
+  expect(
+    JSON.parse(await readFile(join(root, "registry.json"), "utf8")),
+  ).toEqual(expect.objectContaining({ items: result.items }));
   await expect(
     buildRegistry(root, {
       check: true,
       packages: [
-        { packagePath: "packages/first", nameOverrides: { Sample: "first-sample" } },
-        { packagePath: "packages/second", componentsPath: "src/widgets", nameOverrides: { Sample: "second-sample" } },
+        {
+          packagePath: "packages/first",
+          nameOverrides: { Sample: "first-sample" },
+        },
+        {
+          packagePath: "packages/second",
+          componentsPath: "src/widgets",
+          nameOverrides: { Sample: "second-sample" },
+        },
       ],
     }),
   ).resolves.toBeDefined();
@@ -114,9 +134,7 @@ test("Monaco registry entries remain installable without coupling ordinary UI co
       ),
     ).toBe(true);
     expect(
-      item.files.every((file) =>
-        file.target.startsWith("~/src/components/"),
-      ),
+      item.files.every((file) => file.target.startsWith("~/src/components/")),
     ).toBe(true);
   }
 
@@ -136,13 +154,20 @@ test("Monaco registry entries remain installable without coupling ordinary UI co
   const uiManifest = JSON.parse(
     await readFile(new URL("packages/moyaforge-ui/package.json", root), "utf8"),
   );
-  const monacoRange = uiManifest.registryDependencies["@moyarich/moyaforge-monaco"];
+  const monacoRange =
+    uiManifest.registryDependencies["@moyarich/moyaforge-monaco"];
   expect(monacoRange).toBeTruthy();
   expect(preview.dependencies).toContain(
     `@moyarich/moyaforge-monaco@${monacoRange}`,
   );
   // PreviewCodeEditor can include the UI-owned MonacoEditorPanel adapter,
   // but must not bundle the editor engine from moyaforge-monaco.
-  expect(preview.files.some(file => file.path.startsWith("packages/moyaforge-monaco/"))).toBe(false);
-  expect(preview.files.some(file => file.path.includes("MonacoEditorPanel/"))).toBe(true);
+  expect(
+    preview.files.some((file) =>
+      file.path.startsWith("packages/moyaforge-monaco/"),
+    ),
+  ).toBe(false);
+  expect(
+    preview.files.some((file) => file.path.includes("MonacoEditorPanel/")),
+  ).toBe(true);
 });

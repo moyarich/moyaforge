@@ -60,11 +60,11 @@ Registry generation and freshness enforcement run on `main`, not feature branche
 
 To verify manually, open **Actions → Build component registry → Run workflow** and select `main`.
 
-| Result | Expected behavior |
-| --- | --- |
-| Registry unchanged | No commit. |
-| Registry changed | Commit only the configured output (normally `registry.json`). |
-| Validation fails | Stop before committing. |
-| Branch changes during the run | Reject the non-force push rather than overwrite changes. |
+| Result                        | Expected behavior                                             |
+| ----------------------------- | ------------------------------------------------------------- |
+| Registry unchanged            | No commit.                                                    |
+| Registry changed              | Commit only the configured output (normally `registry.json`). |
+| Validation fails              | Stop before committing.                                       |
+| Branch changes during the run | Reject the non-force push rather than overwrite changes.      |
 
 Runs are serialized by ref and use the current `main` tip. Branch protection must permit the bot update. The workflow uses `GITHUB_TOKEN` with `contents: write`; it never uses npm credentials or publishes packages.

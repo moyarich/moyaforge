@@ -22,6 +22,8 @@ test.afterAll(async () => {
   await cleanupPackedConsumer(consumer);
 });
 
-test("isolated app packed CLI consumer with default SQLite", async ({ page }) => {
+test("isolated app packed CLI consumer with default SQLite", async ({
+  page,
+}) => {
   await verifyPackedConsumer(page, consumer);
 });

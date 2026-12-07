@@ -17,7 +17,9 @@ export default function Example() {
   return (
     <PreviewCodeEditor
       title="JSON parser"
-      files={[{ name: "input.json", language: "json", value: '{"ready":true}' }]}
+      files={[
+        { name: "input.json", language: "json", value: '{"ready":true}' },
+      ]}
       runSource={(files) => JSON.parse(files[0]?.value ?? "")}
       renderOutput={({ state, clear }) => (
         <>
@@ -31,8 +33,12 @@ export default function Example() {
               Clear output
             </button>
           </PreviewActions>
-          {state.status === "success" && <pre>{JSON.stringify(state.output, null, 2)}</pre>}
-          {state.status === "error" && <p role="alert">{String(state.error)}</p>}
+          {state.status === "success" && (
+            <pre>{JSON.stringify(state.output, null, 2)}</pre>
+          )}
+          {state.status === "error" && (
+            <p role="alert">{String(state.error)}</p>
+          )}
         </>
       )}
     />

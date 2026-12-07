@@ -32,7 +32,9 @@ export function rehypeAnnotateCodeBlocks() {
     const visit = (node: Element) => {
       if (node.type === "element" && node.tagName === "pre") {
         const code = node.children?.find(
-          /** Find the code element directly inside the preformatted block. */ (child) => child.type === "element" && child.tagName === "code",
+          /** Find the code element directly inside the preformatted block. */ (
+            child,
+          ) => child.type === "element" && child.tagName === "code",
         );
         const language = languageFromClass(code?.properties?.className);
         if (language && !node.properties?.["data-language"]) {

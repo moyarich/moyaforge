@@ -9,7 +9,12 @@ export const titleFromSegment = (value: string) =>
   value
     .replace(PREFIX, "")
     .replace(/[-_]+/g, " ")
-    .replace(/\b\w/g, /** Capitalize each word's initial character for fallback titles. */ (v) => v.toUpperCase());
+    .replace(
+      /\b\w/g,
+      /** Capitalize each word's initial character for fallback titles. */ (
+        v,
+      ) => v.toUpperCase(),
+    );
 
 /**
  * Resolve a source-relative content filename to its logical directory segments.

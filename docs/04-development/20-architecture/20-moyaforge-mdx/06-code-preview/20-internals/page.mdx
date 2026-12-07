@@ -102,12 +102,12 @@ test checks how Refresh remounts the live preview.
 
 ## Troubleshoot by symptom
 
-| Symptom | First place to check |
-| --- | --- |
-| The example renders, but the Code tab is missing or shows the wrong text | Check directive parsing, source offsets, and the files captured by `collectPreviewContent`. [Compiler and source capture](./20-compiler/page.mdx) |
-| A referenced component or source file cannot be found | Check the directive's path and the Vite plugin's configured sources. [Vite and file-backed previews](./40-vite/page.mdx) |
-| Inline CSS appears in Code but has no effect in Preview | Check whether trusted inline styles are enabled for the host's MDX compiler. [CSS and JavaScript security](./30-security/page.mdx) |
-| The `<style>` tag has color, but its contents do not | Check that the displayed file uses the MDX grammar and that the tags occupy their own lines. Inspect computed token colors inside the CSS body. [Rendering and highlighting](./50-rendering/page.mdx) |
+| Symptom                                                                  | First place to check                                                                                                                                                                                  |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The example renders, but the Code tab is missing or shows the wrong text | Check directive parsing, source offsets, and the files captured by `collectPreviewContent`. [Compiler and source capture](./20-compiler/page.mdx)                                                     |
+| A referenced component or source file cannot be found                    | Check the directive's path and the Vite plugin's configured sources. [Vite and file-backed previews](./40-vite/page.mdx)                                                                              |
+| Inline CSS appears in Code but has no effect in Preview                  | Check whether trusted inline styles are enabled for the host's MDX compiler. [CSS and JavaScript security](./30-security/page.mdx)                                                                    |
+| The `<style>` tag has color, but its contents do not                     | Check that the displayed file uses the MDX grammar and that the tags occupy their own lines. Inspect computed token colors inside the CSS body. [Rendering and highlighting](./50-rendering/page.mdx) |
 
 To write a preview in your own docs, start with the
 [Code preview authoring example](../10-authoring/page.mdx).

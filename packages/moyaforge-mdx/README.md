@@ -19,7 +19,11 @@ npm install -D vite@latest
 Use a Vite version compatible with the package's declared peer dependency. Import Vite-specific APIs from the dedicated entry point:
 
 ```ts
-import { createPreviewCodePlugin, createPreviewCodeRegistry, mdxRegistryPlugin } from "@moyarich/moyaforge-mdx/vite";
+import {
+  createPreviewCodePlugin,
+  createPreviewCodeRegistry,
+  mdxRegistryPlugin,
+} from "@moyarich/moyaforge-mdx/vite";
 ```
 
 The published TypeScript declarations include JSDoc for compiler, discovery, diagnostics and preview APIs, providing parameter hints and usage guidance in editors such as VS Code.
@@ -274,7 +278,6 @@ const options = createMdxOptions({
 ```
 
 The Shiki rehype plugin runs after heading slugs and table-of-contents extraction, but before any additional host `additionalRehypePlugins`. It highlights **static** code blocks in the Markdown/MDX compile pipeline. Interactive editors, Monaco, terminal output, and runnable snippets should be rendered through their own MDX components rather than this static highlighter; avoid applying a second syntax highlighter to their output.
-
 
 ### Vite client types
 

@@ -11,10 +11,8 @@ test("frontmatter uses title with clear defaults", () => {
     "Guide",
   );
   assert.equal(
-    parseMoyaForgePageMetadata(
-      { title: " Documentation " },
-      "docs/page.mdx",
-    ).title,
+    parseMoyaForgePageMetadata({ title: " Documentation " }, "docs/page.mdx")
+      .title,
     "Documentation",
   );
   assert.deepEqual(resolveMoyaForgeTocOptions({ toc: true }), {

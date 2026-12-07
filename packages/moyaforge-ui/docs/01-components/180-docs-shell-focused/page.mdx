@@ -51,14 +51,14 @@ does not load pages or change the article for you.
 
 ## Slots
 
-| Prop | What it renders |
-| --- | --- |
-| `title`, `subtitle` | Default heading and introduction. |
-| `header` | Replaces the default heading. Leave it undefined to use `title` and `subtitle`; pass `null` to omit it. |
-| `navigation` | Replaces the `backHref` link. Pass `null` to hide it. |
-| `articleActions` | Actions alongside the heading, such as saving an article. |
-| `children` | The article content. |
-| `footer` | Optional chapter navigation or related content. |
+| Prop                | What it renders                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------- |
+| `title`, `subtitle` | Default heading and introduction.                                                                       |
+| `header`            | Replaces the default heading. Leave it undefined to use `title` and `subtitle`; pass `null` to omit it. |
+| `navigation`        | Replaces the `backHref` link. Pass `null` to hide it.                                                   |
+| `articleActions`    | Actions alongside the heading, such as saving an article.                                               |
+| `children`          | The article content.                                                                                    |
+| `footer`            | Optional chapter navigation or related content.                                                         |
 
 Passing a custom `header` replaces the title and subtitle display, so include
 those elements in your custom content if you still want them visible.

@@ -66,9 +66,9 @@ The shared MDX components registry supports consumer overrides through `createMd
 
 Files and exports prefixed with `remark` are plugin entry points. The compiler registers them through `createMdxOptions`. Use `componentMappings` to configure how an authored directive renders.
 
-| Syntax | Plugin |
-| --- | --- |
-| Fenced code blocks | Standard Markdown parsing. Preview source collection uses `namedCodeBlock` to identify fences with filenames. |
-| `code-group` and its nested `tab` | `remarkMapDirectivesToComponents` maps the group and its tabs to the configured components. |
-| `preview-code` and `preview-code-sources` | `remarkMapDirectivesToComponents` calls the preview helpers to collect inline source and load named files. |
-| File-backed `preview` | `remarkMapFilePreviewDirectives`, enabled by `filePreviewOptions`. |
+| Syntax                                    | Plugin                                                                                                        |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Fenced code blocks                        | Standard Markdown parsing. Preview source collection uses `namedCodeBlock` to identify fences with filenames. |
+| `code-group` and its nested `tab`         | `remarkMapDirectivesToComponents` maps the group and its tabs to the configured components.                   |
+| `preview-code` and `preview-code-sources` | `remarkMapDirectivesToComponents` calls the preview helpers to collect inline source and load named files.    |
+| File-backed `preview`                     | `remarkMapFilePreviewDirectives`, enabled by `filePreviewOptions`.                                            |

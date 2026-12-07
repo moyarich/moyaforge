@@ -85,14 +85,14 @@ Browse the [component gallery](https://moyarich.github.io/moyaforge/#/ui) for wo
 
 Use MoyaForge as a complete documentation solution or choose its independent packages.
 
-| Package | Choose it when you need | Release notes |
-| --- | --- | --- |
-| [`@moyarich/moyaforge`](packages/moyaforge/README.md) | Documentation routing in a React app. | [Changelog](packages/moyaforge/CHANGELOG.md) |
-| [`@moyarich/moyaforge-cli`](packages/moyaforge-cli/README.md) | Starter sites and editable component installation. | [Changelog](packages/moyaforge-cli/CHANGELOG.md) |
-| [`@moyarich/moyaforge-mdx`](packages/moyaforge-mdx/README.md) | Markdown/MDX compilation and content discovery. | [Changelog](packages/moyaforge-mdx/CHANGELOG.md) |
-| [`@moyarich/moyaforge-ui`](packages/moyaforge-ui/README.md) | Documentation layouts, navigation and interactive UI. | [Changelog](packages/moyaforge-ui/CHANGELOG.md) |
-| [`@moyarich/moyaforge-monaco`](packages/moyaforge-monaco/README.md) | Monaco and TypeFox editor integration. | [Changelog](packages/moyaforge-monaco/CHANGELOG.md) |
-| [`@moyarich/moyaforge-search-sqlite`](packages/moyaforge-search-sqlite/README.md) | Searchable content and browser-based search. | [Changelog](packages/moyaforge-search-sqlite/CHANGELOG.md) |
+| Package                                                                           | Choose it when you need                               | Release notes                                              |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------- |
+| [`@moyarich/moyaforge`](packages/moyaforge/README.md)                             | Documentation routing in a React app.                 | [Changelog](packages/moyaforge/CHANGELOG.md)               |
+| [`@moyarich/moyaforge-cli`](packages/moyaforge-cli/README.md)                     | Starter sites and editable component installation.    | [Changelog](packages/moyaforge-cli/CHANGELOG.md)           |
+| [`@moyarich/moyaforge-mdx`](packages/moyaforge-mdx/README.md)                     | Markdown/MDX compilation and content discovery.       | [Changelog](packages/moyaforge-mdx/CHANGELOG.md)           |
+| [`@moyarich/moyaforge-ui`](packages/moyaforge-ui/README.md)                       | Documentation layouts, navigation and interactive UI. | [Changelog](packages/moyaforge-ui/CHANGELOG.md)            |
+| [`@moyarich/moyaforge-monaco`](packages/moyaforge-monaco/README.md)               | Monaco and TypeFox editor integration.                | [Changelog](packages/moyaforge-monaco/CHANGELOG.md)        |
+| [`@moyarich/moyaforge-search-sqlite`](packages/moyaforge-search-sqlite/README.md) | Searchable content and browser-based search.          | [Changelog](packages/moyaforge-search-sqlite/CHANGELOG.md) |
 
 ## Resources
 

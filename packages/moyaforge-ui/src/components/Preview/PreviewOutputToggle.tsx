@@ -2,10 +2,18 @@ import { SquareTerminal } from "lucide-react";
 import type { ComponentPropsWithoutRef } from "react";
 import { usePreview } from "./PreviewContext.js";
 
-export type PreviewOutputToggleProps = Omit<ComponentPropsWithoutRef<"button">, "type" | "aria-controls" | "aria-expanded">;
+export type PreviewOutputToggleProps = Omit<
+  ComponentPropsWithoutRef<"button">,
+  "type" | "aria-controls" | "aria-expanded"
+>;
 
 /** Toggle the output independently of the source/preview view. */
-export function PreviewOutputToggle({ children, className, onClick, ...props }: PreviewOutputToggleProps) {
+export function PreviewOutputToggle({
+  children,
+  className,
+  onClick,
+  ...props
+}: PreviewOutputToggleProps) {
   const { outputId, outputLabel, outputOpen, setOutputOpen } = usePreview();
   return (
     <button
@@ -15,12 +23,17 @@ export function PreviewOutputToggle({ children, className, onClick, ...props }: 
       data-moyaforge-preview-output-toggle=""
       aria-controls={outputId}
       aria-expanded={outputOpen}
-      onClick={event => {
+      onClick={(event) => {
         onClick?.(event);
         if (!event.defaultPrevented) setOutputOpen(!outputOpen);
       }}
     >
-      {children ?? <><SquareTerminal size={15} aria-hidden="true" />{outputOpen ? "Hide" : "Show"} {outputLabel}</>}
+      {children ?? (
+        <>
+          <SquareTerminal size={15} aria-hidden="true" />
+          {outputOpen ? "Hide" : "Show"} {outputLabel}
+        </>
+      )}
     </button>
   );
 }

@@ -17,12 +17,12 @@ Start with the three canonical pages from the
 [source-discovery guide](../10-source-files/page.mdx). Their frontmatter titles
 are Guide, Installation, and Authoring; their source key is `docs`.
 
-| View | Contains | Use it for |
-| --- | --- | --- |
-| `pages` | All discovered pages, including hidden and disabled pages | Inspecting the complete inventory and its metadata. |
-| `routes` | Visible and hidden pages; no disabled pages | Route matching and deciding whether a page can be opened. |
-| `navigation` | Visible pages in sidebar display order | Previous/next links or a flat navigation list. |
-| `tree` | Visible navigation with parent/child relationships | Nested navigation, including virtual folders without landing pages. |
+| View         | Contains                                                  | Use it for                                                          |
+| ------------ | --------------------------------------------------------- | ------------------------------------------------------------------- |
+| `pages`      | All discovered pages, including hidden and disabled pages | Inspecting the complete inventory and its metadata.                 |
+| `routes`     | Visible and hidden pages; no disabled pages               | Route matching and deciding whether a page can be opened.           |
+| `navigation` | Visible pages in sidebar display order                    | Previous/next links or a flat navigation list.                      |
+| `tree`       | Visible navigation with parent/child relationships        | Nested navigation, including virtual folders without landing pages. |
 
 **Try it:** hide Installation. It stays in `pages` and `routes`, but leaves
 `navigation`. Disable it next: its page record remains, but its route is removed.
@@ -81,7 +81,8 @@ export async function loadArticle(path: string) {
   if (!page) return undefined;
 
   const load = sources[page.source]?.lazyPages[page.file];
-  if (!load) throw new Error(`Missing page loader: ${page.source}/${page.file}`);
+  if (!load)
+    throw new Error(`Missing page loader: ${page.source}/${page.file}`);
 
   const { default: Article } = await load();
   return Article;

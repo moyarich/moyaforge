@@ -35,43 +35,55 @@ export function createStaticPublication(
       (options.includeHidden === true && page.navigation === "hidden"),
   );
   const metadata = createStaticPageMetadata(selected);
-  const pages = metadata.map(/** Construct an absolute public URL for each metadata record. */ (page) => ({
-    ...page,
-    url:
-      base +
-      "/" +
-      page.path
-        .replace(/^\/+/, "")
-        .split("/")
-        .map(encodeURIComponent)
-        .join("/"),
-  }));
-  const searchIndex = pages.map(/** Project each public page into a searchable summary. */ (page) => ({
-    url: page.url,
-    title: page.title,
-    description: page.description ?? "",
-    headings: page.headings,
-  }));
+  const pages = metadata.map(
+    /** Construct an absolute public URL for each metadata record. */ (
+      page,
+    ) => ({
+      ...page,
+      url:
+        base +
+        "/" +
+        page.path
+          .replace(/^\/+/, "")
+          .split("/")
+          .map(encodeURIComponent)
+          .join("/"),
+    }),
+  );
+  const searchIndex = pages.map(
+    /** Project each public page into a searchable summary. */ (page) => ({
+      url: page.url,
+      title: page.title,
+      description: page.description ?? "",
+      headings: page.headings,
+    }),
+  );
   const title = (options.title ?? "Documentation")
     .replace(/[\r\n]+/g, " ")
     .trim();
   const llmsTxt = [
     "# " + title,
     "",
-    ...pages.map(/** Format an llms.txt entry with a sanitized label and optional description. */ (page) => {
-      const label = page.title.replace(/[\r\n]+/g, " ").replace(/[\[\]]/g, "");
-      const description = (page.description ?? "")
-        .replace(/[\r\n]+/g, " ")
-        .trim();
-      return (
-        "- [" +
-        label +
-        "](" +
-        page.url +
-        ")" +
-        (description ? ": " + description : "")
-      );
-    }),
+    ...pages.map(
+      /** Format an llms.txt entry with a sanitized label and optional description. */ (
+        page,
+      ) => {
+        const label = page.title
+          .replace(/[\r\n]+/g, " ")
+          .replace(/[\[\]]/g, "");
+        const description = (page.description ?? "")
+          .replace(/[\r\n]+/g, " ")
+          .trim();
+        return (
+          "- [" +
+          label +
+          "](" +
+          page.url +
+          ")" +
+          (description ? ": " + description : "")
+        );
+      },
+    ),
     "",
   ].join("\n");
   return { metadata: pages, searchIndex, llmsTxt };

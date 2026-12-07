@@ -116,7 +116,10 @@ export function DocOutline({
         <nav aria-label={title}>
           <ul>
             {visibleItems.map((item) => (
-              <li key={item.id} className={item.level === 3 ? "mf-level-3" : undefined}>
+              <li
+                key={item.id}
+                className={item.level === 3 ? "mf-level-3" : undefined}
+              >
                 {renderLink ? (
                   renderLink(item, active === item.id)
                 ) : (

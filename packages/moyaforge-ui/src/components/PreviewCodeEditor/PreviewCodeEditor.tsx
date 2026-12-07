@@ -2,14 +2,28 @@ import "./PreviewCodeEditor.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Play, RotateCcw } from "lucide-react";
 import {
-  Preview, PreviewActions, PreviewCodeToggle, PreviewContent,
-  PreviewHeader, PreviewSource, PreviewTitle, PreviewOutput, PreviewOutputToggle,
+  Preview,
+  PreviewActions,
+  PreviewCodeToggle,
+  PreviewContent,
+  PreviewHeader,
+  PreviewSource,
+  PreviewTitle,
+  PreviewOutput,
+  PreviewOutputToggle,
 } from "../Preview/index.js";
 import { usePreview } from "../Preview/PreviewContext.js";
 import { MonacoEditorPanel } from "../MonacoEditorPanel/index.js";
-import type { MonacoEditorReactProps, MonacoFile } from "@moyarich/moyaforge-monaco/components/MonacoEditorReact";
+import type {
+  MonacoEditorReactProps,
+  MonacoFile,
+} from "@moyarich/moyaforge-monaco/components/MonacoEditorReact";
 
-import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "../ResizablePanel/index.js";
+import {
+  ResizablePanelGroup,
+  ResizablePanel,
+  ResizableHandle,
+} from "../ResizablePanel/index.js";
 
 /** Discriminated result of a caller-owned preview execution. */
 export type PreviewExecutionState<T> =
@@ -39,31 +53,50 @@ interface PreviewCodeEditorBaseProps {
 }
 
 /** Choose either live renderPreview mode or explicit runSource and renderOutput mode. */
-export type PreviewCodeEditorProps<T = unknown> = PreviewCodeEditorBaseProps & (
-  | {
-      renderPreview: (files: readonly MonacoFile[]) => ReactNode;
-      runSource?: never;
-      renderOutput?: () => ReactNode;
-      direction?: never;
-    }
-  | {
-      renderPreview?: never;
-      runSource: (files: readonly MonacoFile[], signal: AbortSignal) => T | Promise<T>;
-      renderOutput: (props: PreviewExecutionOutputProps<T>) => ReactNode;
-      direction?: "horizontal" | "vertical";
-    }
-);
+export type PreviewCodeEditorProps<T = unknown> = PreviewCodeEditorBaseProps &
+  (
+    | {
+        renderPreview: (files: readonly MonacoFile[]) => ReactNode;
+        runSource?: never;
+        renderOutput?: () => ReactNode;
+        direction?: never;
+      }
+    | {
+        renderPreview?: never;
+        runSource: (
+          files: readonly MonacoFile[],
+          signal: AbortSignal,
+        ) => T | Promise<T>;
+        renderOutput: (props: PreviewExecutionOutputProps<T>) => ReactNode;
+        direction?: "horizontal" | "vertical";
+      }
+  );
 
 /** Live preview or explicit execution with consumer-owned output. */
 export function PreviewCodeEditor<T = unknown>({
-  title, files, renderPreview, runSource, renderOutput, direction = "horizontal", usageSource,
-  usageFileName = "PreviewCodeEditor.tsx", height = 320, options,
-  tools, showBreadcrumbs = false, renderBreadcrumbs,
-  outputLabel = "Output", defaultOutputOpen = true,
+  title,
+  files,
+  renderPreview,
+  runSource,
+  renderOutput,
+  direction = "horizontal",
+  usageSource,
+  usageFileName = "PreviewCodeEditor.tsx",
+  height = 320,
+  options,
+  tools,
+  showBreadcrumbs = false,
+  renderBreadcrumbs,
+  outputLabel = "Output",
+  defaultOutputOpen = true,
 }: PreviewCodeEditorProps<T>) {
-  const [initialFiles] = useState(() => files.map(file => ({ ...file })));
-  const [currentFiles, setCurrentFiles] = useState(() => files.map(file => ({ ...file })));
-  const [execution, setExecution] = useState<PreviewExecutionState<T>>({ status: "idle" });
+  const [initialFiles] = useState(() => files.map((file) => ({ ...file })));
+  const [currentFiles, setCurrentFiles] = useState(() =>
+    files.map((file) => ({ ...file })),
+  );
+  const [execution, setExecution] = useState<PreviewExecutionState<T>>({
+    status: "idle",
+  });
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
 
@@ -80,7 +113,10 @@ export function PreviewCodeEditor<T = unknown>({
     active.current = controller;
     setExecution({ status: "running" });
     try {
-      const output = await runSource(currentFiles.map(file => ({ ...file })), controller.signal);
+      const output = await runSource(
+        currentFiles.map((file) => ({ ...file })),
+        controller.signal,
+      );
       if (!controller.signal.aborted && active.current === controller)
         setExecution({ status: "success", output });
     } catch (error) {
@@ -92,50 +128,85 @@ export function PreviewCodeEditor<T = unknown>({
   }
 
   const editorFiles: MonacoFile[] = usageSource
-    ? [{ name: usageFileName, language: "typescript", value: usageSource, readOnly: true }, ...currentFiles]
+    ? [
+        {
+          name: usageFileName,
+          language: "typescript",
+          value: usageSource,
+          readOnly: true,
+        },
+        ...currentFiles,
+      ]
     : currentFiles;
-  const unchanged = currentFiles.length === initialFiles.length &&
-    currentFiles.every((file, index) =>
-      file.name === initialFiles[index]?.name && file.value === initialFiles[index]?.value);
+  const unchanged =
+    currentFiles.length === initialFiles.length &&
+    currentFiles.every(
+      (file, index) =>
+        file.name === initialFiles[index]?.name &&
+        file.value === initialFiles[index]?.value,
+    );
   const editor = (
     <MonacoEditorPanel
-            files={editorFiles}
-            defaultActiveFile={currentFiles.find(file => !file.readOnly)?.name}
-            height={height}
-            options={{ fixedOverflowWidgets: true, ...options }}
-            showBreadcrumbs={showBreadcrumbs}
-            renderBreadcrumbs={renderBreadcrumbs}
-            tools={tools}
-            onFileChange={(name, value) => {
-              setCurrentFiles(current => current.map(file =>
-                file.name === name ? { ...file, value } : file));
-            }}
-          />
+      files={editorFiles}
+      defaultActiveFile={currentFiles.find((file) => !file.readOnly)?.name}
+      height={height}
+      options={{ fixedOverflowWidgets: true, ...options }}
+      showBreadcrumbs={showBreadcrumbs}
+      renderBreadcrumbs={renderBreadcrumbs}
+      tools={tools}
+      onFileChange={(name, value) => {
+        setCurrentFiles((current) =>
+          current.map((file) =>
+            file.name === name ? { ...file, value } : file,
+          ),
+        );
+      }}
+    />
   );
   return (
-    <Preview title={title} source={usageSource ?? currentFiles[0]?.value}
-      outputLabel={outputLabel} defaultOutputOpen={defaultOutputOpen}
-      onKeyDownCapture={event => {
-        if (runSource && (event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    <Preview
+      title={title}
+      source={usageSource ?? currentFiles[0]?.value}
+      outputLabel={outputLabel}
+      defaultOutputOpen={defaultOutputOpen}
+      onKeyDownCapture={(event) => {
+        if (
+          runSource &&
+          (event.ctrlKey || event.metaKey) &&
+          event.key === "Enter"
+        ) {
           event.preventDefault();
           event.stopPropagation();
           void run();
         }
-      }}>
+      }}
+    >
       <PreviewHeader>
         <PreviewTitle>{title}</PreviewTitle>
         <PreviewActions>
           {!runSource && <PreviewCodeToggle />}
           {renderOutput && <PreviewOutputToggle />}
-          {runSource && <button type="button" className="mf-preview-action" onClick={() => void run()}>
-            <Play size={15} aria-hidden="true" />Run
-          </button>}
-          <button type="button" className="mf-preview-action" disabled={unchanged}
+          {runSource && (
+            <button
+              type="button"
+              className="mf-preview-action"
+              onClick={() => void run()}
+            >
+              <Play size={15} aria-hidden="true" />
+              Run
+            </button>
+          )}
+          <button
+            type="button"
+            className="mf-preview-action"
+            disabled={unchanged}
             onClick={() => {
-              setCurrentFiles(initialFiles.map(file => ({ ...file })));
+              setCurrentFiles(initialFiles.map((file) => ({ ...file })));
               if (runSource) clear();
-            }}>
-            <RotateCcw size={15} aria-hidden="true" />Reset code
+            }}
+          >
+            <RotateCcw size={15} aria-hidden="true" />
+            Reset code
           </button>
         </PreviewActions>
       </PreviewHeader>
@@ -143,8 +214,19 @@ export function PreviewCodeEditor<T = unknown>({
         <PreviewContent asChild>
           <div className="mf-preview-code-editor-workspace">
             <ExecutionWorkspace direction={direction} editor={editor}>
-              <PreviewOutput className="mf-preview-code-editor-output" aria-busy={execution.status === "running"}>
-                <p role="status">{execution.status === "running" ? "Running…" : execution.status === "error" ? "Execution failed" : execution.status === "success" ? "Run complete" : "Ready to run"}</p>
+              <PreviewOutput
+                className="mf-preview-code-editor-output"
+                aria-busy={execution.status === "running"}
+              >
+                <p role="status">
+                  {execution.status === "running"
+                    ? "Running…"
+                    : execution.status === "error"
+                      ? "Execution failed"
+                      : execution.status === "success"
+                        ? "Run complete"
+                        : "Ready to run"}
+                </p>
                 {renderOutput({ state: execution, clear })}
               </PreviewOutput>
             </ExecutionWorkspace>
@@ -152,21 +234,29 @@ export function PreviewCodeEditor<T = unknown>({
         </PreviewContent>
       ) : (
         <PreviewContent asChild>
-          <div className="mf-preview-code-editor-stage">{renderPreview?.(currentFiles)}</div>
+          <div className="mf-preview-code-editor-stage">
+            {renderPreview?.(currentFiles)}
+          </div>
         </PreviewContent>
       )}
-      {!runSource && <PreviewSource asChild>
-        <div className="mf-preview-code-editor-source">{editor}</div>
-      </PreviewSource>}
-      {!runSource && renderOutput && <PreviewOutput>
-        {renderOutput()}
-      </PreviewOutput>}
+      {!runSource && (
+        <PreviewSource asChild>
+          <div className="mf-preview-code-editor-source">{editor}</div>
+        </PreviewSource>
+      )}
+      {!runSource && renderOutput && (
+        <PreviewOutput>{renderOutput()}</PreviewOutput>
+      )}
     </Preview>
   );
 }
 
 /** Keep both panes mounted while the output is collapsed. */
-function ExecutionWorkspace({ direction, editor, children }: {
+function ExecutionWorkspace({
+  direction,
+  editor,
+  children,
+}: {
   direction: "horizontal" | "vertical";
   editor: ReactNode;
   children: ReactNode;
@@ -177,7 +267,10 @@ function ExecutionWorkspace({ direction, editor, children }: {
       <ResizablePanel defaultSize={55} minSize={20}>
         <div className="mf-preview-code-editor-source">{editor}</div>
       </ResizablePanel>
-      <ResizableHandle aria-label="Resize source and output" hidden={!outputOpen} />
+      <ResizableHandle
+        aria-label="Resize source and output"
+        hidden={!outputOpen}
+      />
       <ResizablePanel defaultSize={45} minSize={20} hidden={!outputOpen}>
         {children}
       </ResizablePanel>

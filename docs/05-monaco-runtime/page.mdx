@@ -9,10 +9,10 @@ description: React Monaco, TypeFox, worker setup, Vite declarations, and shared 
 
 ## Choose one worker strategy
 
-| Editor combination | Startup function|
-| ------------------ | ------------------------------------------------------------------------- |
-| React Monaco only  | `configureReactWorkers()`         |
-| TypeFox only       | `configureTypeFoxWorkers()`     |
+| Editor combination | Startup function                        |
+| ------------------ | --------------------------------------- |
+| React Monaco only  | `configureReactWorkers()`               |
+| TypeFox only       | `configureTypeFoxWorkers()`             |
 | Both editors       | `await initializeMonacoVscodeRuntime()` |
 
 Call the selected initializer once before rendering.

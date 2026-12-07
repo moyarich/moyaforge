@@ -8,11 +8,11 @@ description: Choose when to use the repository config, a one-off override, or a 
 Run these commands from the MoyaForge repository root. Choose the workflow that
 matches the registry you want to generate.
 
-| Goal | Use |
-| --- | --- |
-| Update the registry checked into this repository | [Use the repository defaults](#use-the-repository-defaults) |
-| Try a different set of components once | [Generate a separate manifest](#generate-a-separate-manifest) |
-| Maintain a second registry | [Use a separate configuration file](#use-a-separate-configuration-file) |
+| Goal                                             | Use                                                                     |
+| ------------------------------------------------ | ----------------------------------------------------------------------- |
+| Update the registry checked into this repository | [Use the repository defaults](#use-the-repository-defaults)             |
+| Try a different set of components once           | [Generate a separate manifest](#generate-a-separate-manifest)           |
+| Maintain a second registry                       | [Use a separate configuration file](#use-a-separate-configuration-file) |
 
 ## Use the repository defaults
 
@@ -79,18 +79,18 @@ at least one `--package`.
 
 ## Flag reference
 
-| Flag | What it changes |
-| --- | --- |
-| `--config <file>` | Configuration file. Defaults to `registry.config.ts` when present. |
-| `--package <directory>` | Component packages to scan. Repeat to select multiple packages. |
-| `--dependency-manifest <file>` | Dependency manifests to use in place of the configured list. Repeat to include multiple files. |
-| `--name`, `--homepage` | Registry name and homepage metadata. |
-| `--output-file <file>` | Where the generator writes the manifest in this repository. |
-| `--target-dir <path>` | Where the installer writes components in the consumer’s project. Keep the leading `~/` and quote the argument in the shell. |
-| `--templates-dir`, `--docs-dir` | Directories for additional templates or setup notes. Both are disabled in the MoyaForge config. |
-| `--no-templates`, `--no-docs` | Disable template or setup-note discovery for this run. |
-| `--check` | Compare the generated result with the output file without writing. |
-| `--print-output` | Print the effective output filename and exit. |
+| Flag                            | What it changes                                                                                                             |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `--config <file>`               | Configuration file. Defaults to `registry.config.ts` when present.                                                          |
+| `--package <directory>`         | Component packages to scan. Repeat to select multiple packages.                                                             |
+| `--dependency-manifest <file>`  | Dependency manifests to use in place of the configured list. Repeat to include multiple files.                              |
+| `--name`, `--homepage`          | Registry name and homepage metadata.                                                                                        |
+| `--output-file <file>`          | Where the generator writes the manifest in this repository.                                                                 |
+| `--target-dir <path>`           | Where the installer writes components in the consumer’s project. Keep the leading `~/` and quote the argument in the shell. |
+| `--templates-dir`, `--docs-dir` | Directories for additional templates or setup notes. Both are disabled in the MoyaForge config.                             |
+| `--no-templates`, `--no-docs`   | Disable template or setup-note discovery for this run.                                                                      |
+| `--check`                       | Compare the generated result with the output file without writing.                                                          |
+| `--print-output`                | Print the effective output filename and exit.                                                                               |
 
 See [Component registry maintenance](../page.mdx) for installation targets and
 CI behavior.

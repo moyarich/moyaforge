@@ -1,17 +1,29 @@
 import { useEditorTheme } from "../../hooks/useEditorTheme.js";
 import { useEffect, useId, useRef } from "react";
 import type { EditorProps, OnMount } from "@monaco-editor/react";
-import { MonacoFileSession, type MonacoFileSessionProps } from "../MonacoFileSession/MonacoFileSession.js";
+import {
+  MonacoFileSession,
+  type MonacoFileSessionProps,
+} from "../MonacoFileSession/MonacoFileSession.js";
 import { ReactMonacoSourceEditor } from "./ReactMonacoSourceEditor.js";
 
 /**
  * Multi-file workspace props combined with native React Monaco editor options.
  * The workspace owns model paths, content, language and model disposal.
  */
-export interface MonacoEditorReactProps extends Omit<
-  MonacoFileSessionProps,
-  "renderEditor"
->, Omit<EditorProps, "value" | "defaultValue" | "path" | "defaultPath" | "language" | "defaultLanguage" | "keepCurrentModel"> {
+export interface MonacoEditorReactProps
+  extends
+    Omit<MonacoFileSessionProps, "renderEditor">,
+    Omit<
+      EditorProps,
+      | "value"
+      | "defaultValue"
+      | "path"
+      | "defaultPath"
+      | "language"
+      | "defaultLanguage"
+      | "keepCurrentModel"
+    > {
   // The file session owns model identity, content, language and disposal.
 }
 
@@ -40,9 +52,8 @@ export function MonacoEditorReact({
 }: MonacoEditorReactProps) {
   const id = useId();
   if (
-    new Set(
-      files.map((file) => (file.path ?? file.name).replaceAll("\\", "/")),
-    ).size !== files.length
+    new Set(files.map((file) => (file.path ?? file.name).replaceAll("\\", "/")))
+      .size !== files.length
   )
     throw new Error("Monaco model paths must be unique within a workspace.");
   const prefix = `inmemory://moyaforge/${encodeURIComponent(id)}/`;
@@ -103,7 +114,11 @@ export function MonacoEditorReact({
               onChange={(next, event) => {
                 // The wrapper can notify the previous listener while switching models.
                 const model = mountedEditor.current?.getModel();
-                if (model && model.uri.toString() !== runtime.current?.Uri.parse(modelPath).toString())
+                if (
+                  model &&
+                  model.uri.toString() !==
+                    runtime.current?.Uri.parse(modelPath).toString()
+                )
                   return;
                 if (next !== undefined && !readOnly) onChange(next);
                 onEditorChange?.(next, event);

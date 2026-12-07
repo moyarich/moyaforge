@@ -36,8 +36,10 @@ export function mdxRegistryPlugin({
   const editRoot = repositoryRoot
     ? resolve(appRoot, repositoryRoot)
     : findRepositoryRoot(appRoot);
-  const directories = Object.values(registry.sources).map(/** Resolve each configured content source directory for development watching. */ (source) =>
-    resolve(appRoot, source.base),
+  const directories = Object.values(registry.sources).map(
+    /** Resolve each configured content source directory for development watching. */ (
+      source,
+    ) => resolve(appRoot, source.base),
   );
 
   // Cache one discovery across all virtual modules until a source file changes.
@@ -90,7 +92,9 @@ export function mdxRegistryPlugin({
     async generateBundle() {
       if (!publication) return;
       await emitStaticPublication(
-        /** Forward a generated publication asset to Vite's build context. */ (asset) => this.emitFile(asset),
+        /** Forward a generated publication asset to Vite's build context. */ (
+          asset,
+        ) => this.emitFile(asset),
         await getContent(),
         registry,
         appRoot,
@@ -106,8 +110,9 @@ export function mdxRegistryPlugin({
       const onSourceChange = (file: string) => {
         const changed = resolve(file);
         const inSourceDirectory = directories.some(
-          /** Check whether the changed file belongs to a watched source directory. */ (directory) =>
-            changed === directory || changed.startsWith(directory + sep),
+          /** Check whether the changed file belongs to a watched source directory. */ (
+            directory,
+          ) => changed === directory || changed.startsWith(directory + sep),
         );
         if (!inSourceDirectory) return;
 

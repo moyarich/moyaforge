@@ -35,10 +35,8 @@ import CustomWorkerUrl from "./custom.worker.ts?worker&url";
 
 configureTypeFoxWorkers({
   workerLoaders: {
-    custom: () => new Worker(
-      new URL(CustomWorkerUrl, import.meta.url),
-      { type: "module" },
-    ),
+    custom: () =>
+      new Worker(new URL(CustomWorkerUrl, import.meta.url), { type: "module" }),
   },
 });
 ```

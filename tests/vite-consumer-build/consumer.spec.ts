@@ -168,7 +168,6 @@ test("embedded HashRouter preserves host routes, deep links, and history", async
   ).toBeVisible();
 });
 
-
 test("Code tab applies real CSS token colors inside Markdown style blocks", async ({
   page,
 }) => {

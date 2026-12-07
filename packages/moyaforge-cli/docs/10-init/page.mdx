@@ -15,19 +15,19 @@ The default application directory is `moyaforge/`, with its own package.json, de
 
 ## Options
 
-| Option | Default | Purpose |
-| --- | --- | --- |
-| `--cwd` | `.` | Target project directory |
-| `--app-dir` | `moyaforge` | Application directory within the project |
-| `--docs-dir` | `docs` | Content directory relative to cwd or absolute |
-| `--template` | `playground` | Starter application type |
-| `--path` | `src/components/ui` | Component destination relative to the application |
-| `--registry` | Official registry | Component registry |
-| `--no-starter-docs` | Off | Never generate sample content |
-| `--no-search` | Off | Use lightweight search instead of SQLite |
-| `--overwrite` | Off | Replace generated application files, never docs |
-| `--no-install` | Off | Skip npm installation |
-| `--dry-run --diff` | Off | Preview changes without writing |
+| Option              | Default             | Purpose                                           |
+| ------------------- | ------------------- | ------------------------------------------------- |
+| `--cwd`             | `.`                 | Target project directory                          |
+| `--app-dir`         | `moyaforge`         | Application directory within the project          |
+| `--docs-dir`        | `docs`              | Content directory relative to cwd or absolute     |
+| `--template`        | `playground`        | Starter application type                          |
+| `--path`            | `src/components/ui` | Component destination relative to the application |
+| `--registry`        | Official registry   | Component registry                                |
+| `--no-starter-docs` | Off                 | Never generate sample content                     |
+| `--no-search`       | Off                 | Use lightweight search instead of SQLite          |
+| `--overwrite`       | Off                 | Replace generated application files, never docs   |
+| `--no-install`      | Off                 | Skip npm installation                             |
+| `--dry-run --diff`  | Off                 | Preview changes without writing                   |
 
 Existing Markdown and MDX anywhere in the content directory suppress starter generation. The registry still points to the selected docs directory even with `--no-starter-docs`. Existing documentation files are never replaced.
 

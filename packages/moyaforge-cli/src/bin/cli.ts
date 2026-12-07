@@ -11,7 +11,9 @@ import { previewCommand } from "./preview-cli.js";
 export function createRootCliCommand(): Command {
   const program = new Command()
     .name("moyaforge")
-    .description("Create MoyaForge documentation sites and install editable components.");
+    .description(
+      "Create MoyaForge documentation sites and install editable components.",
+    );
   program.addCommand(initCommand());
   program.addCommand(addComponentCommand());
   program.addCommand(listComponentsCommand());
@@ -21,8 +23,13 @@ export function createRootCliCommand(): Command {
 }
 
 export async function main(argv: string[] = process.argv): Promise<void> {
-  const metadata = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
-  const program = createRootCliCommand().version(metadata.version, "-v, --version");
+  const metadata = JSON.parse(
+    await readFile(new URL("../package.json", import.meta.url), "utf8"),
+  );
+  const program = createRootCliCommand().version(
+    metadata.version,
+    "-v, --version",
+  );
   if (argv.length <= 2) {
     program.outputHelp();
     return;

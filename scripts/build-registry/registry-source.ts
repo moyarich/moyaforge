@@ -185,7 +185,8 @@ export async function createContext(
   return {
     root,
     sources,
-    templateRoot: templatesDir === false ? undefined : resolve(root, templatesDir),
+    templateRoot:
+      templatesDir === false ? undefined : resolve(root, templatesDir),
     docsRoot: docsDir === false ? undefined : resolve(root, docsDir),
     targetDir,
   };
@@ -329,9 +330,10 @@ export async function buildItem(
 
   // Documentation belongs to the registry, never to component source folders.
   const guidePath = ctx.docsRoot && resolve(ctx.docsRoot, `${name}.md`);
-  const docs = guidePath && (await isFile(guidePath))
-    ? await readFile(guidePath, "utf8")
-    : undefined;
+  const docs =
+    guidePath && (await isFile(guidePath))
+      ? await readFile(guidePath, "utf8")
+      : undefined;
 
   return {
     name,

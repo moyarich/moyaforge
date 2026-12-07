@@ -53,7 +53,9 @@ export default function SharedMonacoFixture() {
             height={260}
             onReady={() => setTypefoxReady(true)}
             onError={(reason) =>
-              setError(reason instanceof Error ? reason.message : String(reason))
+              setError(
+                reason instanceof Error ? reason.message : String(reason),
+              )
             }
           />
         </section>

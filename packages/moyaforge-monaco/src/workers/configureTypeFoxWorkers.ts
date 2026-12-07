@@ -5,7 +5,10 @@ import * as vscodeTypeScript from "@codingame/monaco-vscode-standalone-typescrip
 import "@codingame/monaco-vscode-standalone-css-language-features";
 import "@codingame/monaco-vscode-standalone-json-language-features";
 import "@codingame/monaco-vscode-standalone-html-language-features";
-import { useWorkerFactory, type WorkerFactoryConfig } from "monaco-languageclient/workerFactory";
+import {
+  useWorkerFactory,
+  type WorkerFactoryConfig,
+} from "monaco-languageclient/workerFactory";
 
 import { configureTypeScript } from "./configureTypeScript.js";
 import { createMonacoVscodeWorkerConfig } from "./createMonacoVscodeWorkerConfig.js";
@@ -52,7 +55,9 @@ export function configureTypeFoxWorkers({
     ...typescript,
   });
   typescriptDefaults.setCompilerOptions(typeScript.compilerOptions);
-  for (const [filePath, content] of Object.entries(typeScript.declarationLibraries)) {
+  for (const [filePath, content] of Object.entries(
+    typeScript.declarationLibraries,
+  )) {
     typescriptDefaults.addExtraLib(content, filePath);
   }
   useWorkerFactory(createMonacoVscodeWorkerConfig(workerConfig));

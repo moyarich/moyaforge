@@ -76,8 +76,13 @@ export function remarkDirectiveParser(
       }
 
       const native = /^[\w-]+(?:\[|\{|\s*$)/.test(tail);
-      const header =
-        rules.map(/** Evaluate each configured header rule against the current opener. */ (rule) => rule(tail, width)).find(Boolean);
+      const header = rules
+        .map(
+          /** Evaluate each configured header rule against the current opener. */ (
+            rule,
+          ) => rule(tail, width),
+        )
+        .find(Boolean);
       if (!header) {
         if (width >= 3 && !native) stack.push(width);
         return line;
@@ -86,23 +91,34 @@ export function remarkDirectiveParser(
       const { type, ...metadata } = header;
       const marker = `mf-header-${headers.size}`;
       headers.set(marker, { ...metadata, offset });
-      if (type === "preview-code" && Object.hasOwn(metadata.props ?? {}, "react"))
-        file.fail("The react preview flag was removed. Use preview=\"Example.tsx\" with a named TSX fence.", { line: index + 1, column: 1 });
+      if (
+        type === "preview-code" &&
+        Object.hasOwn(metadata.props ?? {}, "react")
+      )
+        file.fail(
+          'The react preview flag was removed. Use preview="Example.tsx" with a named TSX fence.',
+          { line: index + 1, column: 1 },
+        );
       const opener =
         indent + ":".repeat(Math.max(3, width)) + " " + type + " " + marker;
       return opener.padEnd(line.length - newline.length) + newline;
     });
     const insertions: { offset: number; length: number }[] = [];
     let normalizedOffset = 0;
-    normalized.forEach(/** Record added characters and their normalized offsets for source position restoration. */ (line, index) => {
-      const length = line.length - lines[index].length;
-      if (length > 0)
-        insertions.push({
-          offset: normalizedOffset + lines[index].length,
-          length,
-        });
-      normalizedOffset += line.length;
-    });
+    normalized.forEach(
+      /** Record added characters and their normalized offsets for source position restoration. */ (
+        line,
+        index,
+      ) => {
+        const length = line.length - lines[index].length;
+        if (length > 0)
+          insertions.push({
+            offset: normalizedOffset + lines[index].length,
+            length,
+          });
+        normalizedOffset += line.length;
+      },
+    );
     file.data.directiveHeaders = headers;
     let tree: Root;
     try {
@@ -110,7 +126,12 @@ export function remarkDirectiveParser(
     } catch (error) {
       // Micromark errors do not always carry the VFile path. Preserve the
       // original diagnostic, including its line, column and rule identifier.
-      if (error instanceof Error && file.path && "file" in error && !error.file) {
+      if (
+        error instanceof Error &&
+        file.path &&
+        "file" in error &&
+        !error.file
+      ) {
         Object.assign(error, { file: file.path });
       }
       throw error;
@@ -125,7 +146,10 @@ export function remarkDirectiveParser(
           if (point?.offset !== undefined) {
             const current = point.offset;
             point.offset -= insertions.reduce(
-              /** Accumulate inserted characters preceding or overlapping the current AST offset. */ (total, insertion) =>
+              /** Accumulate inserted characters preceding or overlapping the current AST offset. */ (
+                total,
+                insertion,
+              ) =>
                 total +
                 Math.max(
                   0,

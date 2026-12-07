@@ -6,9 +6,17 @@ import type { ComponentPropsWithoutRef } from "react";
  * @example
  * <Demo><button>Try me</button></Demo>
  */
-export function Demo({ children, className, ...props }: ComponentPropsWithoutRef<"div">) {
+export function Demo({
+  children,
+  className,
+  ...props
+}: ComponentPropsWithoutRef<"div">) {
   return (
-    <div {...props} data-moyaforge-demo="" className={["mf-demo", className].filter(Boolean).join(" ")}>
+    <div
+      {...props}
+      data-moyaforge-demo=""
+      className={["mf-demo", className].filter(Boolean).join(" ")}
+    >
       {children}
     </div>
   );

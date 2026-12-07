@@ -1,1 +1,3 @@
-export function Example() { return <p>Example</p>; }
+export function Example() {
+  return <p>Example</p>;
+}

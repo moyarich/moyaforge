@@ -13,7 +13,11 @@ function render(props = {}) {
     h(MonacoFileSession, {
       files,
       renderEditor: ({ file, value, readOnly }) =>
-        h("textarea", { "aria-label": file.name, defaultValue: value, readOnly }),
+        h("textarea", {
+          "aria-label": file.name,
+          defaultValue: value,
+          readOnly,
+        }),
       ...props,
     }),
   );
@@ -25,11 +29,13 @@ test("Monaco file session renders the selected file without owning UI chrome", (
   expect(html).toContain('aria-label="styles.css"');
   expect(html).toContain("body {}");
   expect(html).not.toContain('role="tablist"');
-  expect(html).not.toContain('data-moyaforge-monaco-toolbar');
+  expect(html).not.toContain("data-moyaforge-monaco-toolbar");
 });
 
 test("Monaco file session respects file locks and empty workspaces", () => {
   expect(render({ readOnly: true })).toContain('readOnly=""');
-  expect(render({ files: [{ name: "private.ts", value: "", readOnly: true }] })).toContain('readOnly=""');
+  expect(
+    render({ files: [{ name: "private.ts", value: "", readOnly: true }] }),
+  ).toContain('readOnly=""');
   expect(render({ files: [] })).toBe("");
 });

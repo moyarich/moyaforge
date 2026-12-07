@@ -26,8 +26,22 @@ export function remarkMapDirectivesToComponents(
     mappings,
     /** Collect preview content for mappings with preview capabilities; otherwise retain the original children. */
     (mapping, children, header, file, source, attributes, path, container) =>
-      mapping.directPreviewCode || mapping.sourceProp || mapping.filesProp || mapping.localSources || mapping.resolvePreviewCodeComponent || mapping.registerInlineReact
-        ? collectPreviewContent(mapping, children, header, file, source, attributes, path, container)
+      mapping.directPreviewCode ||
+      mapping.sourceProp ||
+      mapping.filesProp ||
+      mapping.localSources ||
+      mapping.resolvePreviewCodeComponent ||
+      mapping.registerInlineReact
+        ? collectPreviewContent(
+            mapping,
+            children,
+            header,
+            file,
+            source,
+            attributes,
+            path,
+            container,
+          )
         : children,
     resolveNestedDirective,
   );

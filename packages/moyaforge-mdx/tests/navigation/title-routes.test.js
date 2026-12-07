@@ -30,7 +30,7 @@ test("titles determine page and ancestor route segments independently of folder 
   ).toMatchObject({
     id: "choose-a-plan",
     title: "Choose a plan",
-      parentPath: "/docs/getting-started",
+    parentPath: "/docs/getting-started",
   });
 });
 test("duplicate sibling titles fail instead of silently creating unstable URLs", () => {
@@ -62,7 +62,9 @@ test("page labels are rejected in favor of a single title", () => {
 });
 
 test("registry pages expose a title without a duplicate label", () => {
-  const page = buildPageRegistry({ docs: [{ file: "page.md", frontmatter: { title: "Docs" } }] }).pages[0];
+  const page = buildPageRegistry({
+    docs: [{ file: "page.md", frontmatter: { title: "Docs" } }],
+  }).pages[0];
   expect(page.title).toBe("Docs");
   expect(page).not.toHaveProperty("label");
 });

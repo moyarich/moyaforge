@@ -77,7 +77,9 @@ test("installer ownership and optional editor peers stay outside basic UI instal
     manifests["moyaforge-cli"].bin.moyaforge,
     "./dist/bin/moyaforge.js",
   );
-  assert.deepEqual(Object.keys(manifests["moyaforge-cli"].dependencies ?? {}), ["commander"]);
+  assert.deepEqual(Object.keys(manifests["moyaforge-cli"].dependencies ?? {}), [
+    "commander",
+  ]);
   for (const name of [
     "@moyarich/moyaforge-monaco",
     "@monaco-editor/react",
@@ -98,11 +100,25 @@ test("shared workspace integrations use compatible application-owned peers", () 
     assert.match(manifest.peerDependencies[mdx], /^\^0\.1\./);
     assert.equal(manifest.devDependencies[mdx], manifest.peerDependencies[mdx]);
   }
-  assert.equal(manifests.moyaforge.peerDependenciesMeta?.[mdx]?.optional, undefined);
-  assert.equal(manifests["moyaforge-search-sqlite"].peerDependenciesMeta[mdx].optional, true);
-  assert.equal(manifests["moyaforge-ui"].peerDependenciesMeta["@moyarich/moyaforge-monaco"].optional, true);
+  assert.equal(
+    manifests.moyaforge.peerDependenciesMeta?.[mdx]?.optional,
+    undefined,
+  );
+  assert.equal(
+    manifests["moyaforge-search-sqlite"].peerDependenciesMeta[mdx].optional,
+    true,
+  );
+  assert.equal(
+    manifests["moyaforge-ui"].peerDependenciesMeta["@moyarich/moyaforge-monaco"]
+      .optional,
+    true,
+  );
   for (const manifest of Object.values(manifests)) {
-    for (const section of ["dependencies", "peerDependencies", "optionalDependencies"]) {
+    for (const section of [
+      "dependencies",
+      "peerDependencies",
+      "optionalDependencies",
+    ]) {
       for (const [name, range] of Object.entries(manifest[section] ?? {})) {
         if (name.startsWith("@moyarich/moyaforge")) {
           assert.match(range, /^\^\d+\.\d+\.\d+/, `${manifest.name}: ${name}`);

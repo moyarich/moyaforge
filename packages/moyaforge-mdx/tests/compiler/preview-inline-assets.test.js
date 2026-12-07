@@ -49,7 +49,11 @@ test("trusted Markdown CSS renders while script source stays visible without exe
               return id;
             },
           },
-          "*": { component: "CustomBlock", typeProp: "type", titleProp: "title" },
+          "*": {
+            component: "CustomBlock",
+            typeProp: "type",
+            titleProp: "title",
+          },
         },
       }),
     ),
@@ -63,7 +67,7 @@ test("trusted Markdown CSS renders while script source stays visible without exe
   expect(output).not.toContain("MoyaForgeReactPreview1");
   expect(output).toContain('type: "ui-success"');
   expect(output).toContain("--mf-custom-block-bg");
-  expect(output).toContain('const alert = root.querySelector');
+  expect(output).toContain("const alert = root.querySelector");
   expect(output).toContain("<script>");
   expect(output).toContain("</script>");
   expect(output).toContain("<style>");
@@ -94,7 +98,11 @@ test("untrusted previews preserve CSS and JavaScript source, without rendering e
               return "virtual:unsafe-preview";
             },
           },
-          "*": { component: "CustomBlock", typeProp: "type", titleProp: "title" },
+          "*": {
+            component: "CustomBlock",
+            typeProp: "type",
+            titleProp: "title",
+          },
         },
       }),
     ),
@@ -116,7 +124,7 @@ test("script source never becomes executable even when CSS is trusted", async ()
     ":::preview-code[Unsafe]",
     "",
     "<script>",
-    'window.__PWNED__ = document.cookie;',
+    "window.__PWNED__ = document.cookie;",
     "</script>",
     "",
     "<p>Example</p>",
@@ -155,7 +163,10 @@ test("external and attributed scripts cannot bypass the source-only policy", asy
   ]) {
     await expect(
       compile(
-        { value: ":::preview-code[Unsafe]\n\n" + open + "\n\n:::", path: "page.mdx" },
+        {
+          value: ":::preview-code[Unsafe]\n\n" + open + "\n\n:::",
+          path: "page.mdx",
+        },
         createMdxOptions({ allowInlinePreviewStyles: true }),
       ),
     ).rejects.toThrow(/standalone, attribute-free/);
@@ -187,7 +198,13 @@ test("unclosed preview-local style or script has a useful error", async () => {
   for (const tag of ["style", "script"]) {
     await expect(
       compile(
-        { value: ":::preview-code[Missing]\n<" + tag + ">\nbody { color: red; }\n:::", path: "page.mdx" },
+        {
+          value:
+            ":::preview-code[Missing]\n<" +
+            tag +
+            ">\nbody { color: red; }\n:::",
+          path: "page.mdx",
+        },
         createMdxOptions(),
       ),
     ).rejects.toThrow("Unclosed <" + tag + ">");
@@ -195,10 +212,15 @@ test("unclosed preview-local style or script has a useful error", async () => {
 });
 
 test("removed React shorthand fails with migration guidance", async () => {
-  await expect(compile(
-    { value: ":::preview-code[React]{react}\n\n<Demo />\n\n:::", path: "/docs/page.mdx" },
-    createMdxOptions(),
-  )).rejects.toThrow(/react preview flag was removed/);
+  await expect(
+    compile(
+      {
+        value: ":::preview-code[React]{react}\n\n<Demo />\n\n:::",
+        path: "/docs/page.mdx",
+      },
+      createMdxOptions(),
+    ),
+  ).rejects.toThrow(/react preview flag was removed/);
 });
 
 test("custom-admonition examples expose complete authored Markdown, CSS and script in the Code tab", async () => {
@@ -224,7 +246,11 @@ test("custom-admonition examples expose complete authored Markdown, CSS and scri
               return "virtual:preview/" + modules.length;
             },
           },
-          "*": { component: "CustomBlock", typeProp: "type", titleProp: "title" },
+          "*": {
+            component: "CustomBlock",
+            typeProp: "type",
+            titleProp: "title",
+          },
         },
       }),
     ),
@@ -256,12 +282,11 @@ test("custom-admonition examples expose complete authored Markdown, CSS and scri
   expect(compiled).toMatch(
     /_jsxs\("details",\s*\{\s*className: "ui-notification-details",\s*children: \[\s*_jsx\("summary",/,
   );
-  expect(compiled).not.toMatch(
-    /_jsx\("p",\s*\{\s*children: _jsx\("summary",/,
-  );
+  expect(compiled).not.toMatch(/_jsx\("p",\s*\{\s*children: _jsx\("summary",/);
   expect(codeTabs[5]).toContain("<script>");
   expect(codeTabs[5]).toContain("</script>");
-  expect(codeTabs[5]).toContain('root.querySelector(".ui-notification-details")');
+  expect(codeTabs[5]).toContain(
+    'root.querySelector(".ui-notification-details")',
+  );
   expect(modules.join("\n")).not.toContain("root.querySelector");
 });
-

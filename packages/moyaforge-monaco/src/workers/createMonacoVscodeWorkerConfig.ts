@@ -1,4 +1,7 @@
-import { Worker, type WorkerFactoryConfig } from "monaco-languageclient/workerFactory";
+import {
+  Worker,
+  type WorkerFactoryConfig,
+} from "monaco-languageclient/workerFactory";
 
 // Delegate worker URL generation to the consuming Vite application. Library
 // builds cannot bake in /assets/*.js URLs: those files are not served from

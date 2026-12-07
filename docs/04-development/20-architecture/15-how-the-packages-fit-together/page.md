@@ -24,7 +24,6 @@ for scaffold ownership.
 The sections below record the original design proposal. Its example API,
 package names, and feature status reflect that proposal.
 
-
 MoyaForge is a **React-first framework** for documentation sites, interactive examples, and arbitrary React applications. The same npm dependency must work in all three contexts; consumer files stay in the consumer repository.
 
 ### Site modes

@@ -121,7 +121,8 @@ export const codePreviewSourceVirtualModuleId =
   "virtual:moyaforge-mdx/preview-code-sources";
 
 /** Import a registered example as a component without a runtime provider adapter. */
-export const codePreviewExampleModulePrefix = "virtual:moyaforge-mdx/preview-example/";
+export const codePreviewExampleModulePrefix =
+  "virtual:moyaforge-mdx/preview-example/";
 
 /** Name used to identify the Vite preview-code integration plugin. */
 export const codePreviewPluginName = "moyaforge-mdx:preview-code";
@@ -131,7 +132,8 @@ const sourceModuleId = `\0${codePreviewSourceVirtualModuleId}`;
 
 // Normalize paths without importing the optional Vite runtime.
 /** Normalize Windows path separators for generated module specifiers without requiring the Vite runtime. */
-const normalizePath = (path: string): string => sep === "\\" ? path.replace(/\\/g, "/") : path;
+const normalizePath = (path: string): string =>
+  sep === "\\" ? path.replace(/\\/g, "/") : path;
 
 const sourceFilePattern = /^[\w-]+(?:\.[\w-]+)*\.(?:tsx|jsx|ts|js|md|mdx|css)$/;
 const componentFilePattern = /\.(?:tsx|jsx)$/;
@@ -162,10 +164,12 @@ export function createPreviewCodeRegistry({
   outOfRoot = "skip",
 }: PreviewCodeOptions): PreviewCodeContext {
   const roots = new Map(
-    Object.entries(sources).map(/** Resolve each configured content source base against the preview registry root. */ ([name, source]) => [
-      name,
-      resolve(root, source.base),
-    ]),
+    Object.entries(sources).map(
+      /** Resolve each configured content source base against the preview registry root. */ ([
+        name,
+        source,
+      ]) => [name, resolve(root, source.base)],
+    ),
   );
 
   const modules = new Map<string, string>();
@@ -262,7 +266,10 @@ export function resolvePreviewCodeSource({
 
   // The host explicitly allowed these directories, regardless of docs scope.
   if (!registeredComponents.has(candidate)) {
-    if (resolutionScope === "directory" && dirname(candidate) !== dirname(authored))
+    if (
+      resolutionScope === "directory" &&
+      dirname(candidate) !== dirname(authored)
+    )
       return;
     if (resolutionScope === "source") {
       const base = basesByPath.get(candidate);
@@ -311,21 +318,40 @@ export function createPreviewCodePlugin({
   } = codePreview;
   const pageDirectories = new Set(codePreview.componentRoots);
   /** Resolve and validate explicit roots, deduplicate them, and exclude directories already owned by documentation discovery. */
-  const directories = [...new Set(componentRoots.map(/** Validate an explicit component root and return its absolute path. */ (directory) => {
-    const absolute = resolve(root, directory);
-    if (!existsSync(absolute) || !statSync(absolute).isDirectory())
-      throw new Error(`Invalid preview-code component root: ${directory}. Expected an existing directory.`);
-    return absolute;
-  }))].filter(/** Exclude roots already registered through documentation discovery. */ (directory) => !pageDirectories.has(directory));
+  const directories = [
+    ...new Set(
+      componentRoots.map(
+        /** Validate an explicit component root and return its absolute path. */ (
+          directory,
+        ) => {
+          const absolute = resolve(root, directory);
+          if (!existsSync(absolute) || !statSync(absolute).isDirectory())
+            throw new Error(
+              `Invalid preview-code component root: ${directory}. Expected an existing directory.`,
+            );
+          return absolute;
+        },
+      ),
+    ),
+  ].filter(
+    /** Exclude roots already registered through documentation discovery. */ (
+      directory,
+    ) => !pageDirectories.has(directory),
+  );
   // Track only entries added by this plugin; automatic page entries are owned by
   // createPreviewCodeRegistry and must survive a component root refresh.
   const ownedComponents = new Map<string, string>();
 
   /** Symlinks are deliberately not followed into unregistered directories. */
-  function registerComponentDirectory(directory: string, base: string, index: number) {
+  function registerComponentDirectory(
+    directory: string,
+    base: string,
+    index: number,
+  ) {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       if (entry.isDirectory()) {
-        if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+        if (entry.name.startsWith(".") || entry.name === "node_modules")
+          continue;
         registerComponentDirectory(join(directory, entry.name), base, index);
         continue;
       }
@@ -355,10 +381,15 @@ export function createPreviewCodePlugin({
     ownedComponents.clear();
     registeredComponents.clear();
     /** Register each existing explicit root using its stable position in the configured root list. */
-    directories.forEach(/** Register an existing root with its configured index. */ (directory, index) => {
-      if (existsSync(directory))
-        registerComponentDirectory(directory, directory, index);
-    });
+    directories.forEach(
+      /** Register an existing root with its configured index. */ (
+        directory,
+        index,
+      ) => {
+        if (existsSync(directory))
+          registerComponentDirectory(directory, directory, index);
+      },
+    );
   }
 
   refreshComponentRoots();
@@ -374,10 +405,21 @@ export function createPreviewCodePlugin({
       const refresh = (path: string) => {
         const filename = resolve(path);
         if (!componentFilePattern.test(filename)) return;
-        if (!directories.some(/** Check whether the changed component belongs to an explicitly registered root. */ (base) => {
-          const inside = relative(base, filename);
-          return inside !== ".." && !inside.startsWith(`..${sep}`) && !isAbsolute(inside);
-        })) return;
+        if (
+          !directories.some(
+            /** Check whether the changed component belongs to an explicitly registered root. */ (
+              base,
+            ) => {
+              const inside = relative(base, filename);
+              return (
+                inside !== ".." &&
+                !inside.startsWith(`..${sep}`) &&
+                !isAbsolute(inside)
+              );
+            },
+          )
+        )
+          return;
         refreshComponentRoots();
         for (const id of [componentModuleId, sourceModuleId]) {
           const module = server.moduleGraph.getModuleById(id);
@@ -417,21 +459,41 @@ export function createPreviewCodePlugin({
       /** Generate a registered component re-export, compile an inline preview, or emit lazy component and raw-source loader maps. */
       async handler(id) {
         if (id.startsWith("\0" + codePreviewExampleModulePrefix)) {
-          const reference = decodeURIComponent(id.slice(1 + codePreviewExampleModulePrefix.length));
+          const reference = decodeURIComponent(
+            id.slice(1 + codePreviewExampleModulePrefix.length),
+          );
           const hash = reference.lastIndexOf("#");
           const key = hash < 0 ? reference : reference.slice(0, hash);
           const exportName = hash < 0 ? "default" : reference.slice(hash + 1);
           const path = modules.get(key);
-          if (!path || !componentFilePattern.test(path) || !/^[A-Za-z_$][\w$]*$/.test(exportName))
+          if (
+            !path ||
+            !componentFilePattern.test(path) ||
+            !/^[A-Za-z_$][\w$]*$/.test(exportName)
+          )
             throw new Error("Unknown preview component: " + reference);
-          return "export { " + exportName + " as default } from " + JSON.stringify(normalizePath(path)) + ";";
+          return (
+            "export { " +
+            exportName +
+            " as default } from " +
+            JSON.stringify(normalizePath(path)) +
+            ";"
+          );
         }
         if (inlineReact.importer(id)) return inlineReact.load(id);
         if (id === componentModuleId) {
           const entries = Array.from(modules)
-            .filter(/** Select registered JSX and TSX component files. */ ([, path]) => componentFilePattern.test(path))
+            .filter(
+              /** Select registered JSX and TSX component files. */ ([
+                ,
+                path,
+              ]) => componentFilePattern.test(path),
+            )
             .map(
-              /** Generate the lazy import expression for one component registry entry. */ ([key, path]) =>
+              /** Generate the lazy import expression for one component registry entry. */ ([
+                key,
+                path,
+              ]) =>
                 `  ${JSON.stringify(key)}: () => import(${JSON.stringify(normalizePath(path))}),`,
             );
 
@@ -442,14 +504,20 @@ export function createPreviewCodePlugin({
 
         if (id === sourceModuleId) {
           /** Generate a lazy raw-text loader for each registered source file. */
-          const entries = Array.from(modules, /** Generate the lazy raw-source loader expression for one registered file. */ ([key, path]) => {
-            const file = `${normalizePath(path)}?raw`;
+          const entries = Array.from(
+            modules,
+            /** Generate the lazy raw-source loader expression for one registered file. */ ([
+              key,
+              path,
+            ]) => {
+              const file = `${normalizePath(path)}?raw`;
 
-            return (
-              `  ${JSON.stringify(key)}: () => ` +
-              `import(${JSON.stringify(file)}).then(m => m.default),`
-            );
-          });
+              return (
+                `  ${JSON.stringify(key)}: () => ` +
+                `import(${JSON.stringify(file)}).then(m => m.default),`
+              );
+            },
+          );
 
           const sourceModule = `export default {\n${entries.join("\n")}\n};\n`;
 

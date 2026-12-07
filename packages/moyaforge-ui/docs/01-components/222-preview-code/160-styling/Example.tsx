@@ -10,7 +10,10 @@ export default function Example({ source }: { source: string }) {
 
   return (
     <div style={frameStyle}>
-      <PreviewCode title="Styled preview" files={[{ label: "Example.tsx", code: source }]}>
+      <PreviewCode
+        title="Styled preview"
+        files={[{ label: "Example.tsx", code: source }]}
+      >
         <p>This preview uses a custom frame.</p>
       </PreviewCode>
     </div>

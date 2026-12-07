@@ -27,10 +27,19 @@ test("registered component roots resolve nested files and named exports without 
     const shared = join(components, "CodeBlock/CodeBlock.tsx");
     const hidden = join(root, "private/Hidden.tsx");
     await writeFile(page, "# Guide");
-    await writeFile(join(docs, "Example.tsx"), "export default function Example() { return null; }");
+    await writeFile(
+      join(docs, "Example.tsx"),
+      "export default function Example() { return null; }",
+    );
     await writeFile(shared, "export function CodeBlock() { return null; }");
-    await writeFile(join(components, "nested/Greeting.tsx"), "export default function Greeting() { return null; }");
-    await writeFile(hidden, "export default function Hidden() { return null; }");
+    await writeFile(
+      join(components, "nested/Greeting.tsx"),
+      "export default function Greeting() { return null; }",
+    );
+    await writeFile(
+      hidden,
+      "export default function Hidden() { return null; }",
+    );
     await symlink(hidden, join(components, "Secret.tsx"));
 
     for (const resolutionScope of ["directory", "source", "global"]) {
@@ -58,7 +67,9 @@ test("registered component roots resolve nested files and named exports without 
         resolvePreviewCodeSource({ context, reference, authoredFile: page });
 
       assert.equal(
-        resolveComponent("../../ui/components/CodeBlock/CodeBlock.tsx#CodeBlock"),
+        resolveComponent(
+          "../../ui/components/CodeBlock/CodeBlock.tsx#CodeBlock",
+        ),
         "component-root-0/CodeBlock/CodeBlock.tsx#CodeBlock",
       );
       assert.equal(
@@ -67,41 +78,86 @@ test("registered component roots resolve nested files and named exports without 
       );
       assert.equal(resolveComponent("./Example.tsx"), "docs/guide/Example.tsx");
       assert.equal(resolveComponent("../../private/Hidden.tsx"), undefined);
-      assert.equal(resolveComponent("../../ui/components/Secret.tsx"), undefined);
-      assert.equal(resolveComponent("../../ui/components/CodeBlock/CodeBlock.tsx#Bad;Name"), undefined);
+      assert.equal(
+        resolveComponent("../../ui/components/Secret.tsx"),
+        undefined,
+      );
+      assert.equal(
+        resolveComponent(
+          "../../ui/components/CodeBlock/CodeBlock.tsx#Bad;Name",
+        ),
+        undefined,
+      );
 
-      const componentId = plugin.resolveId("virtual:moyaforge-mdx/preview-code-components");
+      const componentId = plugin.resolveId(
+        "virtual:moyaforge-mdx/preview-code-components",
+      );
       const code = await plugin.load.handler(componentId);
       assert.match(code, /component-root-0\/CodeBlock\/CodeBlock\.tsx/);
       assert.doesNotMatch(code, /Hidden\.tsx|Secret\.tsx/);
 
-      const directId = plugin.resolveId("virtual:moyaforge-mdx/preview-example/" + encodeURIComponent("component-root-0/CodeBlock/CodeBlock.tsx#CodeBlock"));
+      const directId = plugin.resolveId(
+        "virtual:moyaforge-mdx/preview-example/" +
+          encodeURIComponent(
+            "component-root-0/CodeBlock/CodeBlock.tsx#CodeBlock",
+          ),
+      );
       assert.ok(plugin.load.filter.id.test(directId));
-      assert.match(await plugin.load.handler(directId), /export \{ CodeBlock as default \}/);
-      await assert.rejects(() => plugin.load.handler(plugin.resolveId("virtual:moyaforge-mdx/preview-example/" + encodeURIComponent("private/Hidden.tsx"))), /Unknown preview component/);
+      assert.match(
+        await plugin.load.handler(directId),
+        /export \{ CodeBlock as default \}/,
+      );
+      await assert.rejects(
+        () =>
+          plugin.load.handler(
+            plugin.resolveId(
+              "virtual:moyaforge-mdx/preview-example/" +
+                encodeURIComponent("private/Hidden.tsx"),
+            ),
+          ),
+        /Unknown preview component/,
+      );
 
       const compiled = String(
         await compile(
-          { path: page, value: '::::preview-code[Shared]{component="../../ui/components/CodeBlock/CodeBlock.tsx#CodeBlock"}\n\n::::' },
+          {
+            path: page,
+            value:
+              '::::preview-code[Shared]{component="../../ui/components/CodeBlock/CodeBlock.tsx#CodeBlock"}\n\n::::',
+          },
           createMdxOptions({
             componentMappings: {
               "preview-code": {
                 component: "PreviewCode",
                 directPreviewCode: true,
                 resolvePreviewCodeComponent: (reference, authoredFile) =>
-                  resolvePreviewCodeSource({ context, reference, authoredFile }),
+                  resolvePreviewCodeSource({
+                    context,
+                    reference,
+                    authoredFile,
+                  }),
               },
             },
           }),
         ),
       );
-      assert.ok(compiled.includes("virtual:moyaforge-mdx/preview-example/" + encodeURIComponent("component-root-0/CodeBlock/CodeBlock.tsx#CodeBlock")));
+      assert.ok(
+        compiled.includes(
+          "virtual:moyaforge-mdx/preview-example/" +
+            encodeURIComponent(
+              "component-root-0/CodeBlock/CodeBlock.tsx#CodeBlock",
+            ),
+        ),
+      );
     }
 
     // Explicitly registering a documentation root keeps its pre-existing
     // sibling registry entries rather than replacing or deleting them.
     const overlapping = createPreviewCodeRegistry({
-      root, sources, pages, resolutionScope: "directory",
+      root,
+      sources,
+      pages,
+      resolutionScope: "directory",
     });
     createPreviewCodePlugin({
       codePreview: overlapping,
@@ -109,23 +165,35 @@ test("registered component roots resolve nested files and named exports without 
     });
     assert.equal(
       resolvePreviewCodeSource({
-        context: overlapping, reference: "./Example.tsx", authoredFile: page,
+        context: overlapping,
+        reference: "./Example.tsx",
+        authoredFile: page,
       }),
       "docs/guide/Example.tsx",
     );
-    assert.equal(overlapping.modules.get("docs/guide/Example.tsx"), join(docs, "Example.tsx"));
+    assert.equal(
+      overlapping.modules.get("docs/guide/Example.tsx"),
+      join(docs, "Example.tsx"),
+    );
 
     const noRoots = createPreviewCodeRegistry({ root, sources, pages });
     assert.deepEqual(noRoots.componentRoots, [docs]);
     createPreviewCodePlugin({ codePreview: noRoots });
     assert.equal(noRoots.registeredComponents.size, 0);
-    assert.equal(resolvePreviewCodeSource({
-      context: noRoots,
-      reference: "../../ui/components/CodeBlock/CodeBlock.tsx",
-      authoredFile: page,
-    }), undefined);
+    assert.equal(
+      resolvePreviewCodeSource({
+        context: noRoots,
+        reference: "../../ui/components/CodeBlock/CodeBlock.tsx",
+        authoredFile: page,
+      }),
+      undefined,
+    );
     assert.throws(
-      () => createPreviewCodePlugin({ codePreview: noRoots, componentRoots: ["missing"] }),
+      () =>
+        createPreviewCodePlugin({
+          codePreview: noRoots,
+          componentRoots: ["missing"],
+        }),
       /Invalid preview-code component root/,
     );
   } finally {
@@ -156,33 +224,53 @@ test("component root watcher updates virtual module entries after additions and 
     const watched = [];
     plugin.configureServer({
       watcher: {
-        add(paths) { watched.push(...paths); },
-        on(event, listener) { listeners.set(event, listener); },
+        add(paths) {
+          watched.push(...paths);
+        },
+        on(event, listener) {
+          listeners.set(event, listener);
+        },
       },
       moduleGraph: {
-        getModuleById(id) { return { id }; },
-        invalidateModule(module) { invalidations.push(module.id); },
+        getModuleById(id) {
+          return { id };
+        },
+        invalidateModule(module) {
+          invalidations.push(module.id);
+        },
       },
-      ws: { send(message) { messages.push(message); } },
+      ws: {
+        send(message) {
+          messages.push(message);
+        },
+      },
     });
     assert.deepEqual(watched, [join(root, "shared")]);
 
-    const resolveAdded = () => resolvePreviewCodeSource({
-      context, authoredFile: page, reference: "../shared/Added.tsx",
-    });
+    const resolveAdded = () =>
+      resolvePreviewCodeSource({
+        context,
+        authoredFile: page,
+        reference: "../shared/Added.tsx",
+      });
     assert.equal(resolveAdded(), undefined);
     await writeFile(added, "export default () => null;");
     listeners.get("add")(added);
     assert.equal(resolveAdded(), "component-root-0/Added.tsx");
 
-    const moduleId = plugin.resolveId("virtual:moyaforge-mdx/preview-code-components");
+    const moduleId = plugin.resolveId(
+      "virtual:moyaforge-mdx/preview-code-components",
+    );
     assert.match(await plugin.load.handler(moduleId), /Added\.tsx/);
     await rm(added);
     listeners.get("unlink")(added);
     assert.equal(resolveAdded(), undefined);
     assert.doesNotMatch(await plugin.load.handler(moduleId), /Added\.tsx/);
     assert.equal(invalidations.length, 4);
-    assert.deepEqual(messages, [{ type: "full-reload" }, { type: "full-reload" }]);
+    assert.deepEqual(messages, [
+      { type: "full-reload" },
+      { type: "full-reload" },
+    ]);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

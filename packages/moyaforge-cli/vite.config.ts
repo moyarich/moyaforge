@@ -14,7 +14,9 @@ export default defineConfig({
         this.emitFile({
           type: "asset",
           fileName: "template-dependencies.json",
-          source: JSON.stringify(createTemplateDependencies(repository), null, 2) + "\n",
+          source:
+            JSON.stringify(createTemplateDependencies(repository), null, 2) +
+            "\n",
         });
       },
     },

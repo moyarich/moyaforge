@@ -67,7 +67,10 @@
 
 @media (max-width: 1100px) {
   .mf-docs-columns {
-    grid-template-columns: minmax(0, var(--_mf-docs-sidebar-width)) minmax(0, 1fr);
+    grid-template-columns: minmax(0, var(--_mf-docs-sidebar-width)) minmax(
+        0,
+        1fr
+      );
     padding-right: 1.5rem;
   }
   .mf-docs-layout .mf-doc-outline {
@@ -110,9 +113,7 @@
   padding: 0.4rem 0;
 }
 
-.mf-docs-layout
-  .mf-docs-disclosure
-  > summary:focus-visible {
+.mf-docs-layout .mf-docs-disclosure > summary:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }

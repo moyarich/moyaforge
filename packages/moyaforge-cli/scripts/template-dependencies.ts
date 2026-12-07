@@ -16,7 +16,7 @@ const runtime = [
   "react-router-dom",
   "@mdx-js/react",
   "@moyarich/moyaforge-mdx",
-  "lucide-react"
+  "lucide-react",
 ];
 const development = [
   "vite",
@@ -32,7 +32,7 @@ const development = [
   "@moyarich/moyaforge-monaco",
   "@monaco-editor/react",
   "monaco-editor",
-  "@moyarich/moyaforge-cli"
+  "@moyarich/moyaforge-cli",
 ];
 const internal = new Set([
   "@moyarich/moyaforge",
@@ -50,17 +50,24 @@ export function createTemplateDependencies(repository: string) {
   function range(name: string) {
     if (internal.has(name)) {
       const pkg = read("packages/" + name.split("/")[1] + "/package.json");
-      if (pkg.name !== name || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version))
+      if (
+        pkg.name !== name ||
+        !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version)
+      )
         throw Error("Invalid workspace package version: " + name);
       return "^" + pkg.version;
     }
     const version = versions[name];
-    if (!version || version === "*" || /^(?:workspace:|file:|link:|github:|git\+|https?:)/.test(version))
+    if (
+      !version ||
+      version === "*" ||
+      /^(?:workspace:|file:|link:|github:|git\+|https?:)/.test(version)
+    )
       throw Error("Missing portable playground dependency range: " + name);
     return version;
   }
   const select = (names: string[]) =>
-    Object.fromEntries(names.map(name => [name, range(name)]));
+    Object.fromEntries(names.map((name) => [name, range(name)]));
   // The generated application has its own runtime requirements, independent of the CLI.
   const engines = app.engines;
   if (!engines?.node) throw Error("Missing playground Node.js requirement");

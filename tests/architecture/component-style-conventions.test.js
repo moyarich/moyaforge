@@ -14,7 +14,8 @@ describe("component style conventions", () => {
     expect(stylesheets.length).toBeGreaterThan(0);
     const violations = stylesheets.flatMap((path) => {
       const css = readFileSync(resolve(root, path), "utf8");
-      const selectors = css.match(/\[[^\]\r\n]*\bdata-[\w-]+[^\]\r\n]*\]/g) ?? [];
+      const selectors =
+        css.match(/\[[^\]\r\n]*\bdata-[\w-]+[^\]\r\n]*\]/g) ?? [];
       return selectors.map((selector) => path + ": " + selector);
     });
     expect(violations).toEqual([]);
@@ -27,8 +28,16 @@ describe("component style conventions", () => {
       const consoleExample = path.endsWith("/30-console-output/console.css");
       const names = css.match(/(?<![\w-])--_?[A-Za-z][\w-]*/g) ?? [];
       return names
-        .filter((name) => !/^--(?:_?mf-|shiki-|tw-)/.test(name) &&
-          !(consoleExample && ["--console-min-height", "--console-mobile-min-height"].includes(name)))
+        .filter(
+          (name) =>
+            !/^--(?:_?mf-|shiki-|tw-)/.test(name) &&
+            !(
+              consoleExample &&
+              ["--console-min-height", "--console-mobile-min-height"].includes(
+                name,
+              )
+            ),
+        )
         .map((name) => path + ": " + name);
     });
     expect(violations).toEqual([]);

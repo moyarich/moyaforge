@@ -11,10 +11,20 @@ export interface SourceProps extends ComponentPropsWithoutRef<"pre"> {
 }
 
 /** Display source code without executing it; string content is highlighted and children take precedence over code. */
-export function Source({ code, language, children, className, ...props }: SourceProps) {
+export function Source({
+  code,
+  language,
+  children,
+  className,
+  ...props
+}: SourceProps) {
   const content = children ?? code;
   return (
-    <pre {...props} className={["mf-source", className].filter(Boolean).join(" ")} data-language={language}>
+    <pre
+      {...props}
+      className={["mf-source", className].filter(Boolean).join(" ")}
+      data-language={language}
+    >
       {typeof content === "string" ? (
         <HighlightedCode code={content} language={language ?? "text"} />
       ) : (
