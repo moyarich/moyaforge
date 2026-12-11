@@ -6,6 +6,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-11
+
 ### Changed
 
 - Lower the minimum Node.js version to 22.20.0. Optional editor and Vite integrations retain their own compatibility requirements.
@@ -32,6 +34,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Customize language workers, TypeScript compiler options, module paths and additional declaration libraries.
 - Supply React and React DOM type declarations to editors through Vite for typed code completion.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.1...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.2...HEAD
+[0.1.2]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.1...%40moyarich%2Fmoyaforge-monaco%400.1.2
 [0.1.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.0...%40moyarich%2Fmoyaforge-monaco%400.1.1
 [0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-monaco%400.1.0
