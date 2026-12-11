@@ -17,12 +17,7 @@ on:
         default: all
         options:
           - all
-          - packages/moyaforge
-          - packages/moyaforge-cli
-          - packages/moyaforge-mdx
-          - packages/moyaforge-monaco
-          - packages/moyaforge-search-sqlite
-          - packages/moyaforge-ui
+          - packages/example
       target-branch:
         description: Release target branch
         required: true
