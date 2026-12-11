@@ -99,16 +99,13 @@ test("shared workspace integrations use compatible application-owned peers", () 
     assert.equal(manifest.dependencies?.[mdx], undefined);
     const version = manifests["moyaforge-mdx"].version;
     assert.match(version, /^0\.1\.\d+$/);
-    for (const range of [
-      manifest.peerDependencies[mdx],
-      manifest.devDependencies[mdx],
-    ]) {
-      assert.match(range, /^\^0\.1\.\d+$/);
-      assert.ok(
-        Number(version.split(".")[2]) >= Number(range.split(".")[2]),
-        `${name}: ${range} excludes ${version}`,
-      );
-    }
+    assert.equal(manifest.devDependencies[mdx], "*");
+    const range = manifest.peerDependencies[mdx];
+    assert.match(range, /^\^0\.1\.\d+$/);
+    assert.ok(
+      Number(version.split(".")[2]) >= Number(range.split(".")[2]),
+      `${name}: ${range} excludes ${version}`,
+    );
   }
   assert.equal(
     manifests.moyaforge.peerDependenciesMeta?.[mdx]?.optional,
