@@ -97,8 +97,18 @@ test("shared workspace integrations use compatible application-owned peers", () 
   for (const name of ["moyaforge", "moyaforge-search-sqlite"]) {
     const manifest = manifests[name];
     assert.equal(manifest.dependencies?.[mdx], undefined);
-    assert.match(manifest.peerDependencies[mdx], /^\^0\.1\./);
-    assert.equal(manifest.devDependencies[mdx], manifest.peerDependencies[mdx]);
+    const version = manifests["moyaforge-mdx"].version;
+    assert.match(version, /^0\.1\.\d+$/);
+    for (const range of [
+      manifest.peerDependencies[mdx],
+      manifest.devDependencies[mdx],
+    ]) {
+      assert.match(range, /^\^0\.1\.\d+$/);
+      assert.ok(
+        Number(version.split(".")[2]) >= Number(range.split(".")[2]),
+        `${name}: ${range} excludes ${version}`,
+      );
+    }
   }
   assert.equal(
     manifests.moyaforge.peerDependenciesMeta?.[mdx]?.optional,
