@@ -6,10 +6,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-11
+
 ### Changed
 
 - Lower the minimum Node.js version to 22.20.0 while retaining support for newer Node.js versions.
-- Support single-line and multiline preview scripts
+- Support single-line and multiline source-only preview scripts without exposing their contents to MDX parsing.
 
 ## [0.1.1]
 
@@ -33,6 +35,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Generate static publication metadata and llms.txt content for published documentation.
 - Customize compilation with additional remark and rehype plugins, optional syntax highlighting and opt-in frontmatter exports.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.1...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.2...HEAD
+[0.1.2]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.1...%40moyarich%2Fmoyaforge-mdx%400.1.2
 [0.1.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.0...%40moyarich%2Fmoyaforge-mdx%400.1.1
 [0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-mdx%400.1.0
