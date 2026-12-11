@@ -461,7 +461,10 @@ test("both entry placements include Monaco integration", async () => {
       ),
     );
     expect(manifest.devDependencies["@moyarich/moyaforge-monaco"]).toBe(
-      "^0.1.1",
+      "^" +
+        JSON.parse(
+          await read(repository, "packages/moyaforge-monaco/package.json"),
+        ).version,
     );
     expect(manifest.devDependencies["@monaco-editor/react"]).toBe("^4.7.0");
     expect(manifest.devDependencies["monaco-editor"]).toBe("^0.58.0");
