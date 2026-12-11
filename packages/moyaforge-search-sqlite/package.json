@@ -1,6 +1,6 @@
 {
   "name": "@moyarich/moyaforge-search-sqlite",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": false,
   "type": "module",
   "description": "Standalone SQLite-backed documentation search indexing and querying",
@@ -42,7 +42,7 @@
     "sql.js": "^1.15.0"
   },
   "devDependencies": {
-    "@moyarich/moyaforge-mdx": "^0.1.1",
+    "@moyarich/moyaforge-mdx": "^0.1.2",
     "@types/sql.js": "^1.4.11",
     "typescript": "^7.0.2",
     "vite": "^8.3.4"

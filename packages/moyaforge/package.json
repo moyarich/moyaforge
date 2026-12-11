@@ -1,6 +1,6 @@
 {
   "name": "@moyarich/moyaforge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": false,
   "type": "module",
   "sideEffects": false,
@@ -46,7 +46,7 @@
     "prepack": "npm run build"
   },
   "devDependencies": {
-    "@moyarich/moyaforge-mdx": "^0.1.0",
+    "@moyarich/moyaforge-mdx": "^0.1.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "typescript": "^7.0.2",
