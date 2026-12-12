@@ -8,7 +8,11 @@
       "type": "registry:component",
       "title": "Animation",
       "description": "Editable MoyaForge animation source. Components import their own CSS.",
-      "dependencies": ["clsx@^2.1.1", "motion@^14.14.0", "react@>=18"],
+      "dependencies": [
+        "clsx@^2.1.1",
+        "motion@^14.14.0",
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/Animation/AnimatedEntry.tsx",
@@ -72,7 +76,9 @@
       "type": "registry:component",
       "title": "Card",
       "description": "Editable MoyaForge card source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/Card/Card.css",
@@ -96,7 +102,9 @@
       "type": "registry:component",
       "title": "Code Block",
       "description": "Editable MoyaForge code-block source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/CodeBlock/CodeBlock.css",
@@ -135,7 +143,9 @@
       "type": "registry:component",
       "title": "Code Group",
       "description": "Editable MoyaForge code-group source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/CodeBlock/CodeBlock.css",
@@ -194,7 +204,9 @@
       "type": "registry:component",
       "title": "Copy Button",
       "description": "Editable MoyaForge copy-button source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/CopyButton/CopyButton.css",
@@ -218,7 +230,9 @@
       "type": "registry:component",
       "title": "Custom Block",
       "description": "Editable MoyaForge custom-block source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/CustomBlock/CustomBlock.css",
@@ -242,7 +256,9 @@
       "type": "registry:component",
       "title": "Demo",
       "description": "Editable MoyaForge demo source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/Demo/Demo.css",
@@ -266,7 +282,9 @@
       "type": "registry:component",
       "title": "Doc Outline",
       "description": "Editable MoyaForge doc-outline source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/DocOutline/DocOutline.css",
@@ -310,7 +328,9 @@
       "type": "registry:component",
       "title": "Docs Layout",
       "description": "Editable MoyaForge docs-layout source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/Layout/DocsLayout/DocsLayout.css",
@@ -339,7 +359,9 @@
       "type": "registry:component",
       "title": "Docs Shell",
       "description": "Editable MoyaForge docs-shell source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/DocsShell/DocsShell.tsx",
@@ -373,7 +395,9 @@
       "type": "registry:component",
       "title": "Docs Shell Focused",
       "description": "Editable MoyaForge docs-shell-focused source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/DocsShellFocused/DocsShellFocused.css",
@@ -397,7 +421,9 @@
       "type": "registry:component",
       "title": "Docs Shell Wide",
       "description": "Editable MoyaForge docs-shell-wide source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/DocsShellWide/DocsShellWide.css",
@@ -505,7 +531,9 @@
       "type": "registry:component",
       "title": "Edit Page Link",
       "description": "Editable MoyaForge edit-page-link source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/EditPageLink/EditPageLink.css",
@@ -529,7 +557,9 @@
       "type": "registry:component",
       "title": "Editor Container",
       "description": "Editable MoyaForge editor-container source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/EditorContainer/EditorContainer.css",
@@ -553,7 +583,10 @@
       "type": "registry:component",
       "title": "Editor Panel",
       "description": "Editable MoyaForge editor-panel source. Components import their own CSS.",
-      "dependencies": ["lucide-react@^1.56.0", "react@>=18"],
+      "dependencies": [
+        "lucide-react@^1.56.0",
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/CopyButton/CopyButton.css",
@@ -652,7 +685,9 @@
       "type": "registry:component",
       "title": "Empty State",
       "description": "Editable MoyaForge empty-state source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/EmptyState/EmptyState.tsx",
@@ -671,7 +706,10 @@
       "type": "registry:component",
       "title": "Highlighted Code",
       "description": "Editable MoyaForge highlighted-code source. Components import their own CSS.",
-      "dependencies": ["react@>=18", "shiki@^4.5.0"],
+      "dependencies": [
+        "react@>=18",
+        "shiki@^4.5.0"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/HighlightedCode.css",
@@ -911,7 +949,9 @@
       "type": "registry:component",
       "title": "Navigation Tree",
       "description": "Editable MoyaForge navigation-tree source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/NavigationTree/NavigationTree.css",
@@ -935,7 +975,9 @@
       "type": "registry:component",
       "title": "Page",
       "description": "Editable MoyaForge page source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/Page/Page.css",
@@ -959,7 +1001,11 @@
       "type": "registry:component",
       "title": "Preview",
       "description": "Editable MoyaForge preview source. Components import their own CSS.",
-      "dependencies": ["lucide-react@^1.56.0", "react@>=18", "shiki@^4.5.0"],
+      "dependencies": [
+        "lucide-react@^1.56.0",
+        "react@>=18",
+        "shiki@^4.5.0"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/CopyButton/CopyButton.css",
@@ -1103,7 +1149,11 @@
       "type": "registry:component",
       "title": "Preview Code",
       "description": "Editable MoyaForge preview-code source. Components import their own CSS.",
-      "dependencies": ["lucide-react@^1.56.0", "react@>=18", "shiki@^4.5.0"],
+      "dependencies": [
+        "lucide-react@^1.56.0",
+        "react@>=18",
+        "shiki@^4.5.0"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/CodeBlock/CodeBlock.css",
@@ -1300,8 +1350,10 @@
       "dependencies": [
         "@moyarich/moyaforge-monaco@^0.1.1",
         "lucide-react@^1.56.0",
+        "quickjs-emscripten@^0.31.0",
         "react@>=18",
-        "shiki@^4.5.0"
+        "shiki@^4.5.0",
+        "typescript@^7.0.2"
       ],
       "files": [
         {
@@ -1515,6 +1567,16 @@
           "target": "~/src/components/ui/ResizablePanel/resize-panel-pair.ts"
         },
         {
+          "path": "packages/moyaforge-ui/src/components/RuntimeProvider/RuntimeProvider.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/RuntimeProvider/RuntimeProvider.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/RuntimeProvider/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/RuntimeProvider/index.ts"
+        },
+        {
           "path": "packages/moyaforge-ui/src/components/Tabs/Tabs.css",
           "type": "registry:file",
           "target": "~/src/components/ui/Tabs/Tabs.css"
@@ -1563,6 +1625,51 @@
           "path": "packages/moyaforge-ui/src/components/Tabs/index.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/Tabs/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/defaultRuntimes.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/defaultRuntimes.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/javascript/JavaScriptRunner.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/javascript/JavaScriptRunner.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/javascript/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/javascript/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/python/PythonRunner.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/python/PythonRunner.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/python/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/python/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/python/python-worker-source.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/python/python-worker-source.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/types.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/types.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/typescript/TypeScriptRunner.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/typescript/TypeScriptRunner.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/typescript/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/typescript/index.ts"
         }
       ]
     },
@@ -1571,7 +1678,9 @@
       "type": "registry:component",
       "title": "Preview Inspector",
       "description": "Editable MoyaForge preview-inspector source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/PreviewInspector/PreviewInspector.css",
@@ -1595,7 +1704,11 @@
       "type": "registry:component",
       "title": "Preview Interactive",
       "description": "Editable MoyaForge preview-interactive source. Components import their own CSS.",
-      "dependencies": ["lucide-react@^1.56.0", "react@>=18", "shiki@^4.5.0"],
+      "dependencies": [
+        "lucide-react@^1.56.0",
+        "react@>=18",
+        "shiki@^4.5.0"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/CodeBlock/CodeBlock.css",
@@ -1834,7 +1947,9 @@
       "type": "registry:component",
       "title": "Resizable Panel",
       "description": "Editable MoyaForge resizable-panel source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/ResizablePanel/ResizablePanel.css",
@@ -1855,6 +1970,124 @@
           "path": "packages/moyaforge-ui/src/components/ResizablePanel/resize-panel-pair.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/ResizablePanel/resize-panel-pair.ts"
+        }
+      ]
+    },
+    {
+      "name": "runner-javascript",
+      "type": "registry:lib",
+      "title": "Runner Javascript",
+      "description": "Editable MoyaForge runner-javascript source. Components import their own CSS.",
+      "dependencies": [
+        "quickjs-emscripten@^0.31.0"
+      ],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/runners/javascript/JavaScriptRunner.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/javascript/JavaScriptRunner.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/javascript/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/javascript/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/types.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "runner-python",
+      "type": "registry:lib",
+      "title": "Runner Python",
+      "description": "Editable MoyaForge runner-python source. Components import their own CSS.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/runners/python/PythonRunner.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/python/PythonRunner.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/python/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/python/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/python/python-worker-source.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/python/python-worker-source.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/types.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "runner-typescript",
+      "type": "registry:lib",
+      "title": "Runner Typescript",
+      "description": "Editable MoyaForge runner-typescript source. Components import their own CSS.",
+      "dependencies": [
+        "quickjs-emscripten@^0.31.0",
+        "typescript@^7.0.2"
+      ],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/runners/javascript/JavaScriptRunner.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/javascript/JavaScriptRunner.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/javascript/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/javascript/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/types.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/types.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/typescript/TypeScriptRunner.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/typescript/TypeScriptRunner.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/typescript/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/typescript/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "runtime-provider",
+      "type": "registry:component",
+      "title": "Runtime Provider",
+      "description": "Editable MoyaForge runtime-provider source. Components import their own CSS.",
+      "dependencies": [
+        "react@>=18"
+      ],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/components/RuntimeProvider/RuntimeProvider.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/RuntimeProvider/RuntimeProvider.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/RuntimeProvider/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/RuntimeProvider/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/runners/types.ts",
+          "type": "registry:file",
+          "target": "~/src/components/runners/types.ts"
         }
       ]
     },
@@ -1945,7 +2178,9 @@
       "type": "registry:component",
       "title": "Sidebar V2",
       "description": "Editable MoyaForge sidebar-v2 source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/Page/Page.css",
@@ -2054,7 +2289,10 @@
       "type": "registry:component",
       "title": "Source",
       "description": "Editable MoyaForge source source. Components import their own CSS.",
-      "dependencies": ["react@>=18", "shiki@^4.5.0"],
+      "dependencies": [
+        "react@>=18",
+        "shiki@^4.5.0"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/HighlightedCode.css",
@@ -2088,7 +2326,9 @@
       "type": "registry:component",
       "title": "Table Of Contents",
       "description": "Editable MoyaForge table-of-contents source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/TableOfContents/TableOfContents.css",
@@ -2112,7 +2352,10 @@
       "type": "registry:component",
       "title": "Tabs",
       "description": "Editable MoyaForge tabs source. Components import their own CSS.",
-      "dependencies": ["lucide-react@^1.56.0", "react@>=18"],
+      "dependencies": [
+        "lucide-react@^1.56.0",
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/Tabs.css",
@@ -2284,7 +2527,10 @@
       "type": "registry:component",
       "title": "Version Picker",
       "description": "Editable MoyaForge version-picker source. Components import their own CSS.",
-      "dependencies": ["lucide-react@^1.56.0", "react@>=18"],
+      "dependencies": [
+        "lucide-react@^1.56.0",
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/VersionPicker/VersionPicker.css",
