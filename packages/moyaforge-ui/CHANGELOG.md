@@ -6,6 +6,11 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Added
+
+- Run single-file JavaScript examples in a bounded QuickJS runtime by default in PreviewCodeEditor. Register custom runtimes, capture structured execution events, and stop active executions.
+- Add a selectable TypeScript runtime adapter.
+
 ## [0.2.1] - 2026-12-11
 
 ### Changed
