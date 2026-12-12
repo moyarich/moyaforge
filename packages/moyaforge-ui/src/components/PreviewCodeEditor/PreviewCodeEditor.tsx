@@ -12,7 +12,8 @@ import {
   PreviewOutput,
   PreviewOutputToggle,
 } from "../Preview/index.js";
-import { javascriptRunner } from "../../runners/javascript/index.js";
+import { defaultRuntimes } from "../../runners/defaultRuntimes.js";
+import { useRuntimeRegistry } from "../RuntimeProvider/index.js";
 import { resolveRuntime, type CodeRuntime, type ExecutionEvent } from "../../runners/types.js";
 import { usePreview } from "../Preview/PreviewContext.js";
 import { MonacoEditorPanel } from "../MonacoEditorPanel/index.js";
@@ -31,6 +32,7 @@ import {
 export type PreviewExecutionState<T> =
   | { status: "idle" }
   | { status: "running" }
+  | { status: "stopped" }
   | { status: "success"; output: T }
   | { status: "error"; error: unknown };
 
@@ -102,6 +104,8 @@ export function PreviewCodeEditor<T = unknown>({
   outputLabel = renderPreview ? "Output" : "Console",
   defaultOutputOpen = true,
 }: PreviewCodeEditorProps<T>) {
+  const inheritedRuntimes = useRuntimeRegistry();
+  const [activeFile, setActiveFile] = useState(() => files.find(file => !file.readOnly)?.name ?? files[0]?.name);
   const [initialFiles] = useState(() => files.map((file) => ({ ...file })));
   const [currentFiles, setCurrentFiles] = useState(() =>
     files.map((file) => ({ ...file })),
@@ -121,6 +125,12 @@ export function PreviewCodeEditor<T = unknown>({
     setMessages([]);
   }
 
+  function stop() {
+    active.current?.abort();
+    active.current = null;
+    setExecution({ status: "stopped" });
+  }
+
   async function run() {
     if (!explicit) return;
     active.current?.abort();
@@ -133,10 +143,9 @@ export function PreviewCodeEditor<T = unknown>({
       if (runSource) {
         output = await runSource(currentFiles.map(file => ({ ...file })), controller.signal);
       } else {
-        const editable = currentFiles.filter(file => !file.readOnly);
-        if (editable.length !== 1) throw new Error("Select a single program file or provide runSource for a multi-file project.");
-        const file = editable[0];
-        const runtime = resolveRuntime(file, [...runtimes, javascriptRunner]);
+        const file = currentFiles.find(file => file.name === activeFile && !file.readOnly);
+        if (!file) throw new Error("Select an editable program file.");
+        const runtime = resolveRuntime(file, [...runtimes, ...inheritedRuntimes, ...defaultRuntimes]);
         if (!runtime) throw new Error("No runtime registered for " + (file.language ?? file.name));
         await runtime.run({ file, signal: controller.signal, emit: event => {
           if (controller.signal.aborted || active.current !== controller) return;
@@ -176,7 +185,8 @@ export function PreviewCodeEditor<T = unknown>({
   const editor = (
     <MonacoEditorPanel
       files={editorFiles}
-      defaultActiveFile={currentFiles.find((file) => !file.readOnly)?.name}
+      activeFile={activeFile}
+      onActiveFileChange={name => { setActiveFile(name); if (explicit) clear(); }}
       height={height}
       options={{ fixedOverflowWidgets: true, ...options }}
       showBreadcrumbs={showBreadcrumbs}
@@ -225,7 +235,7 @@ export function PreviewCodeEditor<T = unknown>({
             </button>
           )}
           {explicit && execution.status === "running" && (
-            <button type="button" className="mf-preview-action" onClick={clear}>Stop</button>
+            <button type="button" className="mf-preview-action" onClick={stop}>Stop</button>
           )}
           <button
             type="button"
@@ -252,7 +262,9 @@ export function PreviewCodeEditor<T = unknown>({
                 <p role="status">
                   {execution.status === "running"
                     ? "Running…"
-                    : execution.status === "error"
+                    : execution.status === "stopped"
+                      ? "Execution stopped"
+                      : execution.status === "error"
                       ? "Execution failed"
                       : execution.status === "success"
                         ? "Run complete"
