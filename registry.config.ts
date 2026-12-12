@@ -4,7 +4,7 @@ export default defineRegistryConfig({
   name: "moyaforge",
   homepage: "https://github.com/moyarich/moyaforge",
   packages: [
-    { packagePath: "packages/moyaforge-ui" },
+    { packagePath: "packages/moyaforge-ui", runnersPath: "src/runners" },
     {
       packagePath: "packages/moyaforge-monaco",
       nameOverrides: { MonacoEditorTypeFox: "monaco-editor-typefox" },
