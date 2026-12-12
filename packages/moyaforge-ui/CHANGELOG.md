@@ -6,6 +6,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Added
+
+- Add the registry-installable `MermaidDiagram` component with lazy-loaded SVG rendering, source disclosure, responsive presentation and an error fallback.
+
 ## [0.2.1] - 2026-12-11
 
 ### Changed
