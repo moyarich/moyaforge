@@ -6,6 +6,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Added
+
+- Enable Mermaid fences in newly scaffolded documentation applications and install the shared `MermaidDiagram` component.
+
 ## [0.3.0] - 2026-12-11
 
 ### Added

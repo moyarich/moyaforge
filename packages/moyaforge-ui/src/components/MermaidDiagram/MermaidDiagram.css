@@ -1,0 +1,38 @@
+.mf-mermaid {
+  margin: 1rem 0;
+  min-inline-size: 0;
+}
+
+.mf-mermaid-image {
+  overflow-x: auto;
+  padding: 1rem;
+  border: 1px solid var(--_mf-line, #ddd);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #222;
+}
+
+.mf-mermaid-image svg {
+  display: block;
+  margin-inline: auto;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+.mf-mermaid-image:focus-visible {
+  outline: 2px solid var(--_mf-accent, currentColor);
+  outline-offset: 2px;
+}
+
+.mf-mermaid details {
+  margin-block-start: 0.5rem;
+}
+
+.mf-mermaid summary {
+  cursor: pointer;
+}
+
+.mf-mermaid pre {
+  overflow-x: auto;
+  white-space: pre;
+}

@@ -8,7 +8,10 @@ import { CodeGroup, CodeTab } from "@/ui/CodeGroup/index.js";
 import { Card } from "@/ui/Card/index.js";
 import { CustomBlock } from "@/ui/CustomBlock/index.js";
 
+import { MermaidDiagram } from "@/ui/MermaidDiagram/index.js";
+
 const components = {
+  MermaidDiagram,
   PreviewCode,
   a: DocumentationLink,
   BookOpen,
