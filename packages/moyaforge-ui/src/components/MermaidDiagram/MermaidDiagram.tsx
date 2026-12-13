@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./MermaidDiagram.css";
+import { HighlightedCode } from "../HighlightedCode/HighlightedCode.js";
 
 let nextId = 0;
 let runtime: Promise<typeof import("mermaid").default> | undefined;
@@ -69,7 +70,9 @@ export function MermaidDiagram({ source }: MermaidDiagramProps) {
       )}
       <details open={current?.failed || undefined}>
         <summary>Diagram source</summary>
-        <pre><code>{source}</code></pre>
+        <pre>
+          <HighlightedCode code={source} language="mermaid" />
+        </pre>
       </details>
     </figure>
   );

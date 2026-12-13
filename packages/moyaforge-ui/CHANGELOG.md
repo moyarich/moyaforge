@@ -15,6 +15,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Run active JavaScript, TypeScript and Python source tabs using built-in runtime selection in PreviewCodeEditor. Register local or application-wide custom runtimes, capture execution events, and stop active executions.
 - Expose independently installable JavaScript, TypeScript and Python runner registry items.
 
+### Fixed
+
+- Highlight Mermaid diagram source using the shared Shiki highlighter with light and dark themes, including registry-installed components.
+
 ## [0.2.1] - 2026-12-11
 
 ### Changed

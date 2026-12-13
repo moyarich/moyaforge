@@ -12,6 +12,7 @@ import bash from "shiki/langs/bash.mjs";
 import markdown from "shiki/langs/markdown.mjs";
 import mdx from "shiki/langs/mdx.mjs";
 import yaml from "shiki/langs/yaml.mjs";
+import mermaid from "shiki/langs/mermaid.mjs";
 import lightTheme from "shiki/themes/github-light.mjs";
 import darkTheme from "shiki/themes/github-dark.mjs";
 
@@ -25,6 +26,7 @@ const LANGUAGE_ALIASES: Readonly<Record<string, string>> = {
   md: "markdown",
   yml: "yaml",
   htm: "html",
+  mmd: "mermaid",
 };
 
 const THEMES = { light: "github-light", dark: "github-dark" } as const;
@@ -44,6 +46,7 @@ const DEFAULT_HIGHLIGHTER = /* @__PURE__ */ createHighlighterCoreSync({
     markdown,
     mdx,
     yaml,
+    mermaid,
   ],
   themes: [lightTheme, darkTheme],
 });
