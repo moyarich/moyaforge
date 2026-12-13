@@ -55,6 +55,14 @@ export function monacoReactTypesPlugin(root: string): Plugin {
 
   return {
     name: "moyaforge-monaco:react-types",
+    config() {
+      return {
+        optimizeDeps: {
+          // Worker queries need Vite’s normal transform pipeline, not pre-bundling.
+          exclude: ["@moyarich/moyaforge-monaco/workers/configureReactWorkers"],
+        },
+      };
+    },
     configureServer(server) {
       devServer = server;
       for (const event of ["add", "change", "unlink"] as const) {

@@ -6,6 +6,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep standalone Monaco worker configuration out of Vite dependency pre-bundling when using the React types plugin so worker imports are handled by Vite’s worker transformation pipeline.
+
 ## [0.1.3] - 2026-12-12
 
 ### Fixed
