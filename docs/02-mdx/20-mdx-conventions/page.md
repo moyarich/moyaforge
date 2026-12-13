@@ -72,3 +72,6 @@ Files and exports prefixed with `remark` are plugin entry points. The compiler r
 | `code-group` and its nested `tab`         | `remarkMapDirectivesToComponents` maps the group and its tabs to the configured components.                   |
 | `preview-code` and `preview-code-sources` | `remarkMapDirectivesToComponents` calls the preview helpers to collect inline source and load named files.    |
 | File-backed `preview`                     | `remarkMapFilePreviewDirectives`, enabled by `filePreviewOptions`.                                            |
+
+| `preview-code-editor` | Mapped with `editableCode: true`; fenced programs become literal editable files. |
+| Mermaid fences | `mermaid: true` maps fences to the host-provided `MermaidDiagram`. |

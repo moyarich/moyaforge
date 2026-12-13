@@ -23,6 +23,12 @@ The CLI copies component source, required styles and shared files into your proj
 
 See the [CLI guide](https://github.com/moyarich/moyaforge/tree/main/packages/moyaforge-cli) for installation options and the component documentation for examples.
 
+## Runnable code examples
+
+Install `preview-code-editor` from the registry to get its default runners, or import `PreviewCodeEditor` from `@moyarich/moyaforge-ui/components/PreviewCodeEditor`. Pass editable files with a name, language and source value. The active file selects JavaScript (QuickJS), TypeScript (Sucrase followed by QuickJS), or Python (Pyodide worker). TypeScript execution does not perform full type checking. Python requires access to its distribution and is for trusted programs, not untrusted code isolation.
+
+For Markdown authoring and custom runtime registration, see the [PreviewCodeEditor guide](https://github.com/moyarich/moyaforge/blob/main/packages/moyaforge-ui/docs/01-components/225-preview-code-editor/page.mdx). The registry also offers `mermaid-diagram` for Mermaid diagrams.
+
 ## Upgrading to 0.2.0
 
 `PreviewCodeEditor` no longer renders a built-in Clear output button. For execution examples, provide your own clear control using the `clear` callback received by `renderOutput({ state, clear })`.
