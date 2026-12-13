@@ -22,6 +22,8 @@ const SharedMonacoFixture = lazy(async () => {
   return import("../fixtures/monaco-shared.jsx");
 });
 
+const ReactTypesFixture = lazy(() => import("../fixtures/monaco-react-types.jsx"));
+
 const toc = getTableOfContents([
   { id: "overview", value: "Overview", depth: 2 },
   { id: "overview-1", value: "Overview", depth: 2 },
@@ -106,6 +108,14 @@ createRoot(document.getElementById("root")).render(
               </pre>
             </article>
           </main>
+        }
+      />
+      <Route
+        path="/monaco-react-types"
+        element={
+          <Suspense fallback={<p role="status">Loading editor…</p>}>
+            <ReactTypesFixture />
+          </Suspense>
         }
       />
       <Route path="/toc-router" element={<TocRouterFixture />} />
