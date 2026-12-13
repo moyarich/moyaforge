@@ -6,6 +6,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-12
+
 ### Fixed
 
 - Use Monaco 0.58 package exports for local workers and remove obsolete language contribution imports that can crash production applications at startup.
