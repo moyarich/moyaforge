@@ -95,7 +95,16 @@ jobs:
       parameters-json: ${{ toJSON(inputs) }}
       exclude-inputs: '["show-input-summary"]'
       heading: "publish · Dispatch parameters"
+  monaco-algorithm:
+    if: ${{ inputs.package == 'all' || inputs.package == 'packages/moyaforge-monaco' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/monaco-algorithm-consumer.yml
+    with:
+      node-version: ${{ inputs.node-version }}
   publish:
+    needs: monaco-algorithm
+    if: ${{ !cancelled() && (needs.monaco-algorithm.result == 'success' || needs.monaco-algorithm.result == 'skipped') }}
     permissions:
       contents: write
       packages: write
