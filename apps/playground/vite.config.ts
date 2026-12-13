@@ -32,6 +32,7 @@ const codePreview = createPreviewCodeRegistry({
 
 const compileMdx = mdx(
   createMdxOptions({
+    mermaid: true,
     // Only published, repository-reviewed docs may use raw CSS previews.
     allowInlinePreviewStyles: true,
     additionalRemarkPlugins: [

@@ -729,6 +729,33 @@
       ]
     },
     {
+      "name": "mermaid-diagram",
+      "type": "registry:component",
+      "title": "Mermaid Diagram",
+      "description": "Editable MoyaForge mermaid-diagram source. Components import their own CSS.",
+      "dependencies": [
+        "mermaid@12.2.0",
+        "react@>=18"
+      ],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/components/MermaidDiagram/MermaidDiagram.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/MermaidDiagram/MermaidDiagram.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/MermaidDiagram/MermaidDiagram.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/MermaidDiagram/MermaidDiagram.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/MermaidDiagram/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/MermaidDiagram/index.ts"
+        }
+      ]
+    },
+    {
       "name": "monaco-editor-panel",
       "type": "registry:component",
       "title": "Monaco Editor Panel",

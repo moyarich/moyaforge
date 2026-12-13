@@ -1,4 +1,5 @@
 import { unified } from "unified";
+import { remarkMermaid } from "../plugins/remark/mermaid/remark-mermaid.js";
 import remarkParse from "remark-parse";
 import type { DirectiveNode } from "../plugins/remark/remark-directive/directive-node.js";
 import { directiveHeaderRules } from "../plugins/remark/directive-header-rules.js";
@@ -30,6 +31,8 @@ import {
 /** Host options for the shared MDX pipeline; plugin ordering preserves authored source before directive mapping and extracts headings before highlighting. */
 export interface MdxToolingOptions {
   additionalRemarkPlugins?: PluggableList;
+  /** Transform Mermaid fences into MermaidDiagram components. Register the component in the host MDX provider. */
+  mermaid?: boolean;
   /** Optional mapping from ::: directives to host MDX components. */
   componentMappings?: DirectiveComponentMap;
   /** Transform file-backed ::: preview references into host-resolved PreviewDirective components. */
@@ -53,6 +56,7 @@ export interface MdxToolingOptions {
  */
 export function createMdxOptions({
   additionalRemarkPlugins = [],
+  mermaid = false,
   additionalRehypePlugins = [],
   componentMappings,
   filePreviewOptions,
@@ -111,6 +115,7 @@ export function createMdxOptions({
   if (previewMappings) {
     remarkPlugins.push([remarkMapDirectivesToComponents, previewMappings]);
   }
+  if (mermaid) remarkPlugins.push(remarkMermaid);
   remarkPlugins.push(...additionalRemarkPlugins);
   if (exportFrontmatter) {
     remarkPlugins.push([remarkMdxFrontmatter, { name: "frontmatter" }]);
