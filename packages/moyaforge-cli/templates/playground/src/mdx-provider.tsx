@@ -1,3 +1,4 @@
+import { PreviewCodeEditor } from "@/ui/PreviewCodeEditor/index.js";
 import type { ReactNode } from "react";
 import { PreviewCode } from "@/ui/PreviewCode/index.js";
 import { BookOpen } from "lucide-react";
@@ -11,6 +12,7 @@ import { CustomBlock } from "@/ui/CustomBlock/index.js";
 import { MermaidDiagram } from "@/ui/MermaidDiagram/index.js";
 
 const components = {
+  PreviewCodeEditor,
   MermaidDiagram,
   PreviewCode,
   a: DocumentationLink,

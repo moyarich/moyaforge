@@ -8,6 +8,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Added
 
+- Scaffold the PreviewCodeEditor component, built-in runners and Markdown directive mapping in new playground applications.
+
 - Enable Mermaid fences in newly scaffolded documentation applications and install the shared `MermaidDiagram` component.
 
 ## [0.3.0] - 2026-12-11

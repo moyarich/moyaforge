@@ -65,6 +65,44 @@ JavaScript uses QuickJS, TypeScript transpiles to JavaScript, and Python loads P
 
 Custom adapters implement `CodeRuntime` and can be registered locally with `runtimes` or globally with `RuntimeProvider`. Explicit `runSource` takes precedence, followed by local, inherited and default runtimes. Unsupported languages report an error.
 
+## Markdown directive
+
+Use the directive in configured Markdown or MDX hosts. Each fence becomes an editable
+standalone program; the active tab determines the runtime. Named fences retain their
+filenames, and unnamed fences receive generated filenames.
+
+:::preview-code-editor[Compare languages]{direction="vertical"}
+
+```js filename="search.js"
+const numbers = [10, 20, 30, 40];
+console.log(numbers.indexOf(30));
+```
+
+```ts filename="search.ts"
+const numbers: number[] = [10, 20, 30, 40];
+console.log(numbers.indexOf(30));
+```
+
+```python filename="search.py"
+numbers = [10, 20, 30, 40]
+print(numbers.index(30))
+```
+
+:::
+
+For existing hosts, install `preview-code-editor`, register `PreviewCodeEditor` in the
+MDX provider, and add the following entry to `createMdxOptions({ componentMappings })`:
+
+```ts
+"preview-code-editor": {
+  component: "PreviewCodeEditor",
+  titleProp: "title",
+  editableCode: true,
+}
+```
+
+Python programs must be trusted because Pyodide is not a security sandbox.
+
 ## Run code and render output
 
 Use the same component for explicit execution instead of a live preview. Supply `runSource` and `renderOutput` in place of `renderPreview`.

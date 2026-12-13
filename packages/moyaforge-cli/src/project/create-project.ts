@@ -47,6 +47,7 @@ export async function createProject(options: InstallOptions): Promise<void> {
       "code-block",
       "code-group",
       "preview-code",
+      "preview-code-editor",
       "mermaid-diagram",
       ...(search ? ["search"] : []),
     ],

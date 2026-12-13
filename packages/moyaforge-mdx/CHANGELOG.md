@@ -8,6 +8,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Added
 
+- Add an opt-in `preview-code-editor` directive mapping that converts fenced programs to typed editable files without compiling or executing their source at build time.
+
 - Opt into native Mermaid fenced diagrams with `createMdxOptions({ mermaid: true })`. Fences become host-provided `MermaidDiagram` components before syntax highlighting; ordinary code fences remain unchanged.
 
 ## [0.1.2] - 2026-12-11

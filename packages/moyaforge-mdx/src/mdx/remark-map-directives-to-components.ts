@@ -1,3 +1,4 @@
+import { collectEditorFiles } from "../plugins/remark/preview-code/collect-editor-files.js";
 import type { NestedDirectiveOptions } from "../plugins/remark/code-group/nested-directive-options.js";
 import { resolveNestedDirective } from "../plugins/remark/code-tab/resolve-nested-directive.js";
 import {
@@ -10,7 +11,10 @@ import {
 } from "../plugins/remark/preview-code/collect-preview-content.js";
 
 export interface DirectiveComponent
-  extends ComponentMapping, PreviewComponentOptions, NestedDirectiveOptions {}
+  extends ComponentMapping, PreviewComponentOptions, NestedDirectiveOptions {
+  /** Convert fenced programs into editable PreviewCodeEditor files. */
+  editableCode?: boolean;
+}
 export type DirectiveComponentMap = Record<string, DirectiveComponent>;
 
 /**
@@ -26,7 +30,9 @@ export function remarkMapDirectivesToComponents(
     mappings,
     /** Collect preview content for mappings with preview capabilities; otherwise retain the original children. */
     (mapping, children, header, file, source, attributes, path, container) =>
-      mapping.directPreviewCode ||
+      mapping.editableCode
+        ? collectEditorFiles(children, attributes)
+        : mapping.directPreviewCode ||
       mapping.sourceProp ||
       mapping.filesProp ||
       mapping.localSources ||

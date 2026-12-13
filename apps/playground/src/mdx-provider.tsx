@@ -1,3 +1,4 @@
+import { PreviewCodeEditor } from "../../../packages/moyaforge-ui/src/components/PreviewCodeEditor/index.js";
 import { type PropsWithChildren } from "react";
 import type { MDXComponents } from "mdx/types.js";
 import {
@@ -52,6 +53,7 @@ import { PreviewCode } from "../../../packages/moyaforge-ui/src/components/Previ
 import { MermaidDiagram } from "../../../packages/moyaforge-ui/src/components/MermaidDiagram/index.js";
 
 const components = {
+  PreviewCodeEditor,
   MermaidDiagram,
   a: DocumentationLink,
   PreviewCode,
