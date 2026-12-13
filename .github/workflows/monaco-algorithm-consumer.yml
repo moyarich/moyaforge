@@ -2,6 +2,11 @@ name: Monaco / Algorithm consumer
 on:
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      node-version:
+        type: string
+        default: '24'
 permissions:
   contents: read
 jobs:
@@ -12,7 +17,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: ${{ inputs.node-version || '24' }}
       - run: npm ci
       - name: Pack release candidate
         run: |
