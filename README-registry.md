@@ -18,10 +18,15 @@ src/components/
 ├── ui/      # Component source and component-local CSS
 ├── hooks/   # Shared React hooks
 ├── utils/   # Shared utilities
-└── styles/  # Shared CSS imported by components
+├── styles/  # Shared CSS imported by components
+└── runners/ # Language runtime adapters
 ```
 
-The native CLI recognizes these four target categories. Shared files are included in the importing component's registry item and preserve relative imports. With a custom UI directory such as `src/custom-components/ui`, the shared directories become siblings under `src/custom-components/`. Directories are created only when an installed item needs them. CSS files are copied as source, not injected into a global stylesheet.
+The native CLI recognizes these five target categories. Shared files are included in the importing component's registry item and preserve relative imports. With a custom UI directory such as `src/custom-components/ui`, the shared directories become siblings under `src/custom-components/`. Directories are created only when an installed item needs them. CSS files are copied as source, not injected into a global stylesheet.
+
+## Language runners
+
+Install `preview-code-editor` to get the default JavaScript, TypeScript and Python adapters automatically. The runner items can also be installed individually: `runner-javascript`, `runner-typescript` and `runner-python`. The CLI places runners beside the configured UI directory; no new alias is required.
 
 ## Maintaining the registry
 

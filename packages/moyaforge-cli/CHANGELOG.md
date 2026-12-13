@@ -6,11 +6,16 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-12
+
 ### Added
 
 - Scaffold the PreviewCodeEditor component, built-in runners and Markdown directive mapping in new playground applications.
-
 - Enable Mermaid fences in newly scaffolded documentation applications and install the shared `MermaidDiagram` component.
+
+### Fixed
+
+- Install independently registered language runners under the configured UI directory’s sibling `runners` folder, including custom UI paths and rebased relative imports.
 
 ## [0.3.0] - 2026-12-11
 
@@ -87,7 +92,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Keep local component customizations unless you explicitly request an overwrite.
 - Enable searchable documentation with the `--search` option.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.3.0...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.3.1...HEAD
+[0.3.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.3.0...%40moyarich%2Fmoyaforge-cli%400.3.1
 [0.3.0]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.2.0...%40moyarich%2Fmoyaforge-cli%400.3.0
 [0.2.0]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.1.0...%40moyarich%2Fmoyaforge-cli%400.2.0
 [0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-cli%400.1.0

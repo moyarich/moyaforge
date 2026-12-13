@@ -1,0 +1,36 @@
+---
+title: State diagram
+description: Describe valid transitions in a program.
+---
+
+# State diagram
+
+Describe valid transitions in a program.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Running: Run
+    Running --> Completed: Success
+    Running --> Failed: Error
+    Running --> Idle: Stop
+    Completed --> Idle: Reset
+    Failed --> Idle: Reset
+```
+
+Open the diagram's source disclosure to inspect or copy the Mermaid syntax.
+
+## Markdown source
+
+````md
+```mermaid
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Running: Run
+    Running --> Completed: Success
+    Running --> Failed: Error
+    Running --> Idle: Stop
+    Completed --> Idle: Reset
+    Failed --> Idle: Reset
+```
+````

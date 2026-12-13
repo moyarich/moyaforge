@@ -1,0 +1,32 @@
+---
+title: XY chart
+description: Compare operation counts as input grows.
+---
+
+# XY chart
+
+Compare operation counts as input grows.
+
+```mermaid
+xychart-beta
+    title "Linear and quadratic growth"
+    x-axis "Input size" [1, 2, 3, 4, 5]
+    y-axis "Operations" 0 --> 25
+    line [1, 2, 3, 4, 5]
+    line [1, 4, 9, 16, 25]
+```
+
+Open the diagram's source disclosure to inspect or copy the Mermaid syntax.
+
+## Markdown source
+
+````md
+```mermaid
+xychart-beta
+    title "Linear and quadratic growth"
+    x-axis "Input size" [1, 2, 3, 4, 5]
+    y-axis "Operations" 0 --> 25
+    line [1, 2, 3, 4, 5]
+    line [1, 4, 9, 16, 25]
+```
+````

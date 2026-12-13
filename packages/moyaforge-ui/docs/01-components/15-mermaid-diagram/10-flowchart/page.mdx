@@ -1,0 +1,32 @@
+---
+title: Flowchart
+description: Show decisions and the order of operations.
+---
+
+# Flowchart
+
+Show decisions and the order of operations.
+
+```mermaid
+flowchart TD
+    A[Start] --> B{Item found?}
+    B -->|Yes| C[Return index]
+    B -->|No| D[Check next item]
+    D --> B
+    C --> E[Finish]
+```
+
+Open the diagram's source disclosure to inspect or copy the Mermaid syntax.
+
+## Markdown source
+
+````md
+```mermaid
+flowchart TD
+    A[Start] --> B{Item found?}
+    B -->|Yes| C[Return index]
+    B -->|No| D[Check next item]
+    D --> B
+    C --> E[Finish]
+```
+````

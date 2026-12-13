@@ -17,6 +17,10 @@ Install additional editable components using:
 npx @moyarich/moyaforge-cli@latest add code-block --cwd moyaforge
 ```
 
+## Runnable lessons and diagrams
+
+New sites include `PreviewCodeEditor`, its default JavaScript, TypeScript and Python runners, and `MermaidDiagram`. Write `:::preview-code-editor` directives and fenced Mermaid diagrams directly in Markdown or MDX. Existing sites need the updated MDX compiler, installed components and matching MDX provider and compiler mappings; see the [editor guide](https://github.com/moyarich/moyaforge/blob/main/packages/moyaforge-ui/docs/01-components/225-preview-code-editor/page.mdx).
+
 ## Starter dependency versions
 
 The CLI build derives starter dependency ranges from the maintained playground manifest and the MoyaForge workspace package versions. The resulting dependency snapshot is included in the published CLI, so scaffolding does not need to fetch version metadata from GitHub or maintain a separate version list. Existing consumer dependency ranges remain unchanged.
@@ -47,7 +51,7 @@ npx @moyarich/moyaforge-cli@latest add code-block --path src/components/ui
 
 Configure `moyaforge.components.json` to add named registries and customize destinations. Registry URLs may point to a registry index or contain a `{name}` placeholder for individual items. Install a named item with `add @namespace/item`.
 
-The `aliases` object supports `components`, `ui`, `utils`, `hooks` and `styles`. Paths are relative to your project; `@/` is shorthand for `src/`.
+The `aliases` object supports `components`, `ui`, `utils`, `hooks` and `styles`. The runner directory is automatically placed beside the configured UI directory. Paths are relative to your project; `@/` is shorthand for `src/`.
 
 ## Upgrading from 0.1.x
 

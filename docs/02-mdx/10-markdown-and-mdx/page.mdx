@@ -226,6 +226,34 @@ This assumes a neighboring `Button.js` file exports `Button`. Use an import path
 that matches your project. An ordinary `.md` page cannot use MDX imports and JSX.
 See the [component examples](/ui) for complete integrations.
 
+## Add runnable code and diagrams
+
+Newly scaffolded sites support these features without page-level imports. In existing hosts, configure the compiler and register the corresponding components in the MDX provider.
+
+````md
+:::preview-code-editor[Count]
+
+```python
+for i in range(3):
+    print(i)
+```
+
+:::
+````
+
+A reader can edit the program and select Run to see console output. JavaScript, TypeScript and Python are supported by default; each tab runs independently. Python is for trusted programs.
+
+Use a Mermaid fence for a diagram:
+
+````md
+```mermaid
+flowchart LR
+  A[Input] --> B[Output]
+```
+````
+
+See [PreviewCodeEditor](/ui/components/preview-code-editor) for the host mapping and runtime configuration, and [MermaidDiagram](/ui/components/mermaid-diagram) for diagram configuration.
+
 ## Frontmatter reference
 
 Use this table when checking a field’s type. The walkthrough above shows how the fields work together.

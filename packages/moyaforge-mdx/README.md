@@ -83,6 +83,36 @@ The component receives compact=true, count=3, enabled=false, variant="outline", 
 
 Use MDX JSX for callbacks, React elements, spreads and other executable expressions. Directive attributes are declarative data only. Compiler-owned preview references, generated source props and directive metadata retain their special meaning and validation. Duplicate prop names and unsafe structural or executable props are rejected.
 
+## Runnable programs and Mermaid
+
+Configure the compiler once and register `PreviewCodeEditor` and `MermaidDiagram` in the host MDX provider. The compiler does not import React UI or execute authored programs.
+
+```ts
+createMdxOptions({
+  mermaid: true,
+  componentMappings: {
+    "preview-code-editor": {
+      component: "PreviewCodeEditor",
+      titleProp: "title",
+      editableCode: true,
+    },
+  },
+});
+```
+
+````md
+:::preview-code-editor[Count]
+
+```python
+for i in range(3):
+    print(i)
+```
+
+:::
+````
+
+Each fence needs a language. Optional `filename="example.py"` metadata names its editable tab; otherwise the compiler generates a name. Multiple fences run independently, not as a multi-file project. The host component chooses a runtime, and the compiler emits source as literal data. The `mermaid: true` option maps Mermaid fences to the host's diagram component before highlighting.
+
 ## React preview syntax
 
 Select a named TSX fence with `preview="Example.tsx"`. The fence must default-export a React component. TypeScript, JSX and sibling named dependencies use the existing Vite compilation pipeline. Ordinary MDX continues to use JavaScript expressions.

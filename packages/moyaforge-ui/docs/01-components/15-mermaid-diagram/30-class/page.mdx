@@ -1,0 +1,42 @@
+---
+title: Class diagram
+description: Describe classes and their relationships.
+---
+
+# Class diagram
+
+Describe classes and their relationships.
+
+```mermaid
+classDiagram
+    class Queue {
+        +enqueue(value)
+        +dequeue()
+        +size()
+    }
+    class Node {
+        +value
+        +next
+    }
+    Queue --> Node : contains
+```
+
+Open the diagram's source disclosure to inspect or copy the Mermaid syntax.
+
+## Markdown source
+
+````md
+```mermaid
+classDiagram
+    class Queue {
+        +enqueue(value)
+        +dequeue()
+        +size()
+    }
+    class Node {
+        +value
+        +next
+    }
+    Queue --> Node : contains
+```
+````

@@ -12,6 +12,8 @@ Start with a complete site or add just the components you need to an existing Re
 - **Interactive examples** — show working React components alongside highlighted source code and multiple file tabs.
 - **Editable UI components** — customize layouts, sidebars, cards, callouts, code blocks and more.
 - **Live code editors** — build editable examples with Monaco or TypeFox, including multi-file editing and custom preview or output rendering.
+- **Runnable lessons** — edit JavaScript, TypeScript and Python in Markdown directives, run the active file and inspect console output.
+- **Diagrams** — render Mermaid fences without importing a component in every page.
 - **Built-in search** — SQLite-backed documentation search without a separate search server.
 
 ## Quick start
@@ -49,6 +51,23 @@ Follow these steps to install the project.
 Pages appear in navigation automatically. Use Markdown for ordinary guides and MDX when you want to embed React components. Configure page order, visibility and outlines through YAML frontmatter.
 
 See the [Markdown and MDX guide](docs/02-mdx/10-markdown-and-mdx/page.mdx).
+
+### Runnable code and diagrams
+
+Newly scaffolded sites support editable programs in Markdown and MDX:
+
+````md
+:::preview-code-editor[Count]
+
+```python
+for i in range(3):
+    print(i)
+```
+
+:::
+````
+
+Select Run to execute the active file. JavaScript, TypeScript and Python runtimes are included; Python is intended for trusted programs. Use ordinary fenced code for static examples and `mermaid` fences for diagrams. See the [editor guide](packages/moyaforge-ui/docs/01-components/225-preview-code-editor/page.mdx).
 
 ## Install individual components
 

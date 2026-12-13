@@ -1,11 +1,11 @@
 ---
 title: Preview Code Editor
-description: Pair a live preview with editable Monaco files.
+description: Edit and run programs or pair a live React preview with Monaco files.
 ---
 
 # PreviewCodeEditor
 
-Use `PreviewCodeEditor` to show a live React preview beside editable Monaco source files. It owns the file state and reset action; your `renderPreview` callback decides how edited files become a preview.
+Use `PreviewCodeEditor` to edit and run standalone programs with console output, or show a live React preview beside editable Monaco source files. It owns the file state and reset action; your `renderPreview` callback decides how edited files become a preview.
 
 ## Installation
 
@@ -61,9 +61,38 @@ Install `preview-code-editor` once. JavaScript, TypeScript and Python runners ar
 />
 ```
 
-JavaScript uses QuickJS, TypeScript transpiles to JavaScript, and Python loads Pyodide from a pinned CDN distribution in a worker. Python is for trusted learner-authored programs; its JavaScript bridge is not a security sandbox. Hosts can supply an isolated execution service instead.
+JavaScript uses QuickJS, TypeScript uses Sucrase to transpile to JavaScript before QuickJS execution (without full type checking), and Python loads Pyodide from a pinned CDN distribution in a worker. Python is for trusted learner-authored programs; its JavaScript bridge is not a security sandbox. Hosts can supply an isolated execution service instead.
 
 Custom adapters implement `CodeRuntime` and can be registered locally with `runtimes` or globally with `RuntimeProvider`. Explicit `runSource` takes precedence, followed by local, inherited and default runtimes. Unsupported languages report an error.
+
+### Custom runtimes
+
+Install the editor through the registry and implement a runtime using the shared types. This small adapter demonstrates registration for a custom text language; it prints the source instead of executing it.
+
+```tsx
+import { PreviewCodeEditor } from "./components/ui/PreviewCodeEditor/index.js";
+import type { CodeRuntime } from "./components/runners/types.js";
+
+const textRunner: CodeRuntime = {
+  languages: ["text"],
+  async run({ file, signal, emit }) {
+    if (signal.aborted) return;
+    emit({ method: "log", data: [file.value] });
+  },
+};
+
+export function Example() {
+  return (
+    <PreviewCodeEditor
+      title="Custom runtime"
+      files={[{ name: "example.txt", language: "text", value: "Hello" }]}
+      runtimes={[textRunner]}
+    />
+  );
+}
+```
+
+For application-wide registration, import `RuntimeProvider` from the installed UI component and wrap the MDX provider with `<RuntimeProvider runtimes={[textRunner]}>` in trusted JSX. Local adapters override provider adapters and defaults. Custom runtimes must honor cancellation and own their execution isolation.
 
 ## Markdown directive
 
@@ -123,7 +152,7 @@ Use the same component for explicit execution instead of a live preview. Supply 
 
 The editor and output appear together in resizable panels. Run with the button or Ctrl/Cmd + Enter. Set `direction="vertical"` for stacked panels. The executor receives a snapshot of editable files (not the optional usage tab) and an AbortSignal. Synchronous and asynchronous results are supported. Starting a new run, clearing output, resetting code or unmounting aborts the previous signal and ignores stale results. Actual cancellation requires cooperation from the executor.
 
-The renderer receives idle, running, success (typed output), or error state, plus a clear callback. Use any React output component, including an external console. No console dependency is required. For custom execution callbacks, the host owns execution and sandboxing.
+The renderer receives idle, running, stopped, success (typed output), or error state, plus a clear callback. Use any React output component, including an external console. No console dependency is required. For custom execution callbacks, the host owns execution and sandboxing.
 
 [Try explicit execution](/ui/components/preview-code-editor/explicit-execution).
 

@@ -6,10 +6,11 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-12
+
 ### Added
 
 - Add an opt-in `preview-code-editor` directive mapping that converts fenced programs to typed editable files without compiling or executing their source at build time.
-
 - Opt into native Mermaid fenced diagrams with `createMdxOptions({ mermaid: true })`. Fences become host-provided `MermaidDiagram` components before syntax highlighting; ordinary code fences remain unchanged.
 
 ## [0.1.2] - 2026-12-11
@@ -41,7 +42,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Generate static publication metadata and llms.txt content for published documentation.
 - Customize compilation with additional remark and rehype plugins, optional syntax highlighting and opt-in frontmatter exports.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.2...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.3...HEAD
+[0.1.3]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.2...%40moyarich%2Fmoyaforge-mdx%400.1.3
 [0.1.2]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.1...%40moyarich%2Fmoyaforge-mdx%400.1.2
 [0.1.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.0...%40moyarich%2Fmoyaforge-mdx%400.1.1
 [0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge-mdx%400.1.0

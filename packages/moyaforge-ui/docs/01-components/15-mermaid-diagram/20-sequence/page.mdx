@@ -1,0 +1,36 @@
+---
+title: Sequence diagram
+description: Show messages between a client, API and database.
+---
+
+# Sequence diagram
+
+Show messages between a client, API and database.
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API
+    participant DB as Database
+    Client->>API: Request item
+    API->>DB: Find item
+    DB-->>API: Item data
+    API-->>Client: Response
+```
+
+Open the diagram's source disclosure to inspect or copy the Mermaid syntax.
+
+## Markdown source
+
+````md
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API
+    participant DB as Database
+    Client->>API: Request item
+    API->>DB: Find item
+    DB-->>API: Item data
+    API-->>Client: Response
+```
+````

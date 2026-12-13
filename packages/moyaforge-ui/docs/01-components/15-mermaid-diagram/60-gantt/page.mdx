@@ -1,0 +1,34 @@
+---
+title: Gantt chart
+description: Show tasks and their schedule.
+---
+
+# Gantt chart
+
+Show tasks and their schedule.
+
+```mermaid
+gantt
+    title Project schedule
+    dateFormat YYYY-MM-DD
+    section Development
+    Design :a1, 2026-12-01, 3d
+    Build :a2, after a1, 5d
+    Test :a3, after a2, 2d
+```
+
+Open the diagram's source disclosure to inspect or copy the Mermaid syntax.
+
+## Markdown source
+
+````md
+```mermaid
+gantt
+    title Project schedule
+    dateFormat YYYY-MM-DD
+    section Development
+    Design :a1, 2026-12-01, 3d
+    Build :a2, after a1, 5d
+    Test :a3, after a2, 2d
+```
+````
