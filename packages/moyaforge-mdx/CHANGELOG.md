@@ -6,6 +6,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Added
+
+- Opt into native Mermaid fenced diagrams with `createMdxOptions({ mermaid: true })`. Fences become host-provided `MermaidDiagram` components before syntax highlighting; ordinary code fences remain unchanged.
+
 ## [0.1.2] - 2026-12-11
 
 ### Changed

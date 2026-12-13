@@ -49,7 +49,10 @@ import { DocsShellWide } from "../../../packages/moyaforge-ui/src/components/Doc
 import { DocumentationLink } from "@moyarich/moyaforge/headless";
 import { PreviewCode } from "../../../packages/moyaforge-ui/src/components/PreviewCode/PreviewCode.tsx";
 
+import { MermaidDiagram } from "../../../packages/moyaforge-ui/src/components/MermaidDiagram/index.js";
+
 const components = {
+  MermaidDiagram,
   a: DocumentationLink,
   PreviewCode,
   pre: CodeBlock,

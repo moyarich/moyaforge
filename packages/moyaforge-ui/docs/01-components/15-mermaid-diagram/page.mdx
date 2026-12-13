@@ -1,0 +1,35 @@
+---
+title: Mermaid Diagram
+description: Render Mermaid diagrams directly from Markdown and MDX fences.
+---
+
+# Mermaid Diagram
+
+Write a Mermaid code fence to describe a diagram without importing a component in each page.
+
+```mermaid
+flowchart LR
+    A[Write MDX] --> B[Compile]
+    B --> C[Render diagram]
+```
+
+## Setup
+
+New playground applications configure this automatically. For an existing application, enable `mermaid: true` in `createMdxOptions` and register the `MermaidDiagram` component in the MDX provider.
+
+```sh
+npx @moyarich/moyaforge-cli add mermaid-diagram
+```
+
+```tsx
+import { MermaidDiagram } from "@/ui/MermaidDiagram/index.js";
+import { MDXProvider } from "@mdx-js/react";
+
+export function Provider({ children }) {
+  return <MDXProvider components={{ MermaidDiagram }}>{children}</MDXProvider>;
+}
+```
+
+For package consumers, import from `@moyarich/moyaforge-ui/components/MermaidDiagram` and load its `styles.css` entry.
+
+The diagram renderer loads Mermaid on demand, uses strict security mode, and keeps the original source available even if rendering fails. Non-Mermaid code fences continue through the ordinary syntax-highlighting pipeline.

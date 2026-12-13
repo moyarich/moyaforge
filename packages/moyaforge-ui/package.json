@@ -42,6 +42,7 @@
     "csstype": "^3.2.3",
     "is-hotkey": "^0.2.1",
     "lucide-react": "^1.56.0",
+    "mermaid": "12.2.0",
     "motion": "^14.14.0",
     "shiki": "^4.5.0"
   },

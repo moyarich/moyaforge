@@ -28,6 +28,7 @@ const codePreview = createPreviewCodeRegistry({
 });
 
 const compileMdx = mdx(createMdxOptions({
+  mermaid: true,
   // Only repository-controlled docs may use raw CSS previews.
   allowInlinePreviewStyles: true,
   additionalRemarkPlugins: [[remarkRewriteSourceLinks, {
