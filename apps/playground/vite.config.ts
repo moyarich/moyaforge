@@ -47,6 +47,11 @@ const compileMdx = mdx(
     ],
     componentMappings: {
       card: { component: "Card", titleProp: "title" },
+      "preview-code-editor": {
+        component: "PreviewCodeEditor",
+        titleProp: "title",
+        editableCode: true,
+      },
       "preview-code": {
         component: "PreviewCode",
         directPreviewCode: true,
