@@ -1353,7 +1353,7 @@
         "quickjs-emscripten@^0.31.0",
         "react@>=18",
         "shiki@^4.5.0",
-        "typescript@^7.0.2"
+        "sucrase@^3.35.1"
       ],
       "files": [
         {
@@ -2035,7 +2035,7 @@
       "description": "Editable MoyaForge runner-typescript source. Components import their own CSS.",
       "dependencies": [
         "quickjs-emscripten@^0.31.0",
-        "typescript@^7.0.2"
+        "sucrase@^3.35.1"
       ],
       "files": [
         {

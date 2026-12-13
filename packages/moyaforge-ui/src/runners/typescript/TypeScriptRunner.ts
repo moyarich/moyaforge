@@ -4,14 +4,16 @@ import { javascriptRunner } from "../javascript/index.js";
 export const typescriptRunner: CodeRuntime = {
   languages: ["typescript", "ts"],
   async run(request) {
-    const ts = await import("typescript");
-    const result = ts.transpileModule(request.file.value, {
-      fileName: request.file.name,
-      reportDiagnostics: true,
-      compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
+    if (request.signal.aborted) throw new DOMException("Execution stopped", "AbortError");
+    const { transform } = await import("sucrase");
+    const { code } = transform(request.file.value, {
+      transforms: ["typescript"],
+      disableESTransforms: true,
+      filePath: request.file.name,
     });
-    const errors = result.diagnostics?.filter(d => d.category === ts.DiagnosticCategory.Error) ?? [];
-    if (errors.length) throw new Error(errors.map(d => ts.flattenDiagnosticMessageText(d.messageText, "\n")).join("\n"));
-    await javascriptRunner.run({ ...request, file: { ...request.file, language: "javascript", value: result.outputText } });
+    await javascriptRunner.run({
+      ...request,
+      file: { ...request.file, language: "javascript", value: code },
+    });
   },
 };

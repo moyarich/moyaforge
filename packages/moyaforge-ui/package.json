@@ -44,7 +44,8 @@
     "lucide-react": "^1.56.0",
     "motion": "^14.14.0",
     "shiki": "^4.5.0",
-    "quickjs-emscripten": "^0.31.0"
+    "quickjs-emscripten": "^0.31.0",
+    "sucrase": "^3.35.1"
   },
   "peerDependencies": {
     "react": ">=18",
@@ -69,7 +70,7 @@
     "shiki": "^4.5.0",
     "@moyarich/moyaforge-monaco": "^0.1.1",
     "quickjs-emscripten": "^0.31.0",
-    "typescript": "^7.0.2"
+    "sucrase": "^3.35.1"
   },
   "devDependencies": {
     "@storybook/react-vite": "^10.6.7",
