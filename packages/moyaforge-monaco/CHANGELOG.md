@@ -6,6 +6,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-13
+
 ### Fixed
 
 - Prevent Vite development startup failures when pre-bundling standalone Monaco worker imports. The existing `monacoReactTypesPlugin()` automatically excludes the worker configuration from dependency optimization; consumers do not need to configure `optimizeDeps` themselves.
@@ -44,7 +46,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Customize language workers, TypeScript compiler options, module paths and additional declaration libraries.
 - Supply React and React DOM type declarations to editors through Vite for typed code completion.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.3...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.4...HEAD
+[0.1.4]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.3...%40moyarich%2Fmoyaforge-monaco%400.1.4
 [0.1.3]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.2...%40moyarich%2Fmoyaforge-monaco%400.1.3
 [0.1.2]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.1...%40moyarich%2Fmoyaforge-monaco%400.1.2
 [0.1.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.0...%40moyarich%2Fmoyaforge-monaco%400.1.1
