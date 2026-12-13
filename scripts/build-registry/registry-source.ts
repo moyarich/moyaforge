@@ -17,6 +17,7 @@ export interface RegistryComponentSource {
   componentsPath?: string;
   /** Optional public registry names keyed by component folder name. */
   nameOverrides?: Readonly<Record<string, string>>;
+  runnersPath?: string;
 }
 
 interface SourceContext {
@@ -24,12 +25,14 @@ interface SourceContext {
   componentRoot: string;
   declared: Record<string, string>;
   nameOverrides: Readonly<Record<string, string>>;
+  runnersRoot?: string;
 }
 
 interface RegistrySpec {
   entry: string;
   source: SourceContext;
   template?: boolean;
+  utility?: boolean;
 }
 
 interface RegistryFile {
@@ -40,7 +43,7 @@ interface RegistryFile {
 
 export interface RegistryItem {
   name: string;
-  type: "registry:block" | "registry:component";
+  type: "registry:block" | "registry:component" | "registry:lib";
   title: string;
   description: string;
   docs?: string;
@@ -139,7 +142,7 @@ export async function createContext(
   );
 
   const sources = await Promise.all(
-    packages.map(async ({ packagePath, componentsPath, nameOverrides }) => {
+    packages.map(async ({ packagePath, componentsPath, nameOverrides, runnersPath }) => {
       const packageRoot = await realpath(resolve(root, packagePath));
       const relativePackage = relative(root, packageRoot);
       if (
@@ -172,6 +175,7 @@ export async function createContext(
         sourceRoot,
         componentRoot,
         nameOverrides: nameOverrides ?? {},
+        runnersRoot: runnersPath ? resolve(packageRoot, runnersPath) : undefined,
         declared: {
           ...declaredShared,
           ...manifest.peerDependencies,
@@ -225,9 +229,18 @@ export async function discoverSpecs(ctx: BuildContext) {
         await discoverComponents(resolve(folder, entry.name), source);
   }
 
-  for (const source of ctx.sources)
+  for (const source of ctx.sources) {
     if (await pathExists(source.componentRoot))
       await discoverComponents(source.componentRoot, source);
+    if (source.runnersRoot && await pathExists(source.runnersRoot)) {
+      for (const dir of await readdir(source.runnersRoot, { withFileTypes: true })) {
+        if (!dir.isDirectory()) continue;
+        const entry = resolve(source.runnersRoot, dir.name, "index.ts");
+        if (await isFile(entry))
+          add("runner-" + kebab(dir.name), { entry, source, utility: true });
+      }
+    }
+  }
 
   if (ctx.templateRoot && (await pathExists(ctx.templateRoot)))
     for (const entry of (await readdir(ctx.templateRoot)).sort())
@@ -337,7 +350,7 @@ export async function buildItem(
 
   return {
     name,
-    type: spec.template ? "registry:block" : "registry:component",
+    type: spec.template ? "registry:block" : spec.utility ? "registry:lib" : "registry:component",
     title: titleCase(name),
     description: `Editable MoyaForge ${name} source. Components import their own CSS.`,
     ...(docs ? { docs } : {}),

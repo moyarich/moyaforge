@@ -10,6 +10,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 - Add the registry-installable `MermaidDiagram` component with lazy-loaded SVG rendering, source disclosure, responsive presentation and an error fallback.
 
+- Run active JavaScript, TypeScript and Python source tabs using built-in runtime selection in PreviewCodeEditor. Register local or application-wide custom runtimes, capture execution events, and stop active executions.
+- Expose independently installable JavaScript, TypeScript and Python runner registry items.
+
 ## [0.2.1] - 2026-12-11
 
 ### Changed

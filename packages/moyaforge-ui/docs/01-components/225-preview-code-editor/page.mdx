@@ -46,6 +46,25 @@ Pass the editable files and a renderer that consumes their current values:
 
 Provide `usageSource` when the Code view should include a read-only tab with the integration code. The editor displays that snippet first and uses it for the Preview copy action.
 
+## Run programs in multiple languages
+
+Install `preview-code-editor` once. JavaScript, TypeScript and Python runners are included and selected automatically by the active file's language or extension. Each file is executed as a standalone program; use `runSource` for multi-file projects.
+
+```tsx
+<PreviewCodeEditor
+  title="Compare languages"
+  files={[
+    { name: "example.js", language: "javascript", value: "console.log([1, 2, 3])" },
+    { name: "example.ts", language: "typescript", value: "const n: number = 3; console.log(n)" },
+    { name: "example.py", language: "python", value: "print([1, 2, 3])" },
+  ]}
+/>
+```
+
+JavaScript uses QuickJS, TypeScript transpiles to JavaScript, and Python loads Pyodide from a pinned CDN distribution in a worker. Python is for trusted learner-authored programs; its JavaScript bridge is not a security sandbox. Hosts can supply an isolated execution service instead.
+
+Custom adapters implement `CodeRuntime` and can be registered locally with `runtimes` or globally with `RuntimeProvider`. Explicit `runSource` takes precedence, followed by local, inherited and default runtimes. Unsupported languages report an error.
+
 ## Run code and render output
 
 Use the same component for explicit execution instead of a live preview. Supply `runSource` and `renderOutput` in place of `renderPreview`.
@@ -66,7 +85,7 @@ Use the same component for explicit execution instead of a live preview. Supply 
 
 The editor and output appear together in resizable panels. Run with the button or Ctrl/Cmd + Enter. Set `direction="vertical"` for stacked panels. The executor receives a snapshot of editable files (not the optional usage tab) and an AbortSignal. Synchronous and asynchronous results are supported. Starting a new run, clearing output, resetting code or unmounting aborts the previous signal and ignores stale results. Actual cancellation requires cooperation from the executor.
 
-The renderer receives idle, running, success (typed output), or error state, plus a clear callback. Use any React output component, including an external console. No console dependency is required. The host owns execution and sandboxing; this component does not evaluate code.
+The renderer receives idle, running, success (typed output), or error state, plus a clear callback. Use any React output component, including an external console. No console dependency is required. For custom execution callbacks, the host owns execution and sandboxing.
 
 [Try explicit execution](/ui/components/preview-code-editor/explicit-execution).
 

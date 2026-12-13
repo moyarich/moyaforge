@@ -218,12 +218,12 @@ export async function planComponentInstallation({
     }
     for (const file of item.files ?? []) {
       // Component files follow the configured UI directory; sibling shared
-      // utilities, hooks and styles remain siblings so relative imports resolve.
+      // utilities, hooks, styles and runners remain siblings so relative imports resolve.
       const targetPath = file.target;
       if (typeof file.path !== "string" || typeof targetPath !== "string")
         throw Error(`Unsupported registry file target: ${targetPath}`);
       const uiPrefix = `~/${defaultComponentPath}/`;
-      const shared = /^(?:~\/src\/components\/)(utils|hooks|styles)\//.exec(
+      const shared = /^(?:~\/src\/components\/)(utils|hooks|styles|runners)\//.exec(
         targetPath,
       );
       let destination: string;
@@ -235,8 +235,10 @@ export async function planComponentInstallation({
         suffix = targetPath.slice(shared[0].length);
         destination = resolve(
           root,
-          aliases?.[shared[1] as "utils" | "hooks" | "styles"] ??
-            resolve(root, path, "..", shared[1]!),
+          shared[1] === "runners"
+            ? resolve(root, aliases?.ui ?? path, "..", "runners")
+            : aliases?.[shared[1] as "utils" | "hooks" | "styles"] ??
+              resolve(root, path, "..", shared[1]!),
           suffix,
         );
       } else {
@@ -261,13 +263,15 @@ export async function planComponentInstallation({
           if (!specifier.startsWith(".")) return specifier;
           const source = resolve(dirname(canonical), specifier);
           const sourceRel = relative(root, source).replaceAll("\\", "/");
-          const match = /^src\/components\/(ui|utils|hooks|styles)\/(.+)$/.exec(
+          const match = /^src\/components\/(ui|utils|hooks|styles|runners)\/(.+)$/.exec(
             sourceRel,
           );
           if (!match) return specifier;
           const mapped = resolve(
             root,
-            aliases[match[1] as keyof Aliases],
+            match[1] === "runners"
+              ? resolve(root, aliases.ui, "..", "runners")
+              : aliases[match[1] as keyof Aliases],
             match[2]!,
           );
           const result = relative(dirname(target), mapped).replaceAll(
