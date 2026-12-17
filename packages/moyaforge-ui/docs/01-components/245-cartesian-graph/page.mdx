@@ -1,0 +1,68 @@
+---
+title: Cartesian graph
+description: Plot mathematical expressions and compose native JSXGraph geometry with React controls.
+---
+
+# Cartesian graph
+
+CartesianGraph combines native JSXGraph geometry, navigation and rendering with a customizable React toolbar, expression sidebar and educational tooltips. Use JSXGraph's documented board options directly.
+
+## Installation
+
+```sh
+npx @moyarich/moyaforge-cli@latest add cartesian-graph
+```
+
+Or install the npm package and import the component and its styles:
+
+```tsx
+import { CartesianGraph } from "@moyarich/moyaforge-ui/components/CartesianGraph";
+import "@moyarich/moyaforge-ui/components/CartesianGraph/styles.css";
+import "katex/dist/katex.min.css";
+```
+
+## Expressions
+
+::::preview-code[Function graph]{preview="Example.tsx"}
+
+```tsx filename="Example.tsx"
+import { CartesianGraph } from "../../../src/components/CartesianGraph/index.js";
+
+export default function Example() {
+  return (
+    <CartesianGraph
+      options={{ boundingbox: [-5, 10, 10, -5] }}
+      values={[
+        { id: "linear", label: "Linear", expression: "x", color: "#2563eb" },
+        { id: "square", label: "Quadratic", expression: "x^2", color: "#16a34a", domain: [0, 3] },
+      ]}
+    />
+  );
+}
+```
+
+::::
+
+## Native geometry
+
+::::preview-code[Native JSXGraph]{preview="Example.tsx"}
+
+```tsx filename="Example.tsx"
+import { CartesianGraph } from "../../../src/components/CartesianGraph/index.js";
+
+export default function Example() {
+  return (
+    <CartesianGraph
+      options={{ boundingbox: [-5, 5, 5, -5], keepAspectRatio: true }}
+      onBoardReady={(board) => {
+        const center = board.create("point", [0, 0], { name: "A" });
+        board.create("circle", [center, 2], { strokeColor: "#2563eb" });
+      }}
+    />
+  );
+}
+```
+
+::::
+
+Use `options` for native board configuration, `onBoardReady` or `useJSXGraphBoard()` for the native board, and `GraphElement` or `GraphPoint` for React-managed native geometry. Use `toolbar={false}` or `sidebar={false}` to hide the corresponding UI. Toolbar actions, expression visibility, selection and viewport can be customized independently. See the [JSXGraph API](https://jsxgraph.uni-bayreuth.de/docs/) for native geometry and attributes.
