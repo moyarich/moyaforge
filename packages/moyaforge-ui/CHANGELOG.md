@@ -6,6 +6,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Added
+
+- Provide CartesianGraph for native JSXGraph geometry, mathematical expression plotting, customizable toolbar and sidebar, and React-controlled graph state through npm component exports and the editable component registry.
+
 ## [0.2.2] - 2026-12-12
 
 ### Added
