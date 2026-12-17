@@ -92,6 +92,122 @@
       ]
     },
     {
+      "name": "cartesian-graph",
+      "type": "registry:component",
+      "title": "Cartesian Graph",
+      "description": "Editable MoyaForge cartesian-graph source. Components import their own CSS.",
+      "dependencies": [
+        "jsxgraph@1.14.4",
+        "katex@^0.18.10",
+        "lucide-react@^1.56.0",
+        "mathjs@15.1.0",
+        "react@>=18",
+        "react-dom@>=18"
+      ],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/CartesianGraph.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/CartesianGraph.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/CartesianGraph.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/CartesianGraph.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/CartesianGraphBoard.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/CartesianGraphBoard.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/CartesianGraphBoard.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/CartesianGraphBoard.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/CartesianGraphContext.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/CartesianGraphContext.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/CartesianGraphDivider.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/CartesianGraphDivider.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/CartesianGraphSidebar.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/CartesianGraphSidebar.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/CartesianGraphSidebar.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/CartesianGraphSidebar.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphCurveTooltip.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/GraphCurveTooltip.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphCurveTooltip.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/GraphCurveTooltip.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphElement.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/GraphElement.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphPoint.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/GraphPoint.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphToolbar.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/GraphToolbar.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphToolbar.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/GraphToolbar.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphValueText.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/GraphValueText.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphValueText.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/GraphValueText.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/graphExpressions.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/graphExpressions.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/graphTypes.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/graphTypes.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/graphViewport.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/graphViewport.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/CartesianGraph/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/CartesianGraph/index.ts"
+        }
+      ]
+    },
+    {
       "name": "code-block",
       "type": "registry:component",
       "title": "Code Block",

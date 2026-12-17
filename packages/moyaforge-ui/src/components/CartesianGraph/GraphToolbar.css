@@ -1,0 +1,51 @@
+.cartesian-graph-main {
+  --_cg-controls-background: var(--cartesian-graph-controls-background, var(--_cg-surface));
+  --_cg-controls-border: var(--cartesian-graph-controls-border, var(--_cg-border));
+  --_cg-controls-radius: var(--cartesian-graph-controls-radius, 9px);
+  --_cg-controls-button-size: var(--cartesian-graph-controls-button-size, 30px);
+  --_cg-controls-shadow: var(--cartesian-graph-controls-shadow, 0 2px 6px color-mix(in srgb, var(--_cg-foreground) 8%, transparent));
+}
+.cartesian-graph button.cartesian-graph-expand {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 10;
+  border: 1px solid var(--_cg-controls-border);
+  background: var(--_cg-controls-background);
+  box-shadow: var(--_cg-controls-shadow);
+}
+.cartesian-graph button.cartesian-graph-expand:hover { background: var(--_cg-accent); }
+.cartesian-graph-controls {
+  position: absolute;
+  left: calc(10px + (100% - 20px) * var(--_cg-controls-x, 1));
+  top: calc(10px + (100% - 20px) * var(--_cg-controls-y, 1));
+  transform: translate(calc(-100% * var(--_cg-controls-x, 1)), calc(-100% * var(--_cg-controls-y, 1)));
+  width: max-content;
+  max-width: calc(100% - 20px);
+  box-sizing: border-box;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  border: 1px solid var(--_cg-controls-border);
+  border-radius: var(--_cg-controls-radius);
+  background: var(--_cg-controls-background);
+  box-shadow: var(--_cg-controls-shadow);
+}
+.cartesian-graph-control-separator { flex: none; width: 1px; height: 18px; margin: 0 2px; background: var(--_cg-controls-border); }
+.cartesian-graph .cartesian-graph-controls button { width:var(--_cg-controls-button-size); height:var(--_cg-controls-button-size); }
+
+.cartesian-graph-controls-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.cartesian-graph .cartesian-graph-controls-grip { cursor: grab; touch-action: none; }
+.cartesian-graph .cartesian-graph-controls-grip:active { cursor: grabbing; }
+
+.cartesian-graph .cartesian-graph-controls-resize { cursor: ew-resize; touch-action: none; }

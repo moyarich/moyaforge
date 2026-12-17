@@ -29,6 +29,29 @@ Install `preview-code-editor` from the registry to get its default runners, or i
 
 For Markdown authoring and custom runtime registration, see the [PreviewCodeEditor guide](https://github.com/moyarich/moyaforge/blob/main/packages/moyaforge-ui/docs/01-components/225-preview-code-editor/page.mdx). The registry also offers `mermaid-diagram` for Mermaid diagrams.
 
+## Interactive graphs
+
+CartesianGraph combines native JSXGraph rendering and geometry with a React toolbar, expression sidebar and educational tooltips. Configure the board with standard JSXGraph options and create native elements through `onBoardReady` or `useJSXGraphBoard()`.
+
+```tsx
+import { CartesianGraph } from "@moyarich/moyaforge-ui/components/CartesianGraph";
+import "@moyarich/moyaforge-ui/components/CartesianGraph/styles.css";
+import "katex/dist/katex.min.css";
+
+export default function Example() {
+  return (
+    <CartesianGraph
+      options={{ boundingbox: [-5, 10, 10, -5] }}
+      values={[
+        { id: "square", label: "Quadratic", expression: "x^2", color: "#2563eb" },
+      ]}
+    />
+  );
+}
+```
+
+For editable source, use `npx @moyarich/moyaforge-cli@latest add cartesian-graph`. See the [CartesianGraph guide](docs/01-components/245-cartesian-graph/page.mdx) for native geometry, controlled state, toolbar and sidebar customization, and styling.
+
 ## Upgrading to 0.2.0
 
 `PreviewCodeEditor` no longer renders a built-in Clear output button. For execution examples, provide your own clear control using the `clear` callback received by `renderOutput({ state, clear })`.

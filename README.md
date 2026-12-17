@@ -14,6 +14,7 @@ Start with a complete site or add just the components you need to an existing Re
 - **Live code editors** — build editable examples with Monaco or TypeFox, including multi-file editing and custom preview or output rendering.
 - **Runnable lessons** — edit JavaScript, TypeScript and Python in Markdown directives, run the active file and inspect console output.
 - **Diagrams** — render Mermaid fences without importing a component in every page.
+- **Interactive graphs** — plot mathematical functions and native JSXGraph geometry with customizable React controls.
 - **Built-in search** — SQLite-backed documentation search without a separate search server.
 
 ## Quick start

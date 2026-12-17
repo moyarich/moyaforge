@@ -1,0 +1,21 @@
+.cartesian-graph-coordinate-point {
+  --_cg-coordinate-size: var(--cartesian-graph-coordinate-size, 9px);
+  --_cg-coordinate-ring: var(--cartesian-graph-coordinate-ring, var(--_cg-background));
+}
+.cartesian-graph-hit-tooltip {
+  --_cg-curve-tooltip-background: var(--cartesian-graph-curve-tooltip-background, var(--_cg-curve-color));
+  --_cg-curve-tooltip-foreground: var(--cartesian-graph-curve-tooltip-foreground, #171717);
+  --_cg-curve-tooltip-radius: var(--cartesian-graph-curve-tooltip-radius, 9px);
+}
+.cartesian-graph-coordinate-point { position:absolute; z-index:6; pointer-events:none; box-sizing:border-box; width:var(--_cg-coordinate-size); height:var(--_cg-coordinate-size); border-radius:50%; border:2px solid var(--_cg-coordinate-ring); background:var(--_cg-curve-color); transform:translate(-50%,-50%); box-shadow:0 0 0 1px var(--_cg-curve-color); }
+.cartesian-graph-hit-tooltip { position:absolute; z-index:7; pointer-events:none; transform:translate(-50%,-100%); max-width:calc(100% - 12px); width:max-content; display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px 11px; border-radius:var(--_cg-curve-tooltip-radius); background:var(--_cg-curve-tooltip-background); color:var(--_cg-curve-tooltip-foreground); font-size:12px; font-weight:600; line-height:1.4; box-shadow:var(--_cg-tooltip-shadow); font-variant-numeric:tabular-nums; }
+.cartesian-graph-hit-tooltip[data-below="true"] { transform:translateX(-50%); }
+.cartesian-graph-hit-tooltip::after { content:""; position:absolute; width:8px; height:8px; background:inherit; left:clamp(8px,calc(50% - 4px + var(--_cg-arrow-offset,0px)),calc(100% - 16px)); bottom:-4px; transform:rotate(45deg); }
+.cartesian-graph-hit-tooltip[data-below="true"]::after { bottom:auto; top:-4px; }
+.cartesian-graph-hit-coordinates { white-space:nowrap; font-size:11px; font-weight:500; }
+.cartesian-graph-hit-details { display:flex; flex-direction:column; gap:2px; font-weight:400; }
+.cartesian-graph-hit-details .cartesian-graph-label { font-weight:600; color:inherit; }
+.cartesian-graph-hit-details .cartesian-graph-detail { color:inherit; }
+.cartesian-graph-hit-tooltip[data-custom="true"] { background:var(--_cg-tooltip-background); color:var(--_cg-tooltip-foreground); border:1px solid var(--_cg-tooltip-border); border-radius:var(--_cg-tooltip-radius); padding:8px 12px; font-weight:400; align-items:stretch; overflow-wrap:anywhere; }
+.cartesian-graph-hit-tooltip[data-custom="true"]::after { border-right:1px solid var(--_cg-tooltip-border); border-bottom:1px solid var(--_cg-tooltip-border); }
+.cartesian-graph-hit-tooltip[data-custom="true"][data-below="true"]::after { border-right:0; border-bottom:0; border-top:1px solid var(--_cg-tooltip-border); border-left:1px solid var(--_cg-tooltip-border); }

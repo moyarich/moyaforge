@@ -22,6 +22,8 @@ const SharedMonacoFixture = lazy(async () => {
   return import("../fixtures/monaco-shared.jsx");
 });
 
+const CartesianGraphFixture = lazy(() => import("../fixtures/cartesian-graph.jsx"));
+
 const ReactTypesFixture = lazy(() => import("../fixtures/monaco-react-types.jsx"));
 
 const toc = getTableOfContents([
@@ -118,6 +120,7 @@ createRoot(document.getElementById("root")).render(
           </Suspense>
         }
       />
+      <Route path="/cartesian-graph" element={<Suspense fallback={<p>Loading graph…</p>}><CartesianGraphFixture /></Suspense>} />
       <Route path="/toc-router" element={<TocRouterFixture />} />
       <Route
         path="/monaco-shared"

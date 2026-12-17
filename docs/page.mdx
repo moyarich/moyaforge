@@ -24,7 +24,7 @@ npm install @moyarich/moyaforge-search-sqlite
 | Package                             | What it provides                                                    |
 | ----------------------------------- | ------------------------------------------------------------------- |
 | `@moyarich/moyaforge`               | Headless React routing and documentation helpers                    |
-| `@moyarich/moyaforge-ui`            | React documentation layouts, components and styles                  |
+| `@moyarich/moyaforge-ui`            | React documentation layouts, interactive components, graphs and styles                  |
 | `@moyarich/moyaforge-cli`           | Site scaffolding and editable component installation                |
 | `@moyarich/moyaforge-monaco`        | Optional Monaco and TypeFox editor runtimes                         |
 | `@moyarich/moyaforge-mdx`           | MDX compiler conventions, content discovery, metadata, and headings |
@@ -89,6 +89,33 @@ export function App() {
 `RegistryRoutes` renders the discovered MDX pages. Install `@moyarich/moyaforge-ui` to use the example layout. The [routing guide](/docs/routing-and-navigation) shows how to connect the lazy MDX registry.
 
 > You are looking at a working example: the navigation, search results, and page outline are powered by these packages.
+
+## Add interactive graphs
+
+Install the UI package to embed mathematical graphs in React or MDX:
+
+```sh
+npm install @moyarich/moyaforge-ui
+```
+
+```tsx
+import { CartesianGraph } from "@moyarich/moyaforge-ui/components/CartesianGraph";
+import "@moyarich/moyaforge-ui/components/CartesianGraph/styles.css";
+import "katex/dist/katex.min.css";
+
+export function GraphExample() {
+  return (
+    <CartesianGraph
+      options={{ boundingbox: [-5, 10, 10, -5] }}
+      values={[
+        { id: "square", label: "Quadratic", expression: "x^2", color: "#2563eb" },
+      ]}
+    />
+  );
+}
+```
+
+Alternatively, install editable source with `npx @moyarich/moyaforge-cli@latest add cartesian-graph`. JSXGraph handles native geometry and navigation; CartesianGraph provides React lifecycle integration, expression plotting and customizable controls. See the [CartesianGraph examples](/ui/components/cartesian-graph).
 
 ## Releases
 
