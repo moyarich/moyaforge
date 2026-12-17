@@ -1,0 +1,96 @@
+.cartesian-graph-sidebar {
+  --_cg-sidebar-background: var(--cartesian-graph-sidebar-background, var(--_cg-surface));
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--_cg-sidebar-background);
+  border-inline-end: 1px solid var(--_cg-border);
+}
+.cartesian-graph-sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  min-height: 32px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--_cg-border);
+  color: var(--_cg-muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .015em;
+}
+.cartesian-graph-sidebar-header svg { flex: none; }
+.cartesian-graph-sidebar-header span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cartesian-graph-sidebar-header small { font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cartesian-graph-sidebar-items { flex: 1; min-height: 0; overflow: auto; padding: 4px; scrollbar-width: thin; }
+.cartesian-graph-expression {
+  --_cg-expression-color: var(--cartesian-graph-expression-color, var(--_cg-curve-color, currentColor));
+  --_cg-expression-hover: var(--cartesian-graph-sidebar-hover-background, color-mix(in srgb, var(--_cg-foreground) 6%, var(--_cg-sidebar-background)));
+  --_cg-expression-selected: var(--cartesian-graph-sidebar-selected-background, color-mix(in srgb, var(--_cg-expression-color) 12%, var(--_cg-sidebar-background)));
+  --_cg-expression-selected-hover: var(--cartesian-graph-sidebar-selected-hover-background, color-mix(in srgb, var(--_cg-expression-color) 20%, var(--_cg-sidebar-background)));
+  --_cg-expression-selected-border: var(--cartesian-graph-sidebar-selected-border, color-mix(in srgb, var(--_cg-expression-color) 75%, var(--_cg-sidebar-background)));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  transition: background-color var(--_cg-transition) ease, border-color var(--_cg-transition) ease;
+}
+.cartesian-graph-expression:hover { background: var(--_cg-expression-hover); }
+.cartesian-graph-expression[data-selected="true"] {
+  background: var(--_cg-expression-selected);
+  border-color: var(--_cg-expression-selected-border);
+  box-shadow: inset 3px 0 var(--_cg-expression-color);
+}
+.cartesian-graph-expression[data-selected="true"]:hover {
+  background: var(--_cg-expression-selected-hover);
+}
+.cartesian-graph .cartesian-graph-expression button.cartesian-graph-fields {
+  display: flex;
+  flex: 1;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: start;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+}
+.cartesian-graph .cartesian-graph-expression button.cartesian-graph-fields:hover { background: transparent; color: inherit; }
+.cartesian-graph .cartesian-graph-expression button.cartesian-graph-fields[aria-disabled="true"] { cursor: default; }
+.cartesian-graph-expression[data-hidden="true"] .cartesian-graph-fields { opacity: var(--cartesian-graph-hidden-opacity, .5); }
+.cartesian-graph-sidebar-actions {
+  --_cg-action-size: var(--cartesian-graph-sidebar-action-size, 28px);
+  --_cg-action-gap: var(--cartesian-graph-sidebar-action-gap, 2px);
+  --_cg-action-active-background: var(--cartesian-graph-sidebar-action-active-background, color-mix(in srgb, var(--_cg-expression-color) 15%, var(--_cg-sidebar-background)));
+  --_cg-action-active-foreground: var(--cartesian-graph-sidebar-action-active-foreground, var(--_cg-foreground));
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--_cg-action-gap);
+}
+.cartesian-graph-sidebar-actions:empty { display: none; }
+.cartesian-graph .cartesian-graph-sidebar-action { width: var(--_cg-action-size); height: var(--_cg-action-size); }
+.cartesian-graph .cartesian-graph-sidebar-action[aria-pressed="true"]:not([data-action-id="visibility"]) {
+  background: var(--_cg-action-active-background);
+  color: var(--_cg-action-active-foreground);
+}
+.cartesian-graph .cartesian-graph-sidebar-action:disabled { opacity: var(--cartesian-graph-hidden-opacity, .5); cursor: default; }
+.cartesian-graph-tooltip {
+  box-sizing: border-box;
+  color: var(--_cg-tooltip-foreground);
+  background: var(--_cg-tooltip-background);
+  border: 1px solid var(--_cg-tooltip-border);
+  border-radius: var(--_cg-tooltip-radius);
+  box-shadow: var(--_cg-tooltip-shadow);
+  pointer-events: none;
+}
+.cartesian-graph-tooltip { position: fixed; z-index: var(--_cg-tooltip-z-index, 1100); display: flex; flex-direction: column; gap: 5px; width: max-content; max-width: min(320px, calc(100vw - 16px)); padding: 10px 12px; }
+.cartesian-graph-tooltip .cartesian-graph-equation { font-size: 17px; overflow: hidden; }

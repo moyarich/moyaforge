@@ -1,0 +1,99 @@
+@import "./CartesianGraphSidebar.css";
+@import "./GraphValueText.css";
+@import "./CartesianGraphBoard.css";
+@import "./GraphToolbar.css";
+@import "./CartesianGraphDivider.css";
+@import "./GraphCurveTooltip.css";
+
+/* Public tokens are optional overrides; private tokens resolve defaults locally. */
+.cartesian-graph {
+  --_cg-background: var(--cartesian-graph-background, var(--background, #fff));
+  --_cg-foreground: var(--cartesian-graph-foreground, var(--foreground, #262626));
+  --_cg-border: var(--cartesian-graph-border, var(--border, color-mix(in srgb, var(--_cg-foreground) 15%, transparent)));
+  --_cg-muted: var(--cartesian-graph-muted, var(--muted, color-mix(in srgb, var(--_cg-foreground) 5%, var(--_cg-background))));
+  --_cg-accent: var(--cartesian-graph-accent, var(--accent, color-mix(in srgb, var(--_cg-foreground) 9%, var(--_cg-background))));
+  --_cg-muted-foreground: var(--cartesian-graph-muted-foreground, var(--muted-foreground, var(--_cg-foreground)));
+  --_cg-ring: var(--cartesian-graph-focus-ring, var(--ring, var(--_cg-foreground)));
+  --_cg-surface: var(--cartesian-graph-surface, var(--card, var(--_cg-background)));
+  --_cg-radius: var(--cartesian-graph-radius, var(--radius, 0.75rem));
+  --_cg-height: var(--cartesian-graph-height, 390px);
+  --_cg-stacked-height: var(--cartesian-graph-stacked-height, 440px);
+  --_cg-shadow: var(--cartesian-graph-shadow, 0 1px 2px color-mix(in srgb, var(--_cg-foreground) 5%, transparent));
+  --_cg-button-size: var(--cartesian-graph-button-size, 32px);
+  --_cg-button-radius: var(--cartesian-graph-button-radius, 6px);
+  --_cg-transition: var(--cartesian-graph-transition-duration, 120ms);
+  --_cg-tooltip-background: var(--cartesian-graph-tooltip-background, var(--popover, var(--_cg-background)));
+  --_cg-tooltip-foreground: var(--cartesian-graph-tooltip-foreground, var(--popover-foreground, var(--_cg-foreground)));
+  --_cg-tooltip-border: var(--cartesian-graph-tooltip-border, var(--_cg-border));
+  --_cg-tooltip-radius: var(--cartesian-graph-tooltip-radius, 8px);
+  --_cg-tooltip-shadow: var(--cartesian-graph-tooltip-shadow, 0 4px 12px color-mix(in srgb, var(--_cg-foreground) 10%, transparent));
+  --_cg-grid-color: var(--cartesian-graph-grid-color, var(--_cg-foreground));
+  --_cg-axis-color: var(--cartesian-graph-axis-color, var(--_cg-foreground));
+  --_cg-tick-color: var(--cartesian-graph-tick-color, var(--_cg-foreground));
+  --_cg-grid-opacity: var(--cartesian-graph-grid-opacity, .10);
+  --_cg-axis-opacity: var(--cartesian-graph-axis-opacity, .45);
+  --_cg-tick-opacity: var(--cartesian-graph-tick-opacity, .65);
+  --_cg-tick-font: var(--cartesian-graph-tick-font, 11px system-ui);
+  --_cg-axis-dash: var(--cartesian-graph-axis-dash, 2);
+  --_cg-grid-width: var(--cartesian-graph-grid-width, 1);
+  --_cg-grid-density: var(--cartesian-graph-grid-density, 1.35);
+  --_cg-curve-width: var(--cartesian-graph-curve-width, 1.8);
+  --_cg-selected-curve-width: var(--cartesian-graph-selected-curve-width, 3);
+  --_cg-endpoint-size: var(--cartesian-graph-endpoint-size, 8px);
+  --_cg-discrete-size: var(--cartesian-graph-discrete-point-size, 7px);
+  --_cg-open-ring-width: var(--cartesian-graph-open-endpoint-ring-width, 1.5px);
+  --_cg-endpoint-background: var(--cartesian-graph-open-endpoint-background, var(--_cg-background));
+  --_cg-dimmed-opacity: var(--cartesian-graph-dimmed-opacity, .35);
+  --_cg-fullscreen-inset: var(--cartesian-graph-fullscreen-inset, 12px);
+  --_cg-fullscreen-z-index: var(--cartesian-graph-fullscreen-z-index, 1000);
+  --_cg-tooltip-z-index: var(--cartesian-graph-tooltip-z-index, 1100);
+  display: grid;
+  grid-template-columns: minmax(0, var(--_cg-sidebar-size, 30%)) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: var(--_cg-height);
+  overflow: hidden;
+  border: 1px solid var(--_cg-border);
+  border-radius: var(--_cg-radius);
+  background: var(--_cg-background);
+  color: var(--_cg-foreground);
+  box-shadow: var(--_cg-shadow);
+  font-family: inherit;
+}
+.cartesian-graph .cartesian-graph-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--_cg-button-size);
+  height: var(--_cg-button-size);
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--_cg-button-radius);
+  color: var(--_cg-muted-foreground);
+  cursor: pointer;
+  transition: background-color var(--_cg-transition) ease, color var(--_cg-transition) ease;
+}
+.cartesian-graph .cartesian-graph-button:hover { background: var(--_cg-accent); color: var(--_cg-foreground); }
+.cartesian-graph .cartesian-graph-button:focus-visible, .cartesian-graph-divider:focus-visible, .cartesian-graph-tooltip-trigger:focus-visible {
+  outline: 2px solid var(--_cg-ring);
+  outline-offset: -2px;
+}
+.cartesian-graph .cartesian-graph-button[aria-pressed="true"]:not(.cartesian-graph-expression button) {
+  background: var(--_cg-accent);
+  color: var(--accent-foreground, var(--_cg-foreground));
+  border-color: var(--_cg-border);
+}
+.cartesian-graph-main { min-width: 0; min-height: 0; position: relative; overflow: hidden; }
+.cartesian-graph-expanded { position: fixed; inset: var(--_cg-fullscreen-inset); height: auto; z-index: var(--_cg-fullscreen-z-index); }
+.cartesian-graph-resizable { grid-template-columns: minmax(0, calc(var(--_cg-sidebar-size, 30%) - 4px)) 8px minmax(0, 1fr); }
+.cartesian-graph-resizable .cartesian-graph-sidebar { border: 0; }
+.cartesian-graph-stacked { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, var(--_cg-sidebar-size, 30%)) minmax(0, 1fr); height: var(--_cg-stacked-height); }
+.cartesian-graph-stacked.cartesian-graph-expanded { height: auto; }
+.cartesian-graph-stacked.cartesian-graph-resizable { grid-template-rows: minmax(0, calc(var(--_cg-sidebar-size, 30%) - 4px)) 8px minmax(0, 1fr); }
+.cartesian-graph-stacked .cartesian-graph-sidebar { border-inline-end: 0; border-bottom: 1px solid var(--_cg-border); }
+.cartesian-graph-stacked.cartesian-graph-resizable .cartesian-graph-sidebar { border-bottom: 0; }
+.cartesian-graph-no-sidebar { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+@media (prefers-reduced-motion: reduce) {
+  .cartesian-graph .cartesian-graph-button, .cartesian-graph-expression { transition: none; }
+}
