@@ -28,6 +28,16 @@ The native CLI recognizes these five target categories. Shared files are include
 
 Install `preview-code-editor` to get the default JavaScript, TypeScript and Python adapters automatically. The runner items can also be installed individually: `runner-javascript`, `runner-typescript` and `runner-python`. The CLI places runners beside the configured UI directory; no new alias is required.
 
+## Interactive graphing
+
+Install `cartesian-graph` for native JSXGraph geometry, expression plots and configurable React controls:
+
+```sh
+npx @moyarich/moyaforge-cli@latest add cartesian-graph
+```
+
+The registry includes component-local styles and declares the graph's npm dependencies. See the [CartesianGraph guide](packages/moyaforge-ui/docs/01-components/245-cartesian-graph/page.mdx).
+
 ## Maintaining the registry
 
 See [registry maintenance](./docs/04-development/30-maintenance/70-component-registry/page.mdx) for generator configuration and CI.
