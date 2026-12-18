@@ -25,14 +25,10 @@ import type {
 } from "./graphTypes.js";
 import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
 
-import type { GraphExpression } from "./graphExpressions.js";
-
 /** A sidebar entry can describe geometry or a group without requiring a function. */
 export type GraphSidebarMetadata = GraphElementMetadata & GraphMathMetadata;
 
-/** Display fields for a sidebar row, whether it represents an expression or native geometry. */
-export type GraphSidebarItem = GraphSidebarMetadata &
-  Pick<GraphExpression, "expression" | "domain" | "openStart" | "openEnd">;
+export type GraphSidebarItem = GraphSidebarMetadata;
 
 /** Sidebar item and current visibility passed to a sidebar tooltip. */
 export type SidebarTooltipContext = {
@@ -119,8 +115,8 @@ function SidebarItem({
   config,
   visible,
   onToggle,
-  onHoverCurve,
-  onSelectCurve,
+  onHover,
+  onSelect,
   onSetVisible,
   onSetSelected,
   onRemove,
@@ -136,8 +132,8 @@ function SidebarItem({
   visible: boolean;
   debugKeepTooltips?: boolean;
   onToggle: () => void;
-  onHoverCurve: (id: string | null) => void;
-  onSelectCurve: () => void;
+  onHover: (id: string | null) => void;
+  onSelect: () => void;
   onSetVisible: (visible: boolean) => void;
   onSetSelected: (selected: boolean) => void;
   onRemove: () => boolean;
@@ -180,7 +176,7 @@ function SidebarItem({
       tooltipFields.some(
         (field) =>
           field === "label" ||
-          (field === "equation" && !!(value.equation ?? value.expression)) ||
+          (field === "equation" && !!value.equation) ||
           (field === "description" && !!value.description) ||
           (field === "domain" && !!value.domain),
       ));
@@ -196,7 +192,7 @@ function SidebarItem({
     setVisible: onSetVisible,
     setSelected: onSetSelected,
     toggleVisibility: onToggle,
-    toggleSelection: onSelectCurve,
+    toggleSelection: onSelect,
     canRemove,
     remove: onRemove,
   };
@@ -213,8 +209,8 @@ function SidebarItem({
           "--_mf-jsxgraph-board-curve-color": value.color,
         } as React.CSSProperties
       }
-      onMouseEnter={() => onHoverCurve(visible ? value.id : null)}
-      onMouseLeave={() => onHoverCurve(null)}
+      onMouseEnter={() => onHover(visible ? value.id : null)}
+      onMouseLeave={() => onHover(null)}
     >
       {config.showColor !== false && (
         <span
@@ -229,7 +225,7 @@ function SidebarItem({
         aria-pressed={selected}
         aria-disabled={!visible}
         onClick={() => {
-          if (visible) onSelectCurve();
+          if (visible) onSelect();
         }}
         aria-describedby={anchor && enabled ? tooltipId : undefined}
         onMouseEnter={(event) => openTooltip(event.currentTarget)}
@@ -305,16 +301,13 @@ export function GraphSidebarRow({
       visible={visible}
       selected={selected}
       debugKeepTooltips={graph.debugKeepTooltips}
-      onHoverCurve={graph.setHovered}
+      onHover={graph.setHovered}
       onToggle={() => graph.setVisible(id, !visible)}
-      onSelectCurve={() => graph.setSelected(id, !selected)}
+      onSelect={() => graph.setSelected(id, !selected)}
       onSetVisible={(next) => graph.setVisible(id, next)}
       onSetSelected={(next) => graph.setSelected(id, next)}
       onRemove={() => graph.remove(id)}
-      canRemove={
-        graph.canRemoveExpression &&
-        graph.compiledExpressions.some((value) => value.id === id)
-      }
+      canRemove={graph.canRemoveElement(id)}
       graphActions={graph}
     />
   );
@@ -334,12 +327,11 @@ export function GraphSidebar({
   const values = graph.sidebarValues.filter(
     (value) => !config.ids || config.ids.includes(value.id),
   );
-  const hasNative = values.some(
-    (value) =>
-      !graph.compiledExpressions.some(
-        (expression) => expression.id === value.id,
-      ),
-  );
+  const label = values[0]?.groupLabel;
+  const heading =
+    label && values.every((item) => item.groupLabel === label)
+      ? label
+      : "Elements";
   const count = values.filter(
     (value) => !graph.hiddenIds.includes(value.id),
   ).length;
@@ -348,14 +340,14 @@ export function GraphSidebar({
       <aside
         id={id}
         className="jsxgraph-board-sidebar"
-        aria-label={hasNative ? "Graph elements" : "Graph expressions"}
+        aria-label={"Graph " + heading.toLowerCase()}
       >
         {config.header !== false && (
           <div className="jsxgraph-board-sidebar-header">
             {config.header === undefined ? (
               <>
                 <FunctionSquare size={15} aria-hidden />
-                <span>{hasNative ? "Elements" : "Expressions"}</span>
+                <span>{heading}</span>
                 <small aria-label={`${count} of ${values.length} visible`}>
                   {count}/{values.length}
                 </small>
@@ -391,7 +383,7 @@ export function GraphSidebar({
 
 /** Row-specific and graph-wide operations available to sidebar actions. */
 export type GraphSidebarActionContext = GraphActionContext & {
-  /** The current GraphElement data, or undefined for expressions and elements without data. */
+  /** The current GraphElement data, or undefined for elements without data. */
   data?: unknown;
   /** Item represented by this row. */
   value: GraphSidebarItem;
@@ -407,11 +399,11 @@ export type GraphSidebarActionContext = GraphActionContext & {
   toggleVisibility: () => void;
   /** Toggle persistent selection without changing visibility. */
   toggleSelection: () => void;
-  /** True for expressions when onRemoveExpression is supplied. */
+  /** True for a removable row when onRemoveElement is supplied. */
   canRemove: boolean;
   /**
-   * Request deletion through onRemoveExpression. Returns true if a request was sent,
-   * not necessarily accepted. Returns false for a read-only or missing expression.
+   * Request deletion through onRemoveElement. Returns true if a request was sent,
+   * not necessarily accepted. Returns false for a read-only or missing element.
    * @example onClick: ({ remove }) => { remove(); }
    */
   remove: () => boolean;

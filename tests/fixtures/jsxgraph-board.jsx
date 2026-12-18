@@ -150,7 +150,11 @@ function NativeSidebarFixture() {
           />
         )}
         <GraphElement
-          sidebar={{ id: "segment", label: "Segment", color: "#9333ea" }}
+          sidebar={{
+            id: "segment",
+            label: "Segment",
+            color: "#9333ea",
+          }}
           create={(board) =>
             board.create(
               "segment",
@@ -225,14 +229,22 @@ const initialExpressions = [
 
 function ControlledExpressionsFixture() {
   const [inputExpressions, setExpressions] = useState(expressions);
+  const [showPoint, setShowPoint] = useState(true);
   return (
     <main>
       <JSXGraphBoard
-        onRemoveExpression={(id) =>
-          setExpressions((current) => current.filter((item) => item.id !== id))
-        }
-        onResetExpressions={() => setExpressions(initialExpressions)}
-        resetOptions={{ expressions: true }}
+        onRemoveElement={(id) => {
+          if (id === "marker") setShowPoint(false);
+          else
+            setExpressions((current) =>
+              current.filter((item) => item.id !== id),
+            );
+        }}
+        onResetElements={() => {
+          setExpressions(initialExpressions);
+          setShowPoint(true);
+        }}
+        resetOptions={{ elements: true }}
         toolbar={{ actions: ["reset"] }}
         sidebar={{
           actions: [
@@ -253,8 +265,19 @@ function ControlledExpressionsFixture() {
             create={(board, data) => board.create("mfexpression", [data])}
           />
         ))}
+        {showPoint && (
+          <GraphElement
+            sidebar={{ id: "marker", label: "Marker", color: "#ea580c" }}
+            create={(board) => board.create("point", [2, 3], { name: "M" })}
+          />
+        )}
         <GraphElement
-          sidebar={{ id: "segment", label: "Segment", color: "#9333ea" }}
+          sidebar={{
+            id: "segment",
+            label: "Segment",
+            color: "#9333ea",
+            removable: false,
+          }}
           create={(board) =>
             board.create(
               "segment",
@@ -294,10 +317,9 @@ function ArrowheadsFixture() {
     <JSXGraphBoard
       onBoardReady={(board) => {
         for (const value of arrowExpressions)
-          board.create("mfexpression", [value]);
+          board.create("mfexpression", [value], { showEndpoints: false });
       }}
       options={{ boundingbox: [-4, 2, 4, -2], axis: false, grid: false }}
-      showEndpoints={false}
     />
   );
 }
@@ -319,11 +341,10 @@ function MixedInfoboxFixture() {
     <JSXGraphBoard
       // Playwright can jump between targets faster than JSXGraph's 40 Hz move limit.
       options={{ boundingbox: [-5, 5, 5, -5], maxFrameRate: 1000 }}
-      showEndpoints={false}
       sidebar={false}
       onBoardReady={(board) => {
         for (const value of infoboxExpressions)
-          board.create("mfexpression", [value]);
+          board.create("mfexpression", [value], { showEndpoints: false });
         const update = board.updateInfobox;
         board.updateInfobox = (element) => {
           if (element.getAttribute("showInfobox") === true) {
@@ -452,7 +473,7 @@ export default function JSXGraphBoardFixture() {
           viewport={viewport}
           onViewportChange={setViewport}
 
-          curveTooltipFields={["label", "equation"]}
+          tooltipFields={["label", "equation"]}
           renderInfobox={
             new URLSearchParams(window.location.search).has("custom-tooltip")
               ? ({ value }) => (

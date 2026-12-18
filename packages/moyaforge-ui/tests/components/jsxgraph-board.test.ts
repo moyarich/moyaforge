@@ -1,4 +1,7 @@
-import { registerMFExpression } from "../../src/components/JSXGraphBoard/mfexpression.js";
+import {
+  inspectGraph,
+  registerMFExpression,
+} from "../../src/components/JSXGraphBoard/mfexpression.js";
 import {
   getExpressionPoints,
   syncExpressionCurves,
@@ -18,10 +21,9 @@ import { GraphInfobox } from "../../src/components/JSXGraphBoard/GraphInfobox.js
 import {
   GraphInfoboxContent,
   nearestGraphHit,
-  inspectGraph,
   type GraphHit,
 } from "../../src/components/JSXGraphBoard/GraphBoardInfobox.js";
-import type { GraphEngine } from "../../src/components/JSXGraphBoard/GraphBoard.js";
+import type { ExpressionGeometry } from "../../src/components/JSXGraphBoard/graphExpressions.js";
 
 // The native no-renderer board exercises JessieCode without a DOM or a mocked evaluator.
 // Upstream declarations omit the low-level constructor and NoRenderer.
@@ -106,7 +108,7 @@ describe("graph utilities", () => {
       name: "P",
       withLabel: false,
     });
-    const engine: GraphEngine = {
+    const engine: ExpressionGeometry = {
       board,
       curves: new Map(),
       points: new Map(),
@@ -142,7 +144,7 @@ describe("graph utilities", () => {
   });
 
   it("skips unchanged curves and keeps native overrides across focus changes", () => {
-    const engine: GraphEngine = {
+    const engine: ExpressionGeometry = {
       board,
       curves: new Map(),
       points: new Map(),
@@ -182,7 +184,7 @@ describe("graph utilities", () => {
   });
 
   it("preserves native arrowheads and cleans up the curve and its glider together", () => {
-    const engine: GraphEngine = {
+    const engine: ExpressionGeometry = {
       board,
       curves: new Map(),
       points: new Map(),
@@ -249,7 +251,11 @@ it("chooses the nearest native hit, preferring selection at ties", () => {
 });
 
 it("returns the actual native glider and point as infobox anchors", () => {
-  const engine: GraphEngine = { board, curves: new Map(), points: new Map() };
+  const engine: ExpressionGeometry = {
+    board,
+    curves: new Map(),
+    points: new Map(),
+  };
   const value = compile({
     id: "inspect",
     label: "Line",
@@ -322,7 +328,7 @@ it("renders finite endpoints of strict and inclusive inline restrictions", () =>
     { x: 1, open: true },
     { x: 3, open: false },
   ]);
-  const points: GraphEngine["points"] = new Map();
+  const points: ExpressionGeometry["points"] = new Map();
   try {
     syncExpressionPoints(
       board,
@@ -377,7 +383,7 @@ it("uses callback evaluations for explicit open endpoints", () => {
     domain: [1, 4],
     openEnd: true,
   });
-  const points: GraphEngine["points"] = new Map();
+  const points: ExpressionGeometry["points"] = new Map();
   try {
     syncExpressionPoints(
       board,
@@ -415,7 +421,7 @@ it("uses callback evaluations for explicit open endpoints", () => {
 
 describe("graph points", () => {
   it("styles endpoints independently and preserves hollow open ends by default", () => {
-    const points: GraphEngine["points"] = new Map();
+    const points: ExpressionGeometry["points"] = new Map();
     const draw = (expressions: Parameters<typeof syncExpressionPoints>[2]) =>
       syncExpressionPoints(
         board,
@@ -491,7 +497,7 @@ describe("graph points", () => {
       domain: [1, 2],
       integerOnly: true,
     });
-    const points: GraphEngine["points"] = new Map();
+    const points: ExpressionGeometry["points"] = new Map();
     const coords = () =>
       [...points.values()].map(({ point, definition }) => [
         definition.expression.id,
@@ -589,7 +595,7 @@ describe("graph points", () => {
         visible: false,
       },
     });
-    const points: GraphEngine["points"] = new Map();
+    const points: ExpressionGeometry["points"] = new Map();
     try {
       syncExpressionPoints(
         board,

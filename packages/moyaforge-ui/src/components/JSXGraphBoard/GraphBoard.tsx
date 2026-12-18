@@ -1,9 +1,6 @@
-import {
-  connectExpressions,
-  disconnectExpressions,
-  updateExpressions,
-  registerMFExpression,
-} from "./mfexpression.js";
+import { connectGraphElements } from "./graphElements.js";
+import type { GraphSidebarItem } from "./GraphSidebar.js";
+import { readGraphBoardTheme, type GraphBoardTheme } from "./graphTheme.js";
 import {
   useEffect,
   useLayoutEffect,
@@ -23,13 +20,7 @@ import type {
 } from "./graphTypes.js";
 import type { GraphTextField } from "./GraphValueText.js";
 import {
-  type CompiledGraphExpression,
-  type ExpressionPointInstance,
-  type ExpressionCurve,
-} from "./graphExpressions.js";
-import {
   GraphBoardInfobox,
-  inspectGraph,
   nearestGraphHit,
   readGraphHit,
   type GraphHit,
@@ -54,65 +45,12 @@ export function isGraphBounds(bounds: GraphBounds): boolean {
   );
 }
 
-/** Resolved public CSS theme tokens passed to the native JSXGraph elements. */
-export type GraphBoardTheme = ReturnType<typeof readGraphBoardTheme>;
-
-export function readGraphBoardTheme(element: HTMLElement) {
-  const style = getComputedStyle(element);
-  const token = (key: string, fallback: string) =>
-    style.getPropertyValue("--_mf-jsxgraph-board-" + key).trim() || fallback;
-  const number = (key: string, fallback: number, min = 0, max = 1000) => {
-    const value = Number.parseFloat(token(key, String(fallback)));
-    return Number.isFinite(value)
-      ? Math.min(max, Math.max(min, value))
-      : fallback;
-  };
-  // JSXGraph accepts a dash style index rather than a Canvas dash array.
-  const dash = token("axis-dash", "4 3");
-  const dashIndex = /^[0-6]$/.test(dash)
-    ? Number(dash)
-    : dash === "none"
-      ? 0
-      : 2;
-  return {
-    axisColor: token("axis-color", style.color),
-    gridColor: token("grid-color", style.color),
-    tickColor: token("tick-color", style.color),
-    axisOpacity: number("axis-opacity", 0.45, 0, 1),
-    gridOpacity: number("grid-opacity", 0.1, 0, 1),
-    tickOpacity: number("tick-opacity", 0.65, 0, 1),
-    axisDash: dashIndex,
-    gridWidth: number("grid-width", 1, 0.1),
-    tickFontSize: number(
-      "tick-font-size",
-      Number.parseFloat(token("tick-font", "11px system-ui")) || 11,
-      1,
-      64,
-    ),
-    tickDistance: 65 / number("grid-density", 1.35, 0.1, 5),
-    curveWidth: number("curve-width", 1.8, 0.1),
-    selectedCurveWidth: number("selected-curve-width", 3, 0.1),
-    dimmedOpacity: number("dimmed-opacity", 0.35, 0, 1),
-    endpointSize: number("endpoint-size", 8, 1),
-    discreteSize: number("discrete-size", 7, 1),
-    endpointRingWidth: number("open-ring-width", 1.5, 0.1),
-    endpointBackground: token(
-      "endpoint-background",
-      token("background", "#fff"),
-    ),
-  };
-}
-
 /** Native JSXGraph board. All native operations are available. */
 export type GraphBoard = JXG.Board;
 /** Called when a board is ready. Optionally return a cleanup function for native objects/listeners. */
 export type GraphBoardReadyHandler = (board: GraphBoard) => void | (() => void);
 
-export type GraphEngine = {
-  board: GraphBoard;
-  curves: Map<string, ExpressionCurve>;
-  points: Map<string, ExpressionPointInstance>;
-};
+type GraphEngine = ReturnType<typeof connectGraphElements>;
 
 function axisAttributes(theme: GraphBoardTheme) {
   return {
@@ -176,10 +114,9 @@ export function createGraphEngine(
   view: GraphBounds,
   theme: GraphBoardTheme,
   options?: GraphBoardOptions,
-  showEndpoints = true,
-  onConstructionsChange?: (values: CompiledGraphExpression[]) => void,
+
+  onConstructionsChange?: (values: GraphSidebarItem[]) => void,
 ): GraphEngine {
-  registerMFExpression();
   // Educational defaults are initial values only; explicit native options win.
   const {
     boundingBox: _alias,
@@ -230,7 +167,7 @@ export function createGraphEngine(
     attributes as Partial<JXG.BoardAttributes>,
   );
   boardCleanups.set(board, new Set());
-  return connectExpressions(board, theme, showEndpoints, onConstructionsChange);
+  return connectGraphElements(board, theme, onConstructionsChange);
 }
 
 /** Avoid feeding native floating-point roundoff back into the board on every update. */
@@ -272,7 +209,7 @@ export function disposeGraphEngine(engine: GraphEngine) {
   const cleanups = boardCleanups.get(board);
   if (!cleanups) return;
   boardCleanups.delete(board);
-  disconnectExpressions(board);
+  engine.dispose();
   try {
     for (const cleanup of [...cleanups].reverse()) cleanup();
   } finally {
@@ -283,14 +220,13 @@ export function disposeGraphEngine(engine: GraphEngine) {
 type EngineOptions = {
   view: GraphBounds;
   setView: Dispatch<SetStateAction<GraphBounds>>;
-  compiledExpressions: readonly CompiledGraphExpression[];
-  onConstructionsChange: (values: CompiledGraphExpression[]) => void;
+
+  onConstructionsChange: (values: GraphSidebarItem[]) => void;
   hidden: readonly string[];
   focused: string | null;
   onBoardReady?: GraphBoardReadyHandler;
   boardOptions?: GraphBoardOptions;
   controlledViewport?: boolean;
-  showEndpoints: boolean;
 };
 
 /** Own the native board lifetime, synchronize its viewport and reconcile managed graph objects. */
@@ -355,7 +291,6 @@ export function useJSXGraphEngine(
           initial.view,
           refreshTheme(),
           initial.boardOptions,
-          initial.showEndpoints,
           initial.onConstructionsChange,
         );
         const board = owned.board;
@@ -427,11 +362,10 @@ export function useJSXGraphEngine(
 
   const {
     view,
-    compiledExpressions,
+
     hidden,
     focused,
     onBoardReady,
-    showEndpoints,
   } = options;
 
   useLayoutEffect(() => {
@@ -447,24 +381,9 @@ export function useJSXGraphEngine(
       applyView(board, view);
   }, [engine, view, options.controlledViewport, applyView]);
 
-  // Only integer samples require viewport-dependent membership. Native points update and clip themselves.
-  const pointView = compiledExpressions.some(
-    (value) => value.integerOnly && !hidden.includes(value.id),
-  )
-    ? view
-    : null;
   useLayoutEffect(() => {
-    if (!engine || !theme) return;
-    updateExpressions(engine.board, theme, hidden, focused, showEndpoints);
-  }, [
-    engine,
-    compiledExpressions,
-    hidden,
-    focused,
-    pointView,
-    theme,
-    showEndpoints,
-  ]);
+    if (engine && theme) engine.update(theme, hidden, focused);
+  }, [engine, theme, hidden, focused]);
 
   useLayoutEffect(() => {
     if (!engine || !onBoardReady) return;
@@ -478,21 +397,19 @@ export function useJSXGraphEngine(
   return {
     size,
     board: engine?.board ?? null,
-    curves: engine?.curves,
-    points: engine?.points,
+    engine,
   };
 }
 
 /** Native JSXGraph surface with an optional React tooltip renderer. */
 export function GraphBoardSurface({
   onConstructionsChange,
-  compiledExpressions,
+  constructions,
   hidden,
   focused,
   view,
   setView,
   showCoordinates,
-  showEndpoints,
   tooltipFields,
   renderInfobox,
   debugKeepTooltips,
@@ -502,14 +419,13 @@ export function GraphBoardSurface({
   inspectionReset,
   controlledViewport,
 }: {
-  compiledExpressions: readonly CompiledGraphExpression[];
-  onConstructionsChange: (values: CompiledGraphExpression[]) => void;
+  constructions: readonly GraphSidebarItem[];
+  onConstructionsChange: (values: GraphSidebarItem[]) => void;
   hidden: readonly string[];
   focused: string | null;
   view: GraphBounds;
   setView: React.Dispatch<React.SetStateAction<GraphBounds>>;
   showCoordinates: boolean;
-  showEndpoints: boolean;
   tooltipFields?: readonly GraphTextField[] | false;
   renderInfobox?: GraphInfoboxRenderer;
   debugKeepTooltips?: boolean;
@@ -521,9 +437,9 @@ export function GraphBoardSurface({
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const host = useRef<HTMLDivElement>(null);
-  const { size, board, curves, points } = useJSXGraphEngine(host, {
+  const { size, board, engine } = useJSXGraphEngine(host, {
     onConstructionsChange,
-    compiledExpressions,
+
     hidden,
     focused,
     view,
@@ -531,7 +447,6 @@ export function GraphBoardSurface({
     onBoardReady,
     boardOptions,
     controlledViewport,
-    showEndpoints,
   });
   const { w, h } = size;
   const hover = useRef<{ x: number; y: number } | null>(null);
@@ -542,6 +457,7 @@ export function GraphBoardSurface({
   const hoverPolicy = {
     hidden,
     focused,
+    hasTargets: constructions.length > 0,
     hoverEnabled: interaction?.hover !== false,
     debugKeepTooltips,
   };
@@ -551,20 +467,15 @@ export function GraphBoardSurface({
     (underMouse?: ReadonlySet<unknown>) => {
       const current = policy.current;
       const hit = nearestGraphHit(
-        inspectGraph(
-          board,
-          curves,
-          points,
-          current.hoverEnabled ? hover.current : null,
-          current.hidden,
-          underMouse,
-        ),
+        engine && current.hoverEnabled && hover.current
+          ? engine.inspect(hover.current, underMouse)
+          : [],
         current.focused,
       );
       setNearest(hit);
       if (current.debugKeepTooltips && hit) setRetained(hit);
     },
-    [board, curves, points],
+    [board, engine],
   );
 
   useEffect(() => {
@@ -593,7 +504,7 @@ export function GraphBoardSurface({
         return;
       }
       if (typeof event.clientX !== "number") return;
-      if (!curves?.size && !points?.size) {
+      if (!policy.current.hasTargets) {
         clearHover();
         return;
       }
@@ -631,22 +542,12 @@ export function GraphBoardSurface({
       element?.removeEventListener("pointerleave", clear);
     };
     return registerGraphBoardCleanup(board, cleanup);
-  }, [board, curves, points, inspect]);
+  }, [board, engine, inspect]);
 
   // Re-evaluate the pointer after reconciliation or viewport changes, outside React render.
   useLayoutEffect(() => {
     if (hover.current) inspect();
-  }, [
-    inspect,
-    compiledExpressions,
-    hidden,
-    focused,
-    view,
-    w,
-    h,
-    showEndpoints,
-    interaction?.hover,
-  ]);
+  }, [inspect, constructions, hidden, focused, view, w, h, interaction?.hover]);
   useLayoutEffect(() => {
     hover.current = null;
     setNearest(undefined);
@@ -661,8 +562,8 @@ export function GraphBoardSurface({
     board &&
     candidate &&
     !hidden.includes(candidate.value.id) &&
-    compiledExpressions.includes(candidate.value)
-      ? readGraphHit(board, candidate.value, candidate.point, candidate.kind)
+    constructions.includes(candidate.value)
+      ? readGraphHit(board, candidate)
       : undefined;
   const current = liveHit(nearest);
   const hit =

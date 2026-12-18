@@ -7,9 +7,10 @@ import {
   type GraphBoard,
 } from "../src/components/JSXGraphBoard/index.js";
 
-function plot(definitions: readonly GraphExpression[]) {
+function plot(definitions: readonly GraphExpression[], showEndpoints = true) {
   return (board: GraphBoard) => {
-    for (const value of definitions) board.create("mfexpression", [value]);
+    for (const value of definitions)
+      board.create("mfexpression", [value], { showEndpoints });
   };
 }
 const meta = {
@@ -54,21 +55,24 @@ export const Expressions: Story = {
 export const Arrowheads: Story = {
   args: {
     options: { boundingbox: [-4, 2, 4, -2] },
-    showEndpoints: false,
-    onBoardReady: plot([
-      {
-        id: "sine",
-        label: "Sine with arrows",
-        expression: "sin(x)",
-        color: "#2563eb",
-        domain: [-3, 3],
-        attributes: {
-          strokeWidth: 2,
-          firstArrow: true,
-          lastArrow: { type: 7, size: 6 },
+
+    onBoardReady: plot(
+      [
+        {
+          id: "sine",
+          label: "Sine with arrows",
+          expression: "sin(x)",
+          color: "#2563eb",
+          domain: [-3, 3],
+          attributes: {
+            strokeWidth: 2,
+            firstArrow: true,
+            lastArrow: { type: 7, size: 6 },
+          },
         },
-      },
-    ]),
+      ],
+      false,
+    ),
   },
 };
 

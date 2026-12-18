@@ -1,5 +1,13 @@
 import JXG from "jsxgraph";
-import type { GraphBoardTheme, GraphEngine } from "./GraphBoard.js";
+import type { GraphBoardTheme } from "./graphTheme.js";
+import type { GraphElementSource } from "./graphElements.js";
+import { readGraphHit, type GraphHit } from "./GraphBoardInfobox.js";
+import { disposeElement } from "./graphTypes.js";
+import {
+  inDomain,
+  type Point,
+  type ExpressionGeometry,
+} from "./graphExpressions.js";
 import {
   compileGraphExpression,
   syncExpressionCurves,
@@ -28,6 +36,7 @@ export type MFExpression = JXG.Composition & {
   setAttribute(attributes: { visible?: boolean; [key: string]: unknown }): void;
   /** Release the construction and its viewport-dependent samples. Safe to call repeatedly. */
   dispose(): void;
+  [disposeElement](): void;
 };
 
 declare module "jsxgraph" {
@@ -68,12 +77,11 @@ type Entry = {
   points: Set<JXG.Point>;
 };
 type State = {
-  engine: GraphEngine;
+  engine: ExpressionGeometry;
   entries: Map<string, Entry>;
   theme: Theme;
   hidden: readonly string[];
   focused: string | null;
-  showEndpoints: boolean;
   notify?: (values: CompiledGraphExpression[]) => void;
   viewport?: () => void;
 };
@@ -88,7 +96,6 @@ function stateFor(board: JXG.Board): State {
       theme: defaults,
       hidden: [],
       focused: null,
-      showEndpoints: true,
     };
     states.set(board, state);
   }
@@ -96,16 +103,13 @@ function stateFor(board: JXG.Board): State {
 }
 
 function refresh(state: State, membershipChanged = false) {
-  const { engine, entries, theme, focused, showEndpoints } = state;
+  const { engine, entries, theme, focused } = state;
   const { board, curves, points } = engine;
   const values = Array.from(entries.values(), ({ group }) => group.expression);
   const hidden = [...state.hidden];
   for (const [id, entry] of entries) if (!entry.visible) hidden.push(id);
   syncExpressionCurves(engine, values, hidden, focused, theme);
-  if (
-    points.size ||
-    values.some((v) => v.integerOnly || (showEndpoints && v.domain))
-  ) {
+  if (points.size || values.some((v) => v.integerOnly || v.domain)) {
     const suspended = "isSuspendedUpdate" in board && board.isSuspendedUpdate;
     if (!suspended) board.suspendUpdate();
     try {
@@ -116,7 +120,7 @@ function refresh(state: State, membershipChanged = false) {
         hidden,
         focused,
         board.getBoundingBox(),
-        showEndpoints,
+        true,
         theme,
         (id) => entries.get(id)?.showEndpoints !== false,
       );
@@ -148,40 +152,34 @@ function refresh(state: State, membershipChanged = false) {
 export function connectExpressions(
   board: JXG.Board,
   theme: Theme,
-  showEndpoints: boolean,
-  notify?: NonNullable<State["notify"]>,
-) {
+  notify: NonNullable<State["notify"]>,
+): GraphElementSource {
+  registerMFExpression();
   const state = stateFor(board);
   state.theme = theme;
-  state.showEndpoints = showEndpoints;
   state.notify = notify;
-  return state.engine;
-}
-
-export function updateExpressions(
-  board: JXG.Board,
-  theme: Theme,
-  hidden: readonly string[],
-  focused: string | null,
-  showEndpoints: boolean,
-) {
-  const state = stateFor(board);
-  Object.assign(state, { theme, hidden, focused, showEndpoints });
-  if (state.entries.size) refresh(state);
-}
-
-export function disconnectExpressions(board: JXG.Board) {
-  const state = states.get(board);
-  if (state) {
-    state.notify = undefined;
-    state.entries.clear();
-    states.delete(board);
-  }
-}
-
-const owned = new WeakSet<object>();
-export function isMFExpression(value: unknown): value is MFExpression {
-  return typeof value === "object" && value !== null && owned.has(value);
+  return {
+    update(theme, hidden, focused) {
+      Object.assign(state, { theme, hidden, focused });
+      if (state.entries.size) refresh(state);
+    },
+    inspect(hover, underMouse) {
+      return inspectGraph(
+        board,
+        state.engine.curves,
+        state.engine.points,
+        hover,
+        state.hidden,
+        underMouse,
+      );
+    },
+    dispose() {
+      if (state.viewport) board.off("boundingbox", state.viewport);
+      state.notify = undefined;
+      state.entries.clear();
+      states.delete(board);
+    },
+  };
 }
 
 function createMFExpression(
@@ -201,10 +199,13 @@ function createMFExpression(
       "mfexpression expects one definition with an id and expression or evaluate",
     );
   const state = stateFor(board);
-  const expression = (attributes.compileExpression ?? compileGraphExpression)(
-    definition,
-    board,
-  );
+  const expression = {
+    groupLabel: "Expressions",
+    ...(attributes.compileExpression ?? compileGraphExpression)(
+      definition,
+      board,
+    ),
+  };
   const { id } = expression;
   if (state.entries.has(id))
     throw new Error("Duplicate mfexpression id: " + id);
@@ -253,9 +254,9 @@ function createMFExpression(
     group.dispose();
     return true;
   };
-  owned.add(group);
+  group[disposeElement] = group.dispose;
   state.entries.set(id, entry);
-  if (expression.integerOnly && !state.notify && !state.viewport) {
+  if (expression.integerOnly && !state.viewport) {
     state.viewport = () => refresh(state);
     board.on("boundingbox", state.viewport);
   }
@@ -274,4 +275,101 @@ export function registerMFExpression() {
   if (JXG.elements.mfexpression)
     throw new Error("JSXGraph already has an mfexpression factory");
   JXG.registerElement("mfexpression", createMFExpression);
+}
+
+function showInspectionGlider(
+  board: JXG.Board,
+  point: JXG.Point,
+  value: CompiledGraphExpression,
+) {
+  const style = getComputedStyle(board.infobox.rendNode);
+  const size =
+    Number.parseFloat(
+      style.getPropertyValue("--mf-jsxgraph-board-coordinate-size"),
+    ) || 9;
+  const ring =
+    style.getPropertyValue("--mf-jsxgraph-board-coordinate-ring").trim() ||
+    style.getPropertyValue("--_mf-jsxgraph-board-background").trim() ||
+    "#fff";
+  point.setAttribute({
+    showInfobox: true,
+    visible: true,
+    size: size / 2,
+    strokeWidth: 2,
+    strokeColor: ring,
+    fillColor: value.color,
+    ...(!value.integerOnly && value.gliderAttributes),
+  });
+}
+
+/**
+ * Find managed geometry under a pointer and move matching gliders to the projected position.
+ * @param hover - Board-relative screen pixels, or `null` when the pointer leaves.
+ * @param underMouse - Native hits for this event. Omit to repeat hit testing after a viewport change.
+ * @returns Candidates for {@link nearestGraphHit}, with distances in pixels.
+ */
+export function inspectGraph(
+  board: JXG.Board | null,
+  curves: ExpressionGeometry["curves"] | undefined,
+  points: ExpressionGeometry["points"] | undefined,
+  hover: Point | null,
+  hidden: readonly string[],
+  underMouse?: ReadonlySet<unknown>,
+): GraphHit[] {
+  if (!board || !hover) return [];
+  const hits: GraphHit[] = [];
+  const add = (
+    value: CompiledGraphExpression,
+    point: JXG.Point,
+    kind: GraphHit["kind"],
+  ) => {
+    if (hidden.includes(value.id)) return;
+    const target = { value, point, kind };
+    const hit = readGraphHit(
+      board,
+      kind === "curve"
+        ? {
+            ...target,
+            valid: () =>
+              inDomain(value, point.X()) &&
+              curves?.get(value.id)?.getAttribute("visible") !== false,
+            activate: () => {
+              showInspectionGlider(board, point, value);
+            },
+            deactivate: () =>
+              point.setAttribute({ showInfobox: false, visible: false }),
+          }
+        : target,
+      hover,
+    );
+    if (hit) hits.push(hit);
+  };
+  for (const { point, definition } of points?.values() ?? []) {
+    // The runtime Point method is missing in JSXGraph's declaration.
+    if (
+      !(underMouse
+        ? underMouse.has(point)
+        : (
+            point as unknown as { hasPoint: (x: number, y: number) => boolean }
+          ).hasPoint(hover.x, hover.y))
+    )
+      continue;
+    add(definition.expression, point, "point");
+  }
+  for (const element of curves?.values() ?? []) {
+    const { expressionSource: source, inspectionGlider } = element;
+    if (
+      hidden.includes(source.id) ||
+      !(underMouse
+        ? underMouse.has(element)
+        : element.hasPoint(hover.x, hover.y))
+    )
+      continue;
+    inspectionGlider.setPositionDirectly(JXG.COORDS_BY_SCREEN, [
+      hover.x,
+      hover.y,
+    ]);
+    add(source, inspectionGlider, "curve");
+  }
+  return hits;
 }

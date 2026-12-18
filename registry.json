@@ -790,9 +790,19 @@
           "target": "~/src/components/ui/JSXGraphBoard/JSXGraphBoard.tsx"
         },
         {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/graphElements.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/graphElements.ts"
+        },
+        {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/graphExpressions.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/JSXGraphBoard/graphExpressions.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/graphTheme.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/graphTheme.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/graphTypes.ts",

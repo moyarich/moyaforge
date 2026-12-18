@@ -1,4 +1,4 @@
-import { isMFExpression } from "./mfexpression.js";
+import { disposeElement } from "./graphTypes.js";
 import { useLayoutEffect, useRef, useState } from "react";
 import type JXG from "jsxgraph";
 import {
@@ -68,7 +68,19 @@ export function GraphElement<T, TData = undefined>({
   // The props require data whenever TData excludes undefined.
   const data = inputData as TData;
   const { board, hiddenIds, registerSidebarElement } = useGraphContext();
-  const { id, label, color, description, equation } = sidebar ?? {};
+  const {
+    id,
+    label,
+    color,
+    description,
+    equation,
+    removable,
+    groupLabel,
+    domain,
+    openStart,
+    openEnd,
+  } = sidebar ?? {};
+  const [min, max] = domain ?? [];
   const sidebarVisible = id === undefined || !hiddenIds.includes(id);
   const [rowData] = useState(() => createSidebarData(data));
   const latest = useRef({ create, onCreate, update, renderInfobox, data });
@@ -92,7 +104,15 @@ export function GraphElement<T, TData = undefined>({
     let cleanup: void | (() => void);
     try {
       const element = latest.current.create(board, latest.current.data);
-      if (isMFExpression(element)) dispose = element.dispose;
+      if (
+        element &&
+        typeof element === "object" &&
+        disposeElement in element &&
+        typeof element[disposeElement] === "function"
+      ) {
+        const release = element[disposeElement];
+        dispose = () => release.call(element);
+      }
       objects = owned();
       cleanup = latest.current.onCreate?.(element, board);
       instance.current = {
@@ -148,6 +168,16 @@ export function GraphElement<T, TData = undefined>({
       color,
       description,
       equation,
+      removable,
+      groupLabel,
+      domain:
+        min === undefined
+          ? undefined
+          : max === undefined
+            ? ([min] as const)
+            : ([min, max] as const),
+      openStart,
+      openEnd,
       [sidebarData]: rowData,
     };
     return registerSidebarElement(entry);
@@ -160,6 +190,12 @@ export function GraphElement<T, TData = undefined>({
     color,
     description,
     equation,
+    removable,
+    groupLabel,
+    min,
+    max,
+    openStart,
+    openEnd,
   ]);
 
   useLayoutEffect(() => {

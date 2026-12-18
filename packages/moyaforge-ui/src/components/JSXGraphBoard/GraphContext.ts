@@ -1,4 +1,3 @@
-import type { CompiledGraphExpression } from "./graphExpressions.js";
 import { createContext, useContext } from "react";
 import type { GraphBoard } from "./GraphBoard.js";
 import type { GraphActionContext, GraphBounds } from "./graphTypes.js";
@@ -9,9 +8,7 @@ export type JSXGraphBoardContextValue = GraphActionContext & {
   /** Native board, null until the rendering surface is initialized. */
   board: GraphBoard | null;
   viewport: GraphBounds;
-  canRemoveExpression: boolean;
-  compiledExpressions: readonly CompiledGraphExpression[];
-  /** Compiled expressions followed by registered native sidebar metadata. */
+  canRemoveElement: (id: string) => boolean;
   sidebarValues: readonly GraphSidebarItem[];
   /** Register an opt-in native element for the lifetime of its React owner. */
   registerSidebarElement: (value: GraphSidebarMetadata) => () => void;

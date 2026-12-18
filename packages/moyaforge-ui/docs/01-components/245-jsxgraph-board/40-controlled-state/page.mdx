@@ -63,7 +63,7 @@ export default function Example() {
 
 Changing `data` preserves the native object. Use `update` to apply changes or change the React `key` when the geometry needs to be rebuilt. Register native listeners in `onCreate` and return a cleanup function.
 
-Use `hiddenIds` and `onHiddenIdsChange` to control expression visibility, and `selectedId` and `onSelectedIdChange` to control selection. For removal and restoration, mount a keyed `GraphElement` per definition. Update your list in `onRemoveExpression(id)` and restore it in `onResetExpressions()`.
+Use `hiddenIds` and `onHiddenIdsChange` to control expression visibility, and `selectedId` and `onSelectedIdChange` to control selection. For removal and restoration, mount a keyed `GraphElement` per definition. Update your list in `onRemoveElement(id)` and restore it in `onResetElements()`.
 
 ## Removing and restoring functions
 
@@ -88,11 +88,11 @@ export default function Functions() {
   const [items, setItems] = useState(initial);
   return (
     <JSXGraphBoard
-      onRemoveExpression={(id) =>
+      onRemoveElement={(id) =>
         setItems((current) => current.filter((item) => item.id !== id))
       }
-      onResetExpressions={() => setItems(initial)}
-      resetOptions={{ expressions: true }}
+      onResetElements={() => setItems(initial)}
+      resetOptions={{ elements: true }}
       toolbar={{ actions: ["reset"] }}
       sidebar={{
         actions: [

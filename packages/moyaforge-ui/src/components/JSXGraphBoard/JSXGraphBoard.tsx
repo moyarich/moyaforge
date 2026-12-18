@@ -10,7 +10,6 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { type CompiledGraphExpression } from "./graphExpressions.js";
 import type {
   GraphBounds,
   GraphResetOptions,
@@ -30,6 +29,7 @@ import {
   GraphSidebar,
   type GraphSidebarConfig,
   type GraphSidebarMetadata,
+  type GraphSidebarItem,
 } from "./GraphSidebar.js";
 import {
   GraphDivider,
@@ -61,29 +61,29 @@ export type JSXGraphBoardProps = {
   /**
    * Access the native JSXGraph board for additional geometry. Return a cleanup function
    * to remove owned objects and listeners. The callback is invoked once per board lifetime.
-   * The component owns the board lifetime and managed expression curves; native operations remain available.
+   * The component owns the board lifetime; native operations remain available.
    */
   onBoardReady?: GraphBoardReadyHandler;
   /** Native JSXGraph initialization options. Use the board API for subsequent native configuration changes. */
   options?: GraphBoardOptions;
-  /** Request that the owner unmount the keyed mfexpression. */
-  onRemoveExpression?: (id: string) => void;
+  /** Request that the owner remove an element by sidebar ID. */
+  onRemoveElement?: (id: string) => void;
   /** Ask the owner to restore its original constructions on reset. */
-  onResetExpressions?: () => void;
+  onResetElements?: () => void;
 
   /**
    * Categories reset by the toolbar button. An empty object resets everything;
    * a nonempty object resets only flags explicitly set to true.
    * @default { view: true }
    * @example
-   * resetOptions={{ expressions: true, visibility: true }}
+   * resetOptions={{ elements: true, visibility: true }}
    */
   resetOptions?: GraphResetOptions;
   /** Controlled viewport. Omit to let the graph manage navigation. */
   viewport?: GraphBounds;
   /** Requested viewport changes from native navigation, toolbar, context and reset. */
   onViewportChange?: (viewport: GraphBounds) => void;
-  /** Controlled hidden function and native sidebar element IDs. */
+  /** Controlled hidden sidebar IDs. */
   hiddenIds?: string[];
   onHiddenIdsChange?: (ids: string[]) => void;
   /** Controlled selected sidebar item ID; null clears selection. */
@@ -93,18 +93,16 @@ export type JSXGraphBoardProps = {
   sidebar?: GraphSidebarConfig | false;
   /** Replace the sidebar contents while retaining its layout and resize divider. */
   renderSidebar?: (graph: JSXGraphBoardContextValue) => ReactNode;
-  /** Display numerical coordinates in the default curve tooltip. @default true */
+  /** Display numerical coordinates in the default inspection tooltip. @default true */
   showCoordinates?: boolean;
-  /** Display open and closed endpoints of continuous curves. Discrete points are unaffected. @default true */
-  showEndpoints?: boolean;
   /**
-   * Fields displayed in the default curve tooltip, in order.
+   * Fields displayed in the default inspection tooltip, in order.
    * Use [] for coordinates only, or false to disable the tooltip entirely.
    * @default ["label"]
    * @example
-   * curveTooltipFields={["label", "equation"]}
+   * tooltipFields={["label", "equation"]}
    */
-  curveTooltipFields?:
+  tooltipFields?:
     readonly import("./GraphValueText.js").GraphTextField[] | false;
   /** Render native and managed point/glider infobox content using the shared board portal. Return null to hide it. */
   renderInfobox?: GraphInfoboxRenderer;
@@ -115,7 +113,7 @@ export type JSXGraphBoardProps = {
 /** Interactive JSXGraph board with native constructions, inspection and sidebar controls.
  * @example
  * <JSXGraphBoard onBoardReady={board => {
- *   board.create("mfexpression", [{ id: "linear", label: "Linear", expression: "x", color: "#2563eb" }]);
+ *   board.create("point", [1, 2]);
  * }} />
  */
 export function JSXGraphBoard({
@@ -128,8 +126,8 @@ export function JSXGraphBoard({
 
   onBoardReady,
   options,
-  onResetExpressions,
-  onRemoveExpression,
+  onResetElements,
+  onRemoveElement,
   resetOptions,
   viewport,
   onViewportChange,
@@ -140,8 +138,7 @@ export function JSXGraphBoard({
   sidebar,
   renderSidebar,
   showCoordinates = true,
-  showEndpoints = true,
-  curveTooltipFields,
+  tooltipFields,
   renderInfobox,
   debugKeepTooltips = false,
 }: JSXGraphBoardProps) {
@@ -160,14 +157,12 @@ export function JSXGraphBoard({
       try {
         if (typeof cleanup === "function") cleanup();
       } finally {
-        setCompiledExpressions([]);
+        setConstructions([]);
         setBoard(null);
       }
     };
   }, []);
-  const [compiledExpressions, setCompiledExpressions] = useState<
-    CompiledGraphExpression[]
-  >([]);
+  const [constructions, setConstructions] = useState<GraphSidebarItem[]>([]);
   const [elementSidebarValues, setElementSidebarValues] = useState<
     GraphSidebarMetadata[]
   >([]);
@@ -179,7 +174,7 @@ export function JSXGraphBoard({
       );
   }, []);
   const allSidebarValues = useMemo(() => {
-    const rows = compiledExpressions;
+    const rows = constructions;
     const seen = new Set(rows.map((value) => value.id));
     return [
       ...rows,
@@ -189,7 +184,7 @@ export function JSXGraphBoard({
         return true;
       }),
     ];
-  }, [compiledExpressions, elementSidebarValues]);
+  }, [constructions, elementSidebarValues]);
   const [view, setView] = useControllableGraphState<GraphBounds>(
     viewport === undefined
       ? undefined
@@ -217,7 +212,7 @@ export function JSXGraphBoard({
       (id) =>
         id !== null &&
         !hidden.includes(id) &&
-        compiledExpressions.some((value) => value.id === id),
+        constructions.some((value) => value.id === id),
     ) ?? null;
   // Initial controlled IDs may belong to native children that have not mounted yet.
   // Prune only IDs that were previously registered and have since disappeared.
@@ -237,13 +232,12 @@ export function JSXGraphBoard({
       previous !== null && removed.has(previous) ? null : previous,
     );
   }, [allSidebarValues, setHidden, setSelected]);
-  const removeExpression = (id: string) => {
-    if (
-      !onRemoveExpression ||
-      !compiledExpressions.some((value) => value.id === id)
-    )
-      return false;
-    onRemoveExpression(id);
+  const canRemoveElement = (id: string) =>
+    !!onRemoveElement &&
+    allSidebarValues.some((item) => item.id === id && item.removable !== false);
+  const removeElement = (id: string) => {
+    if (!onRemoveElement || !canRemoveElement(id)) return false;
+    onRemoveElement(id);
     return true;
   };
   const [expanded, setExpanded] = useState(false);
@@ -270,7 +264,7 @@ export function JSXGraphBoard({
             ? bounds
             : defaultBounds),
       ]);
-    if (enabled("expressions")) onResetExpressions?.();
+    if (enabled("elements")) onResetElements?.();
     if (enabled("visibility")) setHidden([]);
     if (enabled("selection")) clearSelection();
     if (enabled("sidebar")) {
@@ -281,7 +275,7 @@ export function JSXGraphBoard({
   };
   const graphActions: GraphActionContext = {
     reset,
-    canResetExpressions: !!onResetExpressions,
+    canResetElements: !!onResetElements,
   };
   const setVisible = (id: string, visible: boolean) => {
     if (!allSidebarValues.some((value) => value.id === id)) return;
@@ -309,8 +303,7 @@ export function JSXGraphBoard({
     ...graphActions,
     board,
     viewport: view,
-    canRemoveExpression: !!onRemoveExpression,
-    compiledExpressions,
+    canRemoveElement,
     sidebarValues: allSidebarValues,
     registerSidebarElement,
     inspectionReset,
@@ -325,7 +318,7 @@ export function JSXGraphBoard({
     setExpanded,
     setVisible,
     setSelected: selectValue,
-    remove: removeExpression,
+    remove: removeElement,
   };
 
   useEffect(() => {
@@ -402,15 +395,14 @@ export function JSXGraphBoard({
               onBoardReady={handleBoardReady}
               boardOptions={options}
               interaction={interaction}
-              onConstructionsChange={setCompiledExpressions}
-              compiledExpressions={compiledExpressions}
+              onConstructionsChange={setConstructions}
+              constructions={constructions}
               hidden={hidden}
               focused={focused}
               view={view}
               setView={setView}
               showCoordinates={showCoordinates}
-              showEndpoints={showEndpoints}
-              tooltipFields={curveTooltipFields}
+              tooltipFields={tooltipFields}
               renderInfobox={renderInfobox}
               debugKeepTooltips={debugKeepTooltips}
             />

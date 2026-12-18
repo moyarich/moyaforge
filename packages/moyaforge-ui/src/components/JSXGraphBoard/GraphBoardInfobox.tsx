@@ -7,23 +7,18 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import JXG from "jsxgraph";
-import type {
-  GraphBoard,
-  GraphEngine,
-  registerGraphBoardCleanup,
-} from "./GraphBoard.js";
+import type { GraphBoard, registerGraphBoardCleanup } from "./GraphBoard.js";
 import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
-import {
-  inDomain,
-  type CompiledGraphExpression,
-  type Point,
-} from "./graphExpressions.js";
+import type { GraphSidebarItem } from "./GraphSidebar.js";
 import { GraphInfobox } from "./GraphInfobox.js";
 
 export type GraphHit = {
-  value: CompiledGraphExpression;
+  value: GraphSidebarItem;
   point: JXG.Point;
-  kind: "curve" | "point";
+  kind: string;
+  activate?: () => void;
+  deactivate?: () => void;
+  valid?: () => boolean;
   x: number;
   y: number;
   sx: number;
@@ -34,12 +29,12 @@ export type GraphHit = {
 /** Read the live JSXGraph point, without projecting or copying coordinates. */
 export function readGraphHit(
   board: GraphBoard,
-  value: CompiledGraphExpression,
-  point: JXG.Point,
-  kind: GraphHit["kind"],
-  hover?: Point,
+  target: Omit<GraphHit, "x" | "y" | "sx" | "sy" | "distance">,
+  hover?: { x: number; y: number },
 ): GraphHit | undefined {
-  if (board.objects[point.id] !== point) return undefined;
+  const { point } = target;
+  if (board.objects[point.id] !== point || target.valid?.() === false)
+    return undefined;
   const [, x, y] = point.coords.usrCoords;
   const [, sx, sy] = point.coords.scrCoords;
   if (
@@ -50,72 +45,15 @@ export function readGraphHit(
     sy > board.canvasHeight
   )
     return undefined;
-  if (kind === "curve" && !inDomain(value, x)) return undefined;
+
   return {
-    value,
-    point,
-    kind,
+    ...target,
     x,
     y,
     sx,
     sy,
     distance: hover ? Math.hypot(sx - hover.x, sy - hover.y) : 0,
   };
-}
-
-/**
- * Find managed geometry under a pointer and move matching gliders to the projected position.
- * @param hover - Board-relative screen pixels, or `null` when the pointer leaves.
- * @param underMouse - Native hits for this event. Omit to repeat hit testing after a viewport change.
- * @returns Candidates for {@link nearestGraphHit}, with distances in pixels.
- */
-export function inspectGraph(
-  board: GraphBoard | null,
-  curves: GraphEngine["curves"] | undefined,
-  points: GraphEngine["points"] | undefined,
-  hover: Point | null,
-  hidden: readonly string[],
-  underMouse?: ReadonlySet<unknown>,
-): GraphHit[] {
-  if (!board || !hover) return [];
-  const hits: GraphHit[] = [];
-  const add = (
-    value: CompiledGraphExpression,
-    point: JXG.Point,
-    kind: GraphHit["kind"],
-  ) => {
-    if (hidden.includes(value.id)) return;
-    const hit = readGraphHit(board, value, point, kind, hover);
-    if (hit) hits.push(hit);
-  };
-  for (const { point, definition } of points?.values() ?? []) {
-    // The runtime Point method is missing in JSXGraph's declaration.
-    if (
-      !(underMouse
-        ? underMouse.has(point)
-        : (
-            point as unknown as { hasPoint: (x: number, y: number) => boolean }
-          ).hasPoint(hover.x, hover.y))
-    )
-      continue;
-    add(definition.expression, point, "point");
-  }
-  for (const element of curves?.values() ?? []) {
-    const { expressionSource: source, inspectionGlider } = element;
-    if (
-      hidden.includes(source.id) ||
-      !(underMouse
-        ? underMouse.has(element)
-        : element.hasPoint(hover.x, hover.y))
-    )
-      continue;
-    inspectionGlider.setPositionDirectly(JXG.COORDS_BY_SCREEN, [
-      hover.x,
-      hover.y,
-    ]);
-    add(source, inspectionGlider, "curve");
-  }
-  return hits;
 }
 
 /** Choose the nearest native hit, preferring the sidebar selection at exact ties. */
@@ -136,7 +74,7 @@ export function nearestGraphHit(
   );
 }
 
-/** Native point/glider context, also used by managed expression infoboxes. */
+/** Native point/glider context, also used by managed infoboxes. */
 export type GraphInfoboxContext<T = JXG.Point> = {
   board: GraphBoard;
   /** Native element supplying the infobox position. */
@@ -145,8 +83,8 @@ export type GraphInfoboxContext<T = JXG.Point> = {
   x: number;
   /** Vertical coordinate in board units. */
   y: number;
-  /** Compiled expression for managed curves and points. Absent for standalone native points. */
-  value?: CompiledGraphExpression;
+  /** Metadata for the inspected element. Absent for standalone native points. */
+  value?: GraphSidebarItem;
   /** Native infoboxText, when provided. */
   text?: string;
 };
@@ -174,7 +112,7 @@ type InfoboxContent = GraphInfoboxContext & { coordinates?: string };
 /** Last native point reported by JSXGraph; a competing managed anchor may need to yield. */
 export type NativeInfoboxCandidate = { point: JXG.Point; displaced: boolean };
 
-/** Default expression presentation, using the same standalone infobox as native points. */
+/** Default element presentation, using the same standalone infobox as native points. */
 export function GraphInfoboxContent({
   hit,
   fields = ["label"],
@@ -237,10 +175,11 @@ export function GraphBoardInfobox({
     const previous = anchor.current;
     anchor.current = undefined;
     if (previous && board.objects[previous.point.id] === previous.point) {
-      previous.point.setAttribute({
-        showInfobox: false,
-        ...(previous.kind === "curve" ? { visible: false } : {}),
-      });
+      if (previous.deactivate) previous.deactivate();
+      else
+        previous.point.setAttribute({
+          showInfobox: false,
+        });
     }
     return previous;
   };
@@ -324,26 +263,8 @@ export function GraphBoardInfobox({
     const changedPoint = anchor.current?.point !== hit.point;
     if (changedPoint) deactivate();
     anchor.current = hit;
-    if (hit.kind === "curve") {
-      const style = getComputedStyle(board.infobox.rendNode);
-      const size =
-        Number.parseFloat(
-          style.getPropertyValue("--mf-jsxgraph-board-coordinate-size"),
-        ) || 9;
-      const ring =
-        style.getPropertyValue("--mf-jsxgraph-board-coordinate-ring").trim() ||
-        style.getPropertyValue("--_mf-jsxgraph-board-background").trim() ||
-        "#fff";
-      hit.point.setAttribute({
-        showInfobox: true,
-        visible: true,
-        size: size / 2,
-        strokeWidth: 2,
-        strokeColor: ring,
-        fillColor: hit.value.color,
-        ...(!hit.value.integerOnly && hit.value.gliderAttributes),
-      });
-    } else if (changedPoint || hit.point.getAttribute("showInfobox") !== true) {
+    if (hit.activate) hit.activate();
+    else if (changedPoint || hit.point.getAttribute("showInfobox") !== true) {
       hit.point.setAttribute({ showInfobox: true });
     }
     // Both managed and consumer geometry reach the same native callback.

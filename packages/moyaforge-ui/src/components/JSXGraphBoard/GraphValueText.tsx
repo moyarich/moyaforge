@@ -12,7 +12,7 @@ function graphTextField(value: GraphSidebarItem, field: GraphTextField) {
     return value.description
       ? { className: "jsxgraph-board-detail", text: value.description }
       : null;
-  let latex = value.equation ?? value.expression ?? "";
+  let latex = value.equation ?? "";
   if (field === "domain") {
     if (!value.domain) return null;
     const [min, max] = value.domain;

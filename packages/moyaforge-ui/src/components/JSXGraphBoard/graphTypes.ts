@@ -10,12 +10,22 @@ export type GraphElementMetadata = {
   color: string;
   /** Optional explanation. */
   description?: string;
+  /** Opt out of the board's removal action for a permanent row. */
+  removable?: boolean;
+  /** Heading used when all visible sidebar rows belong to this group. */
+  groupLabel?: string;
 };
 
 /** Optional mathematical notation for any element, including native lines and circles. */
 export type GraphMathMetadata = {
   /** Display-only LaTeX. This does not create geometry or change the evaluator. */
   equation?: string;
+  /** Optional [minimum, maximum] interval. Omit the maximum for an unbounded upper end. */
+  domain?: readonly [number, number?];
+  /** Exclude the lower endpoint. @default false */
+  openStart?: boolean;
+  /** Exclude the upper endpoint. @default false */
+  openEnd?: boolean;
 };
 
 /** Cartesian viewport in [left, top, right, bottom] order. */
@@ -33,13 +43,13 @@ export type GraphBounds = [
  * @example
  * reset({ view: true })
  * @example
- * reset({ expressions: true, visibility: true })
+ * reset({ elements: true, visibility: true })
  */
 export type GraphResetOptions = {
   /** Restore the viewport to the native boundingbox option. */
   view?: boolean;
-  /** Ask the owner to restore its initial constructions via onResetExpressions. */
-  expressions?: boolean;
+  /** Ask the owner to restore its initial constructions via onResetElements. */
+  elements?: boolean;
   /** Show all managed graph elements. */
   visibility?: boolean;
   /** Clear persistent selection, hover and inspection tooltips. */
@@ -52,12 +62,12 @@ export type GraphResetOptions = {
 
 /** Graph-wide operations shared by custom actions. */
 export type GraphActionContext = {
-  /** True when onResetExpressions is supplied, enabling expression restoration. */
-  canResetExpressions: boolean;
+  /** True when onResetElements is supplied, enabling element restoration. */
+  canResetElements: boolean;
   /**
    * Reset graph state. Call reset() or reset({}) for a full reset.
    * Only true flags are applied when a nonempty options object is supplied.
-   * Expression restoration is skipped in read-only graphs.
+   * Element restoration is skipped in read-only graphs.
    * @example reset()
    * @example reset({ view: true, selection: true })
    */
@@ -99,3 +109,6 @@ export type GraphBoardOptions = Omit<
   grid?:
     JXG.BoardAttributes["grid"] | JXG.GridAttributes | Record<string, unknown>;
 };
+
+/** Optional cleanup for native constructions with resources outside objectsList. */
+export const disposeElement = Symbol("disposeElement");

@@ -66,9 +66,11 @@ export default function Example() {
 
 ::::
 
-Use a unique, stable sidebar ID across expressions and native elements. The optional `equation` and `description` are display metadata only. Visibility is managed through `hiddenIds`, `onHiddenIdsChange`, and the native element's `setAttribute`. Use React mounting and unmounting to add or remove native elements. Expression deletion actions call `onRemoveExpression` for registered constructions. Selection of a native row does not apply function-specific curve styling or coordinate tooltips.
+Use a unique, stable sidebar ID across expressions and native elements. The optional `equation` and `description` are display metadata only. Visibility is managed through `hiddenIds`, `onHiddenIdsChange`, and the native element's `setAttribute`. Use React mounting and unmounting to add or remove native elements. Removal actions call `onRemoveElement(id)` for any row unless its metadata sets `removable: false`. Selection of a native row does not apply function-specific curve styling or coordinate tooltips.
 
-Custom sidebar implementations can use `graph.sidebarValues` for all registered items, while `graph.compiledExpressions` remains limited to function graphs.
+Custom sidebars can read `graph.sidebarValues` for all registered items. Check `graph.canRemoveElement(id)` before calling `graph.remove(id)`. The owner handles the request by unmounting the corresponding child.
+
+Set `groupLabel` in sidebar metadata to name a collection. If all rows share a label the sidebar uses it as the heading. Mixed collections use “Elements”.
 
 ## React tooltips and actions for a whole chart
 

@@ -86,22 +86,25 @@ export default function Example() {
   return (
     <JSXGraphBoard
       options={{ boundingbox: [-4, 2, 4, -2] }}
-      showEndpoints={false}
       onBoardReady={(board) => {
-        board.create("mfexpression", [
-          {
-            id: "sine",
-            label: "Sine with arrows",
-            expression: "sin(x)",
-            color: "#2563eb",
-            domain: [-3, 3],
-            attributes: {
-              strokeWidth: 2,
-              firstArrow: true,
-              lastArrow: { type: 7, size: 6 },
+        board.create(
+          "mfexpression",
+          [
+            {
+              id: "sine",
+              label: "Sine with arrows",
+              expression: "sin(x)",
+              color: "#2563eb",
+              domain: [-3, 3],
+              attributes: {
+                strokeWidth: 2,
+                firstArrow: true,
+                lastArrow: { type: 7, size: 6 },
+              },
             },
-          },
-        ]);
+          ],
+          { showEndpoints: false },
+        );
       }}
     />
   );

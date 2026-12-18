@@ -5,7 +5,13 @@ import type {
   GraphElementMetadata,
   GraphMathMetadata,
 } from "./graphTypes.js";
-import type { GraphBoard, GraphEngine, GraphBoardTheme } from "./GraphBoard.js";
+import type { GraphBoard } from "./GraphBoard.js";
+import type { GraphBoardTheme } from "./graphTheme.js";
+export type ExpressionGeometry = {
+  board: GraphBoard;
+  curves: Map<string, ExpressionCurve>;
+  points: Map<string, ExpressionPointInstance>;
+};
 
 /** Curve arrows are supported by JSXGraph but omitted from its functiongraph declarations. */
 export type GraphFunctionAttributes = Partial<JXG.FunctiongraphAttributes> &
@@ -26,17 +32,6 @@ type GraphExpressionBase = GraphElementMetadata &
     expression?: string;
     /** Custom numerical evaluator. Return NaN for undefined points. */
     evaluate?: (x: number) => number;
-    /**
-     * Domain as [minimum, maximum]. Omit the maximum for an unbounded upper end.
-     * Finite endpoints are closed unless openStart or openEnd is true.
-     * @example [1, 10]
-     * @example [1]
-     */
-    domain?: readonly [number, number?];
-    /** Exclude the lower domain endpoint and render it as an open point. @default false */
-    openStart?: boolean;
-    /** Exclude the upper domain endpoint and render it as an open point. @default false */
-    openEnd?: boolean;
   };
 
 type PointStyle = Pick<
@@ -405,7 +400,7 @@ function createExpressionCurve(
  * @param theme - Default stroke widths and opacity for unfocused curves.
  */
 export function syncExpressionCurves(
-  engine: GraphEngine,
+  engine: ExpressionGeometry,
   expressions: readonly CompiledGraphExpression[],
   hidden: readonly string[],
   focused: string | null,
