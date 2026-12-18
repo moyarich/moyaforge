@@ -61,7 +61,7 @@ const connectNativeInspection: Connect = (board) => {
       for (const { element, point, metadata } of targets) {
         if (board.objects[element.id] !== element ||
             element.getAttribute("visible") === false ||
-            !(underMouse ? underMouse.has(element) : element.hasPoint(hover.x, hover.y)))
+            !(underMouse ? underMouse.has(element) : ("hasPoint" in element && typeof element.hasPoint === "function" && element.hasPoint(hover.x, hover.y))))
           continue;
         point.setPositionDirectly(JXG.COORDS_BY_SCREEN, [hover.x, hover.y]);
         const presentation = metadata() ?? {
