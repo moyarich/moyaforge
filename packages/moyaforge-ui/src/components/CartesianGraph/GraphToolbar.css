@@ -48,4 +48,33 @@
 .cartesian-graph .cartesian-graph-controls-grip { cursor: grab; touch-action: none; }
 .cartesian-graph .cartesian-graph-controls-grip:active { cursor: grabbing; }
 
-.cartesian-graph .cartesian-graph-controls-resize { cursor: ew-resize; touch-action: none; }
+.cartesian-graph-controls-resize-left { padding-left: 10px; }
+.cartesian-graph-controls-resize-right { padding-right: 10px; }
+.cartesian-graph-controls-resize {
+  position: absolute;
+  inset-block: 0;
+  width: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+.cartesian-graph-controls-resize-left .cartesian-graph-controls-resize { left: 0; }
+.cartesian-graph-controls-resize-right .cartesian-graph-controls-resize { right: 0; }
+.cartesian-graph-controls-resize::after {
+  content: "";
+  width: 2px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--_mf-cartesian-graph-muted-foreground);
+  opacity: .4;
+}
+.cartesian-graph-controls-resize:hover::after,
+.cartesian-graph-controls-resize:focus-visible::after,
+.cartesian-graph-controls-resize:active::after { opacity: 1; }
+.cartesian-graph-controls-resize:focus-visible {
+  outline: 2px solid var(--_mf-cartesian-graph-ring);
+  outline-offset: -2px;
+}

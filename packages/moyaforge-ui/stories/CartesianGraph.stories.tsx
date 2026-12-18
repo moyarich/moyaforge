@@ -85,7 +85,7 @@ export const RuledSurface3D: Story = {
           [0, 2 * Math.PI],
           [-2.5, 2.5],
         ],
-        { strokeColor: "#2563eb", stepsU: 24, stepsV: 6 },
+        { type: "wireframe", strokeColor: "#2563eb", stepsU: 24, stepsV: 6 },
       );
     },
   },

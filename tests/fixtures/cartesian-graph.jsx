@@ -41,7 +41,7 @@ function NativeSurfaceFixture() {
               [0, 2 * Math.PI],
               [-2.5, 2.5],
             ],
-            { strokeColor: "#2563eb", stepsU: 24, stepsV: 6 },
+            { type: "wireframe", strokeColor: "#2563eb", stepsU: 24, stepsV: 6 },
           );
           surface.element2D.rendNode.setAttribute(
             "data-testid",
@@ -90,7 +90,12 @@ export default function CartesianGraphFixture() {
               ? false
               : undefined
           }
-          toolbar={{ actions: ["fullscreen", "zoom-in", "zoom-out", "screenshot", "reset"] }}
+          toolbar={{
+            position: new URLSearchParams(window.location.search).has("toolbar-left")
+              ? "bottom-left"
+              : "bottom-right",
+            actions: ["fullscreen", "zoom-in", "zoom-out", "screenshot", "reset"],
+          }}
         />
       </div>
       <output aria-label="Viewport">{JSON.stringify(viewport)}</output>

@@ -52,7 +52,7 @@ for (const sidebar of [true, false]) {
     await page.setViewportSize({ width: 400, height: 800 });
     await expectLayout();
     if (sidebar) {
-      await expect(graph.getByRole("separator")).toHaveAttribute(
+      await expect(graph.getByRole("separator", { name: "Resize graph sidebar" })).toHaveAttribute(
         "aria-orientation",
         "horizontal",
       );
@@ -60,7 +60,7 @@ for (const sidebar of [true, false]) {
     await page.setViewportSize({ width: 1000, height: 800 });
     await expectLayout();
     if (sidebar) {
-      await expect(graph.getByRole("separator")).toHaveAttribute(
+      await expect(graph.getByRole("separator", { name: "Resize graph sidebar" })).toHaveAttribute(
         "aria-orientation",
         "vertical",
       );
@@ -114,3 +114,36 @@ test("CartesianGraph renders and updates a native 3D surface", async ({
   await expect(projection).not.toHaveAttribute("d", original!);
   await expect(projection).toBeVisible();
 });
+
+for (const side of ["left", "right"] as const) {
+  test(`toolbar resizes directly from the free edge (${side})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await page.goto(`/app/cartesian-graph?no-sidebar${side === "left" ? "&toolbar-left" : ""}`);
+    const toolbar = page.getByRole("group", { name: "Graph navigation" });
+    const edge = toolbar.getByRole("separator", { name: "Resize toolbar" });
+    await expect(edge).toBeVisible();
+    await expect(toolbar.getByRole("button", { name: "Resize toolbar" })).toHaveCount(0);
+
+    const original = (await toolbar.boundingBox())!;
+    const grip = (await edge.boundingBox())!;
+    const x = grip.x + grip.width / 2;
+    const y = grip.y + grip.height / 2;
+    const direction = side === "right" ? -1 : 1;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + direction * 80, y, { steps: 8 });
+    await page.mouse.up();
+
+    await expect.poll(async () => (await toolbar.boundingBox())!.width).toBeGreaterThan(original.width + 70);
+    const resized = (await toolbar.boundingBox())!;
+    const anchoredEdge = (box: typeof original) => side === "right" ? box.x + box.width : box.x;
+    expect(Math.abs(anchoredEdge(resized) - anchoredEdge(original))).toBeLessThan(2);
+
+    await edge.press(side === "right" ? "ArrowRight" : "ArrowLeft");
+    await expect.poll(async () => (await toolbar.boundingBox())!.width).toBeLessThan(resized.width);
+    await edge.dblclick();
+    await expect.poll(async () => Math.abs((await toolbar.boundingBox())!.width - original.width)).toBeLessThan(2);
+    await expect(toolbar.getByRole("button", { name: "Zoom in" })).toBeVisible();
+    await expect(toolbar.getByRole("button", { name: "Reset view" })).toBeVisible();
+  });
+}

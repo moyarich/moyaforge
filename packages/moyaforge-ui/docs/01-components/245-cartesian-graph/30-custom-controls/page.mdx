@@ -48,4 +48,6 @@ export default function Example() {
 
 The toolbar includes fullscreen, pan, zoom, fit points, clear traces, screenshot (download the native SVG board; SVG renderer only), and reset actions by default. Use `actions: ["default", customAction]` to extend that set, or supply an explicit list to replace it. The toolbar supports moving, resizing and collapsing; disable these individually with `movable`, `resizable` and `collapsible`.
 
+Resize the toolbar by dragging its free border edge — no separate resize button is needed. Actions wrap as the toolbar narrows. Double-click the edge or press Home while focused on it to fit the content automatically. Use the arrow keys to resize and End to expand to the available width.
+
 The sidebar supports custom headers, footers, rows, tooltip fields and actions. Use `renderSidebar` to replace the expression list, or `sidebar={false}` to remove it.
