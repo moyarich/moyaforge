@@ -1,5 +1,6 @@
+import BigOEditor from "../../../packages/moyaforge-ui/docs/01-components/245-jsxgraph-board/60-big-o-notation/BigOEditor.tsx";
 import { PreviewCodeEditor } from "../../../packages/moyaforge-ui/src/components/PreviewCodeEditor/index.js";
-import { type PropsWithChildren } from "react";
+import { type ComponentProps, type PropsWithChildren } from "react";
 import type { MDXComponents } from "mdx/types.js";
 import {
   BookOpen,
@@ -52,8 +53,17 @@ import { PreviewCode } from "../../../packages/moyaforge-ui/src/components/Previ
 
 import { MermaidDiagram } from "../../../packages/moyaforge-ui/src/components/MermaidDiagram/index.js";
 
+function MdxPreviewCodeEditor({
+  preview,
+  ...props
+}: ComponentProps<typeof PreviewCodeEditor> & { preview?: string }) {
+  if (preview === "big-o")
+    return <BigOEditor title={props.title} files={props.files} />;
+  return <PreviewCodeEditor {...props} />;
+}
+
 const components = {
-  PreviewCodeEditor,
+  PreviewCodeEditor: MdxPreviewCodeEditor,
   MermaidDiagram,
   a: DocumentationLink,
   PreviewCode,
