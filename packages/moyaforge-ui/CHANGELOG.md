@@ -9,7 +9,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 ### Added
 
 - Allow native circles, lines and curves to opt into hover inspection with `GraphElement inspect`, using JSXGraph gliders and the shared infobox renderer.
-- Make the Big O documentation example editable in Monaco, including its TSX and CSS source and live graph preview.
+- Make the Big O documentation example editable in Monaco, including its TSX and CSS source and live graph preview. Resolve local `@/components/*` imports through automatically discovered UI source modules in the playground, preserving custom metadata types without component-specific declaration stubs.
 
 - Add `JSXGraphBoard`, a reusable JSXGraph-powered React component for function plots, native geometry, restricted domains, open and closed endpoints, and discrete samples.
 - Provide a movable, resizable and collapsible graph toolbar, a configurable expression sidebar, and color-matched coordinate and KaTeX tooltips.
