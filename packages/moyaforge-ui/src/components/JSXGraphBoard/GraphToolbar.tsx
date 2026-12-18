@@ -27,6 +27,7 @@ import {
 } from "react";
 import {
   useGraphContext,
+  resolveActionOption,
   type JSXGraphBoardContextValue,
 } from "./GraphContext.js";
 import type { GraphResetOptions } from "./graphTypes.js";
@@ -54,18 +55,7 @@ export type GraphToolbarAction = {
 };
 
 export type GraphToolbarBuiltin =
-  | "fullscreen"
-  | "zoom-in"
-  | "zoom-out"
-  | "reset"
-  | "pan-left"
-  | "pan-right"
-  | "pan-up"
-  | "pan-down"
-  | "zoom-100"
-  | "fit-points"
-  | "clear-traces"
-  | "screenshot";
+  "fullscreen" | "reset" | keyof typeof nativeActions | "screenshot";
 export type GraphToolbarActionEntry =
   "default" | "separator" | GraphToolbarBuiltin | GraphToolbarAction;
 
@@ -115,17 +105,29 @@ const defaultActions: readonly GraphToolbarActionEntry[] = [
   "reset",
 ];
 
-function resolve<T>(
-  option: ActionOption<T> | undefined,
-  graph: JSXGraphBoardContextValue,
-  fallback: T,
-): T {
-  return option === undefined
-    ? fallback
-    : typeof option === "function"
-      ? (option as (graph: JSXGraphBoardContextValue) => T)(graph)
-      : option;
-}
+const nativeActions = {
+  "zoom-in": { label: "Zoom in", icon: Plus, method: "zoomIn" },
+  "zoom-out": { label: "Zoom out", icon: Minus, method: "zoomOut" },
+  "pan-left": { label: "Pan left", icon: ArrowLeft, method: "clickLeftArrow" },
+  "pan-right": {
+    label: "Pan right",
+    icon: ArrowRight,
+    method: "clickRightArrow",
+  },
+  "pan-up": { label: "Pan up", icon: ArrowUp, method: "clickDownArrow" },
+  "pan-down": { label: "Pan down", icon: ArrowDown, method: "clickUpArrow" },
+  "zoom-100": { label: "Zoom to 100%", icon: Scan, method: "zoom100" },
+  "fit-points": {
+    label: "Fit visible points",
+    icon: Focus,
+    method: "zoomAllPoints",
+  },
+  "clear-traces": {
+    label: "Clear traces",
+    icon: Eraser,
+    method: "clearTraces",
+  },
+} as const;
 
 function builtin(
   id: GraphToolbarBuiltin,
@@ -143,96 +145,6 @@ function builtin(
             <Maximize size={16} strokeWidth={1.75} aria-hidden />
           ),
         onClick: (graph) => graph.setExpanded(!graph.expanded),
-      };
-    case "zoom-in":
-      return {
-        id,
-        label: "Zoom in",
-        icon: Plus,
-        disabled: (graph) => !graph.board,
-        onClick: ({ board }) => {
-          board?.zoomIn();
-        },
-      };
-    case "zoom-out":
-      return {
-        id,
-        label: "Zoom out",
-        icon: Minus,
-        disabled: (graph) => !graph.board,
-        onClick: ({ board }) => {
-          board?.zoomOut();
-        },
-      };
-    case "pan-left":
-      return {
-        id,
-        label: "Pan left",
-        icon: ArrowLeft,
-        disabled: (graph) => !graph.board,
-        onClick: ({ board }) => {
-          board?.clickLeftArrow();
-        },
-      };
-    case "pan-right":
-      return {
-        id,
-        label: "Pan right",
-        icon: ArrowRight,
-        disabled: (graph) => !graph.board,
-        onClick: ({ board }) => {
-          board?.clickRightArrow();
-        },
-      };
-    case "pan-up":
-      return {
-        id,
-        label: "Pan up",
-        icon: ArrowUp,
-        disabled: (graph) => !graph.board,
-        onClick: ({ board }) => {
-          board?.clickDownArrow();
-        },
-      };
-    case "pan-down":
-      return {
-        id,
-        label: "Pan down",
-        icon: ArrowDown,
-        disabled: (graph) => !graph.board,
-        onClick: ({ board }) => {
-          board?.clickUpArrow();
-        },
-      };
-    case "zoom-100":
-      return {
-        id,
-        label: "Zoom to 100%",
-        icon: Scan,
-        disabled: (graph) => !graph.board,
-        onClick: ({ board }) => {
-          board?.zoom100();
-        },
-      };
-    case "fit-points":
-      return {
-        id,
-        label: "Fit visible points",
-        icon: Focus,
-        disabled: (graph) => !graph.board,
-        onClick: ({ board }) => {
-          board?.zoomAllPoints();
-        },
-      };
-    case "clear-traces":
-      return {
-        id,
-        label: "Clear traces",
-        icon: Eraser,
-        disabled: (graph) => !graph.board,
-        onClick: ({ board }) => {
-          board?.clearTraces();
-        },
       };
     case "screenshot":
       return {
@@ -265,6 +177,18 @@ function builtin(
         icon: RotateCcw,
         onClick: (graph) => graph.reset(resetOptions ?? { view: true }),
       };
+    default: {
+      const { label, icon, method } = nativeActions[id];
+      return {
+        id,
+        label,
+        icon,
+        disabled: ({ board }) => !board,
+        onClick: ({ board }) => {
+          board?.[method]();
+        },
+      };
+    }
   }
 }
 
@@ -363,11 +287,15 @@ export function GraphToolbar({
     if (entry === "default") continue;
     const action =
       typeof entry === "string" ? builtin(entry, resetOptions) : entry;
-    if (seen.has(action.id) || !resolve(action.visible, graph, true)) continue;
+    if (
+      seen.has(action.id) ||
+      !resolveActionOption(action.visible, graph, true)
+    )
+      continue;
     seen.add(action.id);
     const separate = entry === "fullscreen";
     const Icon = action.icon;
-    const name = resolve(action.label, graph, "");
+    const name = resolveActionOption(action.label, graph, "");
     const button = (
       <button
         key={action.id}
@@ -375,7 +303,7 @@ export function GraphToolbar({
         className={[
           "jsxgraph-board-button",
           separate ? "jsxgraph-board-expand" : "",
-          resolve(action.className, graph, ""),
+          resolveActionOption(action.className, graph, ""),
         ]
           .filter(Boolean)
           .join(" ")}
@@ -385,9 +313,9 @@ export function GraphToolbar({
         aria-pressed={
           action.active === undefined
             ? undefined
-            : resolve(action.active, graph, false)
+            : resolveActionOption(action.active, graph, false)
         }
-        disabled={resolve(action.disabled, graph, false)}
+        disabled={resolveActionOption(action.disabled, graph, false)}
         onClick={(event) => action.onClick(graph, event)}
       >
         {action.render ? (

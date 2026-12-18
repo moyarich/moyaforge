@@ -1,4 +1,4 @@
-import JXG from "jsxgraph";
+import type JXG from "jsxgraph";
 import { parse } from "mathjs"; // Display-only LaTeX formatting.
 import type {
   GraphExpression,
@@ -278,19 +278,6 @@ function createExpressionCurve(
   return Object.assign(element, { expressionSource: value, inspection });
 }
 
-const expressionFactory = (board: GraphBoard, [value]: unknown[]) =>
-  createExpressionCurve(board, value as CompiledGraphExpression);
-
-function addExpression(board: GraphBoard, value: CompiledGraphExpression) {
-  // The registry is shared across boards. Never replace or invoke a consumer's factory.
-  const name = "mfexpression";
-  const registered = JXG.elements[name];
-  if (!registered) JXG.registerElement(name, expressionFactory);
-  else if (registered !== expressionFactory)
-    return createExpressionCurve(board, value);
-  return board.create<ExpressionCurve>(name, [value]);
-}
-
 /** Reconcile only owned elements. Native objects added by consumers are left intact. */
 export function reconcileExpressions(
   engine: GraphEngine,
@@ -321,7 +308,7 @@ export function reconcileExpressions(
     for (const value of continuous) {
       let managed = curves.get(value.id);
       if (!managed) {
-        managed = addExpression(board, value);
+        managed = createExpressionCurve(board, value);
         curves.set(value.id, managed);
       }
       managed.setAttribute({

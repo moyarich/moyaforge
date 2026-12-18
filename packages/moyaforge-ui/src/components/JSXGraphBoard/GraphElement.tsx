@@ -62,12 +62,7 @@ export function GraphElement<T>({
       board.removeObject(owned().reverse());
       throw error;
     }
-    let active = true;
-    let unregister = () => {};
-    const release = () => {
-      if (!active) return;
-      active = false;
-      unregister();
+    return registerGraphBoardCleanup(board, () => {
       instance.current = null;
       try {
         cleanup?.();
@@ -78,24 +73,16 @@ export function GraphElement<T>({
             .reverse(),
         );
       }
-    };
-    unregister = registerGraphBoardCleanup(board, release);
-    return release;
+    });
   }, [board]);
 
   useLayoutEffect(() => {
     const current = instance.current;
     if (!current || !renderInfobox) return;
-    const release = registerElementInfobox<T>(
-      current.board,
-      current.element,
-      (context) => latest.current.renderInfobox?.(context),
+    const release = registerElementInfobox<T>(current.element, (context) =>
+      latest.current.renderInfobox?.(context),
     );
-    const unregister = registerGraphBoardCleanup(current.board, release);
-    return () => {
-      unregister();
-      release();
-    };
+    return registerGraphBoardCleanup(current.board, release);
   }, [board, !!renderInfobox]);
   useLayoutEffect(() => {
     const current = instance.current;

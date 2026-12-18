@@ -10,6 +10,7 @@ import {
 } from "react";
 import {
   useGraphContext,
+  resolveActionOption,
   type JSXGraphBoardContextValue,
 } from "./GraphContext.js";
 import { createPortal } from "react-dom";
@@ -411,18 +412,6 @@ export type GraphSidebarAction = {
 export type GraphSidebarActionEntry =
   "default" | "visibility" | GraphSidebarAction;
 
-function resolve<T>(
-  option: ActionOption<T> | undefined,
-  context: GraphSidebarActionContext,
-  fallback: T,
-): T {
-  return option === undefined
-    ? fallback
-    : typeof option === "function"
-      ? (option as (context: GraphSidebarActionContext) => T)(context)
-      : option;
-}
-
 export function GraphSidebarActions({
   actions,
   context,
@@ -457,12 +446,12 @@ export function GraphSidebarActions({
             </button>
           );
         }
-        if (!resolve(action.visible, context, true)) return null;
-        const label = resolve(action.label, context, "");
+        if (!resolveActionOption(action.visible, context, true)) return null;
+        const label = resolveActionOption(action.label, context, "");
         const active =
           action.active === undefined
             ? undefined
-            : resolve(action.active, context, false);
+            : resolveActionOption(action.active, context, false);
         const Icon = action.icon;
         return (
           <button
@@ -473,7 +462,7 @@ export function GraphSidebarActions({
               action.id === "visibility"
                 ? "jsxgraph-board-sidebar-visibility"
                 : "",
-              resolve(action.className, context, ""),
+              resolveActionOption(action.className, context, ""),
             ]
               .filter(Boolean)
               .join(" ")}
@@ -481,7 +470,7 @@ export function GraphSidebarActions({
             aria-label={label}
             title={label}
             aria-pressed={active}
-            disabled={resolve(action.disabled, context, false)}
+            disabled={resolveActionOption(action.disabled, context, false)}
             onClick={(event) => action.onClick(context, event)}
           >
             {action.render ? (

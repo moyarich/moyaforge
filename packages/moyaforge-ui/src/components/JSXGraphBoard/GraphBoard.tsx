@@ -51,27 +51,9 @@ export function isGraphBounds(bounds: GraphBounds): boolean {
 }
 
 /** Resolved public CSS theme tokens passed to the native JSXGraph elements. */
-export type GraphBoardTheme = {
-  axisColor: string;
-  gridColor: string;
-  tickColor: string;
-  axisOpacity: number;
-  gridOpacity: number;
-  tickOpacity: number;
-  axisDash: number;
-  gridWidth: number;
-  tickFontSize: number;
-  tickDistance: number;
-  curveWidth: number;
-  selectedCurveWidth: number;
-  dimmedOpacity: number;
-  endpointSize: number;
-  discreteSize: number;
-  endpointRingWidth: number;
-  endpointBackground: string;
-};
+export type GraphBoardTheme = ReturnType<typeof readGraphBoardTheme>;
 
-export function readGraphBoardTheme(element: HTMLElement): GraphBoardTheme {
+export function readGraphBoardTheme(element: HTMLElement) {
   const style = getComputedStyle(element);
   const token = (key: string, fallback: string) =>
     style.getPropertyValue("--_mf-jsxgraph-board-" + key).trim() || fallback;
@@ -129,7 +111,7 @@ export type GraphEngine = {
 };
 
 function axisAttributes(theme: GraphBoardTheme) {
-  const defaults = {
+  return {
     name: "",
     withLabel: false,
     visible: true,
@@ -165,11 +147,10 @@ function axisAttributes(theme: GraphBoardTheme) {
       },
     },
   };
-  return defaults;
 }
 
 function gridAttributes(theme: GraphBoardTheme) {
-  const defaults = {
+  return {
     visible: true,
     highlight: false,
     fixed: true,
@@ -183,7 +164,6 @@ function gridAttributes(theme: GraphBoardTheme) {
       drawZero: false,
     },
   };
-  return defaults;
 }
 
 /** Create a single native rendering surface; the React shell owns layout and actions. */
@@ -192,7 +172,6 @@ export function createGraphEngine(
   view: GraphBounds,
   theme: GraphBoardTheme,
   options?: GraphBoardOptions,
-  controlledViewport = false,
 ): GraphEngine {
   // Educational defaults are initial values only; explicit native options win.
   const {
@@ -238,12 +217,12 @@ export function createGraphEngine(
       : {}),
     // Without an explicit native resize policy, preserve the viewport during React layout changes.
     resize: options?.resize ?? { enabled: false, throttle: 0 },
-    ...(controlledViewport ? { boundingbox: [...view] as GraphBounds } : {}),
   };
   const board = JXG.JSXGraph.initBoard(
     host,
     attributes as Partial<JXG.BoardAttributes>,
   );
+  boardCleanups.set(board, new Set());
   return { board, curves: new Map(), markers: new Map() };
 }
 
@@ -257,36 +236,32 @@ export function sameGraphBounds(a: GraphBounds, b: GraphBounds) {
 }
 
 const boardCleanups = new WeakMap<GraphBoard, Set<() => void>>();
-const disposedBoards = new WeakSet<GraphBoard>();
 
 /** Release child-owned geometry before JSXGraph destroys its renderer. */
 export function registerGraphBoardCleanup(
   board: GraphBoard,
   cleanup: () => void,
 ): () => void {
-  if (disposedBoards.has(board)) {
+  const cleanups = boardCleanups.get(board);
+  if (!cleanups) {
     cleanup();
     return () => {};
   }
-  let cleanups = boardCleanups.get(board);
-  if (!cleanups) {
-    cleanups = new Set();
-    boardCleanups.set(board, cleanups);
-  }
-  cleanups.add(cleanup);
-  return () => {
-    cleanups.delete(cleanup);
+  // Both React unmount and board disposal can release the same resource.
+  const release = () => {
+    if (cleanups.delete(release)) cleanup();
   };
+  cleanups.add(release);
+  return release;
 }
 
 export function disposeGraphEngine(engine: GraphEngine) {
   const board = engine.board;
-  if (disposedBoards.has(board)) return;
-  disposedBoards.add(board);
   const cleanups = boardCleanups.get(board);
+  if (!cleanups) return;
   boardCleanups.delete(board);
   try {
-    for (const cleanup of [...(cleanups ?? [])].reverse()) cleanup();
+    for (const cleanup of [...cleanups].reverse()) cleanup();
   } finally {
     JXG.JSXGraph.freeBoard(board);
   }
@@ -319,6 +294,17 @@ export function useJSXGraphEngine(
   const appliedView = useRef<{ board: GraphBoard; view: GraphBounds } | null>(
     null,
   );
+
+  const applyView = useCallback((board: GraphBoard, view: GraphBounds) => {
+    if (!isGraphBounds(view) || sameGraphBounds(board.getBoundingBox(), view))
+      return;
+    syncing.current = true;
+    try {
+      board.setBoundingBox(view, board.keepaspectratio, "update");
+    } finally {
+      syncing.current = false;
+    }
+  }, []);
 
   useLayoutEffect(() => {
     const element = host.current;
@@ -355,7 +341,6 @@ export function useJSXGraphEngine(
           initial.view,
           refreshTheme(),
           initial.boardOptions,
-          initial.controlledViewport,
         );
         const board = owned.board;
         // Adopt the actual native viewport (including unit/origin, aspect ratio and limits).
@@ -374,27 +359,12 @@ export function useJSXGraphEngine(
             }
             return;
           }
-          current.current.setView((previous) =>
-            sameGraphBounds(previous, next) ? previous : [...next],
-          );
+          current.current.setView(next);
           if (current.current.controlledViewport) {
             // Native navigation is optimistic. Reconcile with the latest accepted React prop before painting.
             cancelAnimationFrame(pendingFrame);
             pendingFrame = requestAnimationFrame(() => {
-              if (!owned) return;
-              syncing.current = true;
-              try {
-                if (
-                  !sameGraphBounds(board.getBoundingBox(), current.current.view)
-                )
-                  board.setBoundingBox(
-                    current.current.view,
-                    board.keepaspectratio,
-                    "update",
-                  );
-              } finally {
-                syncing.current = false;
-              }
+              if (owned) applyView(board, current.current.view);
             });
           }
         });
@@ -437,30 +407,23 @@ export function useJSXGraphEngine(
         setEngine(null);
       }
     };
-  }, [host]);
+  }, [host, applyView]);
 
   const { view, expressions, hidden, focused, onBoardReady, showEndpoints } =
     options;
 
   useLayoutEffect(() => {
     if (!engine) return;
-    syncing.current = true;
-    try {
-      const board = engine.board;
-      const previous = appliedView.current;
-      appliedView.current = { board, view };
-      if (
-        previous?.board === board &&
-        previous.view === view &&
-        !options.controlledViewport
-      )
-        return;
-      if (isGraphBounds(view) && !sameGraphBounds(board.getBoundingBox(), view))
-        board.setBoundingBox(view, board.keepaspectratio, "update");
-    } finally {
-      syncing.current = false;
-    }
-  }, [engine, view, options.controlledViewport]);
+    const { board } = engine;
+    const previous = appliedView.current;
+    appliedView.current = { board, view };
+    if (
+      options.controlledViewport ||
+      previous?.board !== board ||
+      previous.view !== view
+    )
+      applyView(board, view);
+  }, [engine, view, options.controlledViewport, applyView]);
 
   useLayoutEffect(() => {
     if (!engine || !theme) return;
@@ -503,18 +466,10 @@ export function useJSXGraphEngine(
   useLayoutEffect(() => {
     if (!engine || !onBoardReady) return;
     const cleanup = onBoardReady(engine.board);
-    let active = true;
-    const release = () => {
-      if (!active) return;
-      active = false;
-      if (typeof cleanup === "function") cleanup();
-    };
+    if (typeof cleanup !== "function") return;
+    const release = registerGraphBoardCleanup(engine.board, cleanup);
     releaseConsumer.current = release;
-    return () => {
-      release();
-      if (releaseConsumer.current === release)
-        releaseConsumer.current = undefined;
-    };
+    return release;
   }, [engine, onBoardReady]);
 
   return {
@@ -669,11 +624,7 @@ export function GraphBoardSurface({
       board.off("up", clear);
       element?.removeEventListener("pointerleave", clear);
     };
-    const unregister = registerGraphBoardCleanup(board, cleanup);
-    return () => {
-      unregister();
-      cleanup();
-    };
+    return registerGraphBoardCleanup(board, cleanup);
   }, [board, curves, markers, inspect]);
 
   // Re-evaluate the pointer after reconciliation or viewport changes, outside React render.

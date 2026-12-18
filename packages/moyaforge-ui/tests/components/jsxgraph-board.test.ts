@@ -140,30 +140,7 @@ describe("graph utilities", () => {
     }
   });
 
-  it("leaves an existing consumer expression factory untouched", () => {
-    const original = JXG.elements.mfexpression;
-    const consumer = () => {
-      throw new Error("Consumer factory called for a managed curve");
-    };
-    JXG.registerElement("mfexpression", consumer);
-    const engine: GraphEngine = {
-      board,
-      curves: new Map(),
-      markers: new Map(),
-    };
-    const theme = { curveWidth: 2, selectedCurveWidth: 3, dimmedOpacity: 0.5 };
-    try {
-      reconcileExpressions(engine, [curve], [], null, theme);
-      expect(JXG.elements.mfexpression).toBe(consumer);
-      expect(engine.curves.get(curve.id)?.inspection.elType).toBe("glider");
-    } finally {
-      if (original) JXG.elements.mfexpression = original;
-      else delete JXG.elements.mfexpression;
-      reconcileExpressions(engine, [], [], null, theme);
-    }
-  });
-
-  it("passes boolean and configured arrowheads to native functiongraphs", () => {
+  it("preserves native arrowheads and cleans up the curve and its glider together", () => {
     const engine: GraphEngine = {
       board,
       curves: new Map(),

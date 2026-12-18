@@ -48,3 +48,12 @@ export function useGraphContext(): JSXGraphBoardContextValue {
 export function useJSXGraphBoard(): GraphBoard | null {
   return useGraphContext().board;
 }
+
+/** Resolve static and context-dependent toolbar and sidebar options. */
+export function resolveActionOption<C, T extends boolean | string>(
+  option: T | ((context: C) => T) | undefined,
+  context: C,
+  fallback: T,
+): T {
+  return typeof option === "function" ? option(context) : (option ?? fallback);
+}

@@ -140,25 +140,18 @@ export type GraphInfoboxRenderer<T = JXG.Point> = (
   context: GraphInfoboxContext<T>,
 ) => ReactNode;
 
-const elementRenderers = new WeakMap<
-  GraphBoard,
-  WeakMap<object, GraphInfoboxRenderer>
->();
+// Native element identity already scopes each renderer to its board.
+const elementRenderers = new WeakMap<object, GraphInfoboxRenderer>();
 export function registerElementInfobox<T>(
-  board: GraphBoard,
   element: T,
   render: GraphInfoboxRenderer<T>,
 ) {
   if (!element || typeof element !== "object") return () => {};
-  let entries = elementRenderers.get(board);
-  if (!entries) {
-    entries = new WeakMap();
-    elementRenderers.set(board, entries);
-  }
   const renderer = render as unknown as GraphInfoboxRenderer;
-  entries.set(element, renderer);
+  elementRenderers.set(element, renderer);
   return () => {
-    if (entries.get(element) === renderer) entries.delete(element);
+    if (elementRenderers.get(element) === renderer)
+      elementRenderers.delete(element);
   };
 }
 
@@ -290,10 +283,7 @@ export function GraphBoardInfobox({
     };
     board.highlightInfobox = reactHighlight;
     board.highlightCustomInfobox = reactCustom;
-    let released = false;
-    const cleanup = () => {
-      if (released) return;
-      released = true;
+    return registerCleanup(board, () => {
       deactivate();
       if (target.parentNode === node) board.displayInfobox(false);
       detach();
@@ -303,12 +293,7 @@ export function GraphBoardInfobox({
         board.highlightInfobox = highlight;
       if (board.highlightCustomInfobox === reactCustom)
         board.highlightCustomInfobox = highlightCustom;
-    };
-    const unregister = registerCleanup(board, cleanup);
-    return () => {
-      unregister();
-      cleanup();
-    };
+    });
   }, [board, nativePoint, registerCleanup]);
 
   useLayoutEffect(() => {
@@ -354,8 +339,7 @@ export function GraphBoardInfobox({
       ? content
       : undefined;
   const renderer =
-    context &&
-    (elementRenderers.get(board)?.get(context.element) ?? renderInfobox);
+    context && (elementRenderers.get(context.element) ?? renderInfobox);
   const body = !context ? null : renderer ? (
     renderer(context)
   ) : context.value ? (

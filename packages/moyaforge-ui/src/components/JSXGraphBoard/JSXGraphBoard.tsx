@@ -288,6 +288,11 @@ export function JSXGraphBoard({
       sidebar ? sidebar.initialWidth : undefined,
     );
   const [inspectionReset, setInspectionReset] = useState(0);
+  const clearSelection = useCallback(() => {
+    setSelected(null);
+    setHovered(null);
+    setInspectionReset((previous) => previous + 1);
+  }, [setSelected]);
   const reset = (options: GraphResetOptions = {}) => {
     const all = Object.keys(options).length === 0;
     const enabled = (key: keyof GraphResetOptions) =>
@@ -305,11 +310,7 @@ export function JSXGraphBoard({
         ...(initialExpressions ?? originalExpressions.current),
       ]);
     if (enabled("visibility")) setHidden([]);
-    if (enabled("selection")) {
-      setSelected(null);
-      setHovered(null);
-      setInspectionReset((previous) => previous + 1);
-    }
+    if (enabled("selection")) clearSelection();
     if (enabled("sidebar")) {
       resizeDrag.current = null;
       setSidebarSize(clampSidebar(sidebar ? (sidebar.initialWidth ?? 30) : 30));
@@ -372,14 +373,12 @@ export function JSXGraphBoard({
         container.current?.contains(document.activeElement)
       ) {
         setExpanded(false);
-        setSelected(null);
-        setHovered(null);
-        setInspectionReset((previous) => previous + 1);
+        clearSelection();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [clearSelection]);
 
   const sidebarConfig = sidebar === false ? {} : (sidebar ?? {});
   const sidebarValues = allSidebarValues.filter(
