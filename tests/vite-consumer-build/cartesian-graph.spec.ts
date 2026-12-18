@@ -288,7 +288,7 @@ test("managed infobox uses the existing glider and sample point and preserves co
   await expect(tooltip).toBeVisible();
   await expect(tooltip.locator(".react-infobox-root .cartesian-graph-hit-tooltip")).toBeVisible();
   await expect(native).toBeVisible();
-  await expect(native).toContainText(/\(2[^\d]+3\)/);
+  await expect(native).toContainText(/\(2(?:\.0+)?,\s*3(?:\.0+)?\)/);
   await page.getByTestId("consumer-custom-point").hover();
   await expect(native).toContainText("Consumer infobox");
   await move(1,1);
