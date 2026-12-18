@@ -30,18 +30,11 @@ export function GraphInfoboxContent({ hit, fields = ["label"], showCoordinates =
   return <div className={`cartesian-graph-hit-tooltip cartesian-graph-native-tooltip${isCustom ? " cartesian-graph-hit-tooltip-custom" : ""}`} data-custom={isCustom}>{isCustom ? custom : content}</div>;
 }
 
-// Native geometry utility is available at runtime but absent from the upstream declarations.
-const geometry = (JXG as unknown as { Math: { Geometry: {
-  projectCoordsToCurve: (x:number,y:number,t:number,curve:JXG.Functiongraph,board:GraphBoard) => [JXG.Coords,number];
-}}}).Math.Geometry;
-
 export type GraphHit = { value: CompiledGraphValue; x:number; y:number; sx:number; sy:number; distance:number };
 
 /** Native hit testing; coordinate evaluation is solely for educational presentation. */
 export function inspectGraph(board: GraphBoard | null, curves: GraphEngine["curves"] | undefined, markers: GraphEngine["markers"] | undefined, hover: Point | null, hidden: readonly string[]): GraphHit[] {
   if (!board || !hover) return [];
-  const mouse = new JXG.Coords(JXG.COORDS_BY_SCREEN,[hover.x,hover.y],board,false);
-  const [,x,y] = mouse.usrCoords;
   const hits: GraphHit[] = [];
   const add = (value: CompiledGraphValue, coords: JXG.Coords) => {
     const [,x,y] = coords.usrCoords;
@@ -55,10 +48,10 @@ export function inspectGraph(board: GraphBoard | null, curves: GraphEngine["curv
     if (!(point as unknown as {hasPoint:(x:number,y:number)=>boolean}).hasPoint(hover.x,hover.y)) continue;
     for (const marker of members) add(marker.value,point.coords);
   }
-  for (const {source,element} of curves?.values() ?? []) {
+  for (const {source,element,inspection} of curves?.values() ?? []) {
     if (hidden.includes(source.id) || !element.hasPoint(hover.x,hover.y)) continue;
-    const [coords] = geometry.projectCoordsToCurve(x,y,x,element,board);
-    if (inDomain(source,coords.usrCoords[1])) add(source,coords);
+    inspection.setPositionDirectly(JXG.COORDS_BY_SCREEN, [hover.x, hover.y]);
+    if (inDomain(source,inspection.coords.usrCoords[1])) add(source,inspection.coords);
   }
   return hits;
 }

@@ -64,7 +64,7 @@ export type GraphBoard = JXG.Board;
 /** Called when a board is ready. Optionally return a cleanup function for native objects/listeners. */
 export type GraphBoardReadyHandler = (board: GraphBoard) => void | (() => void);
 
-type ManagedCurve = { source: CompiledGraphValue; element: JXG.Functiongraph };
+type ManagedCurve = { source: CompiledGraphValue; element: JXG.Functiongraph; inspection: JXG.Point };
 export type GraphEngine = {
   board: GraphBoard;
   curves: Map<string, ManagedCurve>;

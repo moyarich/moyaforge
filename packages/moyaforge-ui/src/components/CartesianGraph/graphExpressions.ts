@@ -179,6 +179,7 @@ export function reconcileNativeExpressions(engine: GraphEngine, values: readonly
   try {
     for (const [id, managed] of curves) {
       if (desired.get(id) !== managed.source) {
+        board.removeObject(managed.inspection);
         board.removeObject(managed.element);
         curves.delete(id);
       }
@@ -187,7 +188,12 @@ export function reconcileNativeExpressions(engine: GraphEngine, values: readonly
     for (const value of continuous) {
       let managed = curves.get(value.id);
       if (!managed) {
-        managed = { source: value, element: createFunctionGraph({ board, value }) };
+        const element = createFunctionGraph({ board, value });
+        const inspection = board.create("glider", [0, 0, element], {
+          name: "", visible: false, fixed: true, withLabel: false, highlight: false,
+          showInfobox: false, tabindex: -1,
+        } as JXG.PointAttributes) as JXG.Point;
+        managed = { source: value, element, inspection };
         curves.set(value.id, managed);
       }
       managed.element.setAttribute({
