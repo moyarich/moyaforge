@@ -10,15 +10,17 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { compileGraphExpression } from "./graphExpressions.js";
+import {
+  compileGraphExpression,
+  type GraphExpression,
+  type GraphExpressionCompiler,
+} from "./graphExpressions.js";
 import type {
   GraphSidebarMetadata,
-  GraphExpression,
   GraphBounds,
   GraphResetOptions,
   GraphActionContext,
   GraphInteractionConfig,
-  GraphExpressionCompiler,
   GraphBoardOptions,
 } from "./graphTypes.js";
 import {

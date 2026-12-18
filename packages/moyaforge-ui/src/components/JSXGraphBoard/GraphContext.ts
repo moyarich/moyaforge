@@ -1,10 +1,12 @@
+import type {
+  GraphExpression,
+  CompiledGraphExpression,
+} from "./graphExpressions.js";
 import { createContext, useContext } from "react";
 import type { GraphBoard } from "./GraphBoard.js";
 import type {
   GraphActionContext,
   GraphBounds,
-  GraphExpression,
-  CompiledGraphExpression,
   GraphSidebarMetadata,
   GraphSidebarItem,
 } from "./graphTypes.js";

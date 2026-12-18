@@ -11,7 +11,6 @@ import {
 } from "react";
 import JXG from "jsxgraph";
 import type {
-  CompiledGraphExpression,
   GraphBounds,
   GraphInteractionConfig,
   GraphBoardOptions,
@@ -20,6 +19,7 @@ import type { GraphTextField } from "./GraphValueText.js";
 import {
   syncExpressionCurves,
   syncExpressionPoints,
+  type CompiledGraphExpression,
   type ExpressionPointInstance,
   type ExpressionCurve,
 } from "./graphExpressions.js";

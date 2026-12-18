@@ -12,9 +12,12 @@ import type {
   GraphEngine,
   registerGraphBoardCleanup,
 } from "./GraphBoard.js";
-import type { CompiledGraphExpression } from "./graphTypes.js";
 import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
-import { inDomain, type Point } from "./graphExpressions.js";
+import {
+  inDomain,
+  type CompiledGraphExpression,
+  type Point,
+} from "./graphExpressions.js";
 import { GraphInfobox } from "./GraphInfobox.js";
 
 export type GraphHit = {

@@ -3,19 +3,21 @@ export type { JSXGraphBoardProps } from "./JSXGraphBoard.js";
 
 export { compileGraphExpression } from "./graphExpressions.js";
 export type {
-  GraphSidebarMetadata,
-  GraphSidebarItem,
   GraphExpression,
   CompiledGraphExpression,
+  GraphExpressionCompiler,
+  GraphFunctionAttributes,
+} from "./graphExpressions.js";
+export type {
+  GraphSidebarMetadata,
+  GraphSidebarItem,
   SidebarTooltipContext,
   SidebarTooltipRenderer,
   GraphResetOptions,
   GraphActionContext,
   GraphInteractionConfig,
-  GraphExpressionCompiler,
   GraphBounds,
   GraphBoardOptions,
-  GraphFunctionAttributes,
 } from "./graphTypes.js";
 export type { GraphBoard, GraphBoardReadyHandler } from "./GraphBoard.js";
 export type {
