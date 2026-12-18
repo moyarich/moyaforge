@@ -6,9 +6,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
-- Use JSXGraph’s native infobox and inspection point for default JSXGraphBoard curve tooltips, while preserving custom React tooltip renderers.
-
 ### Added
+
+- Allow native circles, lines and curves to opt into hover inspection with `GraphElement inspect`, using JSXGraph gliders and the shared infobox renderer.
+- Make the Big O documentation example editable in Monaco, including its TSX and CSS source and live graph preview.
 
 - Add `JSXGraphBoard`, a reusable JSXGraph-powered React component for function plots, native geometry, restricted domains, open and closed endpoints, and discrete samples.
 - Provide a movable, resizable and collapsible graph toolbar, a configurable expression sidebar, and color-matched coordinate and KaTeX tooltips.
@@ -18,6 +19,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Allow native JSXGraph geometry, including points, circles and 3D surfaces, to opt into sidebar rows and controlled visibility through `GraphElement` metadata.
 
 ### Changed
+
+- Use JSXGraph’s native infobox and inspection point for default curve tooltips while preserving custom React infobox renderers.
+- Standardize infobox and sidebar-item CSS names, with public `--mf-jsxgraph-board-*` customization tokens resolved through private `--_mf-*` variables. Expose infobox z-index and mix-blend-mode customization.
 
 - Use a single `renderInfobox` callback for managed expressions and consumer-created native elements, replacing `renderCurveTooltip`. The board uses one React portal and JSXGraph's native infobox callbacks.
 
@@ -33,6 +37,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Resize the graph toolbar directly from its free border edge instead of a separate resize button; double-click the edge to fit the actions automatically.
 
 ### Fixed
+
+- Isolate graph surface stacking so infoboxes can appear above geometry without covering the toolbar.
 
 - Download a native JSXGraph SVG screenshot from the toolbar instead of opening a clipped renderer overlay.
 - Align JSXGraphBoard styling with MoyaForge CSS variable and class conventions.
