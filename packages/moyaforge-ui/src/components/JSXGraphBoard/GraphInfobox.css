@@ -89,7 +89,11 @@
 /* JSXGraph owns the outer node's geometry; only React content paints a box. */
 .jsxgraph-board-surface .jsxgraph-board-infobox-host {
   pointer-events: none;
-  z-index: var(--mf-jsxgraph-board-infobox-z-index, 20) !important;
+  --_mf-jsxgraph-board-infobox-z-index: var(
+    --mf-jsxgraph-board-infobox-z-index,
+    20
+  );
+  z-index: var(--_mf-jsxgraph-board-infobox-z-index) !important;
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;

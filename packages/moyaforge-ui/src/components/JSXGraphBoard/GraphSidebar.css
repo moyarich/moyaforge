@@ -1,4 +1,8 @@
 .jsxgraph-board-sidebar {
+  --_mf-jsxgraph-board-hidden-opacity: var(
+    --mf-jsxgraph-board-hidden-opacity,
+    0.5
+  );
   --_mf-jsxgraph-board-sidebar-background: var(
     --mf-jsxgraph-board-sidebar-background,
     var(--_mf-jsxgraph-board-surface)
@@ -48,7 +52,10 @@
 .jsxgraph-board-sidebar-item {
   --_mf-jsxgraph-board-sidebar-item-color: var(
     --mf-jsxgraph-board-sidebar-item-color,
-    var(--mf-jsxgraph-board-expression-color, var(--_mf-jsxgraph-board-sidebar-item-accent, currentColor))
+    var(
+      --mf-jsxgraph-board-expression-color,
+      var(--_mf-jsxgraph-board-sidebar-item-accent, currentColor)
+    )
   );
   --_mf-jsxgraph-board-sidebar-item-hover: var(
     --mf-jsxgraph-board-sidebar-hover-background,
@@ -129,7 +136,7 @@
 }
 .jsxgraph-board-sidebar-item.jsxgraph-board-sidebar-item-hidden
   .jsxgraph-board-fields {
-  opacity: var(--mf-jsxgraph-board-hidden-opacity, 0.5);
+  opacity: var(--_mf-jsxgraph-board-hidden-opacity);
 }
 .jsxgraph-board-sidebar-actions {
   --_mf-jsxgraph-board-action-size: var(
@@ -172,7 +179,7 @@
   color: var(--_mf-jsxgraph-board-action-active-foreground);
 }
 .jsxgraph-board .jsxgraph-board-sidebar-action:disabled {
-  opacity: var(--mf-jsxgraph-board-hidden-opacity, 0.5);
+  opacity: var(--_mf-jsxgraph-board-hidden-opacity);
   cursor: default;
 }
 .jsxgraph-board-tooltip {
