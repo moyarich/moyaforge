@@ -76,6 +76,16 @@
   border-bottom: 1px solid var(--_mf-jsxgraph-board-tooltip-border, #d4d4d8);
 }
 
+/* Blend the whole infobox once, including its arrow and custom content. */
+.jsxgraph-board-native-infobox,
+.jsxgraph-board-hit-tooltip:not(.jsxgraph-board-native-infobox *) {
+  --_mf-jsxgraph-board-tooltip-mix-blend-mode: var(
+    --mf-jsxgraph-board-tooltip-mix-blend-mode,
+    normal
+  );
+  mix-blend-mode: var(--_mf-jsxgraph-board-tooltip-mix-blend-mode);
+}
+
 /* JSXGraph owns the outer node's geometry; only React content paints a box. */
 .jsxgraph-board-surface .jsxgraph-board-native-infobox {
   pointer-events: none;

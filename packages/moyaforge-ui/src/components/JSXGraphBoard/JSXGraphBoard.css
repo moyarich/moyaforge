@@ -3,7 +3,7 @@
 @import "./GraphBoard.css";
 @import "./GraphToolbar.css";
 @import "./GraphDivider.css";
-@import "./GraphInfoboxContent.css";
+@import "./GraphInfobox.css";
 
 /* Public tokens are optional overrides; private tokens resolve defaults locally. */
 .jsxgraph-board {

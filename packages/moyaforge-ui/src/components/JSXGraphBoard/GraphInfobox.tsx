@@ -1,5 +1,5 @@
 import type { CSSProperties, HTMLAttributes } from "react";
-import "./GraphInfoboxContent.css";
+import "./GraphInfobox.css";
 
 export type GraphInfoboxProps = HTMLAttributes<HTMLDivElement> & {
   /** Optional accent/background color; otherwise uses the neutral theme. */

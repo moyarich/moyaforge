@@ -745,9 +745,9 @@
           "target": "~/src/components/ui/JSXGraphBoard/GraphInfobox.tsx"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphInfoboxContent.css",
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphInfobox.css",
           "type": "registry:file",
-          "target": "~/src/components/ui/JSXGraphBoard/GraphInfoboxContent.css"
+          "target": "~/src/components/ui/JSXGraphBoard/GraphInfobox.css"
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphSidebar.css",

@@ -1,0 +1,209 @@
+---
+title: Points and infoboxes
+description: Create JSXGraph points and customize their infoboxes with React.
+---
+
+# Points and infoboxes
+
+Use `onBoardReady` to create native geometry with the same board API as standalone JSXGraph.
+
+::::preview-code[Native JSXGraph]{preview="Example.tsx" replacements="portable"}
+
+```tsx filename="Example.tsx"
+import { JSXGraphBoard } from "../../../../src/components/JSXGraphBoard/index.js";
+
+export default function Example() {
+  return (
+    <JSXGraphBoard
+      options={{ boundingbox: [-5, 5, 5, -5], keepAspectRatio: true }}
+      onBoardReady={(board) => {
+        const center = board.create("point", [0, 0], {
+          name: "A",
+          showInfobox: true,
+        });
+        board.create("circle", [center, 2], { strokeColor: "#2563eb" });
+        board.create("segment", [center, [3, -2]], { strokeColor: "#9333ea" });
+      }}
+    />
+  );
+}
+```
+
+::::
+
+---
+
+## React infobox with JSXGraph
+
+For React-managed geometry, use `GraphElement`. Use `useJSXGraphBoard()` inside the graph context to access the native board.
+
+Native points and gliders opt into the styled React infobox with JSXGraph's `showInfobox: true` (or the board's native `options.showInfobox`). JSXGraph owns positioning, formatting and visibility. The default content respects the native point's `infoboxText` (including native HTML). Each graph owns one independent portal.
+
+Use the board-wide `renderInfobox` for geometry created directly with `board.create()`, or override it on a `GraphElement`. The standalone `GraphInfobox` component accepts React children without any graph context.
+
+::::preview-code[React infobox with JSXGraph]{preview="Example2.tsx" replacements="portable"}
+
+```tsx filename="Example2.tsx"
+import {
+  JSXGraphBoard,
+  GraphElement,
+  GraphInfobox,
+} from "../../../../src/components/JSXGraphBoard/index.js";
+
+export default function Example() {
+  return (
+    <JSXGraphBoard
+      renderInfobox={({ element, x, y }) => (
+        <GraphInfobox>
+          {element.name}: ({x}, {y})
+        </GraphInfobox>
+      )}
+      onBoardReady={(board) => {
+        board.create("point", [2, 3], { name: "A", showInfobox: true });
+      }}
+    >
+      <GraphElement
+        create={(board) =>
+          board.create("point", [-1, 2], { name: "B", showInfobox: true })
+        }
+        renderInfobox={({ element }) => (
+          <GraphInfobox>Point {element.name}</GraphInfobox>
+        )}
+      />
+    </JSXGraphBoard>
+  );
+}
+```
+
+::::
+
+The element renderer takes precedence over the board-wide `renderInfobox`. Managed expressions use the same renderer and include their metadata as `value`. Native `board.updateInfobox(point)` and `board.displayInfobox(false)` continue to control the same infobox.
+
+---
+
+## Different infoboxes for different points
+
+Hover over A and B to see their individual React infoboxes. Both points use the same native JSXGraph infobox, with content selected by the hovered element.
+
+::::preview-code[Custom point infoboxes]{preview="Example.tsx" replacements="portable"}
+
+```tsx filename="Example.tsx"
+import {
+  JSXGraphBoard,
+  GraphElement,
+  GraphInfobox,
+} from "../../../../src/components/JSXGraphBoard/index.js";
+
+export default function Example() {
+  return (
+    <JSXGraphBoard
+      sidebar={false}
+      options={{ boundingbox: [-1, 5, 6, -1], keepAspectRatio: true }}
+    >
+      <GraphElement
+        create={(board) =>
+          board.create("point", [1, 2], {
+            name: "A",
+            showInfobox: true,
+            fillColor: "#16a34a",
+            strokeColor: "#15803d",
+          })
+        }
+        renderInfobox={({ x, y }) => (
+          <GraphInfobox color="#86efac">
+            <strong>Start point</strong>
+            <span>
+              ({x}, {y})
+            </span>
+          </GraphInfobox>
+        )}
+      />
+      <GraphElement
+        create={(board) =>
+          board.create("point", [4, 3], {
+            name: "B",
+            showInfobox: true,
+            fillColor: "#9333ea",
+            strokeColor: "#7e22ce",
+          })
+        }
+        renderInfobox={() => (
+          <GraphInfobox color="#d8b4fe">
+            <strong>Destination</strong>
+            <span>Target reached!</span>
+          </GraphInfobox>
+        )}
+      />
+    </JSXGraphBoard>
+  );
+}
+```
+
+::::
+
+### Contrasting tooltip text against backgrounds
+
+The pale green and purple infoboxes above use dark text. For a dark tooltip, set the background and text colors together. Apply this class to a wrapper around `JSXGraphBoard` or directly to a standalone `GraphInfobox`.
+
+```css
+.dark-tooltip {
+  --mf-jsxgraph-board-curve-tooltip-background: #172554;
+  --mf-jsxgraph-board-curve-tooltip-foreground: #ffffff;
+  --mf-jsxgraph-board-tooltip-mix-blend-mode: normal;
+}
+```
+
+The background variable overrides the `color` prop. To keep each point’s own background, omit that variable and choose a text color that works on both fills.
+
+The blend mode applies to the whole tooltip, including its arrow. Keep the default `normal` to preserve your color pair as the tooltip crosses grid lines and curves. Modes such as `difference` can reduce contrast because they blend both the text and the fill with the graph underneath.
+
+---
+
+## Centroid of a triangle
+
+Drag A, B, or C to reshape the triangle. Each dashed median connects a vertex to the midpoint of the opposite side. Hover over G, where all three medians meet, to see the centroid's coordinates.
+
+::::preview-code[Centroid of a triangle]{preview="Centroid.tsx" replacements="portable"}
+
+```tsx filename="Centroid.tsx"
+import { JSXGraphBoard } from "../../../../src/components/JSXGraphBoard/index.js";
+
+export default function Centroid() {
+  return (
+    <JSXGraphBoard
+      sidebar={false}
+      options={{ boundingbox: [-5, 5, 5, -5], keepAspectRatio: true }}
+      onBoardReady={(board) => {
+        const a = board.create("point", [-3, -3], { name: "A" });
+        const b = board.create("point", [0, 3], { name: "B" });
+        const c = board.create("point", [3, -4], { name: "C" });
+
+        board.create("arrow", [a, b]);
+        board.create("arrow", [a, c]);
+        board.create("arrow", [b, c]);
+
+        const midpoint = { name: "", size: 2, color: "#64748b" };
+        const bc = board.create("midpoint", [b, c], midpoint);
+        const ac = board.create("midpoint", [a, c], midpoint);
+        const ab = board.create("midpoint", [a, b], midpoint);
+
+        const median = { dash: 2, strokeColor: "#9333ea" };
+        const fromA = board.create("segment", [a, bc], median);
+        const fromB = board.create("segment", [b, ac], median);
+        board.create("segment", [c, ab], median);
+
+        board.create("intersection", [fromA, fromB, 0], {
+          name: "G",
+          color: "#15803d",
+          size: 5,
+          showInfobox: true,
+        });
+      }}
+    />
+  );
+}
+```
+
+::::
+
+Adapted for React from [Centroid of triangle](https://jsxgraph.org/share/example/centroid-of-triangle) by The Center of Mobile Learning with Digital Technology, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
