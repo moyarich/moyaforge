@@ -65,8 +65,8 @@ test("normalizes React fence languages for Monaco", async () => {
     "",
     "::::",
   ].join("\n"), options));
-  expect(result).toMatch(/language["']?\s*:\s*"typescript"/);
-  expect(result).toMatch(/language["']?\s*:\s*"javascript"/);
+  expect(result).toMatch(/language["']?\]?\s*:\s*"typescript"/);
+  expect(result).toMatch(/language["']?\]?\s*:\s*"javascript"/);
   expect(result).toContain("Example.tsx");
   expect(result).toContain("Other.jsx");
 });
