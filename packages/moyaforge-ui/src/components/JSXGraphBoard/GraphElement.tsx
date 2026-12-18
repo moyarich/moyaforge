@@ -5,6 +5,7 @@ import {
 } from "./graphTypes.js";
 import { useLayoutEffect, useRef, useState } from "react";
 import type JXG from "jsxgraph";
+import { registerNativeInspection } from "./graphElements.js";
 import {
   createElementData,
   sidebarData,
@@ -29,6 +30,8 @@ export type GraphElementProps<T, TData = undefined, TMetadata extends GraphEleme
   update?: (element: T, board: GraphBoard, data: TData) => void;
   /** Application data shared with create, update and this element’s infobox and sidebar renderers. */
   data?: TData;
+  /** Inspect native circles, lines and curves with a fixed hover glider. */
+  inspect?: boolean;
 } & (undefined extends TData ? unknown : { data: TData }) &
   (
     | {
@@ -79,6 +82,7 @@ export function GraphElement<T, TData = undefined, TMetadata extends GraphElemen
   sidebar = false,
   metadata,
   renderInfobox,
+  inspect = false,
 }: GraphElementProps<T, TData, TMetadata>) {
   // The props require data whenever TData excludes undefined.
   const data = inputData as TData;
@@ -129,8 +133,15 @@ export function GraphElement<T, TData = undefined, TMetadata extends GraphElemen
         const release = element[disposeElement];
         dispose = () => release.call(element);
       }
+      const releaseInspection = inspect
+        ? registerNativeInspection(board, element, () => elementData.getSnapshot().metadata)
+        : undefined;
       objects = owned();
-      cleanup = latest.current.onCreate?.(element, board);
+      const consumerCleanup = latest.current.onCreate?.(element, board);
+      cleanup = () => {
+        releaseInspection?.();
+        consumerCleanup?.();
+      };
       instance.current = {
         element,
         board,
@@ -154,7 +165,7 @@ export function GraphElement<T, TData = undefined, TMetadata extends GraphElemen
         );
       }
     });
-  }, [board]);
+  }, [board, inspect]);
 
   useLayoutEffect(() => {
     const current = instance.current;

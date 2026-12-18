@@ -568,8 +568,8 @@ export function GraphBoardSurface({
       (tooltipFields ?? ["label"]).length > 0);
   const cursor = dragging
     ? "grabbing"
-    : current && tooltipEnabled && !renderInfobox
-      ? "none"
+    : current && tooltipEnabled
+      ? "pointer"
       : boardOptions?.pan?.enabled === false
         ? "default"
         : "grab";
@@ -581,6 +581,7 @@ export function GraphBoardSurface({
         className={`jsxgraph-board-surface jsxgraph-board-cursor-${cursor}`}
         data-engine="jsxgraph"
         data-cursor={cursor}
+        style={cursor === "pointer" ? { cursor: "pointer" } : undefined}
       />
       {board && board.infobox.rendNode instanceof HTMLElement && (
         <GraphBoardInfobox

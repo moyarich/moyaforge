@@ -38,46 +38,10 @@ export default function Example() {
         metadata={{ id: "point", label: "Point P", color: "#dc2626" }}
       />
       <GraphElement
-        create={(board) => {
-          const circle = board.create("circle", [[0, 0], 2], {
-            strokeColor: "#16a34a",
-            fixed: false,
-          });
-          const glider = board.create("glider", [2, 0, circle], {
-            name: "",
-            fixed: true,
-            showInfobox: true,
-            fillColor: "#16a34a",
-            strokeColor: "#16a34a",
-          });
-          return [circle, glider] as const;
-        }}
-        onCreate={([circle, glider], board) => {
-          const hide = () => {
-            if (board.containerObj.style.cursor === "pointer")
-              board.containerObj.style.cursor = "";
-            glider.setAttribute({ visible: false });
-            board.displayInfobox(false);
-          };
-          const move = (event: PointerEvent) => {
-            const [sx, sy] = board.getMousePosition(event);
-            if (event.buttons || !circle.getAttribute("visible") || !circle.hasPoint(sx, sy)) {
-              if (glider.getAttribute("visible")) hide();
-              return;
-            }
-            glider.setAttribute({ visible: true });
-            glider.moveTo(board.getUsrCoordsOfMouse(event));
-            board.updateInfobox(glider);
-            board.containerObj.style.cursor = "pointer";
-          };
-          board.on("move", move);
-          board.containerObj.addEventListener("pointerleave", hide);
-          return () => {
-            board.off("move", move);
-            board.containerObj.removeEventListener("pointerleave", hide);
-            board.containerObj.style.cursor = "";
-          };
-        }}
+        inspect
+        create={(board) =>
+          board.create("circle", [[0, 0], 2], { strokeColor: "#16a34a", fixed: false })
+        }
         renderInfobox={({ metadata, x, y }) => (
           <GraphInfobox color={metadata?.color}>
             <strong>{metadata?.label}</strong>
@@ -113,7 +77,7 @@ export default function Example() {
 
 ::::
 
-Hover along the circle to inspect its coordinates. Drag the circle to reposition it; the fixed inspection glider is not draggable. Returning the circle and glider together keeps both under the same sidebar visibility control. JSXGraph constrains the glider to the circle.
+Hover along the circle to inspect its coordinates. Drag the circle to reposition it; the fixed inspection glider is not draggable. The shared inspection mechanism respects sidebar visibility. JSXGraph constrains the glider to the circle.
 
 Use a unique, stable sidebar ID across expressions and native elements. The optional `equation` and `description` are display metadata only. Visibility is managed through `hiddenIds`, `onHiddenIdsChange`, and the native element's `setAttribute`. Use React mounting and unmounting to add or remove native elements. Removal actions call `onRemoveElement(id)` for any row unless its metadata sets `removable: false`. Selection of a native row does not apply function-specific curve styling or coordinate tooltips.
 
