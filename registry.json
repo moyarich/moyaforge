@@ -740,14 +740,14 @@
           "target": "~/src/components/ui/JSXGraphBoard/GraphElement.tsx"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphInfobox.tsx",
-          "type": "registry:file",
-          "target": "~/src/components/ui/JSXGraphBoard/GraphInfobox.tsx"
-        },
-        {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphInfobox.css",
           "type": "registry:file",
           "target": "~/src/components/ui/JSXGraphBoard/GraphInfobox.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphInfobox.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/GraphInfobox.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphSidebar.css",
