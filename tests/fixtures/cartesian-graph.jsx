@@ -147,8 +147,22 @@ function ControlledExpressionsFixture() {
   );
 }
 
+const arrowExpressions = [{
+  id: "sine", label: "Sine with arrows", expression: "sin(x)", color: "#2563eb",
+  domain: [-3, 3], attributes: { strokeWidth: 2, firstArrow: true, lastArrow: { type: 7, size: 6 } },
+}];
+
+function ArrowheadsFixture() {
+  return <CartesianGraph
+    expressions={arrowExpressions}
+    options={{ boundingbox: [-4, 2, 4, -2], axis: false, grid: false }}
+    showEndpoints={false}
+  />;
+}
+
 export default function CartesianGraphFixture() {
   const [viewport, setViewport] = useState([-5, 5, 5, -5]);
+  if (new URLSearchParams(window.location.search).has("curve-arrows")) return <ArrowheadsFixture />;
   if (new URLSearchParams(window.location.search).has("controlled-expressions")) return <ControlledExpressionsFixture />;
   if (new URLSearchParams(window.location.search).has("controlled-native-point")) return <ControlledNativePointFixture />;
   if (new URLSearchParams(window.location.search).has("native-sidebar")) return <NativeSidebarFixture />;

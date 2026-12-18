@@ -40,6 +40,21 @@ export const Expressions: Story = {
   },
 };
 
+export const Arrowheads: Story = {
+  args: {
+    options: { boundingbox: [-4, 2, 4, -2] },
+    showEndpoints: false,
+    expressions: [{
+      id: "sine",
+      label: "Sine with arrows",
+      expression: "sin(x)",
+      color: "#2563eb",
+      domain: [-3, 3],
+      attributes: { strokeWidth: 2, firstArrow: true, lastArrow: { type: 7, size: 6 } },
+    }],
+  },
+};
+
 export const NativeGeometry: Story = {
   args: {
     options: { boundingbox: [-5, 5, 5, -5], keepAspectRatio: true },

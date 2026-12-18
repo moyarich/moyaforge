@@ -255,3 +255,16 @@ test("controlled expressions can be removed and restored independently of native
   await expect(sidebar.getByRole("button", { name: "Square", exact: true })).toBeVisible();
   await expect(sidebar.getByRole("button", { name: "Segment", exact: true })).toBeVisible();
 });
+
+test("CartesianGraph renders native SVG arrowheads on functiongraphs", async ({ page }) => {
+  await page.goto("/app/cartesian-graph?curve-arrows");
+  const curve = page.locator('[data-engine="jsxgraph"] svg path[marker-start][marker-end]');
+  await expect(curve).toBeVisible();
+  await expect(curve).toHaveAttribute("marker-start", /url\(/);
+  await expect(curve).toHaveAttribute("marker-end", /url\(/);
+  const toggle = page.getByRole("button", { name: "Sine with arrows", exact: true });
+  await toggle.click();
+  await expect(curve).toBeHidden();
+  await toggle.click();
+  await expect(curve).toBeVisible();
+});

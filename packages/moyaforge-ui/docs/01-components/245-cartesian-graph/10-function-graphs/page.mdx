@@ -49,3 +49,35 @@ For integer samples, use `attributes: { face: "diamond", size: 5 }` to customize
 Inline restrictions such as `y = x^2 {1 < x <= 3}` are also supported. Prefer explicit `domain`, `openStart` and `openEnd` when the interval is known. Other predicates use JessieCode conditions (`&&`, `||`). The optional `equation` is display-only; automatic LaTeX formatting does not affect evaluation.
 
 Use native JessieCode syntax, including `PI`, `EULER`, and `import('math').gamma(x + 1)` for the continuous gamma extension of factorial. For arbitrary JavaScript or a different expression language, supply an `evaluate` callback or a custom `compileExpression(value, board)`.
+
+## Curve arrowheads
+
+Use `true` for JSXGraph's default arrowhead, `false` to disable it, or an object to customize its style. Arrowheads show direction rather than open or closed endpoints.
+
+::::preview-code[Curve arrowheads]{preview="Example.tsx" replacements="portable"}
+
+```tsx filename="Example.tsx"
+import { CartesianGraph } from "../../../../src/components/CartesianGraph/index.js";
+
+export default function Example() {
+  return (
+    <CartesianGraph
+      options={{ boundingbox: [-4, 2, 4, -2] }}
+      showEndpoints={false}
+      expressions={[
+        {
+          id: "sine", label: "Sine with arrows", expression: "sin(x)", color: "#2563eb",
+          domain: [-3, 3],
+          attributes: {
+            strokeWidth: 2,
+            firstArrow: true,
+            lastArrow: { type: 7, size: 6 },
+          },
+        },
+      ]}
+    />
+  );
+}
+```
+
+::::

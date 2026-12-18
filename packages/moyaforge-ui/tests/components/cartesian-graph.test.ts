@@ -65,6 +65,25 @@ describe("graph utilities", () => {
     }
   });
 
+  it("passes boolean and configured arrowheads to native functiongraphs", () => {
+    const engine: GraphEngine = {board, curves: new Map(), markers: new Map()};
+    const theme = {curveWidth: 2, selectedCurveWidth: 3, dimmedOpacity: 0.5};
+    const value = compile({
+      id: "arrows", label: "Sine with arrows", expression: "sin(x)", color: "#2563eb",
+      domain: [-3,3], attributes: {firstArrow: true, lastArrow: {type: 7, size: 6}},
+    });
+    try {
+      reconcileExpressions(engine,[value],[],null,theme);
+      const element = engine.curves.get(value.id)!.element;
+      expect(element.getAttribute("firstArrow")).toBe(true);
+      expect(element.getAttribute("lastArrow")).toMatchObject({type: 7, size: 6});
+      reconcileExpressions(engine,[value],[value.id],null,theme);
+      expect(element.getAttribute("visible")).toBe(false);
+    } finally {
+      reconcileExpressions(engine,[],[],null,theme);
+    }
+  });
+
   it("clamps sidebar dimensions", () => {
     expect(clampSidebar(0)).toBe(15);
     expect(clampSidebar(100)).toBe(60);
