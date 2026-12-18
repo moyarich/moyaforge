@@ -128,14 +128,20 @@ test("one sidebar row toggles all bars and the line of a native chart", async ({
   page,
 }) => {
   await page.goto("/app/jsxgraph-board?native-sidebar");
-  const toggle = page.getByRole("button", {
-    name: "Monthly totals",
-    exact: true,
-  });
+  const toggle = page.getByRole("checkbox", { name: "Show monthly totals" });
+  const row = page.getByRole("button", { name: "Select Monthly totals" });
+  await row.focus();
+  await expect(page.getByRole("tooltip").locator("strong")).toHaveText(
+    "Monthly totals · Shown",
+  );
+  await row.press("Escape");
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  await expect(toggle).toBeChecked();
   const parts = page.getByTestId(/^(bar-[0-2]|series-line)$/);
   await expect(parts).toHaveCount(4);
   for (const part of await parts.all()) await expect(part).toBeVisible();
   await toggle.click();
+  await expect(toggle).not.toBeChecked();
   for (const part of await parts.all()) await expect(part).toBeHidden();
   await expect(page.getByTestId("native-circle")).toBeVisible();
   await toggle.click();

@@ -79,6 +79,18 @@ export type GraphSidebarConfig = {
    * }]
    */
   actions?: readonly GraphSidebarActionEntry[];
+  /**
+   * Render complete React controls beside each row, outside the selection button.
+   * Include the second argument to keep configured actions, or return null to hide them.
+   * @example
+   * renderActions: ({ value, visible, toggleVisibility }) => (
+   *   <input type="checkbox" aria-label={value.label} checked={visible} onChange={toggleVisibility} />
+   * )
+   */
+  renderActions?: (
+    context: GraphSidebarActionContext,
+    defaultActions: ReactNode,
+  ) => ReactNode;
   /** Initial sidebar percentage of available space, clamped to 15–60. @default 30 */
   initialWidth?: number;
   /** Enable the keyboard- and pointer-operated resize divider. @default true */
@@ -160,6 +172,21 @@ function SidebarItem({
   const actions =
     config.actions ??
     (config.showVisibility === false ? [] : (["visibility"] as const));
+  const actionContext: GraphSidebarActionContext = {
+    ...graphActions,
+    value,
+    visible,
+    selected,
+    setVisible: onSetVisible,
+    setSelected: onSetSelected,
+    toggleVisibility: onToggle,
+    toggleSelection: onSelectCurve,
+    canRemove,
+    remove: onRemove,
+  };
+  const defaultActions = actions.length ? (
+    <GraphSidebarActions actions={actions} context={actionContext} />
+  ) : null;
   return (
     <div
       className={`jsxgraph-board-expression${selected ? " jsxgraph-board-expression-selected" : ""}${!visible ? " jsxgraph-board-expression-hidden" : ""}`}
@@ -203,23 +230,9 @@ function SidebarItem({
       >
         <GraphValueText value={value} fields={fields} />
       </button>
-      {actions.length > 0 && (
-        <GraphSidebarActions
-          actions={actions}
-          context={{
-            ...graphActions,
-            value,
-            visible,
-            selected,
-            setVisible: onSetVisible,
-            setSelected: onSetSelected,
-            toggleVisibility: onToggle,
-            toggleSelection: onSelectCurve,
-            canRemove,
-            remove: onRemove,
-          }}
-        />
-      )}
+      {config.renderActions
+        ? config.renderActions(actionContext, defaultActions)
+        : defaultActions}
       {anchor &&
         enabled &&
         createPortal(
@@ -364,15 +377,15 @@ export function GraphSidebar({
 export type GraphSidebarActionContext = GraphActionContext & {
   /** Item represented by this row. */
   value: GraphSidebarItem;
-  /** Whether this expression is currently plotted. */
+  /** Whether this item is currently visible. */
   visible: boolean;
-  /** Whether this expression is persistently selected, independent of hover. */
+  /** Whether this item is persistently selected, independent of hover. */
   selected: boolean;
-  /** Show or hide this curve without deleting it. Hiding clears its selection. */
+  /** Show or hide this item without deleting it. Hiding clears its selection. */
   setVisible: (visible: boolean) => void;
-  /** Select or deselect this expression. Hidden expressions cannot be selected. */
+  /** Select or deselect this item. Hidden items cannot be selected. */
   setSelected: (selected: boolean) => void;
-  /** Toggle whether this expression is plotted. */
+  /** Toggle whether this item is visible. */
   toggleVisibility: () => void;
   /** Toggle persistent selection without changing visibility. */
   toggleSelection: () => void;
@@ -390,7 +403,7 @@ export type GraphSidebarActionContext = GraphActionContext & {
 type ActionOption<T> = T | ((context: GraphSidebarActionContext) => T);
 
 /**
- * Custom action rendered as a button in each expression row.
+ * Custom action rendered as a button in each sidebar row.
  *
  * @example
  * {

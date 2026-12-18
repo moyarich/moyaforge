@@ -98,7 +98,28 @@ function NativeSidebarFixture() {
   const [showCircle, setShowCircle] = useState(true);
   return (
     <main>
-      <JSXGraphBoard hiddenIds={hidden} onHiddenIdsChange={setHidden}>
+      <JSXGraphBoard
+        hiddenIds={hidden}
+        onHiddenIdsChange={setHidden}
+        sidebar={{
+          renderTooltip: ({ value, visible }) => (
+            <strong>
+              {value.label} · {visible ? "Shown" : "Hidden"}
+            </strong>
+          ),
+          renderActions: ({ value, visible, toggleVisibility }, defaults) =>
+            value.id === "series" ? (
+              <input
+                type="checkbox"
+                aria-label="Show monthly totals"
+                checked={visible}
+                onChange={toggleVisibility}
+              />
+            ) : (
+              defaults
+            ),
+        }}
+      >
         <GraphElement
           create={(board) => board.create("point", [2, 3], { name: "P" })}
           sidebar={{ id: "point", label: "Point P", color: "#dc2626" }}

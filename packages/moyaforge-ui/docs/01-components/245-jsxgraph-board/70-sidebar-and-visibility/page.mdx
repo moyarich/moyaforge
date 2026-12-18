@@ -68,9 +68,9 @@ Use a unique, stable sidebar ID across expressions and native elements. The opti
 
 Custom sidebar implementations can use `graph.sidebarValues` for all registered items, while `graph.compiledExpressions` remains limited to function graphs.
 
-## Toggle a whole chart
+## React tooltips and actions for a whole chart
 
-JSXGraph returns several objects for a chart with multiple styles. Return the chart directly from `create` to control its bars and line from one sidebar row. Toggle **Monthly totals** to hide or restore the whole series.
+JSXGraph returns several objects for a chart with multiple styles. Return the chart directly from `create` to control its bars and line from one sidebar row. Hover over **Monthly totals** or focus it with Tab to see the React tooltip. Use the checkbox to hide or restore the whole series.
 
 ::::preview-code[One row for a bar and line chart]{preview="ChartGroup.tsx" replacements="portable"}
 
@@ -90,7 +90,26 @@ const totals: GraphElementMetadata = {
 
 export default function ChartGroup() {
   return (
-    <JSXGraphBoard options={{ boundingbox: [-1, 9, 8, -1] }}>
+    <JSXGraphBoard
+      options={{ boundingbox: [-1, 9, 8, -1] }}
+      sidebar={{
+        renderTooltip: ({ value, visible }) => (
+          <div>
+            <strong>{value.label} · {visible ? "Shown" : "Hidden"}</strong>
+            <div>{value.description}</div>
+          </div>
+        ),
+        renderActions: ({ value, visible, toggleVisibility }, defaults) =>
+          value.id === totals.id ? (
+            <input
+              type="checkbox"
+              aria-label={`Show ${value.label}`}
+              checked={visible}
+              onChange={toggleVisibility}
+            />
+          ) : defaults,
+      }}
+    >
       <GraphElement
         sidebar={totals}
         create={(board) =>
@@ -110,3 +129,7 @@ export default function ChartGroup() {
 ::::
 
 `GraphElementMetadata` supplies the ID, label, color and optional description. For a shape with a formula, `GraphMathMetadata` adds an optional LaTeX `equation`. The existing `GraphSidebarMetadata` type combines both. Only expressions need a function or evaluator.
+
+Use `renderTooltip` for descriptive React content. The sidebar handles positioning, keyboard focus and Escape. Put interactive controls in `renderActions`, which renders outside the row’s selection button. Return its second argument to keep the configured buttons for a row, or return `null` to hide them.
+
+If you only need to change the icon or text inside a built-in button, use a custom entry in `actions` with a `render` callback.
