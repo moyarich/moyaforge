@@ -41,3 +41,7 @@
   padding: 0;
   white-space: nowrap;
 }
+
+.jsxgraph-board-surface[data-inspecting="true"] {
+  cursor: pointer;
+}
