@@ -19,8 +19,8 @@ import type {
 import type { GraphTextField } from "./GraphValueText.js";
 import {
   syncExpressionCurves,
-  syncExpressionMarkers,
-  type GraphMarkerInstance,
+  syncExpressionPoints,
+  type ExpressionPointInstance,
   type ExpressionCurve,
 } from "./graphExpressions.js";
 import {
@@ -107,7 +107,7 @@ export type GraphBoardReadyHandler = (board: GraphBoard) => void | (() => void);
 export type GraphEngine = {
   board: GraphBoard;
   curves: Map<string, ExpressionCurve>;
-  markers: Map<string, GraphMarkerInstance>;
+  points: Map<string, ExpressionPointInstance>;
 };
 
 function axisAttributes(theme: GraphBoardTheme) {
@@ -223,7 +223,7 @@ export function createGraphEngine(
     attributes as Partial<JXG.BoardAttributes>,
   );
   boardCleanups.set(board, new Set());
-  return { board, curves: new Map(), markers: new Map() };
+  return { board, curves: new Map(), points: new Map() };
 }
 
 /** Avoid feeding native floating-point roundoff back into the board on every update. */
@@ -436,16 +436,16 @@ export function useJSXGraphEngine(
   }, [engine, expressions, hidden, focused, theme]);
 
   // Only integer samples require viewport-dependent membership. Native points update and clip themselves.
-  const markerView = expressions.some(
+  const pointView = expressions.some(
     (value) => value.integerOnly && !hidden.includes(value.id),
   )
     ? view
     : null;
   useLayoutEffect(() => {
     if (!engine || !theme) return;
-    const { board, markers } = engine;
+    const { board, points } = engine;
     if (
-      !markers.size &&
+      !points.size &&
       !expressions.some(
         (value) => value.integerOnly || (showEndpoints && value.domain),
       )
@@ -453,9 +453,9 @@ export function useJSXGraphEngine(
       return;
     board.suspendUpdate();
     try {
-      syncExpressionMarkers(
+      syncExpressionPoints(
         board,
-        markers,
+        points,
         expressions,
         hidden,
         focused,
@@ -466,7 +466,7 @@ export function useJSXGraphEngine(
     } finally {
       board.unsuspendUpdate();
     }
-  }, [engine, expressions, hidden, focused, markerView, theme, showEndpoints]);
+  }, [engine, expressions, hidden, focused, pointView, theme, showEndpoints]);
 
   useLayoutEffect(() => {
     if (!engine || !onBoardReady) return;
@@ -481,7 +481,7 @@ export function useJSXGraphEngine(
     size,
     board: engine?.board ?? null,
     curves: engine?.curves,
-    markers: engine?.markers,
+    points: engine?.points,
   };
 }
 
@@ -521,7 +521,7 @@ export function GraphBoardSurface({
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const host = useRef<HTMLDivElement>(null);
-  const { size, board, curves, markers } = useJSXGraphEngine(host, {
+  const { size, board, curves, points } = useJSXGraphEngine(host, {
     expressions,
     hidden,
     focused,
@@ -553,7 +553,7 @@ export function GraphBoardSurface({
         inspectGraph(
           board,
           curves,
-          markers,
+          points,
           current.hoverEnabled ? hover.current : null,
           current.hidden,
           underMouse,
@@ -563,7 +563,7 @@ export function GraphBoardSurface({
       setNearest(hit);
       if (current.debugKeepTooltips && hit) setRetained(hit);
     },
-    [board, curves, markers],
+    [board, curves, points],
   );
 
   useEffect(() => {
@@ -592,7 +592,7 @@ export function GraphBoardSurface({
         return;
       }
       if (typeof event.clientX !== "number") return;
-      if (!curves?.size && !markers?.size) {
+      if (!curves?.size && !points?.size) {
         clearHover();
         return;
       }
@@ -630,7 +630,7 @@ export function GraphBoardSurface({
       element?.removeEventListener("pointerleave", clear);
     };
     return registerGraphBoardCleanup(board, cleanup);
-  }, [board, curves, markers, inspect]);
+  }, [board, curves, points, inspect]);
 
   // Re-evaluate the pointer after reconciliation or viewport changes, outside React render.
   useLayoutEffect(() => {

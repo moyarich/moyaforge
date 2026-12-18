@@ -176,7 +176,7 @@ export function inDomain(
 }
 
 /** Finite boundaries are point identities, independent of their current y-coordinate. */
-export function graphEndpoints(expression: CompiledGraphExpression) {
+export function getExpressionEndpoints(expression: CompiledGraphExpression) {
   if (!expression.domain || expression.integerOnly) return [];
   const [min, max] = expression.domain;
   return (
@@ -190,14 +190,14 @@ export function graphEndpoints(expression: CompiledGraphExpression) {
 }
 
 /** An endpoint or integer sample whose height is evaluated by JSXGraph. */
-export type GraphMarker = {
+export type ExpressionPoint = {
   x: number;
   open: boolean;
   kind: "endpoint" | "discrete";
   expression: CompiledGraphExpression;
 };
 
-function markerY({ x, open, expression }: GraphMarker) {
+function expressionPointY({ x, open, expression }: ExpressionPoint) {
   return finiteValue(() =>
     (open
       ? (expression.evaluateEndpoint ?? expression.evaluate)
@@ -206,18 +206,18 @@ function markerY({ x, open, expression }: GraphMarker) {
 }
 
 /**
- * Describe the points needed by {@link syncExpressionMarkers} without creating geometry.
+ * Describe the points needed by {@link syncExpressionPoints} without creating geometry.
  * @param expressions - Visible compiled expressions.
  * @param view - Board bounds in `[left, top, right, bottom]` order. Only integer samples depend on the view.
  * @param showEndpoints - Include finite boundaries of continuous curves.
- * @returns Marker descriptions with integer samples thinned for wide views.
+ * @returns Point descriptions with integer samples thinned for wide views.
  */
-export function getExpressionMarkers(
+export function getExpressionPoints(
   expressions: readonly CompiledGraphExpression[],
   [l, , r]: GraphBounds,
   showEndpoints: boolean,
 ) {
-  const markers: GraphMarker[] = [];
+  const points: ExpressionPoint[] = [];
   for (const expression of expressions) {
     if (expression.integerOnly) {
       const start = Math.ceil(Math.max(l, expression.domain?.[0] ?? l));
@@ -227,20 +227,20 @@ export function getExpressionMarkers(
       for (let x = Math.ceil(start / step) * step; x <= end; x += step) {
         if (x + step === x) break;
         if (inDomain(expression, x))
-          markers.push({ x, open: false, kind: "discrete", expression });
+          points.push({ x, open: false, kind: "discrete", expression });
       }
     } else if (showEndpoints) {
-      for (const point of graphEndpoints(expression))
-        markers.push({ ...point, kind: "endpoint", expression });
+      for (const point of getExpressionEndpoints(expression))
+        points.push({ ...point, kind: "endpoint", expression });
     }
   }
-  return markers;
+  return points;
 }
 
 /** Native function graph with its compiled source and hover glider. */
 export type ExpressionCurve = JXG.Functiongraph & {
   expressionSource: CompiledGraphExpression;
-  inspection: JXG.Point;
+  inspectionGlider: JXG.Point;
 };
 
 /**
@@ -293,7 +293,7 @@ function createExpressionCurve(
     attributes as JXG.FunctiongraphAttributes,
   );
   // A glider is a native child of its slide object. Removing the curve removes both.
-  const inspection = board.create("glider", [0, 0, element], {
+  const inspectionGlider = board.create("glider", [0, 0, element], {
     name: "",
     visible: false,
     fixed: true,
@@ -305,12 +305,15 @@ function createExpressionCurve(
     layer: 13,
     tabindex: -1,
   } as JXG.PointAttributes) as JXG.Point;
-  return Object.assign(element, { expressionSource: expression, inspection });
+  return Object.assign(element, {
+    expressionSource: expression,
+    inspectionGlider,
+  });
 }
 
 /**
  * Synchronize continuous curves in place. Stable compiled objects retain their curve and glider.
- * Use {@link syncExpressionMarkers} for endpoints and integer samples.
+ * Use {@link syncExpressionPoints} for endpoints and integer samples.
  * @param engine - Owns the native board and the mutable curve map.
  * @param expressions - Complete compiled list, including hidden expressions. Omitted curves are removed.
  * @param hidden - IDs to hide without deleting their curves.
@@ -385,27 +388,27 @@ export function syncExpressionCurves(
   }
 }
 
-export type GraphMarkerInstance = {
+export type ExpressionPointInstance = {
   point: JXG.Point;
-  marker: GraphMarker;
+  definition: ExpressionPoint;
   appearance: string;
 };
 
 /**
- * Create, update or remove native points for {@link getExpressionMarkers}.
+ * Create, update or remove native points for {@link getExpressionPoints}.
  * Call inside a board update batch. JSXGraph recalculates heights as dependencies change.
  * @param board - Native board that owns the points.
- * @param owned - Persistent marker map updated in place.
+ * @param owned - Persistent point map updated in place.
  * @param expressions - Complete compiled list, including integer-only expressions.
- * @param hidden - IDs whose markers should be removed.
+ * @param hidden - IDs whose points should be removed.
  * @param focused - ID to emphasize, or `null` for normal styling.
  * @param view - Current bounds in `[left, top, right, bottom]` order.
  * @param showEndpoints - Show finite curve boundaries independently of integer samples.
- * @param theme - Marker sizes, open-ring styling and dimmed opacity.
+ * @param theme - Point sizes, open-ring styling and dimmed opacity.
  */
-export function syncExpressionMarkers(
+export function syncExpressionPoints(
   board: GraphBoard,
-  owned: Map<string, GraphMarkerInstance>,
+  owned: Map<string, ExpressionPointInstance>,
   expressions: readonly CompiledGraphExpression[],
   hidden: readonly string[],
   focused: string | null,
@@ -423,32 +426,32 @@ export function syncExpressionMarkers(
   const active = expressions.filter(
     (expression) => !hidden.includes(expression.id),
   );
-  const markers = getExpressionMarkers(active, view, showEndpoints);
+  const points = getExpressionPoints(active, view, showEndpoints);
   const desired = new Map(
-    markers.map((marker) => [
-      JSON.stringify([marker.expression.id, marker.x, marker.open]),
-      marker,
+    points.map((definition) => [
+      JSON.stringify([definition.expression.id, definition.x, definition.open]),
+      definition,
     ]),
   );
   const focusVisible = active.some((expression) => expression.id === focused);
   // Independent points can coincide now and separate later. Only the open ring
   // needs to know whether a closed point occupies the same mathematical position.
-  const closedAtX = new Map<number, GraphMarker[]>();
-  for (const marker of desired.values()) {
-    if (!marker.open) {
-      const closed = closedAtX.get(marker.x);
-      if (closed) closed.push(marker);
-      else closedAtX.set(marker.x, [marker]);
+  const closedAtX = new Map<number, ExpressionPoint[]>();
+  for (const definition of desired.values()) {
+    if (!definition.open) {
+      const closed = closedAtX.get(definition.x);
+      if (closed) closed.push(definition);
+      else closedAtX.set(definition.x, [definition]);
     }
   }
   for (const [key, instance] of owned) {
-    if (desired.get(key)?.expression !== instance.marker.expression) {
+    if (desired.get(key)?.expression !== instance.definition.expression) {
       board.removeObject(instance.point);
       owned.delete(key);
     }
   }
-  for (const [key, marker] of desired) {
-    const { x, open, expression, kind } = marker;
+  for (const [key, definition] of desired) {
+    const { x, open, expression, kind } = definition;
     const selected = expression.id === focused;
     const opacity = focusVisible && !selected ? theme.dimmedOpacity : 1;
     const size =
@@ -480,8 +483,10 @@ export function syncExpressionMarkers(
       ...(open
         ? {
             size: () => {
-              const y = markerY(marker);
-              return closedAtX.get(x)?.some((closed) => markerY(closed) === y)
+              const y = expressionPointY(definition);
+              return closedAtX
+                .get(x)
+                ?.some((closed) => expressionPointY(closed) === y)
                 ? size + theme.endpointRingWidth
                 : size;
             },
@@ -495,12 +500,12 @@ export function syncExpressionMarkers(
       const evaluate = open
         ? (expression.evaluateEndpoint ?? expression.evaluate)
         : expression.evaluate;
-      const y = Object.assign(() => markerY(marker), {
+      const y = Object.assign(() => expressionPointY(definition), {
         deps: (evaluate as GraphEvaluator).deps,
       });
       owned.set(key, {
         point: board.create("point", [x, y], style),
-        marker,
+        definition,
         appearance,
       });
     } else if (instance.appearance !== appearance || open) {

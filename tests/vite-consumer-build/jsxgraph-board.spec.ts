@@ -375,6 +375,10 @@ test("managed infobox uses the existing glider and sample point and preserves co
   await move(1, 1);
   await expect(tooltip).toHaveAttribute("data-curve-id", "linear");
   await expect(board).toHaveAttribute("data-infobox-element-type", "glider");
+  const glider = page.getByTestId("inspection-glider");
+  await expect(glider).toHaveCSS("fill", "rgb(249, 115, 22)");
+  // JSXGraph renders circular points as ellipses with a radius of size + 1.
+  await expect(glider).toHaveAttribute("rx", "6");
   await move(-2, 1);
   await expect(tooltip).toHaveAttribute("data-curve-id", "sample");
   await expect(board).toHaveAttribute("data-infobox-element-type", "point");

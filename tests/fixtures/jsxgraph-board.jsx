@@ -249,7 +249,7 @@ function ArrowheadsFixture() {
 }
 
 const infoboxExpressions = [
-  ...expressions,
+  { ...expressions[0], gliderAttributes: { fillColor: "#f97316", size: 5 } },
   {
     id: "sample",
     label: "Sample",
@@ -273,6 +273,8 @@ function MixedInfoboxFixture() {
         board.updateInfobox = (element) => {
           if (element.getAttribute("showInfobox") === true) {
             board.containerObj.dataset.infoboxElementType = element.elType;
+            if (element.elType === "glider")
+              element.rendNode.setAttribute("data-testid", "inspection-glider");
           }
           return update.call(board, element);
         };

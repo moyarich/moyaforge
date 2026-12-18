@@ -1,14 +1,14 @@
 import {
-  getExpressionMarkers,
+  getExpressionPoints,
   syncExpressionCurves,
-  syncExpressionMarkers,
+  syncExpressionPoints,
 } from "../../src/components/JSXGraphBoard/graphExpressions.js";
 import { describe, expect, it, vi } from "vitest";
 import JXG from "jsxgraph";
 import { compileGraphExpression } from "../../src/components/JSXGraphBoard/graphExpressions.js";
 import {
   inDomain,
-  graphEndpoints,
+  getExpressionEndpoints,
 } from "../../src/components/JSXGraphBoard/graphExpressions.js";
 import { clampSidebar } from "../../src/components/JSXGraphBoard/GraphDivider.js";
 import { createElement } from "react";
@@ -41,7 +41,7 @@ const board = Reflect.construct(JXG.Board, [
 const compile = (value: Parameters<typeof compileGraphExpression>[0]) =>
   compileGraphExpression(value, board);
 
-const markerTheme = {
+const pointTheme = {
   dimmedOpacity: 0.5,
   endpointSize: 8,
   discreteSize: 7,
@@ -108,7 +108,7 @@ describe("graph utilities", () => {
     const engine: GraphEngine = {
       board,
       curves: new Map(),
-      markers: new Map(),
+      points: new Map(),
     };
     const value = compile({
       id: "dependent",
@@ -144,7 +144,7 @@ describe("graph utilities", () => {
     const engine: GraphEngine = {
       board,
       curves: new Map(),
-      markers: new Map(),
+      points: new Map(),
     };
     const theme = { curveWidth: 2, selectedCurveWidth: 4, dimmedOpacity: 0.3 };
     const other = compile({
@@ -184,7 +184,7 @@ describe("graph utilities", () => {
     const engine: GraphEngine = {
       board,
       curves: new Map(),
-      markers: new Map(),
+      points: new Map(),
     };
     const theme = { curveWidth: 2, selectedCurveWidth: 3, dimmedOpacity: 0.5 };
     const value = compile({
@@ -206,10 +206,12 @@ describe("graph utilities", () => {
       syncExpressionCurves(engine, [value], [value.id], null, theme);
       expect(element.getAttribute("visible")).toBe(false);
       expect(engine.curves.get(value.id)).toBe(element);
-      expect(board.objects[element.inspection.id]).toBe(element.inspection);
+      expect(board.objects[element.inspectionGlider.id]).toBe(
+        element.inspectionGlider,
+      );
       syncExpressionCurves(engine, [], [], null, theme);
       expect(board.objects[element.id]).toBeUndefined();
-      expect(board.objects[element.inspection.id]).toBeUndefined();
+      expect(board.objects[element.inspectionGlider.id]).toBeUndefined();
     } finally {
       syncExpressionCurves(engine, [], [], null, theme);
     }
@@ -228,7 +230,7 @@ it("chooses the nearest native hit, preferring selection at ties", () => {
     const first: GraphHit = {
       value: curve,
       point,
-      kind: "marker",
+      kind: "point",
       x: 3,
       y: 3,
       sx: 30,
@@ -245,8 +247,8 @@ it("chooses the nearest native hit, preferring selection at ties", () => {
   }
 });
 
-it("returns the actual native glider and marker as infobox anchors", () => {
-  const engine: GraphEngine = { board, curves: new Map(), markers: new Map() };
+it("returns the actual native glider and point as infobox anchors", () => {
+  const engine: GraphEngine = { board, curves: new Map(), points: new Map() };
   const value = compile({
     id: "inspect",
     label: "Line",
@@ -265,43 +267,43 @@ it("returns the actual native glider and marker as infobox anchors", () => {
   const bounds: [number, number, number, number] = [-5, 5, 5, -5];
   try {
     syncExpressionCurves(engine, [value, sample], [], null, theme);
-    syncExpressionMarkers(
+    syncExpressionPoints(
       board,
-      engine.markers,
+      engine.points,
       [value, sample],
       [],
       null,
       bounds,
       true,
-      markerTheme,
+      pointTheme,
     );
-    const glider = engine.curves.get(value.id)!.inspection;
+    const glider = engine.curves.get(value.id)!.inspectionGlider;
     const [, sx, sy] = new JXG.Coords(JXG.COORDS_BY_USER, [2, 2], board, false)
       .scrCoords;
     const curveHit = nearestGraphHit(
-      inspectGraph(board, engine.curves, engine.markers, { x: sx, y: sy }, []),
+      inspectGraph(board, engine.curves, engine.points, { x: sx, y: sy }, []),
       null,
     );
     expect(curveHit?.point).toBe(glider);
     expect(curveHit?.kind).toBe("curve");
-    const marker = [...engine.markers.values()][0].point;
-    const [, mx, my] = marker.coords.scrCoords;
-    const markerHit = nearestGraphHit(
-      inspectGraph(board, engine.curves, engine.markers, { x: mx, y: my }, []),
+    const samplePoint = [...engine.points.values()][0].point;
+    const [, mx, my] = samplePoint.coords.scrCoords;
+    const pointHit = nearestGraphHit(
+      inspectGraph(board, engine.curves, engine.points, { x: mx, y: my }, []),
       null,
     );
-    expect(markerHit?.point).toBe(marker);
-    expect(markerHit?.kind).toBe("marker");
+    expect(pointHit?.point).toBe(samplePoint);
+    expect(pointHit?.kind).toBe("point");
   } finally {
-    syncExpressionMarkers(
+    syncExpressionPoints(
       board,
-      engine.markers,
+      engine.points,
       [],
       [],
       null,
       bounds,
       true,
-      markerTheme,
+      pointTheme,
     );
     syncExpressionCurves(engine, [], [], null, theme);
   }
@@ -315,42 +317,42 @@ it("renders finite endpoints of strict and inclusive inline restrictions", () =>
     expression: "y = x^2 {1 < x <= 3}",
   });
   expect(value.evaluate(1)).toBeNaN();
-  expect(graphEndpoints(value)).toEqual([
+  expect(getExpressionEndpoints(value)).toEqual([
     { x: 1, open: true },
     { x: 3, open: false },
   ]);
-  const markers: GraphEngine["markers"] = new Map();
+  const points: GraphEngine["points"] = new Map();
   try {
-    syncExpressionMarkers(
+    syncExpressionPoints(
       board,
-      markers,
+      points,
       [value],
       [],
       null,
       [0, 10, 5, 0],
       true,
-      markerTheme,
+      pointTheme,
     );
     expect(
-      [...markers.values()].map(({ point, marker }) => ({
+      [...points.values()].map(({ point, definition }) => ({
         x: point.X(),
         y: point.Y(),
-        open: marker.open,
+        open: definition.open,
       })),
     ).toEqual([
       { x: 1, y: 1, open: true },
       { x: 3, y: 9, open: false },
     ]);
   } finally {
-    syncExpressionMarkers(
+    syncExpressionPoints(
       board,
-      markers,
+      points,
       [],
       [],
       null,
       [0, 10, 5, 0],
       true,
-      markerTheme,
+      pointTheme,
     );
   }
 });
@@ -362,7 +364,7 @@ it("keeps a finite upper endpoint without inventing a lower endpoint", () => {
     color: "#2563eb",
     expression: "y = x {x < 2}",
   });
-  expect(graphEndpoints(value)).toEqual([{ x: 2, open: true }]);
+  expect(getExpressionEndpoints(value)).toEqual([{ x: 2, open: true }]);
 });
 
 it("uses callback evaluations for explicit open endpoints", () => {
@@ -374,55 +376,55 @@ it("uses callback evaluations for explicit open endpoints", () => {
     domain: [1, 4],
     openEnd: true,
   });
-  const markers: GraphEngine["markers"] = new Map();
+  const points: GraphEngine["points"] = new Map();
   try {
-    syncExpressionMarkers(
+    syncExpressionPoints(
       board,
-      markers,
+      points,
       [value],
       [],
       null,
       [0, 10, 5, 0],
       true,
-      markerTheme,
+      pointTheme,
     );
     expect(
-      [...markers.values()].map(({ point, marker }) => ({
+      [...points.values()].map(({ point, definition }) => ({
         x: point.X(),
         y: point.Y(),
-        open: marker.open,
+        open: definition.open,
       })),
     ).toEqual([
       { x: 1, y: 2, open: false },
       { x: 4, y: 8, open: true },
     ]);
   } finally {
-    syncExpressionMarkers(
+    syncExpressionPoints(
       board,
-      markers,
+      points,
       [],
       [],
       null,
       [0, 10, 5, 0],
       true,
-      markerTheme,
+      pointTheme,
     );
   }
 });
 
-describe("graph markers", () => {
+describe("graph points", () => {
   it("styles endpoints independently and preserves hollow open ends by default", () => {
-    const markers: GraphEngine["markers"] = new Map();
-    const draw = (expressions: Parameters<typeof syncExpressionMarkers>[2]) =>
-      syncExpressionMarkers(
+    const points: GraphEngine["points"] = new Map();
+    const draw = (expressions: Parameters<typeof syncExpressionPoints>[2]) =>
+      syncExpressionPoints(
         board,
-        markers,
+        points,
         expressions,
         [],
         null,
         [0, 10, 6, 0],
         true,
-        markerTheme,
+        pointTheme,
       );
     const line = compile({
       id: "styled",
@@ -436,12 +438,12 @@ describe("graph markers", () => {
     });
     try {
       draw([line]);
-      const [closed, open] = [...markers.values()];
+      const [closed, open] = [...points.values()];
       expect(closed.point.getAttribute("fillColor")).toBe(line.color);
       expect(open.point.getAttribute("fillColor")).toBe(
-        markerTheme.endpointBackground,
+        pointTheme.endpointBackground,
       );
-      for (const { point } of markers.values()) {
+      for (const { point } of points.values()) {
         expect(point.getAttribute("strokeColor")).toBe("#111111");
         expect(point.getAttribute("strokeWidth")).toBe(3);
       }
@@ -453,7 +455,7 @@ describe("graph markers", () => {
           endpointAttributes: { fillColor: "#abcdef" },
         },
       ]);
-      for (const { point } of markers.values())
+      for (const { point } of points.values())
         expect(point.getAttribute("fillColor")).toBe("#abcdef");
     } finally {
       draw([]);
@@ -488,23 +490,23 @@ describe("graph markers", () => {
       domain: [1, 2],
       integerOnly: true,
     });
-    const markers: GraphEngine["markers"] = new Map();
+    const points: GraphEngine["points"] = new Map();
     const coords = () =>
-      [...markers.values()].map(({ point, marker }) => [
-        marker.expression.id,
+      [...points.values()].map(({ point, definition }) => [
+        definition.expression.id,
         point.X(),
         point.Y(),
       ]);
     try {
-      syncExpressionMarkers(
+      syncExpressionPoints(
         board,
-        markers,
+        points,
         [first, second, discrete],
         [],
         null,
         [0, 10, 5, 0],
         true,
-        markerTheme,
+        pointTheme,
       );
       expect(coords()).toEqual([
         ["a", 1, 1],
@@ -513,7 +515,7 @@ describe("graph markers", () => {
         ["d", 1, 1],
         ["d", 2, 2],
       ]);
-      const instances = [...markers.values()].map(({ point }) => point);
+      const instances = [...points.values()].map(({ point }) => point);
       parent.setPosition(JXG.COORDS_BY_USER, [2, 2]);
       board.update();
       expect(coords()).toEqual([
@@ -524,47 +526,47 @@ describe("graph markers", () => {
         ["d", 2, 4],
       ]);
       expect(
-        [...markers.values()].every(({ point }, i) => point === instances[i]),
+        [...points.values()].every(({ point }, i) => point === instances[i]),
       ).toBe(true);
-      syncExpressionMarkers(
+      syncExpressionPoints(
         board,
-        markers,
+        points,
         [first, second, discrete],
         ["b"],
         null,
         [0, 10, 5, 0],
         true,
-        markerTheme,
+        pointTheme,
       );
       expect(coords()).toEqual([
         ["a", 1, 1],
         ["d", 1, 2],
         ["d", 2, 4],
       ]);
-      syncExpressionMarkers(
+      syncExpressionPoints(
         board,
-        markers,
+        points,
         [first, second, discrete],
         [],
         null,
         [0, 10, 5, 0],
         false,
-        markerTheme,
+        pointTheme,
       );
       expect(coords()).toEqual([
         ["d", 1, 2],
         ["d", 2, 4],
       ]);
     } finally {
-      syncExpressionMarkers(
+      syncExpressionPoints(
         board,
-        markers,
+        points,
         [],
         [],
         null,
         [0, 10, 5, 0],
         true,
-        markerTheme,
+        pointTheme,
       );
       board.removeObject(parent);
     }
@@ -586,52 +588,52 @@ describe("graph markers", () => {
         visible: false,
       },
     });
-    const markers: GraphEngine["markers"] = new Map();
+    const points: GraphEngine["points"] = new Map();
     try {
-      syncExpressionMarkers(
+      syncExpressionPoints(
         board,
-        markers,
+        points,
         [value],
         [],
         null,
         [0, 10, 5, 0],
         true,
-        markerTheme,
+        pointTheme,
       );
-      expect(markers.size).toBe(2);
-      for (const { point } of markers.values()) {
+      expect(points.size).toBe(2);
+      for (const { point } of points.values()) {
         expect(["diamond", "<>"]).toContain(point.getAttribute("face"));
         expect(point.getAttribute("size")).toBe(5);
         expect(point.getAttribute("fillColor")).toBe("#9333ea");
         expect(point.getAttribute("fixed")).toBe(true);
         expect(point.getAttribute("visible")).toBe(true);
       }
-      syncExpressionMarkers(
+      syncExpressionPoints(
         board,
-        markers,
+        points,
         [value],
         ["styled"],
         null,
         [0, 10, 5, 0],
         true,
-        markerTheme,
+        pointTheme,
       );
-      expect(markers.size).toBe(0);
+      expect(points.size).toBe(0);
     } finally {
-      syncExpressionMarkers(
+      syncExpressionPoints(
         board,
-        markers,
+        points,
         [],
         [],
         null,
         [0, 10, 5, 0],
         true,
-        markerTheme,
+        pointTheme,
       );
     }
   });
 
-  it("collects included integer inputs even when endpoint markers are disabled", () => {
+  it("collects included integer inputs even when endpoint points are disabled", () => {
     const discrete = compile({
       id: "d",
       label: "Discrete",
@@ -641,15 +643,15 @@ describe("graph markers", () => {
       integerOnly: true,
       openStart: true,
     });
-    const markers = getExpressionMarkers([discrete], [0, 10, 4, 0], false);
-    expect(markers.map(({ x, open }) => ({ x, open }))).toEqual([
+    const points = getExpressionPoints([discrete], [0, 10, 4, 0], false);
+    expect(points.map(({ x, open }) => ({ x, open }))).toEqual([
       { x: 2, open: false },
       { x: 3, open: false },
     ]);
   });
 });
 
-it("plots the factorial gamma extension continuously without standalone integer markers", () => {
+it("plots the factorial gamma extension continuously without standalone integer points", () => {
   const factorial = compile({
     id: "permutations",
     label: "Factorial",
@@ -661,7 +663,7 @@ it("plots the factorial gamma extension continuously without standalone integer 
   expect(factorial.evaluate(4)).toBeCloseTo(24);
   expect(factorial.evaluate(2.5)).toBeCloseTo(3.3233509704);
   expect(
-    getExpressionMarkers([factorial], [0, 30, 5, 0], true).map(
+    getExpressionPoints([factorial], [0, 30, 5, 0], true).map(
       ({ x, kind }) => ({ x, kind }),
     ),
   ).toEqual([{ x: 1, kind: "endpoint" }]);
@@ -669,12 +671,10 @@ it("plots the factorial gamma extension continuously without standalone integer 
 
 it("retains finite endpoints outside the viewport for native clipping", () => {
   expect(
-    getExpressionMarkers([curve], [20, 30, 40, 10], true).map(
-      ({ x, open }) => ({
-        x,
-        open,
-      }),
-    ),
+    getExpressionPoints([curve], [20, 30, 40, 10], true).map(({ x, open }) => ({
+      x,
+      open,
+    })),
   ).toEqual([
     { x: 1, open: false },
     { x: 5, open: true },
@@ -690,8 +690,8 @@ it("anchors large integer sample ranges independently of pan position", () => {
     integerOnly: true,
   });
   const sample = (left: number) =>
-    getExpressionMarkers([value], [left, 1, left + 5000, -1], false).map(
-      (marker) => marker.x,
+    getExpressionPoints([value], [left, 1, left + 5000, -1], false).map(
+      (definition) => definition.x,
     );
   const first = sample(0),
     second = sample(1);

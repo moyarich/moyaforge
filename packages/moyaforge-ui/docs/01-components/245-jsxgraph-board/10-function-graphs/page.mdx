@@ -24,6 +24,7 @@ export default function Example() {
           expression: "x^2",
           color: "#16a34a",
           domain: [0, 3],
+          gliderAttributes: { fillColor: "#f97316", size: 5 },
         },
         {
           id: "samples",
@@ -53,7 +54,10 @@ An expression has a stable `id`, a display `label`, and a `color`. Supply a Jess
 | `integerOnly`          | Plot integer inputs as individual points.                                                      |
 | `attributes`           | Native JSXGraph functiongraph attributes, or native point attributes when `integerOnly: true`. |
 | `endpointAttributes` | Set the stroke and fill of finite endpoints independently of the curve. |
+| `gliderAttributes` | Style the point that follows the pointer along a continuous curve. |
 | `description`          | Additional information for the expression tooltip.                                             |
+
+Hover over the quadratic curve to see its orange glider. Its appearance is independent of the curve and endpoints.
 
 For integer samples, use `attributes: { face: "diamond", size: 5 }` to customize the points. For continuous expressions, use curve attributes such as `strokeWidth`, `firstArrow` and `lastArrow`. Sidebar visibility and domain remain controlled by JSXGraphBoard.
 

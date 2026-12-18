@@ -7,7 +7,7 @@ export type GraphSidebarMetadata = {
   id: string;
   /** Human-readable sidebar label. */
   label: string;
-  /** Sidebar indicator color and default color for expression curves and markers. */
+  /** Sidebar indicator color and default color for expression curves and points. */
   color: string;
   /** Optional explanation. */
   description?: string;
@@ -36,11 +36,16 @@ type GraphExpressionBase = GraphSidebarMetadata & {
    * @example [1]
    */
   domain?: readonly [number, number?];
-  /** Exclude the lower domain endpoint and render it as an open marker. @default false */
+  /** Exclude the lower domain endpoint and render it as an open point. @default false */
   openStart?: boolean;
-  /** Exclude the upper domain endpoint and render it as an open marker. @default false */
+  /** Exclude the upper domain endpoint and render it as an open point. @default false */
   openEnd?: boolean;
 };
+
+type PointStyle = Pick<
+  JXG.PointAttributes,
+  "strokeColor" | "fillColor" | "strokeWidth" | "strokeOpacity" | "fillOpacity"
+>;
 
 /** A continuous function graph or a collection of integer samples. */
 export type GraphExpression = GraphExpressionBase &
@@ -61,13 +66,14 @@ export type GraphExpression = GraphExpressionBase &
          * Omit `fillColor` to keep open endpoints hollow and closed endpoints solid.
          * @example { strokeColor: "#1e3a8a", strokeWidth: 2 }
          */
-        endpointAttributes?: Pick<
-          Partial<JXG.PointAttributes>,
-          | "strokeColor"
-          | "fillColor"
-          | "strokeWidth"
-          | "strokeOpacity"
-          | "fillOpacity"
+        endpointAttributes?: Partial<PointStyle>;
+        /**
+         * Style the native glider that follows the pointer along this curve.
+         * Position, visibility and infobox behavior are managed by JSXGraphBoard.
+         * @example { fillColor: "#f97316", size: 5 }
+         */
+        gliderAttributes?: Partial<
+          PointStyle & Pick<JXG.PointAttributes, "size" | "face">
         >;
       }
   );

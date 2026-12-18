@@ -20,7 +20,7 @@ import { GraphInfobox } from "./GraphInfobox.js";
 export type GraphHit = {
   value: CompiledGraphExpression;
   point: JXG.Point;
-  kind: "curve" | "marker";
+  kind: "curve" | "point";
   x: number;
   y: number;
   sx: number;
@@ -69,7 +69,7 @@ export function readGraphHit(
 export function inspectGraph(
   board: GraphBoard | null,
   curves: GraphEngine["curves"] | undefined,
-  markers: GraphEngine["markers"] | undefined,
+  points: GraphEngine["points"] | undefined,
   hover: Point | null,
   hidden: readonly string[],
   underMouse?: ReadonlySet<unknown>,
@@ -85,7 +85,7 @@ export function inspectGraph(
     const hit = readGraphHit(board, value, point, kind, hover);
     if (hit) hits.push(hit);
   };
-  for (const { point, marker } of markers?.values() ?? []) {
+  for (const { point, definition } of points?.values() ?? []) {
     // The runtime Point method is missing in JSXGraph's declaration.
     if (
       !(underMouse
@@ -95,10 +95,10 @@ export function inspectGraph(
           ).hasPoint(hover.x, hover.y))
     )
       continue;
-    add(marker.expression, point, "marker");
+    add(definition.expression, point, "point");
   }
   for (const element of curves?.values() ?? []) {
-    const { expressionSource: source, inspection } = element;
+    const { expressionSource: source, inspectionGlider } = element;
     if (
       hidden.includes(source.id) ||
       !(underMouse
@@ -106,8 +106,11 @@ export function inspectGraph(
         : element.hasPoint(hover.x, hover.y))
     )
       continue;
-    inspection.setPositionDirectly(JXG.COORDS_BY_SCREEN, [hover.x, hover.y]);
-    add(source, inspection, "curve");
+    inspectionGlider.setPositionDirectly(JXG.COORDS_BY_SCREEN, [
+      hover.x,
+      hover.y,
+    ]);
+    add(source, inspectionGlider, "curve");
   }
   return hits;
 }
@@ -139,7 +142,7 @@ export type GraphInfoboxContext<T = JXG.Point> = {
   x: number;
   /** Vertical coordinate in board units. */
   y: number;
-  /** Compiled expression for managed curves and markers. Absent for standalone native points. */
+  /** Compiled expression for managed curves and points. Absent for standalone native points. */
   value?: CompiledGraphExpression;
   /** Native infoboxText, when provided. */
   text?: string;
@@ -221,7 +224,7 @@ export function GraphBoardInfobox({
   const [content, setContent] = useState<InfoboxContent>();
   // Synchronous pointer to the current native callback record, not a second ownership model.
   const current = useRef<InfoboxContent | undefined>(undefined);
-  // Only managed gliders/markers require activation and deactivation by React.
+  // Only managed gliders/points require activation and deactivation by React.
   const anchor = useRef<GraphHit | undefined>(undefined);
   const publish = (next: InfoboxContent | undefined) => {
     current.current = next;
@@ -335,6 +338,7 @@ export function GraphBoardInfobox({
         strokeWidth: 2,
         strokeColor: ring,
         fillColor: hit.value.color,
+        ...(!hit.value.integerOnly && hit.value.gliderAttributes),
       });
     } else if (changedPoint || hit.point.getAttribute("showInfobox") !== true) {
       hit.point.setAttribute({ showInfobox: true });
