@@ -137,6 +137,30 @@ describe("graph markers", () => {
     }
   });
 
+  it("applies native point attributes to integer samples while retaining managed visibility", () => {
+    const value = compile({
+      id:"styled",label:"Styled points",expression:"x^2",color:"#2563eb",
+      domain:[1,2],integerOnly:true,
+      attributes:{face:"diamond",size:5,fillColor:"#9333ea",fixed:false,visible:false},
+    });
+    const markers: GraphEngine["markers"] = new Map();
+    try {
+      reconcileMarkers(board,markers,[value],[],null,[0,10,5,0],true,markerTheme);
+      expect(markers.size).toBe(2);
+      for (const {point} of markers.values()) {
+        expect(["diamond","<>"]).toContain(point.getAttribute("face"));
+        expect(point.getAttribute("size")).toBe(5);
+        expect(point.getAttribute("fillColor")).toBe("#9333ea");
+        expect(point.getAttribute("fixed")).toBe(true);
+        expect(point.getAttribute("visible")).toBe(true);
+      }
+      reconcileMarkers(board,markers,[value],["styled"],null,[0,10,5,0],true,markerTheme);
+      expect(markers.size).toBe(0);
+    } finally {
+      reconcileMarkers(board,markers,[],[],null,[0,10,5,0],true,markerTheme);
+    }
+  });
+
   it("collects included integer inputs even when endpoint markers are disabled", () => {
     const discrete = compile({id:"d",label:"Discrete",color:"#ba487f",evaluate:x=>x*x,domain:[1,3],integerOnly:true,openStart:true});
     const markers = collectGraphMarkers([discrete],[0,10,4,0],false);

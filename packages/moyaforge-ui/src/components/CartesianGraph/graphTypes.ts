@@ -21,7 +21,7 @@ export type GraphSidebarMetadata = {
  * @example
  * { id: "square", label: "Quadratic", expression: "x^2", color: "#2563eb", domain: [1, 5] }
  */
-export type GraphExpression = GraphSidebarMetadata & {
+type GraphExpressionBase = GraphSidebarMetadata & {
   /**
    * JessieCode expression in x. Accepts y= prefixes and inline domain predicates.
    * @example "y = x^2 {x >= 1}"
@@ -36,15 +36,27 @@ export type GraphExpression = GraphSidebarMetadata & {
    * @example [1]
    */
   domain?: readonly [number, number?];
-  /** Native JSXGraph functiongraph attributes. Applied after theme defaults; visibility and domain remain managed by CartesianGraph. */
-  attributes?: GraphFunctionAttributes;
-  /** Plot only integer inputs as discrete points. @default false */
-  integerOnly?: boolean;
   /** Exclude the lower domain endpoint and render it as an open marker. @default false */
   openStart?: boolean;
   /** Exclude the upper domain endpoint and render it as an open marker. @default false */
   openEnd?: boolean;
 };
+
+/** A continuous function graph or a collection of integer samples. */
+export type GraphExpression = GraphExpressionBase & (
+  | {
+      /** Plot only integer inputs as JSXGraph points. */
+      integerOnly: true;
+      /** Native point attributes applied after theme defaults. Coordinates, fixed state, visibility and managed infobox remain controlled by CartesianGraph. */
+      attributes?: Partial<JXG.PointAttributes>;
+    }
+  | {
+      /** Plot a continuous JSXGraph function graph. @default false */
+      integerOnly?: false;
+      /** Native functiongraph attributes applied after theme defaults. Visibility and domain remain managed by CartesianGraph. */
+      attributes?: GraphFunctionAttributes;
+    }
+);
 
 /** Display fields for a sidebar row, whether it represents an expression or native geometry. */
 export type GraphSidebarItem = GraphSidebarMetadata & Pick<GraphExpression, "expression" | "domain" | "openStart" | "openEnd">;
@@ -145,5 +157,6 @@ export type GraphBoardOptions = Omit<Partial<JXG.BoardAttributes>, "axis" | "gri
   axis?: JXG.BoardAttributes["axis"] | JXG.AxisAttributes;
   grid?: JXG.BoardAttributes["grid"] | JXG.GridAttributes | Record<string, unknown>;
 };
-export type GraphFunctionAttributes = Partial<JXG.FunctiongraphAttributes>;
+/** Curve arrows are supported by JSXGraph but omitted from its functiongraph declarations. */
+export type GraphFunctionAttributes = Partial<JXG.FunctiongraphAttributes> & Pick<JXG.LineAttributes, "firstArrow" | "lastArrow">;
 

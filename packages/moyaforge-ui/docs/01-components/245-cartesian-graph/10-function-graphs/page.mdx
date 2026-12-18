@@ -19,6 +19,11 @@ export default function Example() {
       expressions={[
         { id: "linear", label: "Linear", expression: "x", color: "#2563eb" },
         { id: "square", label: "Quadratic", expression: "x^2", color: "#16a34a", domain: [0, 3] },
+        {
+          id: "samples", label: "Integer samples", expression: "x^2", color: "#9333ea",
+          domain: [-3, -1], integerOnly: true,
+          attributes: { face: "diamond", size: 5 },
+        },
       ]}
     />
   );
@@ -29,15 +34,17 @@ export default function Example() {
 
 ## Expression configuration
 
-A graph value has a stable `id`, a display `label`, and a `color`. Supply a JessieCode `expression` or a numerical `evaluate(x)` callback. Use `equation` for optional LaTeX presentation.
+An expression has a stable `id`, a display `label`, and a `color`. Supply a JessieCode `expression` or a numerical `evaluate(x)` callback. Use `equation` for optional LaTeX presentation.
 
 | Option | Purpose |
 | --- | --- |
 | `domain` | Restrict the curve to a lower bound and an optional upper bound. |
 | `openStart`, `openEnd` | Exclude the corresponding finite endpoint. |
 | `integerOnly` | Plot integer inputs as individual points. |
-| `attributes` | Native JSXGraph functiongraph attributes. |
+| `attributes` | Native JSXGraph functiongraph attributes, or native point attributes when `integerOnly: true`. |
 | `description` | Additional information for the expression tooltip. |
+
+For integer samples, use `attributes: { face: "diamond", size: 5 }` to customize the points. For continuous expressions, use curve attributes such as `strokeWidth`, `firstArrow` and `lastArrow`. Sidebar visibility and domain remain controlled by CartesianGraph.
 
 Inline restrictions such as `y = x^2 {1 < x <= 3}` are also supported. Prefer explicit `domain`, `openStart` and `openEnd` when the interval is known. Other predicates use JessieCode conditions (`&&`, `||`). The optional `equation` is display-only; automatic LaTeX formatting does not affect evaluation.
 

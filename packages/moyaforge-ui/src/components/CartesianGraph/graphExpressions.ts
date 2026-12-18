@@ -227,9 +227,12 @@ export function reconcileMarkers(board: GraphBoard, owned: Map<string, GraphMark
       strokeWidth: open ? theme.endpointRingWidth : 0,
       strokeOpacity: opacity, fillOpacity: opacity, layer: (open ? 9 : 11) + Number(selected),
     };
+    // Only theme defaults need a comparison. Native attributes may contain functions or geometry references.
     const appearance = JSON.stringify(attributes);
     const style = {
       ...attributes,
+      ...(value.integerOnly ? value.attributes : undefined),
+      fixed: true, visible: true, showInfobox: false,
       ...(open ? {size: () => {
         const y = markerY(marker);
         return closedAtX.get(x)?.some(closed => markerY(closed) === y) ? size + theme.endpointRingWidth : size;

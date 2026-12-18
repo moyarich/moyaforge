@@ -27,6 +27,15 @@ export const Expressions: Story = {
         domain: [0, 3],
         openEnd: true,
       },
+      {
+        id: "samples",
+        label: "Integer samples",
+        expression: "x^2",
+        color: "#9333ea",
+        domain: [-3, -1],
+        integerOnly: true,
+        attributes: { face: "diamond", size: 5 },
+      },
     ],
   },
 };
