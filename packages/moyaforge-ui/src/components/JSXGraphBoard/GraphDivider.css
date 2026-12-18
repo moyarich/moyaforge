@@ -1,0 +1,49 @@
+.jsxgraph-board-divider {
+  --_mf-jsxgraph-board-divider-color: var(
+    --mf-jsxgraph-board-divider-color,
+    var(--_mf-jsxgraph-board-border)
+  );
+  --_mf-jsxgraph-board-divider-hover: var(
+    --mf-jsxgraph-board-divider-hover-background,
+    var(--_mf-jsxgraph-board-accent)
+  );
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+.jsxgraph-board-divider::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: var(--_mf-jsxgraph-board-divider-color);
+}
+.jsxgraph-board-divider span {
+  z-index: 1;
+  width: 6px;
+  height: 24px;
+  border: 1px solid var(--_mf-jsxgraph-board-border);
+  border-radius: 3px;
+  background: var(--_mf-jsxgraph-board-muted);
+}
+.jsxgraph-board-divider:hover,
+.jsxgraph-board-divider:focus-visible {
+  background: var(--_mf-jsxgraph-board-divider-hover);
+}
+.jsxgraph-board-stacked .jsxgraph-board-divider {
+  cursor: row-resize;
+}
+.jsxgraph-board-stacked .jsxgraph-board-divider::before {
+  inset-block: auto;
+  inset-inline: 0;
+  width: auto;
+  height: 1px;
+}
+.jsxgraph-board-stacked .jsxgraph-board-divider span {
+  width: 24px;
+  height: 6px;
+}

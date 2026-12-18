@@ -24,15 +24,20 @@ export function collectEditorFiles(
     if (!language || !/^[a-z0-9_+-]+$/.test(language))
       throw new Error("preview-code-editor requires a language on each fence.");
     const named = namedCodeBlock(node);
-    const name = named?.label ??
+    const name =
+      named?.label ??
       `example${index === 0 ? "" : "-" + (index + 1)}.${extensions[language] ?? language}`;
     if (!/^[\w-]+(?:\.[\w-]+)*$/.test(name) || names.has(name))
-      throw new Error("Invalid or duplicate preview-code-editor filename: " + name);
+      throw new Error(
+        "Invalid or duplicate preview-code-editor filename: " + name,
+      );
     names.add(name);
     return { name, language, value: named?.code ?? node.value ?? "" };
   });
   if (attributes.some((attribute) => attribute.name === "files"))
-    throw new Error("preview-code-editor files must be supplied as code fences.");
+    throw new Error(
+      "preview-code-editor files must be supplied as code fences.",
+    );
   if (!attributes.some((attribute) => attribute.name === "title"))
     attributes.push(directivePropAttribute("title", "Code editor"));
   attributes.push(directivePropAttribute("files", files));

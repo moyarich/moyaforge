@@ -6,24 +6,37 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+- Use JSXGraph’s native infobox and inspection point for default JSXGraphBoard curve tooltips, while preserving custom React tooltip renderers.
+
 ### Added
 
-- Add `CartesianGraph`, a reusable JSXGraph-powered React component for function plots, native geometry, restricted domains, open and closed endpoints, and discrete samples.
+- Add `JSXGraphBoard`, a reusable JSXGraph-powered React component for function plots, native geometry, restricted domains, open and closed endpoints, and discrete samples.
 - Provide a movable, resizable and collapsible graph toolbar, a configurable expression sidebar, and color-matched coordinate and KaTeX tooltips.
-- Expose native board options, board access hooks, `GraphElement` and `GraphPoint`, with optional controlled viewport, visibility and selection state.
-- Distribute CartesianGraph through the npm component entry point and the editable `cartesian-graph` registry item, with individual live documentation examples, including a native 3D ruled surface and Big O growth comparison.
+- Expose native board options, board access hooks, `GraphElement`, with optional controlled viewport, visibility and selection state.
+- Distribute JSXGraphBoard through the npm component entry point and the editable `jsxgraph-board` registry item, with individual live documentation examples, including a native 3D ruled surface and Big O growth comparison.
 
-- Allow native JSXGraph geometry, including points, circles and 3D surfaces, to opt into sidebar rows and controlled visibility through `GraphElement` or `GraphPoint` metadata.
+- Allow native JSXGraph geometry, including points, circles and 3D surfaces, to opt into sidebar rows and controlled visibility through `GraphElement` metadata.
 
 ### Changed
+
+- Use a single `renderInfobox` callback for managed expressions and consumer-created native elements, replacing `renderCurveTooltip`. The board uses one React portal and JSXGraph's native infobox callbacks.
+
+- Rename the unreleased `CartesianGraph` component to `JSXGraphBoard`, including the npm entry point, `jsxgraph-board` registry item, context hook (`useGraphContext`), and styling namespace. Native `useJSXGraphBoard`, `GraphElement`, and `GraphInfobox` remain unchanged.
+
+- Accept native JSXGraph point attributes for integer-only JSXGraphBoard expressions, using the same `attributes` prop as continuous function graphs.
+
+- Rename the unreleased JSXGraphBoard expression API to `expressions`, `initialExpressions`, `onExpressionsChange`, `GraphExpression`, and `CompiledGraphExpression`; align the compiler, context and reset names. Use `GraphElement` for native geometry.
+
+- Use `GraphElement` for all React-managed native geometry, including controlled points via `update` and native drag events.
+- JSXGraphBoard evaluates mathematical expressions using the native board's JessieCode interpreter. Math.js is retained only for automatic LaTeX presentation. Expression syntax now follows JessieCode; custom evaluators and explicit domain bounds remain supported.
 
 - Resize the graph toolbar directly from its free border edge instead of a separate resize button; double-click the edge to fit the actions automatically.
 
 ### Fixed
 
 - Download a native JSXGraph SVG screenshot from the toolbar instead of opening a clipped renderer overlay.
-- Align CartesianGraph styling with MoyaForge CSS variable and class conventions.
-- Keep CartesianGraph at the available container width in flex and grid layouts, including narrow previews and fullscreen transitions.
+- Align JSXGraphBoard styling with MoyaForge CSS variable and class conventions.
+- Keep JSXGraphBoard at the available container width in flex and grid layouts, including narrow previews and fullscreen transitions.
 
 ## [0.2.2] - 2026-12-12
 

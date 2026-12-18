@@ -1,0 +1,200 @@
+.jsxgraph-board-sidebar {
+  --_mf-jsxgraph-board-sidebar-background: var(
+    --mf-jsxgraph-board-sidebar-background,
+    var(--_mf-jsxgraph-board-surface)
+  );
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--_mf-jsxgraph-board-sidebar-background);
+  border-inline-end: 1px solid var(--_mf-jsxgraph-board-border);
+}
+.jsxgraph-board-sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  min-height: 32px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--_mf-jsxgraph-board-border);
+  color: var(--_mf-jsxgraph-board-muted-foreground);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+}
+.jsxgraph-board-sidebar-header svg {
+  flex: none;
+}
+.jsxgraph-board-sidebar-header span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.jsxgraph-board-sidebar-header small {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.jsxgraph-board-sidebar-items {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px;
+  scrollbar-width: thin;
+}
+.jsxgraph-board-expression {
+  --_mf-jsxgraph-board-expression-color: var(
+    --mf-jsxgraph-board-expression-color,
+    var(--_mf-jsxgraph-board-curve-color, currentColor)
+  );
+  --_mf-jsxgraph-board-expression-hover: var(
+    --mf-jsxgraph-board-sidebar-hover-background,
+    color-mix(
+      in srgb,
+      var(--_mf-jsxgraph-board-foreground) 6%,
+      var(--_mf-jsxgraph-board-sidebar-background)
+    )
+  );
+  --_mf-jsxgraph-board-expression-selected: var(
+    --mf-jsxgraph-board-sidebar-selected-background,
+    color-mix(
+      in srgb,
+      var(--_mf-jsxgraph-board-expression-color) 12%,
+      var(--_mf-jsxgraph-board-sidebar-background)
+    )
+  );
+  --_mf-jsxgraph-board-expression-selected-hover: var(
+    --mf-jsxgraph-board-sidebar-selected-hover-background,
+    color-mix(
+      in srgb,
+      var(--_mf-jsxgraph-board-expression-color) 20%,
+      var(--_mf-jsxgraph-board-sidebar-background)
+    )
+  );
+  --_mf-jsxgraph-board-expression-selected-border: var(
+    --mf-jsxgraph-board-sidebar-selected-border,
+    color-mix(
+      in srgb,
+      var(--_mf-jsxgraph-board-expression-color) 75%,
+      var(--_mf-jsxgraph-board-sidebar-background)
+    )
+  );
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  transition:
+    background-color var(--_mf-jsxgraph-board-transition) ease,
+    border-color var(--_mf-jsxgraph-board-transition) ease;
+}
+.jsxgraph-board-expression:hover {
+  background: var(--_mf-jsxgraph-board-expression-hover);
+}
+.jsxgraph-board-expression.jsxgraph-board-expression-selected {
+  background: var(--_mf-jsxgraph-board-expression-selected);
+  border-color: var(--_mf-jsxgraph-board-expression-selected-border);
+  box-shadow: inset 3px 0 var(--_mf-jsxgraph-board-expression-color);
+}
+.jsxgraph-board-expression.jsxgraph-board-expression-selected:hover {
+  background: var(--_mf-jsxgraph-board-expression-selected-hover);
+}
+.jsxgraph-board .jsxgraph-board-expression button.jsxgraph-board-fields {
+  display: flex;
+  flex: 1;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: center;
+  text-align: start;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+}
+.jsxgraph-board .jsxgraph-board-expression button.jsxgraph-board-fields:hover {
+  background: transparent;
+  color: inherit;
+}
+.jsxgraph-board
+  .jsxgraph-board-expression
+  button.jsxgraph-board-fields[aria-disabled="true"] {
+  cursor: default;
+}
+.jsxgraph-board-expression.jsxgraph-board-expression-hidden
+  .jsxgraph-board-fields {
+  opacity: var(--mf-jsxgraph-board-hidden-opacity, 0.5);
+}
+.jsxgraph-board-sidebar-actions {
+  --_mf-jsxgraph-board-action-size: var(
+    --mf-jsxgraph-board-sidebar-action-size,
+    28px
+  );
+  --_mf-jsxgraph-board-action-gap: var(
+    --mf-jsxgraph-board-sidebar-action-gap,
+    2px
+  );
+  --_mf-jsxgraph-board-action-active-background: var(
+    --mf-jsxgraph-board-sidebar-action-active-background,
+    color-mix(
+      in srgb,
+      var(--_mf-jsxgraph-board-expression-color) 15%,
+      var(--_mf-jsxgraph-board-sidebar-background)
+    )
+  );
+  --_mf-jsxgraph-board-action-active-foreground: var(
+    --mf-jsxgraph-board-sidebar-action-active-foreground,
+    var(--_mf-jsxgraph-board-foreground)
+  );
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--_mf-jsxgraph-board-action-gap);
+}
+.jsxgraph-board-sidebar-actions:empty {
+  display: none;
+}
+.jsxgraph-board .jsxgraph-board-sidebar-action {
+  width: var(--_mf-jsxgraph-board-action-size);
+  height: var(--_mf-jsxgraph-board-action-size);
+}
+.jsxgraph-board
+  .jsxgraph-board-sidebar-action[aria-pressed="true"]:not(
+    .jsxgraph-board-sidebar-visibility
+  ) {
+  background: var(--_mf-jsxgraph-board-action-active-background);
+  color: var(--_mf-jsxgraph-board-action-active-foreground);
+}
+.jsxgraph-board .jsxgraph-board-sidebar-action:disabled {
+  opacity: var(--mf-jsxgraph-board-hidden-opacity, 0.5);
+  cursor: default;
+}
+.jsxgraph-board-tooltip {
+  box-sizing: border-box;
+  color: var(--_mf-jsxgraph-board-tooltip-foreground);
+  background: var(--_mf-jsxgraph-board-tooltip-background);
+  border: 1px solid var(--_mf-jsxgraph-board-tooltip-border);
+  border-radius: var(--_mf-jsxgraph-board-tooltip-radius);
+  box-shadow: var(--_mf-jsxgraph-board-tooltip-shadow);
+  pointer-events: none;
+}
+.jsxgraph-board-tooltip {
+  position: fixed;
+  z-index: var(--_mf-jsxgraph-board-tooltip-z-index, 1100);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 10px 12px;
+}
+.jsxgraph-board-tooltip .jsxgraph-board-equation {
+  font-size: 17px;
+  overflow: hidden;
+}

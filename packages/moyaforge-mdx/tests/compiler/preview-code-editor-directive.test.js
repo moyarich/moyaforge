@@ -13,19 +13,24 @@ const options = createMdxOptions({
 });
 
 test("emits literal editable files and forwards presentation props", async () => {
-  const result = String(await compile([
-    ':::preview-code-editor[Programs]{direction="vertical"}',
-    "",
-    '```js filename="search.js"',
-    'console.log("hello");',
-    '```',
-    "",
-    '```python',
-    'print("hello")',
-    '```',
-    "",
-    ':::',
-  ].join("\n"), options));
+  const result = String(
+    await compile(
+      [
+        ':::preview-code-editor[Programs]{direction="vertical"}',
+        "",
+        '```js filename="search.js"',
+        'console.log("hello");',
+        "```",
+        "",
+        "```python",
+        'print("hello")',
+        "```",
+        "",
+        ":::",
+      ].join("\n"),
+      options,
+    ),
+  );
   expect(result).toContain("PreviewCodeEditor");
   expect(result).toContain('title: "Programs"');
   expect(result).toContain('direction: "vertical"');
@@ -38,8 +43,10 @@ test("emits literal editable files and forwards presentation props", async () =>
 
 test.each([
   "Text instead of code.",
-  '```\nmissing language\n```',
+  "```\nmissing language\n```",
   '```js filename="same.js"\n1\n```\n\n```js filename="same.js"\n2\n```',
 ])("rejects invalid editor bodies", async (body) => {
-  await expect(compile(":::preview-code-editor[Invalid]\n\n" + body + "\n\n:::", options)).rejects.toThrow(/preview-code-editor/);
+  await expect(
+    compile(":::preview-code-editor[Invalid]\n\n" + body + "\n\n:::", options),
+  ).rejects.toThrow(/preview-code-editor/);
 });

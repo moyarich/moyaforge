@@ -256,29 +256,29 @@ See [PreviewCodeEditor](/ui/components/preview-code-editor) for the host mapping
 
 ## Embed mathematical graphs
 
-Use CartesianGraph as a regular React component in MDX; no special Markdown directive or compiler configuration is required. Install `@moyarich/moyaforge-ui` first.
+Use JSXGraphBoard as a regular React component in MDX; no special Markdown directive or compiler configuration is required. Install `@moyarich/moyaforge-ui` first.
 
 ```mdx filename="docs/03-graphs/page.mdx"
 ---
 title: Function graphs
 ---
 
-import { CartesianGraph } from "@moyarich/moyaforge-ui/components/CartesianGraph";
-import "@moyarich/moyaforge-ui/components/CartesianGraph/styles.css";
+import { JSXGraphBoard } from "@moyarich/moyaforge-ui/components/JSXGraphBoard";
+import "@moyarich/moyaforge-ui/components/JSXGraphBoard/styles.css";
 import "katex/dist/katex.min.css";
 
 # Function graphs
 
-<CartesianGraph
+<JSXGraphBoard
   options={{ boundingbox: [-5, 10, 10, -5] }}
-  values={[
+  expressions={[
     { id: "linear", label: "Linear", expression: "x", color: "#2563eb" },
     { id: "square", label: "Quadratic", expression: "x^2", color: "#16a34a" },
   ]}
 />
 ```
 
-Readers can pan, zoom, inspect coordinates and toggle expressions. Use standard JSXGraph board options for geometry and navigation, and the React props for educational presentation. See [CartesianGraph](/ui/components/cartesian-graph) for native geometry, styling and controlled state examples.
+Readers can pan, zoom, inspect coordinates and toggle expressions. Use standard JSXGraph board options for geometry and navigation, and the React props for educational presentation. See [JSXGraphBoard](/ui/components/jsxgraph-board) for native geometry, styling and controlled state examples.
 
 ## Frontmatter reference
 

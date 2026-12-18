@@ -17,9 +17,20 @@ export interface CodeRuntime {
   languages: readonly string[];
   run(request: RuntimeRequest): Promise<void>;
 }
-export function resolveRuntime(file: RunnerFile, runtimes: readonly CodeRuntime[]) {
+export function resolveRuntime(
+  file: RunnerFile,
+  runtimes: readonly CodeRuntime[],
+) {
   const extension = file.name.split(".").at(-1)?.toLowerCase();
-  const language = file.language?.toLowerCase() ??
-    ({ js: "javascript", mjs: "javascript", ts: "typescript", py: "python" } as Record<string, string>)[extension ?? ""];
-  return runtimes.find(runtime => runtime.languages.includes(language ?? ""));
+  const language =
+    file.language?.toLowerCase() ??
+    (
+      {
+        js: "javascript",
+        mjs: "javascript",
+        ts: "typescript",
+        py: "python",
+      } as Record<string, string>
+    )[extension ?? ""];
+  return runtimes.find((runtime) => runtime.languages.includes(language ?? ""));
 }

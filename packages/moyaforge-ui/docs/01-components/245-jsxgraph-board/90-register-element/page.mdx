@@ -1,0 +1,150 @@
+---
+title: JXG.registerElement()
+description: Compare an invisible point and a visible glider for chart coordinate infoboxes.
+---
+
+# JXG.registerElement()
+
+Compare two ways to display coordinates on the same regression chart. Both examples use [`JXG.registerElement()`](https://github.com/jsxgraph/jsxgraph/blob/main/src/jxg.js) with distinct names because JSXGraph shares its element registry across boards.
+
+## Invisible point
+
+Move inside a bar to see the pointer’s coordinates. Near the curve, the same invisible point keeps the pointer’s x-coordinate and uses `fit.Y(x)` for the fitted height.
+
+::::preview-code[Invisible point]{preview="PointChart.tsx" replacements="portable"}
+
+```tsx filename="PointChart.tsx"
+import JXG from "jsxgraph";
+import { JSXGraphBoard } from "../../../../src/components/JSXGraphBoard/index.js";
+
+if (!JXG.elements.mfpointchart) {
+  JXG.registerElement("mfpointchart", (board, parents, attributes) => {
+    const { showInfobox, ...options } = attributes;
+    const chart = board.create("chart", parents, {
+      ...options,
+      chartStyle: "bar,fit",
+      hasInnerPoints: true,
+    });
+
+    // JSXGraph returns the bars and the fitted function in style order.
+    if (!showInfobox || !Array.isArray(chart)) return chart;
+    const [bars, fit] = chart;
+    const anchor = board.create("point", [0, 0], {
+      visible: false,
+      showInfobox: true,
+      infoboxDigits: 2,
+    });
+
+    board.on("move", (event: PointerEvent) => {
+      const [sx, sy] = board.getMousePosition(event);
+      const [x, y] = board.getUsrCoordsOfMouse(event);
+      if (fit.hasPoint(sx, sy)) {
+        anchor.moveTo([x, fit.Y(x)]);
+      } else if (bars.some((bar: JXG.Polygon) => bar.hasPoint(sx, sy))) {
+        anchor.moveTo([x, y]);
+      } else {
+        board.displayInfobox(false);
+        return;
+      }
+      board.updateInfobox(anchor);
+    });
+    return chart;
+  });
+}
+
+export default function PointChart() {
+  return (
+    <JSXGraphBoard
+      sidebar={false}
+      options={{ axis: true, boundingbox: [-1, 10, 10, -2] }}
+      onBoardReady={(board) => {
+        board.create("mfpointchart", [8, 5, 3, 1, 2, 3, 5, 8], {
+          degree: 2,
+          showInfobox: true,
+          strokeColor: "#0f766e",
+          fillColor: "#99f6e4",
+          width: 0.65,
+        });
+      }}
+    />
+  );
+}
+```
+
+::::
+
+## Visible glider
+
+Move near the parabola to see JSXGraph project the glider onto the curve. Try a steep section near the first bar. Both coordinates can shift as the glider follows the curve. A separate invisible point tracks the pointer inside the bars.
+
+::::preview-code[Visible glider]{preview="GliderChart.tsx" replacements="portable"}
+
+```tsx filename="GliderChart.tsx"
+import JXG from "jsxgraph";
+import { JSXGraphBoard } from "../../../../src/components/JSXGraphBoard/index.js";
+
+if (!JXG.elements.mfgliderchart) {
+  JXG.registerElement("mfgliderchart", (board, parents, attributes) => {
+    const { showInfobox, ...options } = attributes;
+    const chart = board.create("chart", parents, {
+      ...options,
+      chartStyle: "bar,fit",
+      hasInnerPoints: true,
+    });
+
+    // JSXGraph returns the bars and the fitted function in style order.
+    if (!showInfobox || !Array.isArray(chart)) return chart;
+    const [bars, fit] = chart;
+    const fitGlider = board.create("glider", [1, fit.Y(1), fit], {
+      name: "",
+      visible: true,
+      showInfobox: true,
+      infoboxDigits: 2,
+    });
+
+    const barAnchor = board.create("point", [0, 0], {
+      visible: false,
+      showInfobox: true,
+      infoboxDigits: 2,
+    });
+
+    board.on("move", (event: PointerEvent) => {
+      const [sx, sy] = board.getMousePosition(event);
+      const [x, y] = board.getUsrCoordsOfMouse(event);
+      if (fit.hasPoint(sx, sy)) {
+        fitGlider.moveTo([x, y]);
+        board.updateInfobox(fitGlider);
+        return;
+      }
+
+      if (!bars.some((bar: JXG.Polygon) => bar.hasPoint(sx, sy))) {
+        board.displayInfobox(false);
+        return;
+      }
+      barAnchor.moveTo([x, y]);
+      board.updateInfobox(barAnchor);
+    });
+    return chart;
+  });
+}
+
+export default function GliderChart() {
+  return (
+    <JSXGraphBoard
+      sidebar={false}
+      options={{ axis: true, boundingbox: [-1, 10, 10, -2] }}
+      onBoardReady={(board) => {
+        board.create("mfgliderchart", [8, 5, 3, 1, 2, 3, 5, 8], {
+          degree: 2,
+          showInfobox: true,
+          strokeColor: "#0f766e",
+          fillColor: "#99f6e4",
+          width: 0.65,
+        });
+      }}
+    />
+  );
+}
+```
+
+::::

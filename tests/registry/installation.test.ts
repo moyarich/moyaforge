@@ -54,9 +54,20 @@ test("runner installation follows a custom UI directory and rebases imports", as
         styles: "src/styles",
       },
     });
-    const runner = plan.files.find(file => file.path === resolve(root, "src/custom/runners/typescript/TypeScriptRunner.ts"));
+    const runner = plan.files.find(
+      (file) =>
+        file.path ===
+        resolve(root, "src/custom/runners/typescript/TypeScriptRunner.ts"),
+    );
     expect(runner?.content).toContain("../javascript/index.js");
-    const editor = plan.files.find(file => file.path === resolve(root, "src/custom/widgets/PreviewCodeEditor/PreviewCodeEditor.tsx"));
+    const editor = plan.files.find(
+      (file) =>
+        file.path ===
+        resolve(
+          root,
+          "src/custom/widgets/PreviewCodeEditor/PreviewCodeEditor.tsx",
+        ),
+    );
     expect(editor?.content).toContain("../../runners/");
     expect(plan.dependencies).toContain("sucrase@^3.35.1");
     await applyPlan(plan, { root });
