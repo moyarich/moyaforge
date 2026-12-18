@@ -13,14 +13,13 @@ Control the viewport and point coordinates with React state and update them from
 import { useState } from "react";
 import {
   CartesianGraph,
-  GraphPoint,
+  GraphElement,
   type GraphBounds,
-  type GraphPointPosition,
 } from "../../../../src/components/CartesianGraph/index.js";
 
 export default function Example() {
   const [viewport, setViewport] = useState<GraphBounds>([-5, 5, 5, -5]);
-  const [position, setPosition] = useState<GraphPointPosition>([1, 2]);
+  const [position, setPosition] = useState<[number, number]>([1, 2]);
 
   return (
     <>
@@ -30,12 +29,21 @@ export default function Example() {
         options={{ boundingbox: [-5, 5, 5, -5] }}
         sidebar={false}
       >
-        <GraphPoint
-          position={position}
-          onPositionChange={setPosition}
-          attributes={{ name: "P", fixed: false }}
+        <GraphElement
+          create={(board) => board.create("point", position, { name: "P", fixed: false })}
+          update={(point) => {
+            if (point.X() !== position[0] || point.Y() !== position[1]) {
+              point.moveTo(position, 0);
+            }
+          }}
+          onCreate={(point) => {
+            const onDrag = () => setPosition([point.X(), point.Y()]);
+            point.on("drag", onDrag);
+            return () => { point.off("drag", onDrag); };
+          }}
         />
       </CartesianGraph>
+      <button type="button" onClick={() => setPosition([1, 2])}>Reset point</button>
       <p>Point: ({position.map((value) => value.toFixed(2)).join(", ")})</p>
     </>
   );
@@ -43,5 +51,7 @@ export default function Example() {
 ```
 
 ::::
+
+`create` runs once per native object lifetime. `update` synchronizes React state with the native object, and `onCreate` subscribes to native events with an optional cleanup.
 
 Use `hiddenIds` and `onHiddenIdsChange` to control expression visibility, and `selectedId` and `onSelectedIdChange` to control selection. For expression removal or restoration, supply `onValuesChange` and update the supplied `values`.

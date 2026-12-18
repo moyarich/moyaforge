@@ -20,7 +20,7 @@ The graph component lives in `packages/moyaforge-ui/src/components/CartesianGrap
 | Native board initialization and disposal, React state synchronization | CartesianGraph board integration |
 | Math.js expression input, domain restrictions and educational markers | Expression layer |
 | Toolbar, sidebar, coordinate tooltips and KaTeX presentation | React UI |
-| Native element lifecycle and optional controlled point coordinates | GraphElement and GraphPoint |
+| Native element lifecycle and optional controlled point coordinates | GraphElement |
 
 The public `options` prop accepts native JSXGraph board options. Consumers can access the actual board through `onBoardReady` or `useJSXGraphBoard()`, without translating native methods into wrapper methods. Initial educational styling supplies defaults; explicit native options take precedence. The default layout resize adapter uses the native resize method to preserve the viewport.
 

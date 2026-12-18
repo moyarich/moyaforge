@@ -12,13 +12,14 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 - Add `CartesianGraph`, a reusable JSXGraph-powered React component for function plots, native geometry, restricted domains, open and closed endpoints, and discrete samples.
 - Provide a movable, resizable and collapsible graph toolbar, a configurable expression sidebar, and color-matched coordinate and KaTeX tooltips.
-- Expose native board options, board access hooks, `GraphElement` and `GraphPoint`, with optional controlled viewport, visibility and selection state.
+- Expose native board options, board access hooks, `GraphElement`, with optional controlled viewport, visibility and selection state.
 - Distribute CartesianGraph through the npm component entry point and the editable `cartesian-graph` registry item, with individual live documentation examples, including a native 3D ruled surface and Big O growth comparison.
 
-- Allow native JSXGraph geometry, including points, circles and 3D surfaces, to opt into sidebar rows and controlled visibility through `GraphElement` or `GraphPoint` metadata.
+- Allow native JSXGraph geometry, including points, circles and 3D surfaces, to opt into sidebar rows and controlled visibility through `GraphElement` metadata.
 
 ### Changed
 
+- Use `GraphElement` for all React-managed native geometry, including controlled points via `update` and native drag events.
 - CartesianGraph evaluates mathematical expressions using the native board's JessieCode interpreter. Math.js is retained only for automatic LaTeX presentation. Expression syntax now follows JessieCode; custom evaluators and explicit domain bounds remain supported.
 
 - Resize the graph toolbar directly from its free border edge instead of a separate resize button; double-click the edge to fit the actions automatically.

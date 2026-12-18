@@ -205,3 +205,26 @@ for (const custom of [false, true]) {
     await expect(tooltip).toHaveCount(0);
   });
 }
+
+test("GraphElement synchronizes a controlled native point in both directions", async ({ page }) => {
+  await page.goto("/app/cartesian-graph?controlled-native-point");
+  const board = page.locator('[data-engine="jsxgraph"]');
+  const point = page.getByTestId("controlled-native-point");
+  const position = page.getByLabel("Point position");
+  await expect(point).toBeVisible();
+  await expect(position).toHaveText("[1,2]");
+  const initial = (await point.boundingBox())!;
+  await page.getByRole("button", { name: "Move point" }).click();
+  await expect(position).toHaveText("[-2,-1]");
+  await expect.poll(async () => (await point.boundingBox())!.x).toBeLessThan(initial.x);
+  await expect.poll(async () => (await point.boundingBox())!.y).toBeGreaterThan(initial.y);
+
+  const from = (await point.boundingBox())!;
+  const area = (await board.boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(area.x + area.width * 0.65, area.y + area.height * 0.35, { steps: 8 });
+  await page.mouse.up();
+  await expect.poll(async () => JSON.parse((await position.textContent())!)[0]).toBeGreaterThan(0);
+  await expect.poll(async () => JSON.parse((await position.textContent())!)[1]).toBeGreaterThan(0);
+});

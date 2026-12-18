@@ -22,8 +22,6 @@ export { useCartesianGraph, useJSXGraphBoard } from "./GraphContext.js";
 export type { CartesianGraphContextValue } from "./GraphContext.js";
 export { GraphElement } from "./GraphElement.js";
 export type { GraphElementProps } from "./GraphElement.js";
-export { GraphPoint } from "./GraphPoint.js";
-export type { GraphPointProps, GraphPointPosition } from "./GraphPoint.js";
 import "./CartesianGraph.css";
 
 /** Configuration for the interactive Cartesian graph. */

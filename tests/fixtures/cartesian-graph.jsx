@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { CartesianGraph, GraphElement, GraphPoint } from "@moyarich/moyaforge-ui/components/CartesianGraph";
+import { CartesianGraph, GraphElement } from "@moyarich/moyaforge-ui/components/CartesianGraph";
 import "@moyarich/moyaforge-ui/components/CartesianGraph/styles.css";
 import "katex/dist/katex.min.css";
 
@@ -68,9 +68,8 @@ function NativeSidebarFixture() {
   return (
     <main>
       <CartesianGraph hiddenIds={hidden} onHiddenIdsChange={setHidden}>
-        <GraphPoint
-          defaultPosition={[2, 3]}
-          attributes={{ name: "P" }}
+        <GraphElement
+          create={board => board.create("point", [2, 3], { name: "P" })}
           sidebar={{ id: "point", label: "Point P", color: "#dc2626" }}
           onCreate={point => point.rendNode.setAttribute("data-testid", "native-point")}
         />
@@ -86,8 +85,33 @@ function NativeSidebarFixture() {
   );
 }
 
+function ControlledNativePointFixture() {
+  const [position, setPosition] = useState([1, 2]);
+  return (
+    <main>
+      <CartesianGraph options={{ boundingbox: [-5, 5, 5, -5] }} sidebar={false}>
+        <GraphElement
+          create={board => board.create("point", position, { name: "P", fixed: false })}
+          update={point => {
+            if (point.X() !== position[0] || point.Y() !== position[1]) point.moveTo(position, 0);
+          }}
+          onCreate={point => {
+            point.rendNode.setAttribute("data-testid", "controlled-native-point");
+            const onDrag = () => setPosition([point.X(), point.Y()]);
+            point.on("drag", onDrag);
+            return () => { point.off("drag", onDrag); };
+          }}
+        />
+      </CartesianGraph>
+      <button onClick={() => setPosition([-2, -1])}>Move point</button>
+      <output aria-label="Point position">{JSON.stringify(position)}</output>
+    </main>
+  );
+}
+
 export default function CartesianGraphFixture() {
   const [viewport, setViewport] = useState([-5, 5, 5, -5]);
+  if (new URLSearchParams(window.location.search).has("controlled-native-point")) return <ControlledNativePointFixture />;
   if (new URLSearchParams(window.location.search).has("native-sidebar")) return <NativeSidebarFixture />;
   if (new URLSearchParams(window.location.search).has("3d")) {
     return <NativeSurfaceFixture />;

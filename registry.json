@@ -156,11 +156,6 @@
           "target": "~/src/components/ui/CartesianGraph/GraphInfoboxContent.tsx"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphPoint.tsx",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/GraphPoint.tsx"
-        },
-        {
           "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphSidebar.css",
           "type": "registry:file",
           "target": "~/src/components/ui/CartesianGraph/GraphSidebar.css"

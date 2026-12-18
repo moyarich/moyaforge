@@ -10,7 +10,7 @@ Opt native JSXGraph elements into the sidebar with metadata. No mathematical exp
 ::::preview-code[Mixed graph elements]{preview="Example.tsx" replacements="portable"}
 
 ```tsx filename="Example.tsx"
-import { CartesianGraph, GraphElement, GraphPoint } from "../../../../src/components/CartesianGraph/index.js";
+import { CartesianGraph, GraphElement } from "../../../../src/components/CartesianGraph/index.js";
 
 export default function Example() {
   return (
@@ -20,9 +20,8 @@ export default function Example() {
         { id: "linear", label: "Line", expression: "x", color: "#2563eb" },
       ]}
     >
-      <GraphPoint
-        defaultPosition={[2, 3]}
-        attributes={{ name: "P", strokeColor: "#dc2626", fillColor: "#dc2626" }}
+      <GraphElement
+        create={(board) => board.create("point", [2, 3], { name: "P", strokeColor: "#dc2626", fillColor: "#dc2626" })}
         sidebar={{ id: "point", label: "Point P", color: "#dc2626" }}
       />
       <GraphElement

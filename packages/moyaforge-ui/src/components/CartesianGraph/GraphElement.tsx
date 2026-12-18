@@ -6,10 +6,13 @@ import { registerGraphBoardCleanup, type GraphBoard } from "./GraphBoard.js";
 
 /** React lifetime for native JSXGraph geometry. Change the React key to reconstruct it. */
 export type GraphElementProps<T> = {
+  /** Create the native object once per board/key lifetime. */
   create: (board: GraphBoard) => T;
   /** Opt into sidebar visibility and selection. The returned element must support native setAttribute. */
   sidebar?: GraphSidebarMetadata;
+  /** Subscribe to native events; return a cleanup function to unsubscribe. */
   onCreate?: (element: T, board: GraphBoard) => void | (() => void);
+  /** Synchronize React props or state with the existing native object after each render. */
   update?: (element: T, board: GraphBoard) => void;
 };
 
