@@ -479,3 +479,21 @@ test("independent boards share their own native React infobox with element overr
   await expect(a.getByRole("tooltip")).toContainText("Board A: A");
   await expect(b.getByRole("tooltip")).toHaveCount(0);
 });
+
+test("infobox renderers receive current data, the construction and its live anchor", async ({
+  page,
+}) => {
+  await page.goto("/app/jsxgraph-board?infobox-data");
+  const tooltip = page.getByRole("tooltip");
+  await page.getByTestId("data-point").hover();
+  await expect(tooltip).toHaveText("P in m");
+  const box = (await page.locator('[data-engine="jsxgraph"]').boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.35);
+  await expect(tooltip).toHaveText("x in m via glider");
+  await page
+    .getByRole("button", { name: "Change units" })
+    .evaluate((button: HTMLButtonElement) => button.click());
+  await expect(tooltip).toHaveText("x in cm via glider");
+  await page.getByTestId("data-point").hover();
+  await expect(tooltip).toHaveText("P in cm");
+});

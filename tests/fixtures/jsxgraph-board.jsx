@@ -390,6 +390,44 @@ function MixedInfoboxFixture() {
   );
 }
 
+function InfoboxDataFixture() {
+  const [unit, setUnit] = useState("m");
+  return (
+    <main>
+      <JSXGraphBoard
+        options={{ boundingbox: [-5, 5, 5, -5] }}
+        renderInfobox={({ element, data }) => (
+          <GraphInfobox>
+            {element.name} in {data.unit}
+          </GraphInfobox>
+        )}
+      >
+        <GraphElement
+          data={{ unit }}
+          create={(board) =>
+            board.create("point", [-2, 2], { name: "P", showInfobox: true })
+          }
+          onCreate={(point) =>
+            point.rendNode.setAttribute("data-testid", "data-point")
+          }
+        />
+        <GraphElement
+          data={{ unit }}
+          create={(board) =>
+            board.create("mfexpression", [{ expression: "x", domain: [0, 3] }])
+          }
+          renderInfobox={({ element, anchor, data }) => (
+            <GraphInfobox>
+              {element.expression.expression} in {data.unit} via {anchor.elType}
+            </GraphInfobox>
+          )}
+        />
+      </JSXGraphBoard>
+      <button onClick={() => setUnit("cm")}>Change units</button>
+    </main>
+  );
+}
+
 function MultipleInfoboxFixture() {
   return (
     <div style={{ display: "flex", gap: 16, width: "100%", height: 360 }}>
@@ -447,6 +485,8 @@ function MultipleInfoboxFixture() {
 export default function JSXGraphBoardFixture() {
   if (new URLSearchParams(window.location.search).has("multiple-infobox"))
     return <MultipleInfoboxFixture />;
+  if (new URLSearchParams(window.location.search).has("infobox-data"))
+    return <InfoboxDataFixture />;
   const [viewport, setViewport] = useState([-5, 5, 5, -5]);
   if (new URLSearchParams(window.location.search).has("mixed-infobox"))
     return <MixedInfoboxFixture />;

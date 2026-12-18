@@ -50,11 +50,11 @@ export function resolveActionOption<C, T extends boolean | string>(
   return typeof option === "function" ? option(context) : (option ?? fallback);
 }
 
-// Notify only the mounted row. Updating data must not re-register or reorder
+// Notify only the mounted row and active infobox. Updating data must not re-register or reorder
 // sidebar entries, or re-render the board when a child supplies inline data.
 export const sidebarData = Symbol("GraphElement.data");
 
-export function createSidebarData(initial: unknown) {
+export function createElementData(initial: unknown) {
   let data = initial;
   const listeners = new Set<() => void>();
   return {

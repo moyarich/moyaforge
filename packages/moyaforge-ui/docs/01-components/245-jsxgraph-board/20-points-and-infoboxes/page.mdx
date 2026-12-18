@@ -66,8 +66,9 @@ export default function Example() {
         create={(board) =>
           board.create("point", [-1, 2], { name: "B", showInfobox: true })
         }
-        renderInfobox={({ element }) => (
-          <GraphInfobox>Point {element.name}</GraphInfobox>
+        data={{ label: "Destination" }}
+        renderInfobox={({ element, data }) => (
+          <GraphInfobox>{data.label} {element.name}</GraphInfobox>
         )}
       />
     </JSXGraphBoard>
@@ -77,7 +78,9 @@ export default function Example() {
 
 ::::
 
-The element renderer takes precedence over the board-wide `renderInfobox`. Managed expressions use the same renderer and include their metadata as `value`. Native `board.updateInfobox(point)` and `board.displayInfobox(false)` continue to control the same infobox.
+The `GraphElement` renderer takes precedence over the board renderer. It receives the `element` returned by `create`, the latest `data` prop, and the native `anchor` point or glider at `(x, y)`. TypeScript infers both the element and data types. Updating `data` also updates an open infobox.
+
+At board level, `element` is the native point or glider. The board handles different kinds of elements, so narrow `data` from `unknown` before reading it. Geometry created directly with `board.create()` has no React owner and supplies `undefined` for `data`. Use `value` for the inspected function’s display metadata.
 
 ---
 
@@ -155,33 +158,47 @@ export default function NativeCurve() {
 
 ### The same infobox with `mfexpression`
 
-`mfexpression` creates and moves the inspection glider for you. The same `renderInfobox` callback works without pointer handlers or a sidebar.
+`mfexpression` creates and moves the inspection glider for you. Here `element` is the whole construction. Its `inspectionGlider` supplies the coordinates on the curve, while the two endpoints use their own anchors. Hover over an endpoint to see the label change.
 
 ::::preview-code[Expression with a custom infobox]{preview="ExpressionCurve.tsx" replacements="portable"}
 
 ```tsx filename="ExpressionCurve.tsx"
 import {
+  GraphElement,
   GraphInfobox,
   JSXGraphBoard,
 } from "../../../../src/components/JSXGraphBoard/index.js";
 
 export default function ExpressionCurve() {
   return (
-    <JSXGraphBoard
-      options={{ boundingbox: [-4, 10, 4, -2] }}
-      renderInfobox={({ x, y }) => (
-        <GraphInfobox color="#1e40af" style={{ color: "white" }}>
-          <strong>y = x²</strong>
-          <span>({x.toFixed(2)}, {y.toFixed(2)})</span>
-          <span>Slope = {(2 * x).toFixed(2)}</span>
-        </GraphInfobox>
-      )}
-      onBoardReady={(board) => {
-        board.create("mfexpression", [
-          { expression: "x^2", attributes: { strokeWidth: 2 } },
-        ]);
-      }}
-    />
+    <JSXGraphBoard options={{ boundingbox: [-4, 10, 4, -2] }}>
+      <GraphElement
+        data={{
+          formula: "x^2",
+          label: "y = x²",
+          slope: (x: number) => 2 * x,
+        }}
+        create={(board, data) =>
+          board.create("mfexpression", [
+            {
+              expression: data.formula,
+              domain: [-3, 3],
+              attributes: { strokeWidth: 2 },
+            },
+          ])
+        }
+        renderInfobox={({ element, anchor, data, x, y }) => (
+          <GraphInfobox color="#1e40af" style={{ color: "white" }}>
+            <strong>
+              {data.label}
+              {anchor !== element.inspectionGlider && " (endpoint)"}
+            </strong>
+            <span>({x.toFixed(2)}, {y.toFixed(2)})</span>
+            <span>Slope = {data.slope(x).toFixed(2)}</span>
+          </GraphInfobox>
+        )}
+      />
+    </JSXGraphBoard>
   );
 }
 ```

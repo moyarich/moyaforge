@@ -6,7 +6,7 @@ import {
 import { useLayoutEffect, useRef, useState } from "react";
 import type JXG from "jsxgraph";
 import {
-  createSidebarData,
+  createElementData,
   sidebarData,
   useGraphContext,
 } from "./GraphContext.js";
@@ -24,12 +24,12 @@ export type GraphElementProps<T, TData = undefined> = {
   /** Opt into a sidebar row for one construction or a nested array of elements. Omit to keep the geometry off the list. */
   sidebar?: GraphSidebarMetadata;
   /** Customize native point/glider infobox content; opt in with showInfobox. */
-  renderInfobox?: GraphInfoboxRenderer<T>;
+  renderInfobox?: GraphInfoboxRenderer<T, TData>;
   /** Subscribe to native events; return a cleanup function to unsubscribe. */
   onCreate?: (element: T, board: GraphBoard) => void | (() => void);
   /** Synchronize React props or state with the existing native object after each render. */
   update?: (element: T, board: GraphBoard, data: TData) => void;
-  /** Application data shared with create, update and this element’s sidebar renderers. */
+  /** Application data shared with create, update and this element’s infobox and sidebar renderers. */
   data?: TData;
 } & (undefined extends TData ? unknown : { data: TData });
 
@@ -89,7 +89,7 @@ export function GraphElement<T, TData = undefined>({
   } = sidebar ?? {};
   const [min, max] = domain ?? [];
   const sidebarVisible = id === undefined || !hiddenIds.includes(id);
-  const [rowData] = useState(() => createSidebarData(data));
+  const [elementData] = useState(() => createElementData(data));
   const latest = useRef({ create, onCreate, update, renderInfobox, data });
   latest.current = { create, onCreate, update, renderInfobox, data };
   const instance = useRef<{
@@ -149,16 +149,24 @@ export function GraphElement<T, TData = undefined>({
 
   useLayoutEffect(() => {
     const current = instance.current;
-    if (!current || !renderInfobox) return;
-    const release = registerElementInfobox<T>(current.element, (context) =>
-      latest.current.renderInfobox?.(context),
-    );
+    if (!current) return;
+    const release = registerElementInfobox(current.element, {
+      source: elementData,
+      render: renderInfobox
+        ? (context) =>
+            latest.current.renderInfobox?.({
+              ...context,
+              element: current.element,
+              data: latest.current.data,
+            })
+        : undefined,
+    });
     return registerGraphBoardCleanup(current.board, release);
-  }, [board, !!renderInfobox]);
+  }, [board, elementData, !!renderInfobox]);
   useLayoutEffect(() => {
     const current = instance.current;
     if (current) latest.current.update?.(current.element, current.board, data);
-    rowData.set(data);
+    elementData.set(data);
   });
   useLayoutEffect(() => {
     if (
@@ -188,7 +196,7 @@ export function GraphElement<T, TData = undefined>({
       openEnd,
     };
     const resolved = target[elementPresentation]?.(entry) ?? entry;
-    const row = { ...resolved, [sidebarData]: rowData };
+    const row = { ...resolved, [sidebarData]: elementData };
     const unregister = registerSidebarElement(row);
     return () => {
       target[elementPresentation]?.();
@@ -197,7 +205,7 @@ export function GraphElement<T, TData = undefined>({
   }, [
     board,
     registerSidebarElement,
-    rowData,
+    elementData,
     id,
     label,
     color,

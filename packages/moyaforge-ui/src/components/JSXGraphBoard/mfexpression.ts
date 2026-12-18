@@ -369,6 +369,7 @@ export function inspectGraph(
   ) => {
     if (hidden.includes(value.id)) return;
     const target = {
+      owner: entries?.get(value.id)?.group,
       value: entries?.get(value.id)?.presentation ?? value,
       point,
       kind,

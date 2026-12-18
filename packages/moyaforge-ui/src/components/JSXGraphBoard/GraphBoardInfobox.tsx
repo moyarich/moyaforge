@@ -1,5 +1,7 @@
+import { createElementData } from "./GraphContext.js";
 import {
   useLayoutEffect,
+  useSyncExternalStore,
   useRef,
   useState,
   type ReactNode,
@@ -13,6 +15,8 @@ import type { GraphSidebarItem } from "./GraphSidebar.js";
 import { GraphInfobox } from "./GraphInfobox.js";
 
 export type GraphHit = {
+  /** Native construction owning the active anchor. */
+  owner?: object;
   value: GraphSidebarItem;
   point: JXG.Point;
   kind: string;
@@ -75,10 +79,14 @@ export function nearestGraphHit(
 }
 
 /** Native point/glider context, also used by managed infoboxes. */
-export type GraphInfoboxContext<T = JXG.Point> = {
+export type GraphInfoboxContext<T = JXG.Point, TData = unknown> = {
   board: GraphBoard;
-  /** Native element supplying the infobox position. */
+  /** GraphElement's create result. At board level this is the native point or glider. */
   element: T;
+  /** Native point or glider supplying the coordinates, including on composite elements. */
+  anchor: JXG.Point;
+  /** Latest GraphElement data. Narrow unknown at board level. */
+  data: TData;
   /** Horizontal coordinate in board units. */
   x: number;
   /** Vertical coordinate in board units. */
@@ -89,26 +97,38 @@ export type GraphInfoboxContext<T = JXG.Point> = {
   text?: string;
 };
 /** Return null, undefined or false to suppress infobox content. */
-export type GraphInfoboxRenderer<T = JXG.Point> = (
-  context: GraphInfoboxContext<T>,
+export type GraphInfoboxRenderer<T = JXG.Point, TData = unknown> = (
+  context: GraphInfoboxContext<T, TData>,
 ) => ReactNode;
 
 // Native element identity already scopes each renderer to its board.
-const elementRenderers = new WeakMap<object, GraphInfoboxRenderer>();
-export function registerElementInfobox<T>(
-  element: T,
-  render: GraphInfoboxRenderer<T>,
-) {
+const emptyData = createElementData(undefined);
+type InfoboxBinding = {
+  source: typeof emptyData;
+  render?: GraphInfoboxRenderer;
+};
+const bindings = new WeakMap<object, InfoboxBinding>();
+export function registerElementInfobox(
+  element: unknown,
+  binding: InfoboxBinding,
+): () => void {
+  if (Array.isArray(element)) {
+    const releases = element.map((item) =>
+      registerElementInfobox(item, binding),
+    );
+    return () => releases.forEach((release) => release());
+  }
   if (!element || typeof element !== "object") return () => {};
-  const renderer = render as unknown as GraphInfoboxRenderer;
-  elementRenderers.set(element, renderer);
+  bindings.set(element, binding);
   return () => {
-    if (elementRenderers.get(element) === renderer)
-      elementRenderers.delete(element);
+    if (bindings.get(element) === binding) bindings.delete(element);
   };
 }
 
-type InfoboxContent = GraphInfoboxContext & { coordinates?: string };
+type InfoboxContent = Omit<GraphInfoboxContext, "data"> & {
+  coordinates?: string;
+  owner?: object;
+};
 /** Last native point reported by JSXGraph; a competing managed anchor may need to yield. */
 export type NativeInfoboxCandidate = { point: JXG.Point; displaced: boolean };
 
@@ -218,7 +238,16 @@ export function GraphBoardInfobox({
         node.removeAttribute("data-curve-id");
         node.style.removeProperty("--_mf-jsxgraph-board-curve-color");
       }
-      publish({ board, element, x, y, value, ...text });
+      publish({
+        board,
+        element,
+        anchor: element,
+        owner: value ? anchor.current?.owner : undefined,
+        x,
+        y,
+        value,
+        ...text,
+      });
       return true;
     };
     const reactHighlight: typeof highlight = (x, y, element) => {
@@ -275,10 +304,16 @@ export function GraphBoardInfobox({
     content && board.objects[content.element.id] === content.element
       ? content
       : undefined;
-  const renderer =
-    context && (elementRenderers.get(context.element) ?? renderInfobox);
+  const binding = context && bindings.get(context.owner ?? context.element);
+  const source = binding?.source ?? emptyData;
+  const data = useSyncExternalStore(
+    source.subscribe,
+    source.getSnapshot,
+    source.getSnapshot,
+  );
+  const renderer = binding?.render ?? renderInfobox;
   const body = !context ? null : renderer ? (
-    renderer(context)
+    renderer({ ...context, data })
   ) : context.value ? (
     <GraphInfoboxContent
       hit={{ value: context.value, x: context.x, y: context.y }}

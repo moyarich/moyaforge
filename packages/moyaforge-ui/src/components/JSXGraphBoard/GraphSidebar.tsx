@@ -12,7 +12,7 @@ import {
 import {
   useGraphContext,
   sidebarData,
-  createSidebarData,
+  createElementData,
   resolveActionOption,
   type JSXGraphBoardContextValue,
 } from "./GraphContext.js";
@@ -108,7 +108,7 @@ const defaultTooltipFields = [
   "domain",
 ] as const;
 
-const emptyData = createSidebarData(undefined);
+const emptyData = createElementData(undefined);
 
 function SidebarItem({
   value,
@@ -126,7 +126,7 @@ function SidebarItem({
   debugKeepTooltips,
 }: {
   value: GraphSidebarItem & {
-    [sidebarData]?: ReturnType<typeof createSidebarData>;
+    [sidebarData]?: ReturnType<typeof createElementData>;
   };
   config: GraphSidebarConfig;
   visible: boolean;
