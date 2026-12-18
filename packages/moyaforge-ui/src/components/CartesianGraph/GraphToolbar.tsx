@@ -1,6 +1,6 @@
 import { Maximize, Minimize, Plus, Minus, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Scan, Focus, Eraser, Camera, Grip, ChevronsDown, Ellipsis } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type ComponentType, type MouseEvent, type ReactNode, type CSSProperties } from "react";
-import { useCartesianGraph, type CartesianGraphContextValue } from "./CartesianGraphContext.js";
+import { useCartesianGraph, type CartesianGraphContextValue } from "./GraphContext.js";
 import type { GraphResetOptions } from "./graphTypes.js";
 
 type ActionOption<T> = T | ((graph: CartesianGraphContextValue) => T);

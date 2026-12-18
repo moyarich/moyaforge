@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import type { CompiledGraphValue, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphTextField } from "./GraphValueText.js";
 import { reconcileNativeExpressions, reconcileNativeMarkers, type NativeMarker } from "./graphExpressions.js";
-import { GraphInfoboxContent, inspectGraph, nearestGraphHit, type GraphHit } from "./GraphCurveTooltip.js";
+import { GraphInfoboxContent, inspectGraph, nearestGraphHit, type GraphHit } from "./GraphInfoboxContent.js";
 import { isGraphBounds } from "./graphViewport.js";
 
 /** Resolved public CSS theme tokens passed to the native JSXGraph elements. */

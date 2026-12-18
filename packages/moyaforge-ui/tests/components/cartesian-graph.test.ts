@@ -6,8 +6,8 @@ import { inDomain, graphEndpoints } from "../../src/components/CartesianGraph/gr
 import { clampSidebar } from "../../src/components/CartesianGraph/graphViewport.js";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { GraphInfoboxContent, nearestGraphHit } from "../../src/components/CartesianGraph/GraphCurveTooltip.js";
-import type { GraphEngine } from "../../src/components/CartesianGraph/CartesianGraphBoard.js";
+import { GraphInfoboxContent, nearestGraphHit } from "../../src/components/CartesianGraph/GraphInfoboxContent.js";
+import type { GraphEngine } from "../../src/components/CartesianGraph/GraphBoard.js";
 
 // The native no-renderer board exercises JessieCode without a DOM or a mocked evaluator.
 // Upstream declarations omit the low-level constructor and NoRenderer.

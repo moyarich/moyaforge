@@ -4,7 +4,7 @@ import type { GraphTextField } from "./GraphValueText.js";
 import { GraphValueText } from "./GraphValueText.js";
 import JXG from "jsxgraph";
 import { inDomain, type Point } from "./graphExpressions.js";
-import type { GraphBoard, GraphEngine } from "./CartesianGraphBoard.js";
+import type { GraphBoard, GraphEngine } from "./GraphBoard.js";
 
 type Hit = ReturnType<typeof inspectGraph>[number];
 

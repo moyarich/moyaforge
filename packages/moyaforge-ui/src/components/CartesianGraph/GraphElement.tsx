@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
 import type JXG from "jsxgraph";
-import { useCartesianGraph } from "./CartesianGraphContext.js";
+import { useCartesianGraph } from "./GraphContext.js";
 import type { GraphSidebarMetadata } from "./graphTypes.js";
-import { registerGraphBoardCleanup, type GraphBoard } from "./CartesianGraphBoard.js";
+import { registerGraphBoardCleanup, type GraphBoard } from "./GraphBoard.js";
 
 /** React lifetime for native JSXGraph geometry. Change the React key to reconstruct it. */
 export type GraphElementProps<T> = {

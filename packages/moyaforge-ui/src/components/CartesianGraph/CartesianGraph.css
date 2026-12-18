@@ -1,9 +1,9 @@
-@import "./CartesianGraphSidebar.css";
+@import "./GraphSidebar.css";
 @import "./GraphValueText.css";
-@import "./CartesianGraphBoard.css";
+@import "./GraphBoard.css";
 @import "./GraphToolbar.css";
-@import "./CartesianGraphDivider.css";
-@import "./GraphCurveTooltip.css";
+@import "./GraphDivider.css";
+@import "./GraphInfoboxContent.css";
 
 /* Public tokens are optional overrides; private tokens resolve defaults locally. */
 .cartesian-graph {

@@ -1,7 +1,7 @@
 import type JXG from "jsxgraph";
 import { parse } from "mathjs"; // Display-only LaTeX formatting.
 import type { GraphValue, CompiledGraphValue, GraphBounds } from "./graphTypes.js";
-import type { GraphBoard, GraphEngine, GraphBoardTheme } from "./CartesianGraphBoard.js";
+import type { GraphBoard, GraphEngine, GraphBoardTheme } from "./GraphBoard.js";
 
 /** Math.js is used for display only; JessieCode is the numerical source of truth. */
 function formatEquation(source: string, predicate?: string) {

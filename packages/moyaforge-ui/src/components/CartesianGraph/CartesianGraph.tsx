@@ -4,21 +4,22 @@ import { defaultBounds, clampSidebar, isGraphBounds } from "./graphViewport.js";
 import type { GraphSidebarMetadata, GraphValue, GraphBounds, CurveTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphCompiler, GraphBoardOptions } from "./graphTypes.js";
 export { compileGraphValue } from "./graphExpressions.js";
 export type { GraphSidebarMetadata, GraphValue, CompiledGraphValue, CurveTooltipContext, CurveTooltipRenderer, SidebarTooltipContext, SidebarTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphCompiler, GraphBounds, GraphBoardOptions, GraphFunctionAttributes } from "./graphTypes.js";
-import { CartesianGraphBoard } from "./CartesianGraphBoard.js";
-import { sameGraphBounds } from "./CartesianGraphBoard.js";
-import type { GraphBoard, GraphBoardReadyHandler } from "./CartesianGraphBoard.js";
-export type { GraphBoard, GraphBoardReadyHandler } from "./CartesianGraphBoard.js";
-import { GraphSidebar, CartesianGraphDivider, useGraphSidebarResize, type GraphSidebarConfig } from "./CartesianGraphSidebar.js";
-export type { GraphSidebarAction, GraphSidebarActionEntry, GraphSidebarActionContext } from "./CartesianGraphSidebar.js";
-export { GraphSidebar, GraphSidebarRow } from "./CartesianGraphSidebar.js";
-export type { GraphSidebarConfig } from "./CartesianGraphSidebar.js";
+import { CartesianGraphBoard } from "./GraphBoard.js";
+import { sameGraphBounds } from "./GraphBoard.js";
+import type { GraphBoard, GraphBoardReadyHandler } from "./GraphBoard.js";
+export type { GraphBoard, GraphBoardReadyHandler } from "./GraphBoard.js";
+import { GraphSidebar, type GraphSidebarConfig } from "./GraphSidebar.js";
+import { GraphDivider, useGraphSidebarResize } from "./GraphDivider.js";
+export type { GraphSidebarAction, GraphSidebarActionEntry, GraphSidebarActionContext } from "./GraphSidebar.js";
+export { GraphSidebar, GraphSidebarRow } from "./GraphSidebar.js";
+export type { GraphSidebarConfig } from "./GraphSidebar.js";
 export type { GraphTextField } from "./GraphValueText.js";
 import { GraphToolbar, type GraphToolbarConfig } from "./GraphToolbar.js";
 export { GraphToolbar } from "./GraphToolbar.js";
 export type { GraphToolbarConfig, GraphToolbarAction, GraphToolbarActionEntry, GraphToolbarBuiltin, GraphToolbarPosition } from "./GraphToolbar.js";
-import { CartesianGraphContext, type CartesianGraphContextValue } from "./CartesianGraphContext.js";
-export { useCartesianGraph, useJSXGraphBoard } from "./CartesianGraphContext.js";
-export type { CartesianGraphContextValue } from "./CartesianGraphContext.js";
+import { CartesianGraphContext, type CartesianGraphContextValue } from "./GraphContext.js";
+export { useCartesianGraph, useJSXGraphBoard } from "./GraphContext.js";
+export type { CartesianGraphContextValue } from "./GraphContext.js";
 export { GraphElement } from "./GraphElement.js";
 export type { GraphElementProps } from "./GraphElement.js";
 export { GraphPoint } from "./GraphPoint.js";
@@ -219,7 +220,7 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
 
   return <CartesianGraphContext.Provider value={context}><div id={rootId} ref={container} tabIndex={-1} onPointerDownCapture={event => { if (event.target instanceof Element && event.target.closest(".cartesian-graph-board")) container.current?.focus({preventScroll:true}); }} style={{ ...style, "--_mf-cartesian-graph-sidebar-size": `${sidebarSize}%` } as CSSProperties} className={`cartesian-graph${className ? ` ${className}` : ""}${expanded ? " cartesian-graph-expanded" : ""}${hasSidebar ? "" : " cartesian-graph-no-sidebar"}${stacked ? " cartesian-graph-stacked" : ""}${resizable ? " cartesian-graph-resizable" : ""}`}>
     {hasSidebar && <GraphSidebar id={`cartesian-graph-sidebar-${id}`} config={sidebarConfig}>{renderSidebar?.(context)}</GraphSidebar>}
-    {resizable && <CartesianGraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
+    {resizable && <GraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
     <div className="cartesian-graph-main">
       <div role="img" aria-label="Interactive Cartesian graph" className="cartesian-graph-viewport"><CartesianGraphBoard inspectionReset={inspectionReset} controlledViewport={viewport !== undefined} onBoardReady={handleBoardReady} boardOptions={options} interaction={interaction} values={values} hidden={hidden} focused={focused} view={view} setView={setView} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} debugKeepTooltips={debugKeepTooltips} /></div>
       {toolbar !== false && <GraphToolbar {...(typeof toolbar === "object" ? toolbar : {})} resetOptions={resetOptions} />}
