@@ -38,6 +38,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Fixed
 
+- Stretch live PreviewCodeEditor content to the available width by default, with public CSS overrides for stage alignment, minimum height and padding.
+
 - Isolate graph surface stacking so infoboxes can appear above geometry without covering the toolbar.
 
 - Download a native JSXGraph SVG screenshot from the toolbar instead of opening a clipped renderer overlay.

@@ -1,5 +1,4 @@
 import * as React from "react";
-import "./BigOPreview.css";
 import { transform } from "sucrase";
 import * as Graph from "../../../../src/components/JSXGraphBoard/index.js";
 

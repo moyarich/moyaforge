@@ -1,6 +1,0 @@
-/* The editor stage centers its children. A responsive graph needs a definite width. */
-.mf-big-o-preview-stage {
-  width: 100%;
-  min-width: 0;
-  justify-self: stretch;
-}
