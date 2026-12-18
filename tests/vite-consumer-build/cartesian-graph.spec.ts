@@ -192,7 +192,9 @@ for (const custom of [false, true]) {
       await expect(tooltip).toHaveAttribute("data-curve-id", "linear");
       if (custom) {
         await expect(tooltip).toContainText("Custom Linear");
-        await expect(board.locator(".cartesian-graph-native-infobox")).toHaveCount(0);
+        await expect(tooltip).toHaveClass(/JXGinfobox/);
+        await expect(tooltip.locator(".react-infobox-root .cartesian-graph-hit-tooltip-custom")).toBeVisible();
+        await expect(board.locator(".cartesian-graph-native-infobox")).toHaveCount(1);
       } else {
         await expect(tooltip).toHaveClass(/JXGinfobox/);
         await expect(tooltip.locator(".katex")).toBeVisible();
