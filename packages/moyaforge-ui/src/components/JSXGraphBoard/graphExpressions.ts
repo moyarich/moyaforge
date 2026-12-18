@@ -299,6 +299,7 @@ export function getExpressionPoints(
   expressions: readonly CompiledGraphExpression[],
   [l, , r]: GraphBounds,
   showEndpoints: boolean,
+  includeEndpoints: (id: string) => boolean = () => true,
 ) {
   const points: ExpressionPoint[] = [];
   for (const expression of expressions) {
@@ -312,7 +313,7 @@ export function getExpressionPoints(
         if (inDomain(expression, x))
           points.push({ x, open: false, kind: "discrete", expression });
       }
-    } else if (showEndpoints) {
+    } else if (showEndpoints && includeEndpoints(expression.id)) {
       for (const point of getExpressionEndpoints(expression))
         points.push({ ...point, kind: "endpoint", expression });
     }
@@ -451,7 +452,8 @@ export function syncExpressionCurves(
   }
   // JSXGraph performs a full redraw when updates resume, even for an empty batch.
   if (!removed.length && !changes.length) return;
-  board.suspendUpdate();
+  const suspended = "isSuspendedUpdate" in board && board.isSuspendedUpdate;
+  if (!suspended) board.suspendUpdate();
   try {
     for (const curve of removed) {
       curves.delete(curve.expressionSource.id);
@@ -467,7 +469,7 @@ export function syncExpressionCurves(
         );
     }
   } finally {
-    board.unsuspendUpdate();
+    if (!suspended) board.unsuspendUpdate();
   }
 }
 
@@ -505,11 +507,17 @@ export function syncExpressionPoints(
     | "endpointRingWidth"
     | "endpointBackground"
   >,
+  includeEndpoints?: (id: string) => boolean,
 ) {
   const active = expressions.filter(
     (expression) => !hidden.includes(expression.id),
   );
-  const points = getExpressionPoints(active, view, showEndpoints);
+  const points = getExpressionPoints(
+    active,
+    view,
+    showEndpoints,
+    includeEndpoints,
+  );
   const desired = new Map(
     points.map((definition) => [
       JSON.stringify([definition.expression.id, definition.x, definition.open]),

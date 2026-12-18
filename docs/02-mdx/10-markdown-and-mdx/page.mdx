@@ -271,10 +271,10 @@ import "katex/dist/katex.min.css";
 
 <JSXGraphBoard
   options={{ boundingbox: [-5, 10, 10, -5] }}
-  expressions={[
-    { id: "linear", label: "Linear", expression: "x", color: "#2563eb" },
-    { id: "square", label: "Quadratic", expression: "x^2", color: "#16a34a" },
-  ]}
+  onBoardReady={(board) => {
+    board.create("mfexpression", [{ id: "linear", label: "Linear", expression: "x", color: "#2563eb" }]);
+    board.create("mfexpression", [{ id: "square", label: "Quadratic", expression: "x^2", color: "#16a34a" }]);
+  }}
 />
 ```
 

@@ -19,9 +19,11 @@ export default function Example() {
   return (
     <JSXGraphBoard
       options={{ boundingbox: [-5, 5, 5, -5], keepAspectRatio: true }}
-      expressions={[
-        { id: "linear", label: "Line", expression: "x", color: "#2563eb" },
-      ]}
+      onBoardReady={(board) => {
+        board.create("mfexpression", [
+          { id: "linear", label: "Line", expression: "x", color: "#2563eb" },
+        ]);
+      }}
     >
       <GraphElement
         create={(board) =>
@@ -64,7 +66,7 @@ export default function Example() {
 
 ::::
 
-Use a unique, stable sidebar ID across expressions and native elements. The optional `equation` and `description` are display metadata only. Visibility is managed through `hiddenIds`, `onHiddenIdsChange`, and the native element's `setAttribute`. Use React mounting and unmounting to add or remove native elements; expression deletion actions only operate on `expressions`. Selection of a native row does not apply function-specific curve styling or coordinate tooltips.
+Use a unique, stable sidebar ID across expressions and native elements. The optional `equation` and `description` are display metadata only. Visibility is managed through `hiddenIds`, `onHiddenIdsChange`, and the native element's `setAttribute`. Use React mounting and unmounting to add or remove native elements. Expression deletion actions call `onRemoveExpression` for registered constructions. Selection of a native row does not apply function-specific curve styling or coordinate tooltips.
 
 Custom sidebar implementations can use `graph.sidebarValues` for all registered items, while `graph.compiledExpressions` remains limited to function graphs.
 

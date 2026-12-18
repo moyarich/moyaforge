@@ -63,4 +63,60 @@ export default function Example() {
 
 Changing `data` preserves the native object. Use `update` to apply changes or change the React `key` when the geometry needs to be rebuilt. Register native listeners in `onCreate` and return a cleanup function.
 
-Use `hiddenIds` and `onHiddenIdsChange` to control expression visibility, and `selectedId` and `onSelectedIdChange` to control selection. For expression removal or restoration, supply `onExpressionsChange` and update the supplied `expressions`.
+Use `hiddenIds` and `onHiddenIdsChange` to control expression visibility, and `selectedId` and `onSelectedIdChange` to control selection. For removal and restoration, mount a keyed `GraphElement` per definition. Update your list in `onRemoveExpression(id)` and restore it in `onResetExpressions()`.
+
+## Removing and restoring functions
+
+Each keyed child owns one construction. Removing the child also removes its glider and points. Change the key when replacing a definition with a different function.
+
+::::preview-code[Remove and reset functions]{preview="Functions.tsx" replacements="portable"}
+
+```tsx filename="Functions.tsx"
+import { useState } from "react";
+import {
+  JSXGraphBoard,
+  GraphElement,
+  type GraphExpression,
+} from "../../../../src/components/JSXGraphBoard/index.js";
+
+const initial: GraphExpression[] = [
+  { id: "line", label: "Line", expression: "x", color: "#2563eb" },
+  { id: "square", label: "Square", expression: "x^2", color: "#16a34a" },
+];
+
+export default function Functions() {
+  const [items, setItems] = useState(initial);
+  return (
+    <JSXGraphBoard
+      onRemoveExpression={(id) =>
+        setItems((current) => current.filter((item) => item.id !== id))
+      }
+      onResetExpressions={() => setItems(initial)}
+      resetOptions={{ expressions: true }}
+      toolbar={{ actions: ["reset"] }}
+      sidebar={{
+        actions: [
+          "visibility",
+          {
+            id: "remove",
+            label: ({ value }) => `Remove ${value.label}`,
+            onClick: ({ remove }) => {
+              remove();
+            },
+          },
+        ],
+      }}
+    >
+      {items.map((item) => (
+        <GraphElement
+          key={item.id}
+          data={item}
+          create={(board, data) => board.create("mfexpression", [data])}
+        />
+      ))}
+    </JSXGraphBoard>
+  );
+}
+```
+
+::::

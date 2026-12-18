@@ -25,7 +25,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 - Accept native JSXGraph point attributes for integer-only JSXGraphBoard expressions, using the same `attributes` prop as continuous function graphs.
 
-- Rename the unreleased JSXGraphBoard expression API to `expressions`, `initialExpressions`, `onExpressionsChange`, `GraphExpression`, and `CompiledGraphExpression`; align the compiler, context and reset names. Use `GraphElement` for native geometry.
+- Replace the unreleased JSXGraphBoard `expressions` prop with `board.create("mfexpression", [definition])`. Use keyed `GraphElement` children with `onRemoveExpression` and `onResetExpressions` for controlled lists. Pass a custom compiler in the construction attributes.
 
 - Use `GraphElement` for all React-managed native geometry, including controlled points via `update` and native drag events.
 - JSXGraphBoard evaluates mathematical expressions using the native board's JessieCode interpreter. Math.js is retained only for automatic LaTeX presentation. Expression syntax now follows JessieCode; custom evaluators and explicit domain bounds remain supported.

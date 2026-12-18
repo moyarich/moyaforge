@@ -38,7 +38,7 @@ export type GraphBounds = [
 export type GraphResetOptions = {
   /** Restore the viewport to the native boundingbox option. */
   view?: boolean;
-  /** Restore initialExpressions or the first mounted list. Requires onExpressionsChange. */
+  /** Ask the owner to restore its initial constructions via onResetExpressions. */
   expressions?: boolean;
   /** Show all managed graph elements. */
   visibility?: boolean;
@@ -52,7 +52,7 @@ export type GraphResetOptions = {
 
 /** Graph-wide operations shared by custom actions. */
 export type GraphActionContext = {
-  /** True when onExpressionsChange is supplied, enabling expression restoration. */
+  /** True when onResetExpressions is supplied, enabling expression restoration. */
   canResetExpressions: boolean;
   /**
    * Reset graph state. Call reset() or reset({}) for a full reset.
@@ -90,6 +90,7 @@ export type GraphBoardOptions = Omit<
   zoom?:
     | boolean
     | (JXG.ZoomOptions & {
+        enabled?: boolean;
         pinch?: boolean;
         pinchHorizontal?: boolean;
         pinchVertical?: boolean;

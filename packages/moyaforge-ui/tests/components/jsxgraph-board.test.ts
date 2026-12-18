@@ -1,3 +1,4 @@
+import { registerMFExpression } from "../../src/components/JSXGraphBoard/mfexpression.js";
 import {
   getExpressionPoints,
   syncExpressionCurves,
@@ -745,4 +746,79 @@ it("renders the standalone infobox without a board or graph context", () => {
   expect(html).toContain("jsxgraph-board-hit-tooltip");
   expect(html).toContain("#123456");
   expect(html).toContain("Standalone &lt;content&gt;");
+});
+
+describe("native mfexpression", () => {
+  const value = {
+    id: "native",
+    label: "Linear",
+    expression: "x",
+    color: "#2563eb",
+  };
+  it("groups endpoints and curve without exposing the inspection glider on show", () => {
+    registerMFExpression();
+    registerMFExpression();
+    const before = Object.keys(board.objects);
+    const group = board.create("mfexpression", [
+      { ...value, domain: [1, 3], openStart: true },
+    ]);
+    expect(group).toBeInstanceOf(JXG.Composition);
+    expect(group.points.map((p) => p.X())).toEqual([1, 3]);
+    expect(group.inspectionGlider?.elType).toBe("glider");
+    expect(() => board.create("mfexpression", [value])).toThrow(/Duplicate/);
+    group.setAttribute({ visible: false });
+    expect(group.curve?.getAttribute("visible")).toBe(false);
+    group.setAttribute({ visible: true });
+    expect(group.inspectionGlider?.getAttribute("visible")).toBe(false);
+    expect(group.points).toHaveLength(2);
+    group.dispose();
+    group.dispose();
+    expect(Object.keys(board.objects)).toEqual(before);
+  });
+  it("respects construction attributes and an existing update suspension", () => {
+    registerMFExpression();
+    const compiler = vi.fn(compileGraphExpression);
+    board.suspendUpdate();
+    try {
+      const group = board.create(
+        "mfexpression",
+        [{ ...value, domain: [0, 1] }],
+        { visible: false, showEndpoints: false, compileExpression: compiler },
+      );
+      expect(compiler).toHaveBeenCalledWith(
+        expect.objectContaining({ id: value.id }),
+        board,
+      );
+      expect(group.curve?.getAttribute("visible")).toBe(false);
+      group.setAttribute({ visible: true });
+      expect(group.points).toHaveLength(0);
+      board.removeObject(group);
+      expect(board).toHaveProperty("isSuspendedUpdate", true);
+    } finally {
+      board.unsuspendUpdate();
+    }
+  });
+  it("tracks viewport samples and releases the construction through removeObject", () => {
+    registerMFExpression();
+    const before = Object.keys(board.objects);
+    const group = board.create("mfexpression", [
+      { ...value, id: "integer", integerOnly: true },
+    ]);
+    expect(group.points.length).toBeGreaterThan(1);
+    // The low-level NoRenderer constructor skips initBoard viewport limits.
+    Object.assign(board, {
+      maxboundingbox: [-Infinity, Infinity, Infinity, -Infinity],
+    });
+    const bounds = board.getBoundingBox();
+    try {
+      board.setBoundingBox([1, 5, 3, -5], false);
+      expect(group.points.map((p) => p.X()).sort()).toEqual([1, 2, 3]);
+      board.removeObject(group);
+      board.setBoundingBox(bounds, false);
+      expect(Object.keys(board.objects)).toEqual(before);
+    } finally {
+      board.setBoundingBox(bounds, false);
+      group.dispose();
+    }
+  });
 });

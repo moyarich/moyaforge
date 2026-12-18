@@ -312,8 +312,8 @@ export function GraphSidebarRow({
       onSetSelected={(next) => graph.setSelected(id, next)}
       onRemove={() => graph.remove(id)}
       canRemove={
-        graph.canResetExpressions &&
-        graph.expressions.some((value) => value.id === id)
+        graph.canRemoveExpression &&
+        graph.compiledExpressions.some((value) => value.id === id)
       }
       graphActions={graph}
     />
@@ -407,10 +407,10 @@ export type GraphSidebarActionContext = GraphActionContext & {
   toggleVisibility: () => void;
   /** Toggle persistent selection without changing visibility. */
   toggleSelection: () => void;
-  /** True for expressions when onExpressionsChange is supplied. */
+  /** True for expressions when onRemoveExpression is supplied. */
   canRemove: boolean;
   /**
-   * Request deletion through onExpressionsChange. Returns true if a request was sent,
+   * Request deletion through onRemoveExpression. Returns true if a request was sent,
    * not necessarily accepted. Returns false for a read-only or missing expression.
    * @example onClick: ({ remove }) => { remove(); }
    */

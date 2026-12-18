@@ -29,7 +29,9 @@ import "katex/dist/katex.min.css";
 
 ## Expressions and native geometry
 
-Supply mathematical expressions through the `expressions` prop (`GraphExpression[]`). Use `GraphElement` for any other JSXGraph element, such as a point, segment, circle, or 3D surface. No element type discriminator is needed for expressions.
+JSXGraphBoard registers `mfexpression` before `onBoardReady` runs. Call `board.create("mfexpression", [definition])` with a `GraphExpression` definition and a unique ID. The returned `JXG.Composition` groups the curve and visible points. Its inspection glider stays hidden until hover. Call `dispose()` to remove the construction, or mount it with `GraphElement` for automatic cleanup.
+
+For a standalone JSXGraph board, call `registerMFExpression()` once before creating expressions. The optional third argument to `board.create` accepts `visible`, `showEndpoints` and a custom `compileExpression` function.
 
 ## Native board
 

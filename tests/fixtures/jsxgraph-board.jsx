@@ -3,7 +3,6 @@ import {
   JSXGraphBoard,
   GraphElement,
   GraphInfobox,
-  compileGraphExpression,
 } from "@moyarich/moyaforge-ui/components/JSXGraphBoard";
 import "@moyarich/moyaforge-ui/components/JSXGraphBoard/styles.css";
 import "katex/dist/katex.min.css";
@@ -229,10 +228,10 @@ function ControlledExpressionsFixture() {
   return (
     <main>
       <JSXGraphBoard
-        expressions={inputExpressions}
-        initialExpressions={initialExpressions}
-        onExpressionsChange={setExpressions}
-        compileExpression={compileGraphExpression}
+        onRemoveExpression={(id) =>
+          setExpressions((current) => current.filter((item) => item.id !== id))
+        }
+        onResetExpressions={() => setExpressions(initialExpressions)}
         resetOptions={{ expressions: true }}
         toolbar={{ actions: ["reset"] }}
         sidebar={{
@@ -247,6 +246,13 @@ function ControlledExpressionsFixture() {
           ],
         }}
       >
+        {inputExpressions.map((definition) => (
+          <GraphElement
+            key={definition.id}
+            data={definition}
+            create={(board, data) => board.create("mfexpression", [data])}
+          />
+        ))}
         <GraphElement
           sidebar={{ id: "segment", label: "Segment", color: "#9333ea" }}
           create={(board) =>
@@ -286,7 +292,10 @@ const arrowExpressions = [
 function ArrowheadsFixture() {
   return (
     <JSXGraphBoard
-      expressions={arrowExpressions}
+      onBoardReady={(board) => {
+        for (const value of arrowExpressions)
+          board.create("mfexpression", [value]);
+      }}
       options={{ boundingbox: [-4, 2, 4, -2], axis: false, grid: false }}
       showEndpoints={false}
     />
@@ -308,12 +317,13 @@ const infoboxExpressions = [
 function MixedInfoboxFixture() {
   return (
     <JSXGraphBoard
-      expressions={infoboxExpressions}
       // Playwright can jump between targets faster than JSXGraph's 40 Hz move limit.
       options={{ boundingbox: [-5, 5, 5, -5], maxFrameRate: 1000 }}
       showEndpoints={false}
       sidebar={false}
       onBoardReady={(board) => {
+        for (const value of infoboxExpressions)
+          board.create("mfexpression", [value]);
         const update = board.updateInfobox;
         board.updateInfobox = (element) => {
           if (element.getAttribute("showInfobox") === true) {
@@ -441,7 +451,7 @@ export default function JSXGraphBoardFixture() {
           options={{ boundingbox: [-5, 5, 5, -5], grid: false }}
           viewport={viewport}
           onViewportChange={setViewport}
-          expressions={expressions}
+
           curveTooltipFields={["label", "equation"]}
           renderInfobox={
             new URLSearchParams(window.location.search).has("custom-tooltip")
@@ -453,6 +463,8 @@ export default function JSXGraphBoardFixture() {
               : undefined
           }
           onBoardReady={(board) => {
+            for (const value of expressions)
+              board.create("mfexpression", [value]);
             board.create("point", [2, 3], { name: "P" });
           }}
           sidebar={

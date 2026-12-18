@@ -803,6 +803,11 @@
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/index.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/JSXGraphBoard/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/mfexpression.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/mfexpression.ts"
         }
       ]
     },

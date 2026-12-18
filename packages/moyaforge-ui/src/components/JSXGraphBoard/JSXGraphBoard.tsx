@@ -10,11 +10,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import {
-  compileGraphExpression,
-  type GraphExpression,
-  type GraphExpressionCompiler,
-} from "./graphExpressions.js";
+import { type CompiledGraphExpression } from "./graphExpressions.js";
 import type {
   GraphBounds,
   GraphResetOptions,
@@ -62,10 +58,6 @@ export type JSXGraphBoardProps = {
   style?: CSSProperties & Record<`--${string}`, string | number>;
   /** Pointer and selection policies. */
   interaction?: GraphInteractionConfig;
-  /** Override the default board-aware JessieCode compiler. */
-  compileExpression?: GraphExpressionCompiler;
-  /** Expressions to plot, in sidebar order. IDs must be unique and stable. @default [] */
-  expressions?: readonly GraphExpression[];
   /**
    * Access the native JSXGraph board for additional geometry. Return a cleanup function
    * to remove owned objects and listeners. The callback is invoked once per board lifetime.
@@ -74,18 +66,11 @@ export type JSXGraphBoardProps = {
   onBoardReady?: GraphBoardReadyHandler;
   /** Native JSXGraph initialization options. Use the board API for subsequent native configuration changes. */
   options?: GraphBoardOptions;
-  /**
-   * Receives a new expression array when a custom action removes or restores expressions.
-   * Update `expressions` to accept the change. Omit for a read-only expression list.
-   * @example
-   * onExpressionsChange={setExpressions}
-   */
-  onExpressionsChange?: (expressions: GraphExpression[]) => void;
-  /**
-   * Baseline for expression resets. When omitted, the list from the first mount is used.
-   * Restoring expressions requires `onExpressionsChange`.
-   */
-  initialExpressions?: readonly GraphExpression[];
+  /** Request that the owner unmount the keyed mfexpression. */
+  onRemoveExpression?: (id: string) => void;
+  /** Ask the owner to restore its original constructions on reset. */
+  onResetExpressions?: () => void;
+
   /**
    * Categories reset by the toolbar button. An empty object resets everything;
    * a nonempty object resets only flags explicitly set to true.
@@ -127,31 +112,11 @@ export type JSXGraphBoardProps = {
   debugKeepTooltips?: boolean;
 };
 
-const emptyExpressions: readonly GraphExpression[] = [];
-
-/**
- * Interactive JSXGraph board with mathematical expressions, domain restrictions,
- * pan/zoom, optional sidebar, and customizable actions and tooltips.
- *
+/** Interactive JSXGraph board with native constructions, inspection and sidebar controls.
  * @example
- * <JSXGraphBoard expressions={[
- *   { id: "linear", label: "Linear", expression: "x", color: "#2563eb", domain: [1] },
- * ]} />
- *
- * @example
- * <JSXGraphBoard
- *   expressions={expressions}
- *   onExpressionsChange={setExpressions}
- *   resetOptions={{}}
- *   sidebar={{
- *     actions: ["visibility", {
- *       id: "delete",
- *       label: "Delete expression",
- *       disabled: ({ canRemove }) => !canRemove,
- *       onClick: ({ remove }) => { remove(); },
- *     }],
- *   }}
- * />
+ * <JSXGraphBoard onBoardReady={board => {
+ *   board.create("mfexpression", [{ id: "linear", label: "Linear", expression: "x", color: "#2563eb" }]);
+ * }} />
  */
 export function JSXGraphBoard({
   children,
@@ -160,12 +125,11 @@ export function JSXGraphBoard({
   className,
   style,
   interaction,
-  compileExpression = compileGraphExpression,
-  expressions: inputExpressions = emptyExpressions,
+
   onBoardReady,
   options,
-  initialExpressions,
-  onExpressionsChange,
+  onResetExpressions,
+  onRemoveExpression,
   resetOptions,
   viewport,
   onViewportChange,
@@ -196,18 +160,14 @@ export function JSXGraphBoard({
       try {
         if (typeof cleanup === "function") cleanup();
       } finally {
+        setCompiledExpressions([]);
         setBoard(null);
       }
     };
   }, []);
-  const originalExpressions = useRef(inputExpressions.slice());
-  const compiledExpressions = useMemo(
-    () =>
-      board
-        ? inputExpressions.map((value) => compileExpression(value, board))
-        : [],
-    [inputExpressions, compileExpression, board],
-  );
+  const [compiledExpressions, setCompiledExpressions] = useState<
+    CompiledGraphExpression[]
+  >([]);
   const [elementSidebarValues, setElementSidebarValues] = useState<
     GraphSidebarMetadata[]
   >([]);
@@ -219,7 +179,7 @@ export function JSXGraphBoard({
       );
   }, []);
   const allSidebarValues = useMemo(() => {
-    const rows = board ? compiledExpressions : inputExpressions;
+    const rows = compiledExpressions;
     const seen = new Set(rows.map((value) => value.id));
     return [
       ...rows,
@@ -229,7 +189,7 @@ export function JSXGraphBoard({
         return true;
       }),
     ];
-  }, [board, inputExpressions, compiledExpressions, elementSidebarValues]);
+  }, [compiledExpressions, elementSidebarValues]);
   const [view, setView] = useControllableGraphState<GraphBounds>(
     viewport === undefined
       ? undefined
@@ -279,11 +239,11 @@ export function JSXGraphBoard({
   }, [allSidebarValues, setHidden, setSelected]);
   const removeExpression = (id: string) => {
     if (
-      !onExpressionsChange ||
-      !inputExpressions.some((value) => value.id === id)
+      !onRemoveExpression ||
+      !compiledExpressions.some((value) => value.id === id)
     )
       return false;
-    onExpressionsChange(inputExpressions.filter((value) => value.id !== id));
+    onRemoveExpression(id);
     return true;
   };
   const [expanded, setExpanded] = useState(false);
@@ -310,10 +270,7 @@ export function JSXGraphBoard({
             ? bounds
             : defaultBounds),
       ]);
-    if (enabled("expressions") && onExpressionsChange)
-      onExpressionsChange([
-        ...(initialExpressions ?? originalExpressions.current),
-      ]);
+    if (enabled("expressions")) onResetExpressions?.();
     if (enabled("visibility")) setHidden([]);
     if (enabled("selection")) clearSelection();
     if (enabled("sidebar")) {
@@ -324,7 +281,7 @@ export function JSXGraphBoard({
   };
   const graphActions: GraphActionContext = {
     reset,
-    canResetExpressions: !!onExpressionsChange,
+    canResetExpressions: !!onResetExpressions,
   };
   const setVisible = (id: string, visible: boolean) => {
     if (!allSidebarValues.some((value) => value.id === id)) return;
@@ -352,7 +309,7 @@ export function JSXGraphBoard({
     ...graphActions,
     board,
     viewport: view,
-    expressions: inputExpressions,
+    canRemoveExpression: !!onRemoveExpression,
     compiledExpressions,
     sidebarValues: allSidebarValues,
     registerSidebarElement,
@@ -445,7 +402,8 @@ export function JSXGraphBoard({
               onBoardReady={handleBoardReady}
               boardOptions={options}
               interaction={interaction}
-              expressions={compiledExpressions}
+              onConstructionsChange={setCompiledExpressions}
+              compiledExpressions={compiledExpressions}
               hidden={hidden}
               focused={focused}
               view={view}

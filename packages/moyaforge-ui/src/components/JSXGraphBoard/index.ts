@@ -1,3 +1,8 @@
+export {
+  registerMFExpression,
+  type MFExpression,
+  type MFExpressionAttributes,
+} from "./mfexpression.js";
 export { JSXGraphBoard } from "./JSXGraphBoard.js";
 export type { JSXGraphBoardProps } from "./JSXGraphBoard.js";
 

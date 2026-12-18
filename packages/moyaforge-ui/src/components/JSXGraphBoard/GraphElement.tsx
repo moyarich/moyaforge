@@ -1,3 +1,4 @@
+import { isMFExpression } from "./mfexpression.js";
 import { useLayoutEffect, useRef, useState } from "react";
 import type JXG from "jsxgraph";
 import {
@@ -87,9 +88,11 @@ export function GraphElement<T, TData = undefined>({
         (object) => !existing.has(object),
       );
     let objects: JXG.GeometryElement[] = [];
+    let dispose: (() => void) | undefined;
     let cleanup: void | (() => void);
     try {
       const element = latest.current.create(board, latest.current.data);
+      if (isMFExpression(element)) dispose = element.dispose;
       objects = owned();
       cleanup = latest.current.onCreate?.(element, board);
       instance.current = {
@@ -98,6 +101,7 @@ export function GraphElement<T, TData = undefined>({
         targets: visibilityTargets(element),
       };
     } catch (error) {
+      dispose?.();
       board.removeObject(owned().reverse());
       throw error;
     }
@@ -106,6 +110,7 @@ export function GraphElement<T, TData = undefined>({
       try {
         cleanup?.();
       } finally {
+        dispose?.();
         board.removeObject(
           objects
             .filter((object) => board.objects[object.id] === object)

@@ -4,8 +4,14 @@ import {
   GraphElement,
   GraphInfobox,
   type GraphExpression,
+  type GraphBoard,
 } from "../src/components/JSXGraphBoard/index.js";
 
+function plot(definitions: readonly GraphExpression[]) {
+  return (board: GraphBoard) => {
+    for (const value of definitions) board.create("mfexpression", [value]);
+  };
+}
 const meta = {
   title: "Visualization/JSXGraphBoard",
   component: JSXGraphBoard,
@@ -22,7 +28,7 @@ type Story = StoryObj<typeof meta>;
 export const Expressions: Story = {
   args: {
     options: { boundingbox: [-5, 10, 10, -5] },
-    expressions: [
+    onBoardReady: plot([
       { id: "linear", label: "Linear", expression: "x", color: "#2563eb" },
       {
         id: "square",
@@ -41,7 +47,7 @@ export const Expressions: Story = {
         integerOnly: true,
         attributes: { face: "diamond", size: 5 },
       },
-    ],
+    ]),
   },
 };
 
@@ -49,7 +55,7 @@ export const Arrowheads: Story = {
   args: {
     options: { boundingbox: [-4, 2, 4, -2] },
     showEndpoints: false,
-    expressions: [
+    onBoardReady: plot([
       {
         id: "sine",
         label: "Sine with arrows",
@@ -62,7 +68,7 @@ export const Arrowheads: Story = {
           lastArrow: { type: 7, size: 6 },
         },
       },
-    ],
+    ]),
   },
 };
 
@@ -137,9 +143,9 @@ export const CustomPointInfoboxes: Story = {
 export const NativeSidebar: Story = {
   args: {
     options: { boundingbox: [-5, 5, 5, -5], keepAspectRatio: true },
-    expressions: [
+    onBoardReady: plot([
       { id: "linear", label: "Line", expression: "x", color: "#2563eb" },
-    ],
+    ]),
     children: (
       <>
         <GraphElement
@@ -299,5 +305,5 @@ const growthExpressions: readonly GraphExpression[] = [
 ];
 
 export const BigONotation: Story = {
-  args: { expressions: growthExpressions },
+  args: { onBoardReady: plot(growthExpressions) },
 };

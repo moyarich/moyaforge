@@ -1,7 +1,4 @@
-import type {
-  GraphExpression,
-  CompiledGraphExpression,
-} from "./graphExpressions.js";
+import type { CompiledGraphExpression } from "./graphExpressions.js";
 import { createContext, useContext } from "react";
 import type { GraphBoard } from "./GraphBoard.js";
 import type { GraphActionContext, GraphBounds } from "./graphTypes.js";
@@ -12,7 +9,7 @@ export type JSXGraphBoardContextValue = GraphActionContext & {
   /** Native board, null until the rendering surface is initialized. */
   board: GraphBoard | null;
   viewport: GraphBounds;
-  expressions: readonly GraphExpression[];
+  canRemoveExpression: boolean;
   compiledExpressions: readonly CompiledGraphExpression[];
   /** Compiled expressions followed by registered native sidebar metadata. */
   sidebarValues: readonly GraphSidebarItem[];

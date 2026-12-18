@@ -42,14 +42,14 @@ export default function Example() {
   return (
     <JSXGraphBoard
       options={{ boundingbox: [-5, 10, 10, -5] }}
-      expressions={[
-        {
+      onBoardReady={(board) => {
+        board.create("mfexpression", [{
           id: "square",
           label: "Quadratic",
           expression: "x^2",
           color: "#2563eb",
-        },
-      ]}
+        }]);
+      }}
     />
   );
 }

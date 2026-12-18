@@ -83,7 +83,13 @@ const expressions: readonly GraphExpression[] = [
 ];
 
 export default function Example() {
-  return <JSXGraphBoard expressions={expressions} />;
+  return (
+    <JSXGraphBoard
+      onBoardReady={(board) => {
+        for (const value of expressions) board.create("mfexpression", [value]);
+      }}
+    />
+  );
 }
 ```
 
