@@ -195,12 +195,12 @@ function SidebarItem({
   ) : null;
   return (
     <div
-      className={`jsxgraph-board-expression${selected ? " jsxgraph-board-expression-selected" : ""}${!visible ? " jsxgraph-board-expression-hidden" : ""}`}
+      className={`jsxgraph-board-sidebar-item${selected ? " jsxgraph-board-sidebar-item-selected" : ""}${!visible ? " jsxgraph-board-sidebar-item-hidden" : ""}`}
       data-hidden={!visible}
       data-selected={selected}
       style={
         {
-          "--_mf-jsxgraph-board-curve-color": metadata.color,
+          "--_mf-jsxgraph-board-sidebar-item-accent": metadata.color,
         } as React.CSSProperties
       }
       onMouseEnter={() => onHover(visible ? metadata.id : null)}

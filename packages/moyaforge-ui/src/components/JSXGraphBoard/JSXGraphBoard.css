@@ -216,7 +216,7 @@
 }
 .jsxgraph-board
   .jsxgraph-board-button[aria-pressed="true"]:not(
-    .jsxgraph-board-expression button
+    .jsxgraph-board-sidebar-item button
   ) {
   background: var(--_mf-jsxgraph-board-accent);
   color: var(--_mf-text, var(--_mf-jsxgraph-board-foreground));
@@ -275,7 +275,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .jsxgraph-board .jsxgraph-board-button,
-  .jsxgraph-board-expression {
+  .jsxgraph-board-sidebar-item {
     transition: none;
   }
 }
