@@ -1,0 +1,91 @@
+---
+title: Big O notation
+description: Compare seven common algorithmic growth rates on an interactive JSXGraph board.
+---
+
+# Big O notation
+
+Compare representative growth functions as input size increases. Use the sidebar to show or hide individual curves, hover over a curve for coordinates, and zoom or pan to explore different input sizes.
+
+::::preview-code[Complexity growth comparison]{preview="Example.tsx" replacements="portable"}
+
+```tsx filename="Example.tsx"
+import {
+  JSXGraphBoard,
+  type GraphExpression,
+} from "../../../../src/components/JSXGraphBoard/index.js";
+
+const expressions: readonly GraphExpression[] = [
+  {
+    id: "constant",
+    description: "Work stays the same as input grows.",
+    label: "O(1)",
+    equation: "y = 1",
+    color: "#0089ef",
+    expression: "1",
+    domain: [1],
+  },
+  {
+    id: "binary",
+    description: "Doubling the input adds one unit of work.",
+    label: "O(log n)",
+    equation: String.raw`y = \log_2(x)`,
+    color: "#08b653",
+    expression: "log2(x)",
+    domain: [1],
+  },
+  {
+    id: "linear",
+    description: "Doubling the input doubles the work.",
+    label: "O(n)",
+    equation: "y = x",
+    color: "#efc535",
+    expression: "x",
+    domain: [1],
+  },
+  {
+    id: "n-log-n",
+    description: "Work grows slightly faster than linear.",
+    label: "O(n log n)",
+    equation: String.raw`y = x\log_2(x)`,
+    color: "#f47721",
+    expression: "x * log2(x)",
+    domain: [1],
+  },
+  {
+    id: "square",
+    description: "Doubling the input quadruples the work.",
+    label: "O(n²)",
+    equation: "y = x^2",
+    color: "#af8bea",
+    expression: "x^2",
+    domain: [1],
+  },
+  {
+    id: "subsets",
+    description: "Each additional input doubles the work.",
+    label: "O(2ⁿ)",
+    equation: "y = 2^x",
+    color: "#ef9da9",
+    expression: "2^x",
+    domain: [1],
+  },
+  {
+    id: "permutations",
+    description: "Work grows as the product of the integers from 1 to x. The curve uses the gamma extension between integer inputs.",
+    label: "O(n!)",
+    equation: String.raw`y = \Gamma(x+1)`,
+    color: "#c74383",
+    expression: "import('math').gamma(x + 1)",
+    domain: [1],
+  },
+];
+
+export default function Example() {
+  return <JSXGraphBoard expressions={expressions} />;
+}
+```
+
+::::
+
+The functions represent growth rates, not exact execution times or measured operation counts. Input sizes are positive integers; the factorial curve uses the gamma function as a continuous extension between integer inputs.

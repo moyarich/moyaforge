@@ -30,13 +30,13 @@ Install `preview-code-editor` to get the default JavaScript, TypeScript and Pyth
 
 ## Interactive graphing
 
-Install `cartesian-graph` for native JSXGraph geometry, expression plots and configurable React controls:
+Install `jsxgraph-board` for native JSXGraph geometry, expression plots and configurable React controls:
 
 ```sh
-npx @moyarich/moyaforge-cli@latest add cartesian-graph
+npx @moyarich/moyaforge-cli@latest add jsxgraph-board
 ```
 
-The registry includes component-local styles and declares the graph's npm dependencies. See the [CartesianGraph guide](packages/moyaforge-ui/docs/01-components/245-cartesian-graph/page.mdx).
+The registry includes component-local styles and declares the graph's npm dependencies. See the [JSXGraphBoard guide](packages/moyaforge-ui/docs/01-components/245-jsxgraph-board/page.mdx).
 
 ## Maintaining the registry
 

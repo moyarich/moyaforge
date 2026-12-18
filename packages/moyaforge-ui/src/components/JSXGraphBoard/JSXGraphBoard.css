@@ -1,0 +1,110 @@
+@import "./GraphSidebar.css";
+@import "./GraphValueText.css";
+@import "./GraphBoard.css";
+@import "./GraphToolbar.css";
+@import "./GraphDivider.css";
+@import "./GraphInfoboxContent.css";
+
+/* Public tokens are optional overrides; private tokens resolve defaults locally. */
+.jsxgraph-board {
+  --_mf-jsxgraph-board-background: var(--mf-jsxgraph-board-background, var(--_mf-bg, #fff));
+  --_mf-jsxgraph-board-foreground: var(--mf-jsxgraph-board-foreground, var(--_mf-text, #262626));
+  --_mf-jsxgraph-board-border: var(--mf-jsxgraph-board-border, var(--_mf-line, color-mix(in srgb, var(--_mf-jsxgraph-board-foreground) 15%, transparent)));
+  --_mf-jsxgraph-board-muted: var(--mf-jsxgraph-board-muted, var(--_mf-soft, color-mix(in srgb, var(--_mf-jsxgraph-board-foreground) 5%, var(--_mf-jsxgraph-board-background))));
+  --_mf-jsxgraph-board-accent: var(--mf-jsxgraph-board-accent, var(--_mf-soft, color-mix(in srgb, var(--_mf-jsxgraph-board-foreground) 9%, var(--_mf-jsxgraph-board-background))));
+  --_mf-jsxgraph-board-muted-foreground: var(--mf-jsxgraph-board-muted-foreground, var(--_mf-muted, var(--_mf-jsxgraph-board-foreground)));
+  --_mf-jsxgraph-board-ring: var(--mf-jsxgraph-board-focus-ring, var(--_mf-accent, var(--_mf-jsxgraph-board-foreground)));
+  --_mf-jsxgraph-board-surface: var(--mf-jsxgraph-board-surface, var(--mf-color-surface, var(--_mf-jsxgraph-board-background)));
+  --_mf-jsxgraph-board-radius: var(--mf-jsxgraph-board-radius, var(--mf-radius, 0.75rem));
+  --_mf-jsxgraph-board-height: var(--mf-jsxgraph-board-height, 390px);
+  --_mf-jsxgraph-board-stacked-height: var(--mf-jsxgraph-board-stacked-height, 440px);
+  --_mf-jsxgraph-board-shadow: var(--mf-jsxgraph-board-shadow, 0 1px 2px color-mix(in srgb, var(--_mf-jsxgraph-board-foreground) 5%, transparent));
+  --_mf-jsxgraph-board-button-size: var(--mf-jsxgraph-board-button-size, 32px);
+  --_mf-jsxgraph-board-button-radius: var(--mf-jsxgraph-board-button-radius, 6px);
+  --_mf-jsxgraph-board-transition: var(--mf-jsxgraph-board-transition-duration, 120ms);
+  --_mf-jsxgraph-board-tooltip-background: var(--mf-jsxgraph-board-tooltip-background, var(--mf-color-surface, var(--_mf-jsxgraph-board-background)));
+  --_mf-jsxgraph-board-tooltip-foreground: var(--mf-jsxgraph-board-tooltip-foreground, var(--_mf-text, var(--_mf-jsxgraph-board-foreground)));
+  --_mf-jsxgraph-board-tooltip-border: var(--mf-jsxgraph-board-tooltip-border, var(--_mf-jsxgraph-board-border));
+  --_mf-jsxgraph-board-tooltip-radius: var(--mf-jsxgraph-board-tooltip-radius, 8px);
+  --_mf-jsxgraph-board-tooltip-shadow: var(--mf-jsxgraph-board-tooltip-shadow, 0 4px 12px color-mix(in srgb, var(--_mf-jsxgraph-board-foreground) 10%, transparent));
+  --_mf-jsxgraph-board-grid-color: var(--mf-jsxgraph-board-grid-color, var(--_mf-jsxgraph-board-foreground));
+  --_mf-jsxgraph-board-axis-color: var(--mf-jsxgraph-board-axis-color, var(--_mf-jsxgraph-board-foreground));
+  --_mf-jsxgraph-board-tick-color: var(--mf-jsxgraph-board-tick-color, var(--_mf-jsxgraph-board-foreground));
+  --_mf-jsxgraph-board-grid-opacity: var(--mf-jsxgraph-board-grid-opacity, .10);
+  --_mf-jsxgraph-board-axis-opacity: var(--mf-jsxgraph-board-axis-opacity, .45);
+  --_mf-jsxgraph-board-tick-opacity: var(--mf-jsxgraph-board-tick-opacity, .65);
+  --_mf-jsxgraph-board-tick-font: var(--mf-jsxgraph-board-tick-font, 11px system-ui);
+  --_mf-jsxgraph-board-axis-dash: var(--mf-jsxgraph-board-axis-dash, 2);
+  --_mf-jsxgraph-board-grid-width: var(--mf-jsxgraph-board-grid-width, 1);
+  --_mf-jsxgraph-board-grid-density: var(--mf-jsxgraph-board-grid-density, 1.35);
+  --_mf-jsxgraph-board-curve-width: var(--mf-jsxgraph-board-curve-width, 1.8);
+  --_mf-jsxgraph-board-selected-curve-width: var(--mf-jsxgraph-board-selected-curve-width, 3);
+  --_mf-jsxgraph-board-endpoint-size: var(--mf-jsxgraph-board-endpoint-size, 8px);
+  --_mf-jsxgraph-board-discrete-size: var(--mf-jsxgraph-board-discrete-point-size, 7px);
+  --_mf-jsxgraph-board-open-ring-width: var(--mf-jsxgraph-board-open-endpoint-ring-width, 1.5px);
+  --_mf-jsxgraph-board-endpoint-background: var(--mf-jsxgraph-board-open-endpoint-background, var(--_mf-jsxgraph-board-background));
+  --_mf-jsxgraph-board-dimmed-opacity: var(--mf-jsxgraph-board-dimmed-opacity, .35);
+  --_mf-jsxgraph-board-fullscreen-inset: var(--mf-jsxgraph-board-fullscreen-inset, 12px);
+  --_mf-jsxgraph-board-fullscreen-z-index: var(--mf-jsxgraph-board-fullscreen-z-index, 1000);
+  --_mf-jsxgraph-board-tooltip-z-index: var(--mf-jsxgraph-board-tooltip-z-index, 1100);
+  display: grid;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  grid-template-columns: minmax(0, var(--_mf-jsxgraph-board-sidebar-size, 30%)) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: var(--_mf-jsxgraph-board-height);
+  overflow: hidden;
+  border: 1px solid var(--_mf-jsxgraph-board-border);
+  border-radius: var(--_mf-jsxgraph-board-radius);
+  background: var(--_mf-jsxgraph-board-background);
+  color: var(--_mf-jsxgraph-board-foreground);
+  box-shadow: var(--_mf-jsxgraph-board-shadow);
+  font-family: inherit;
+}
+.jsxgraph-board .jsxgraph-board-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--_mf-jsxgraph-board-button-size);
+  height: var(--_mf-jsxgraph-board-button-size);
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--_mf-jsxgraph-board-button-radius);
+  color: var(--_mf-jsxgraph-board-muted-foreground);
+  cursor: pointer;
+  transition: background-color var(--_mf-jsxgraph-board-transition) ease, color var(--_mf-jsxgraph-board-transition) ease;
+}
+.jsxgraph-board .jsxgraph-board-button:hover { background: var(--_mf-jsxgraph-board-accent); color: var(--_mf-jsxgraph-board-foreground); }
+.jsxgraph-board .jsxgraph-board-button:focus-visible, .jsxgraph-board-divider:focus-visible, .jsxgraph-board-tooltip-trigger:focus-visible {
+  outline: 2px solid var(--_mf-jsxgraph-board-ring);
+  outline-offset: -2px;
+}
+.jsxgraph-board .jsxgraph-board-button[aria-pressed="true"]:not(.jsxgraph-board-expression button) {
+  background: var(--_mf-jsxgraph-board-accent);
+  color: var(--_mf-text, var(--_mf-jsxgraph-board-foreground));
+  border-color: var(--_mf-jsxgraph-board-border);
+}
+.jsxgraph-board-main { min-width: 0; min-height: 0; position: relative; overflow: hidden; }
+.jsxgraph-board-expanded {
+  position: fixed;
+  inset: var(--_mf-jsxgraph-board-fullscreen-inset);
+  width: auto;
+  max-width: none;
+  height: auto;
+  z-index: var(--_mf-jsxgraph-board-fullscreen-z-index);
+}
+.jsxgraph-board-resizable { grid-template-columns: minmax(0, calc(var(--_mf-jsxgraph-board-sidebar-size, 30%) - 4px)) 8px minmax(0, 1fr); }
+.jsxgraph-board-resizable .jsxgraph-board-sidebar { border: 0; }
+.jsxgraph-board-stacked { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, var(--_mf-jsxgraph-board-sidebar-size, 30%)) minmax(0, 1fr); height: var(--_mf-jsxgraph-board-stacked-height); }
+.jsxgraph-board-stacked.jsxgraph-board-expanded { height: auto; }
+.jsxgraph-board-stacked.jsxgraph-board-resizable { grid-template-rows: minmax(0, calc(var(--_mf-jsxgraph-board-sidebar-size, 30%) - 4px)) 8px minmax(0, 1fr); }
+.jsxgraph-board-stacked .jsxgraph-board-sidebar { border-inline-end: 0; border-bottom: 1px solid var(--_mf-jsxgraph-board-border); }
+.jsxgraph-board-stacked.jsxgraph-board-resizable .jsxgraph-board-sidebar { border-bottom: 0; }
+.jsxgraph-board-no-sidebar { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+@media (prefers-reduced-motion: reduce) {
+  .jsxgraph-board .jsxgraph-board-button, .jsxgraph-board-expression { transition: none; }
+}

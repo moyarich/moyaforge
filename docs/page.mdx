@@ -99,13 +99,13 @@ npm install @moyarich/moyaforge-ui
 ```
 
 ```tsx
-import { CartesianGraph } from "@moyarich/moyaforge-ui/components/CartesianGraph";
-import "@moyarich/moyaforge-ui/components/CartesianGraph/styles.css";
+import { JSXGraphBoard } from "@moyarich/moyaforge-ui/components/JSXGraphBoard";
+import "@moyarich/moyaforge-ui/components/JSXGraphBoard/styles.css";
 import "katex/dist/katex.min.css";
 
 export function GraphExample() {
   return (
-    <CartesianGraph
+    <JSXGraphBoard
       options={{ boundingbox: [-5, 10, 10, -5] }}
       expressions={[
         { id: "square", label: "Quadratic", expression: "x^2", color: "#2563eb" },
@@ -115,7 +115,7 @@ export function GraphExample() {
 }
 ```
 
-Alternatively, install editable source with `npx @moyarich/moyaforge-cli@latest add cartesian-graph`. JSXGraph handles native geometry and navigation; CartesianGraph provides React lifecycle integration, expression plotting and customizable controls. See the [CartesianGraph examples](/ui/components/cartesian-graph).
+Alternatively, install editable source with `npx @moyarich/moyaforge-cli@latest add jsxgraph-board`. JSXGraph handles native geometry and navigation; JSXGraphBoard provides React lifecycle integration, expression plotting and customizable controls. See the [JSXGraphBoard examples](/ui/components/jsxgraph-board).
 
 ## Releases
 

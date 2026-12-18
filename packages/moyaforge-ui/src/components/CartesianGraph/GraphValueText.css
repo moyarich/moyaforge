@@ -1,5 +1,0 @@
-.cartesian-graph-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-.cartesian-graph-fields { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
-.cartesian-graph-label { font-size: 13px; line-height: 1.4; font-weight: 500; overflow-wrap: anywhere; }
-.cartesian-graph-detail { font-size: 12px; line-height: 1.45; color: var(--_mf-cartesian-graph-muted-foreground, inherit); overflow-wrap: anywhere; }
-.cartesian-graph-equation { font-size: 15px; line-height: 1.5; white-space: nowrap; overflow: auto; }

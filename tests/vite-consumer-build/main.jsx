@@ -22,7 +22,7 @@ const SharedMonacoFixture = lazy(async () => {
   return import("../fixtures/monaco-shared.jsx");
 });
 
-const CartesianGraphFixture = lazy(() => import("../fixtures/cartesian-graph.jsx"));
+const JSXGraphBoardFixture = lazy(() => import("../fixtures/jsxgraph-board.jsx"));
 
 const ReactTypesFixture = lazy(() => import("../fixtures/monaco-react-types.jsx"));
 
@@ -120,7 +120,7 @@ createRoot(document.getElementById("root")).render(
           </Suspense>
         }
       />
-      <Route path="/cartesian-graph" element={<Suspense fallback={<p>Loading graph…</p>}><CartesianGraphFixture /></Suspense>} />
+      <Route path="/jsxgraph-board" element={<Suspense fallback={<p>Loading graph…</p>}><JSXGraphBoardFixture /></Suspense>} />
       <Route path="/toc-router" element={<TocRouterFixture />} />
       <Route
         path="/monaco-shared"

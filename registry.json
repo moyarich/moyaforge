@@ -92,127 +92,6 @@
       ]
     },
     {
-      "name": "cartesian-graph",
-      "type": "registry:component",
-      "title": "Cartesian Graph",
-      "description": "Editable MoyaForge cartesian-graph source. Components import their own CSS.",
-      "dependencies": [
-        "jsxgraph@1.14.4",
-        "katex@^0.18.10",
-        "lucide-react@^1.56.0",
-        "mathjs@15.1.0",
-        "react@>=18",
-        "react-dom@>=18"
-      ],
-      "files": [
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/CartesianGraph.css",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/CartesianGraph.css"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/CartesianGraph.tsx",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/CartesianGraph.tsx"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphBoard.css",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/GraphBoard.css"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphBoard.tsx",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/GraphBoard.tsx"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphContext.ts",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/GraphContext.ts"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphDivider.css",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/GraphDivider.css"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphDivider.tsx",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/GraphDivider.tsx"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphElement.tsx",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/GraphElement.tsx"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphInfobox.tsx",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/GraphInfobox.tsx"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphInfoboxContent.css",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/GraphInfoboxContent.css"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphInfoboxContent.tsx",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/GraphInfoboxContent.tsx"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphSidebar.css",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/GraphSidebar.css"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphSidebar.tsx",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/GraphSidebar.tsx"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphToolbar.css",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/GraphToolbar.css"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphToolbar.tsx",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/GraphToolbar.tsx"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphValueText.css",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/GraphValueText.css"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/GraphValueText.tsx",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/GraphValueText.tsx"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/graphExpressions.ts",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/graphExpressions.ts"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/graphTypes.ts",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/graphTypes.ts"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/graphViewport.ts",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/graphViewport.ts"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/CartesianGraph/index.ts",
-          "type": "registry:file",
-          "target": "~/src/components/ui/CartesianGraph/index.ts"
-        }
-      ]
-    },
-    {
       "name": "code-block",
       "type": "registry:component",
       "title": "Code Block",
@@ -808,6 +687,132 @@
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/index.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/HighlightedCode/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "jsxgraph-board",
+      "type": "registry:component",
+      "title": "Jsxgraph Board",
+      "description": "Editable MoyaForge jsxgraph-board source. Components import their own CSS.",
+      "dependencies": [
+        "jsxgraph@1.14.4",
+        "katex@^0.18.10",
+        "lucide-react@^1.56.0",
+        "mathjs@15.1.0",
+        "react@>=18",
+        "react-dom@>=18"
+      ],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphBoard.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/GraphBoard.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphBoard.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/GraphBoard.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphBoardInfobox.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/GraphBoardInfobox.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphContext.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/GraphContext.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphDivider.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/GraphDivider.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphDivider.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/GraphDivider.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphElement.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/GraphElement.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphInfobox.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/GraphInfobox.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphInfoboxContent.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/GraphInfoboxContent.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphInfoboxContent.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/GraphInfoboxContent.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphSidebar.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/GraphSidebar.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphSidebar.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/GraphSidebar.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphToolbar.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/GraphToolbar.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphToolbar.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/GraphToolbar.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphValueText.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/GraphValueText.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphValueText.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/GraphValueText.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/JSXGraphBoard.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/JSXGraphBoard.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/JSXGraphBoard.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/JSXGraphBoard.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/graphExpressions.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/graphExpressions.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/graphTypes.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/graphTypes.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/graphViewport.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/graphViewport.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/index.ts"
         }
       ]
     },

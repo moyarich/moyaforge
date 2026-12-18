@@ -1,8 +1,0 @@
-.cartesian-graph-viewport, .cartesian-graph-board-wrap { width: 100%; height: 100%; }
-.cartesian-graph-board-wrap { position: relative; overflow: hidden; }
-.cartesian-graph-board { position: relative; display: block; box-sizing: border-box; margin: 0; padding: 0; border: 0; width: 100%; height: 100%; overflow: hidden; user-select: none; cursor: grab; font: var(--_mf-cartesian-graph-tick-font); }
-.cartesian-graph-board > svg { display: block; overflow: hidden; }
-.cartesian-graph-board.cartesian-graph-cursor-none, .cartesian-graph-board.cartesian-graph-cursor-none svg { cursor: none; }
-.cartesian-graph-board.cartesian-graph-cursor-grabbing { cursor: grabbing; }
-.cartesian-graph-board.cartesian-graph-cursor-default { cursor: default; }
-.cartesian-graph-board .JXGtext { position: absolute; margin: 0; padding: 0; white-space: nowrap; }

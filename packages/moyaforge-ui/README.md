@@ -31,16 +31,16 @@ For Markdown authoring and custom runtime registration, see the [PreviewCodeEdit
 
 ## Interactive graphs
 
-CartesianGraph combines native JSXGraph rendering and geometry with a React toolbar, expression sidebar and educational tooltips. Configure the board with standard JSXGraph options and create native elements through `onBoardReady` or `useJSXGraphBoard()`.
+JSXGraphBoard combines native JSXGraph rendering and geometry with a React toolbar, expression sidebar and educational tooltips. Configure the board with standard JSXGraph options and create native elements through `onBoardReady` or `useJSXGraphBoard()`.
 
 ```tsx
-import { CartesianGraph } from "@moyarich/moyaforge-ui/components/CartesianGraph";
-import "@moyarich/moyaforge-ui/components/CartesianGraph/styles.css";
+import { JSXGraphBoard } from "@moyarich/moyaforge-ui/components/JSXGraphBoard";
+import "@moyarich/moyaforge-ui/components/JSXGraphBoard/styles.css";
 import "katex/dist/katex.min.css";
 
 export default function Example() {
   return (
-    <CartesianGraph
+    <JSXGraphBoard
       options={{ boundingbox: [-5, 10, 10, -5] }}
       expressions={[
         { id: "square", label: "Quadratic", expression: "x^2", color: "#2563eb" },
@@ -50,7 +50,7 @@ export default function Example() {
 }
 ```
 
-For editable source, use `npx @moyarich/moyaforge-cli@latest add cartesian-graph`. See the [CartesianGraph guide](docs/01-components/245-cartesian-graph/page.mdx) for native geometry, controlled state, toolbar and sidebar customization, and styling.
+For editable source, use `npx @moyarich/moyaforge-cli@latest add jsxgraph-board`. See the [JSXGraphBoard guide](docs/01-components/245-jsxgraph-board/page.mdx) for native geometry, controlled state, toolbar and sidebar customization, and styling.
 
 ## Upgrading to 0.2.0
 
