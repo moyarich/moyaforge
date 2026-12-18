@@ -43,14 +43,14 @@ Use `toolbar={false}` or `sidebar={false}` to hide the corresponding UI. See the
 
 The graph fills its parent by default, including inside flex and grid layouts. Set a custom width with `style` or `className`; the expression sidebar stacks automatically in narrow containers. Set CSS custom properties on the graph or an ancestor. The native axes and grid use initial theme defaults unless explicit native options are supplied.
 
-| CSS property | Purpose |
-| --- | --- |
-| `--mf-jsxgraph-board-height` | Standard graph height. |
+| CSS property                         | Purpose                               |
+| ------------------------------------ | ------------------------------------- |
+| `--mf-jsxgraph-board-height`         | Standard graph height.                |
 | `--mf-jsxgraph-board-stacked-height` | Height in the narrow, stacked layout. |
-| `--mf-jsxgraph-board-background` | Graph background. |
-| `--mf-jsxgraph-board-foreground` | Graph foreground. |
-| `--mf-jsxgraph-board-curve-width` | Default managed curve width. |
-| `--mf-jsxgraph-board-button-size` | Graph control size. |
+| `--mf-jsxgraph-board-background`     | Graph background.                     |
+| `--mf-jsxgraph-board-foreground`     | Graph foreground.                     |
+| `--mf-jsxgraph-board-curve-width`    | Default managed curve width.          |
+| `--mf-jsxgraph-board-button-size`    | Graph control size.                   |
 
 By default curve inspection uses JSXGraph’s native `board.updateInfobox()` and `highlightInfobox()` API, with a color-matched HTML infobox at the projected point on the curve. Configure native placement with `options.infobox`. The custom React renderer remains available for arbitrary React content.
 

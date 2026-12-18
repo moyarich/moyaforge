@@ -43,23 +43,25 @@ type GraphExpressionBase = GraphSidebarMetadata & {
 };
 
 /** A continuous function graph or a collection of integer samples. */
-export type GraphExpression = GraphExpressionBase & (
-  | {
-      /** Plot only integer inputs as JSXGraph points. */
-      integerOnly: true;
-      /** Native point attributes applied after theme defaults. Coordinates, fixed state, visibility and managed infobox remain controlled by JSXGraphBoard. */
-      attributes?: Partial<JXG.PointAttributes>;
-    }
-  | {
-      /** Plot a continuous JSXGraph function graph. @default false */
-      integerOnly?: false;
-      /** Native functiongraph attributes applied after theme defaults. Visibility and domain remain managed by JSXGraphBoard. */
-      attributes?: GraphFunctionAttributes;
-    }
-);
+export type GraphExpression = GraphExpressionBase &
+  (
+    | {
+        /** Plot only integer inputs as JSXGraph points. */
+        integerOnly: true;
+        /** Native point attributes applied after theme defaults. Coordinates, fixed state, visibility and managed infobox remain controlled by JSXGraphBoard. */
+        attributes?: Partial<JXG.PointAttributes>;
+      }
+    | {
+        /** Plot a continuous JSXGraph function graph. @default false */
+        integerOnly?: false;
+        /** Native functiongraph attributes applied after theme defaults. Visibility and domain remain managed by JSXGraphBoard. */
+        attributes?: GraphFunctionAttributes;
+      }
+  );
 
 /** Display fields for a sidebar row, whether it represents an expression or native geometry. */
-export type GraphSidebarItem = GraphSidebarMetadata & Pick<GraphExpression, "expression" | "domain" | "openStart" | "openEnd">;
+export type GraphSidebarItem = GraphSidebarMetadata &
+  Pick<GraphExpression, "expression" | "domain" | "openStart" | "openEnd">;
 
 /** Normalized expression with a numerical evaluator and display equation. */
 export type CompiledGraphExpression = GraphExpression & {
@@ -72,7 +74,12 @@ export type CompiledGraphExpression = GraphExpression & {
 };
 
 /** Cartesian viewport in [left, top, right, bottom] order. */
-export type GraphBounds = [left: number, top: number, right: number, bottom: number];
+export type GraphBounds = [
+  left: number,
+  top: number,
+  right: number,
+  bottom: number,
+];
 
 /** Sidebar item and current visibility passed to a sidebar tooltip. */
 export type SidebarTooltipContext = {
@@ -82,7 +89,9 @@ export type SidebarTooltipContext = {
   visible: boolean;
 };
 /** Render custom sidebar tooltip content. */
-export type SidebarTooltipRenderer = (context: SidebarTooltipContext) => ReactNode;
+export type SidebarTooltipRenderer = (
+  context: SidebarTooltipContext,
+) => ReactNode;
 
 /**
  * Reset categories. Omitted or empty options reset everything.
@@ -133,19 +142,35 @@ export type GraphInteractionConfig = {
 };
 
 /** Override the board-aware JessieCode compiler. */
-export type GraphExpressionCompiler = (value: GraphExpression, board: JXG.Board) => CompiledGraphExpression;
+export type GraphExpressionCompiler = (
+  value: GraphExpression,
+  board: JXG.Board,
+) => CompiledGraphExpression;
 
 /** Direct native board options, with documented runtime forms missing from upstream types. */
-export type GraphBoardOptions = Omit<Partial<JXG.BoardAttributes>, "axis" | "grid" | "zoom"> & {
+export type GraphBoardOptions = Omit<
+  Partial<JXG.BoardAttributes>,
+  "axis" | "grid" | "zoom"
+> & {
   /** Native infobox text options (omitted by BoardAttributes in JSXGraph). */
-  infobox?: Partial<JXG.InfoboxOptions> & { distanceX?: number; distanceY?: number };
+  infobox?: Partial<JXG.InfoboxOptions> & {
+    distanceX?: number;
+    distanceY?: number;
+  };
   /** Registered native JSXGraph theme name (missing from upstream declarations). */
   theme?: string;
   /** Native pinch controls supported by JSXGraph but missing from its declarations. */
-  zoom?: boolean | (JXG.ZoomOptions & { pinch?: boolean; pinchHorizontal?: boolean; pinchVertical?: boolean });
+  zoom?:
+    | boolean
+    | (JXG.ZoomOptions & {
+        pinch?: boolean;
+        pinchHorizontal?: boolean;
+        pinchVertical?: boolean;
+      });
   axis?: JXG.BoardAttributes["axis"] | JXG.AxisAttributes;
-  grid?: JXG.BoardAttributes["grid"] | JXG.GridAttributes | Record<string, unknown>;
+  grid?:
+    JXG.BoardAttributes["grid"] | JXG.GridAttributes | Record<string, unknown>;
 };
 /** Curve arrows are supported by JSXGraph but omitted from its functiongraph declarations. */
-export type GraphFunctionAttributes = Partial<JXG.FunctiongraphAttributes> & Pick<JXG.LineAttributes, "firstArrow" | "lastArrow">;
-
+export type GraphFunctionAttributes = Partial<JXG.FunctiongraphAttributes> &
+  Pick<JXG.LineAttributes, "firstArrow" | "lastArrow">;

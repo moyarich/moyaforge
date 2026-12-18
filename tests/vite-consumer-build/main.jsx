@@ -22,9 +22,13 @@ const SharedMonacoFixture = lazy(async () => {
   return import("../fixtures/monaco-shared.jsx");
 });
 
-const JSXGraphBoardFixture = lazy(() => import("../fixtures/jsxgraph-board.jsx"));
+const JSXGraphBoardFixture = lazy(
+  () => import("../fixtures/jsxgraph-board.jsx"),
+);
 
-const ReactTypesFixture = lazy(() => import("../fixtures/monaco-react-types.jsx"));
+const ReactTypesFixture = lazy(
+  () => import("../fixtures/monaco-react-types.jsx"),
+);
 
 const toc = getTableOfContents([
   { id: "overview", value: "Overview", depth: 2 },
@@ -120,7 +124,14 @@ createRoot(document.getElementById("root")).render(
           </Suspense>
         }
       />
-      <Route path="/jsxgraph-board" element={<Suspense fallback={<p>Loading graph…</p>}><JSXGraphBoardFixture /></Suspense>} />
+      <Route
+        path="/jsxgraph-board"
+        element={
+          <Suspense fallback={<p>Loading graph…</p>}>
+            <JSXGraphBoardFixture />
+          </Suspense>
+        }
+      />
       <Route path="/toc-router" element={<TocRouterFixture />} />
       <Route
         path="/monaco-shared"

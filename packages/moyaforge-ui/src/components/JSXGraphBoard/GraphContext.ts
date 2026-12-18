@@ -1,6 +1,13 @@
 import { createContext, useContext } from "react";
 import type { GraphBoard } from "./GraphBoard.js";
-import type { GraphActionContext, GraphBounds, GraphExpression, CompiledGraphExpression, GraphSidebarMetadata, GraphSidebarItem } from "./graphTypes.js";
+import type {
+  GraphActionContext,
+  GraphBounds,
+  GraphExpression,
+  CompiledGraphExpression,
+  GraphSidebarMetadata,
+  GraphSidebarItem,
+} from "./graphTypes.js";
 
 /** Shared state and operations for components inside a JSXGraphBoard. */
 export type JSXGraphBoardContextValue = GraphActionContext & {
@@ -26,12 +33,14 @@ export type JSXGraphBoardContextValue = GraphActionContext & {
   remove: (id: string) => boolean;
 };
 
-export const JSXGraphBoardContext = createContext<JSXGraphBoardContextValue | null>(null);
+export const JSXGraphBoardContext =
+  createContext<JSXGraphBoardContextValue | null>(null);
 
 /** Access the nearest graph's shared controller. */
 export function useGraphContext(): JSXGraphBoardContextValue {
   const context = useContext(JSXGraphBoardContext);
-  if (!context) throw new Error("useGraphContext must be used inside JSXGraphBoard");
+  if (!context)
+    throw new Error("useGraphContext must be used inside JSXGraphBoard");
   return context;
 }
 

@@ -20,7 +20,10 @@ export const defaultRuntimes: readonly CodeRuntime[] = [
     async run(request) {
       const { createPythonRunner } = await import("./python/index.js");
       const indexURL = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
-      await createPythonRunner({ indexURL, moduleURL: indexURL + "pyodide.mjs" }).run(request);
+      await createPythonRunner({
+        indexURL,
+        moduleURL: indexURL + "pyodide.mjs",
+      }).run(request);
     },
   },
 ];

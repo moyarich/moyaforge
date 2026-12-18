@@ -21,14 +21,14 @@ npm install @moyarich/moyaforge-search-sqlite
 
 ## Choose your building blocks
 
-| Package                             | What it provides                                                    |
-| ----------------------------------- | ------------------------------------------------------------------- |
-| `@moyarich/moyaforge`               | Headless React routing and documentation helpers                    |
-| `@moyarich/moyaforge-ui`            | React documentation layouts, interactive components, graphs and styles                  |
-| `@moyarich/moyaforge-cli`           | Site scaffolding and editable component installation                |
-| `@moyarich/moyaforge-monaco`        | Optional Monaco and TypeFox editor runtimes                         |
-| `@moyarich/moyaforge-mdx`           | MDX compiler conventions, content discovery, metadata, and headings |
-| `@moyarich/moyaforge-search-sqlite` | Standalone SQLite indexing, queries, and a Vite adapter             |
+| Package                             | What it provides                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------- |
+| `@moyarich/moyaforge`               | Headless React routing and documentation helpers                       |
+| `@moyarich/moyaforge-ui`            | React documentation layouts, interactive components, graphs and styles |
+| `@moyarich/moyaforge-cli`           | Site scaffolding and editable component installation                   |
+| `@moyarich/moyaforge-monaco`        | Optional Monaco and TypeFox editor runtimes                            |
+| `@moyarich/moyaforge-mdx`           | MDX compiler conventions, content discovery, metadata, and headings    |
+| `@moyarich/moyaforge-search-sqlite` | Standalone SQLite indexing, queries, and a Vite adapter                |
 
 The MDX and search packages work independently. MoyaForge connects them into a documentation experience.
 
@@ -108,7 +108,12 @@ export function GraphExample() {
     <JSXGraphBoard
       options={{ boundingbox: [-5, 10, 10, -5] }}
       expressions={[
-        { id: "square", label: "Quadratic", expression: "x^2", color: "#2563eb" },
+        {
+          id: "square",
+          label: "Quadratic",
+          expression: "x^2",
+          color: "#2563eb",
+        },
       ]}
     />
   );

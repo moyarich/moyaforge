@@ -223,9 +223,10 @@ export async function planComponentInstallation({
       if (typeof file.path !== "string" || typeof targetPath !== "string")
         throw Error(`Unsupported registry file target: ${targetPath}`);
       const uiPrefix = `~/${defaultComponentPath}/`;
-      const shared = /^(?:~\/src\/components\/)(utils|hooks|styles|runners)\//.exec(
-        targetPath,
-      );
+      const shared =
+        /^(?:~\/src\/components\/)(utils|hooks|styles|runners)\//.exec(
+          targetPath,
+        );
       let destination: string;
       let suffix: string;
       if (targetPath.startsWith(uiPrefix)) {
@@ -237,8 +238,8 @@ export async function planComponentInstallation({
           root,
           shared[1] === "runners"
             ? resolve(root, aliases?.ui ?? path, "..", "runners")
-            : aliases?.[shared[1] as "utils" | "hooks" | "styles"] ??
-              resolve(root, path, "..", shared[1]!),
+            : (aliases?.[shared[1] as "utils" | "hooks" | "styles"] ??
+                resolve(root, path, "..", shared[1]!)),
           suffix,
         );
       } else {
@@ -263,9 +264,10 @@ export async function planComponentInstallation({
           if (!specifier.startsWith(".")) return specifier;
           const source = resolve(dirname(canonical), specifier);
           const sourceRel = relative(root, source).replaceAll("\\", "/");
-          const match = /^src\/components\/(ui|utils|hooks|styles|runners)\/(.+)$/.exec(
-            sourceRel,
-          );
+          const match =
+            /^src\/components\/(ui|utils|hooks|styles|runners)\/(.+)$/.exec(
+              sourceRel,
+            );
           if (!match) return specifier;
           const mapped = resolve(
             root,

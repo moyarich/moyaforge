@@ -14,7 +14,11 @@ import {
 } from "../Preview/index.js";
 import { defaultRuntimes } from "../../runners/defaultRuntimes.js";
 import { useRuntimeRegistry } from "../RuntimeProvider/index.js";
-import { resolveRuntime, type CodeRuntime, type ExecutionEvent } from "../../runners/types.js";
+import {
+  resolveRuntime,
+  type CodeRuntime,
+  type ExecutionEvent,
+} from "../../runners/types.js";
 import { usePreview } from "../Preview/PreviewContext.js";
 import { MonacoEditorPanel } from "../MonacoEditorPanel/index.js";
 import type {
@@ -105,7 +109,9 @@ export function PreviewCodeEditor<T = unknown>({
   defaultOutputOpen = true,
 }: PreviewCodeEditorProps<T>) {
   const inheritedRuntimes = useRuntimeRegistry();
-  const [activeFile, setActiveFile] = useState(() => files.find(file => !file.readOnly)?.name ?? files[0]?.name);
+  const [activeFile, setActiveFile] = useState(
+    () => files.find((file) => !file.readOnly)?.name ?? files[0]?.name,
+  );
   const [initialFiles] = useState(() => files.map((file) => ({ ...file })));
   const [currentFiles, setCurrentFiles] = useState(() =>
     files.map((file) => ({ ...file })),
@@ -141,17 +147,34 @@ export function PreviewCodeEditor<T = unknown>({
     try {
       let output: T;
       if (runSource) {
-        output = await runSource(currentFiles.map(file => ({ ...file })), controller.signal);
+        output = await runSource(
+          currentFiles.map((file) => ({ ...file })),
+          controller.signal,
+        );
       } else {
-        const file = currentFiles.find(file => file.name === activeFile && !file.readOnly);
+        const file = currentFiles.find(
+          (file) => file.name === activeFile && !file.readOnly,
+        );
         if (!file) throw new Error("Select an editable program file.");
-        const runtime = resolveRuntime(file, [...runtimes, ...inheritedRuntimes, ...defaultRuntimes]);
-        if (!runtime) throw new Error("No runtime registered for " + (file.language ?? file.name));
-        await runtime.run({ file, signal: controller.signal, emit: event => {
-          if (controller.signal.aborted || active.current !== controller) return;
-          setMessages(previous => [...previous, event]);
-          onExecutionEvent?.(event);
-        } });
+        const runtime = resolveRuntime(file, [
+          ...runtimes,
+          ...inheritedRuntimes,
+          ...defaultRuntimes,
+        ]);
+        if (!runtime)
+          throw new Error(
+            "No runtime registered for " + (file.language ?? file.name),
+          );
+        await runtime.run({
+          file,
+          signal: controller.signal,
+          emit: (event) => {
+            if (controller.signal.aborted || active.current !== controller)
+              return;
+            setMessages((previous) => [...previous, event]);
+            onExecutionEvent?.(event);
+          },
+        });
         output = undefined as T;
       }
       if (!controller.signal.aborted && active.current === controller)
@@ -186,7 +209,10 @@ export function PreviewCodeEditor<T = unknown>({
     <MonacoEditorPanel
       files={editorFiles}
       activeFile={activeFile}
-      onActiveFileChange={name => { setActiveFile(name); if (explicit) clear(); }}
+      onActiveFileChange={(name) => {
+        setActiveFile(name);
+        if (explicit) clear();
+      }}
       height={height}
       options={{ fixedOverflowWidgets: true, ...options }}
       showBreadcrumbs={showBreadcrumbs}
@@ -235,7 +261,9 @@ export function PreviewCodeEditor<T = unknown>({
             </button>
           )}
           {explicit && execution.status === "running" && (
-            <button type="button" className="mf-preview-action" onClick={stop}>Stop</button>
+            <button type="button" className="mf-preview-action" onClick={stop}>
+              Stop
+            </button>
           )}
           <button
             type="button"
@@ -265,19 +293,40 @@ export function PreviewCodeEditor<T = unknown>({
                     : execution.status === "stopped"
                       ? "Execution stopped"
                       : execution.status === "error"
-                      ? "Execution failed"
-                      : execution.status === "success"
-                        ? "Run complete"
-                        : "Ready to run"}
+                        ? "Execution failed"
+                        : execution.status === "success"
+                          ? "Run complete"
+                          : "Ready to run"}
                 </p>
-                {renderOutput ? (renderOutput as (props: PreviewExecutionOutputProps<T>) => ReactNode)({ state: execution, clear }) : (
+                {renderOutput ? (
+                  (
+                    renderOutput as (
+                      props: PreviewExecutionOutputProps<T>,
+                    ) => ReactNode
+                  )({ state: execution, clear })
+                ) : (
                   <div role="log" aria-label="Execution logs">
-                    {messages.map((message, index) => <pre key={index}>{message.method}: {message.data.map(value => {
-                      if (typeof value === "string") return value;
-                      try { return JSON.stringify(value) ?? String(value); } catch { return String(value); }
-                    }).join(" ")}</pre>)}
-                    {execution.status === "error" && <p role="alert">{String(execution.error)}</p>}
-                    <button type="button" onClick={clear}>Clear logs</button>
+                    {messages.map((message, index) => (
+                      <pre key={index}>
+                        {message.method}:{" "}
+                        {message.data
+                          .map((value) => {
+                            if (typeof value === "string") return value;
+                            try {
+                              return JSON.stringify(value) ?? String(value);
+                            } catch {
+                              return String(value);
+                            }
+                          })
+                          .join(" ")}
+                      </pre>
+                    ))}
+                    {execution.status === "error" && (
+                      <p role="alert">{String(execution.error)}</p>
+                    )}
+                    <button type="button" onClick={clear}>
+                      Clear logs
+                    </button>
                   </div>
                 )}
               </PreviewOutput>

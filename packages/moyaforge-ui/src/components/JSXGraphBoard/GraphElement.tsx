@@ -1,7 +1,10 @@
 import { useLayoutEffect, useRef } from "react";
 import type JXG from "jsxgraph";
 import { useGraphContext } from "./GraphContext.js";
-import { registerElementInfobox, type GraphInfoboxRenderer } from "./GraphBoardInfobox.js";
+import {
+  registerElementInfobox,
+  type GraphInfoboxRenderer,
+} from "./GraphBoardInfobox.js";
 import type { GraphSidebarMetadata } from "./graphTypes.js";
 import { registerGraphBoardCleanup, type GraphBoard } from "./GraphBoard.js";
 
@@ -26,26 +29,35 @@ type VisibilityElement = {
   polyhedron?: VisibilityElement | null;
 };
 
-export function GraphElement<T>({create,onCreate,update,sidebar,renderInfobox}: GraphElementProps<T>) {
+export function GraphElement<T>({
+  create,
+  onCreate,
+  update,
+  sidebar,
+  renderInfobox,
+}: GraphElementProps<T>) {
   const { board, hiddenIds, registerSidebarElement } = useGraphContext();
   const { id, label, color, description, equation } = sidebar ?? {};
   const sidebarVisible = id === undefined || !hiddenIds.includes(id);
-  const latest = useRef({create,onCreate,update,renderInfobox});
-  latest.current = {create,onCreate,update,renderInfobox};
-  const instance = useRef<{element:T; board:GraphBoard} | null>(null);
+  const latest = useRef({ create, onCreate, update, renderInfobox });
+  latest.current = { create, onCreate, update, renderInfobox };
+  const instance = useRef<{ element: T; board: GraphBoard } | null>(null);
 
   useLayoutEffect(() => {
     if (!board) return;
     // Include native auxiliary objects (e.g. circle centers), not existing parents.
     const existing = new Set(board.objectsList);
-    const owned = () => (board.objectsList as JXG.GeometryElement[]).filter(object => !existing.has(object));
+    const owned = () =>
+      (board.objectsList as JXG.GeometryElement[]).filter(
+        (object) => !existing.has(object),
+      );
     let objects: JXG.GeometryElement[] = [];
     let cleanup: void | (() => void);
     try {
       const element = latest.current.create(board);
       objects = owned();
-      cleanup = latest.current.onCreate?.(element,board);
-      instance.current = {element,board};
+      cleanup = latest.current.onCreate?.(element, board);
+      instance.current = { element, board };
     } catch (error) {
       board.removeObject(owned().reverse());
       throw error;
@@ -57,28 +69,47 @@ export function GraphElement<T>({create,onCreate,update,sidebar,renderInfobox}: 
       active = false;
       unregister();
       instance.current = null;
-      try { cleanup?.(); }
-      finally {
-        board.removeObject(objects.filter(object => board.objects[object.id] === object).reverse());
+      try {
+        cleanup?.();
+      } finally {
+        board.removeObject(
+          objects
+            .filter((object) => board.objects[object.id] === object)
+            .reverse(),
+        );
       }
     };
-    unregister = registerGraphBoardCleanup(board,release);
+    unregister = registerGraphBoardCleanup(board, release);
     return release;
   }, [board]);
 
   useLayoutEffect(() => {
     const current = instance.current;
     if (!current || !renderInfobox) return;
-    const release = registerElementInfobox<T>(current.board, current.element, context => latest.current.renderInfobox?.(context));
+    const release = registerElementInfobox<T>(
+      current.board,
+      current.element,
+      (context) => latest.current.renderInfobox?.(context),
+    );
     const unregister = registerGraphBoardCleanup(current.board, release);
-    return () => { unregister(); release(); };
+    return () => {
+      unregister();
+      release();
+    };
   }, [board, !!renderInfobox]);
   useLayoutEffect(() => {
     const current = instance.current;
-    if (current) latest.current.update?.(current.element,current.board);
+    if (current) latest.current.update?.(current.element, current.board);
   });
   useLayoutEffect(() => {
-    if (!board || !instance.current || id === undefined || label === undefined || color === undefined) return;
+    if (
+      !board ||
+      !instance.current ||
+      id === undefined ||
+      label === undefined ||
+      color === undefined
+    )
+      return;
     const element = instance.current.element as VisibilityElement;
     if (typeof element?.setAttribute !== "function") return;
     return registerSidebarElement({ id, label, color, description, equation });

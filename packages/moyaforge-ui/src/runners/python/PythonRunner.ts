@@ -22,7 +22,9 @@ export function createPythonRunner(options: PythonRunnerOptions): CodeRuntime {
           reject(new DOMException("Execution stopped", "AbortError"));
           return;
         }
-        const url = URL.createObjectURL(new Blob([pythonWorkerSource], { type: "text/javascript" }));
+        const url = URL.createObjectURL(
+          new Blob([pythonWorkerSource], { type: "text/javascript" }),
+        );
         let worker: Worker;
         try {
           worker = new Worker(url, { type: "module" });
@@ -40,16 +42,31 @@ export function createPythonRunner(options: PythonRunnerOptions): CodeRuntime {
           if (error) reject(error);
           else resolve();
         };
-        const abort = () => finish(new DOMException("Execution stopped", "AbortError"));
-        const timer = setTimeout(() => finish(new Error("Python execution time limit exceeded")), options.timeoutMs ?? 30000);
+        const abort = () =>
+          finish(new DOMException("Execution stopped", "AbortError"));
+        const timer = setTimeout(
+          () => finish(new Error("Python execution time limit exceeded")),
+          options.timeoutMs ?? 30000,
+        );
         signal.addEventListener("abort", abort, { once: true });
-        worker.onmessage = ({ data }: MessageEvent<{ event?: ExecutionEvent; done?: boolean; error?: string }>) => {
+        worker.onmessage = ({
+          data,
+        }: MessageEvent<{
+          event?: ExecutionEvent;
+          done?: boolean;
+          error?: string;
+        }>) => {
           if (data.event && ++messages <= 500) emit(data.event);
           if (data.error !== undefined) finish(new Error(data.error));
           else if (data.done) finish();
         };
-        worker.onerror = (event) => finish(new Error(event.message || "Python worker failed"));
-        worker.postMessage({ source: file.value, moduleURL: options.moduleURL, indexURL: options.indexURL });
+        worker.onerror = (event) =>
+          finish(new Error(event.message || "Python worker failed"));
+        worker.postMessage({
+          source: file.value,
+          moduleURL: options.moduleURL,
+          indexURL: options.indexURL,
+        });
       });
     },
   };

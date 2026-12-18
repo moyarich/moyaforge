@@ -118,43 +118,50 @@ test("untrusted previews preserve CSS and JavaScript source, without rendering e
   expect(output).not.toContain("MoyaForgeReactPreview");
 });
 
-test.each([false, true])("script source never becomes executable even when CSS is trusted (single line: %s)", async (singleLine) => {
-  const registrations = [];
-  const source = [
-    ":::preview-code[Unsafe]",
-    "",
-    ...(singleLine
-      ? ["<script>window.__PWNED__ = document.cookie;</script>"]
-      : ["<script>", "window.__PWNED__ = document.cookie;", "</script>"]),
-    "",
-    "<p>Example</p>",
-    "",
-    ":::",
-  ].join("\n");
-  const output = String(
-    await compile(
-      { value: source, path: "/docs/unsafe.mdx" },
-      createMdxOptions({
-        allowInlinePreviewStyles: true,
-        componentMappings: {
-          "preview-code": {
-            component: "PreviewCodeInline",
-            sourceProp: "code",
-            registerInlineReact(source) {
-              registrations.push(source);
-              return "virtual:unsafe";
+test.each([false, true])(
+  "script source never becomes executable even when CSS is trusted (single line: %s)",
+  async (singleLine) => {
+    const registrations = [];
+    const source = [
+      ":::preview-code[Unsafe]",
+      "",
+      ...(singleLine
+        ? ["<script>window.__PWNED__ = document.cookie;</script>"]
+        : ["<script>", "window.__PWNED__ = document.cookie;", "</script>"]),
+      "",
+      "<p>Example</p>",
+      "",
+      ":::",
+    ].join("\n");
+    const output = String(
+      await compile(
+        { value: source, path: "/docs/unsafe.mdx" },
+        createMdxOptions({
+          allowInlinePreviewStyles: true,
+          componentMappings: {
+            "preview-code": {
+              component: "PreviewCodeInline",
+              sourceProp: "code",
+              registerInlineReact(source) {
+                registrations.push(source);
+                return "virtual:unsafe";
+              },
             },
           },
-        },
-      }),
-    ),
-  );
-  expect(registrations).toEqual([]);
-  expect(output).toContain("window.__PWNED__ = document.cookie");
-  expect(output).not.toContain("virtual:unsafe");
-  expect(output).not.toMatch(/_jsx[s]?\("script"/);
-  expect(output).toContain(singleLine ? "<script>window.__PWNED__ = document.cookie;</script>" : "window.__PWNED__ = document.cookie");
-});
+        }),
+      ),
+    );
+    expect(registrations).toEqual([]);
+    expect(output).toContain("window.__PWNED__ = document.cookie");
+    expect(output).not.toContain("virtual:unsafe");
+    expect(output).not.toMatch(/_jsx[s]?\("script"/);
+    expect(output).toContain(
+      singleLine
+        ? "<script>window.__PWNED__ = document.cookie;</script>"
+        : "window.__PWNED__ = document.cookie",
+    );
+  },
+);
 
 test("external and attributed scripts cannot bypass the source-only policy", async () => {
   for (const open of [
@@ -163,7 +170,7 @@ test("external and attributed scripts cannot bypass the source-only policy", asy
     "<SCRIPT>",
     "<script>alert(1)</script><script>alert(2)</script>",
     "<script>alert(1)</script><p>Trailing content</p>",
-    "<script src=\"example.js\"></script>",
+    '<script src="example.js"></script>',
   ]) {
     await expect(
       compile(

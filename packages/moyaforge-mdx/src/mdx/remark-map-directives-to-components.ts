@@ -33,22 +33,22 @@ export function remarkMapDirectivesToComponents(
       mapping.editableCode
         ? collectEditorFiles(children, attributes)
         : mapping.directPreviewCode ||
-      mapping.sourceProp ||
-      mapping.filesProp ||
-      mapping.localSources ||
-      mapping.resolvePreviewCodeComponent ||
-      mapping.registerInlineReact
-        ? collectPreviewContent(
-            mapping,
-            children,
-            header,
-            file,
-            source,
-            attributes,
-            path,
-            container,
-          )
-        : children,
+            mapping.sourceProp ||
+            mapping.filesProp ||
+            mapping.localSources ||
+            mapping.resolvePreviewCodeComponent ||
+            mapping.registerInlineReact
+          ? collectPreviewContent(
+              mapping,
+              children,
+              header,
+              file,
+              source,
+              attributes,
+              path,
+              container,
+            )
+          : children,
     resolveNestedDirective,
   );
   /** Transform the document and prepend generated preview module imports to the root AST. */

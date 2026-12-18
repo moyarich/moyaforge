@@ -142,48 +142,52 @@ export async function createContext(
   );
 
   const sources = await Promise.all(
-    packages.map(async ({ packagePath, componentsPath, nameOverrides, runnersPath }) => {
-      const packageRoot = await realpath(resolve(root, packagePath));
-      const relativePackage = relative(root, packageRoot);
-      if (
-        relativePackage === ".." ||
-        relativePackage.startsWith("../") ||
-        relativePackage.startsWith("..\\")
-      )
-        throw Error(`Registry package escapes the workspace: ${packagePath}`);
+    packages.map(
+      async ({ packagePath, componentsPath, nameOverrides, runnersPath }) => {
+        const packageRoot = await realpath(resolve(root, packagePath));
+        const relativePackage = relative(root, packageRoot);
+        if (
+          relativePackage === ".." ||
+          relativePackage.startsWith("../") ||
+          relativePackage.startsWith("..\\")
+        )
+          throw Error(`Registry package escapes the workspace: ${packagePath}`);
 
-      const manifestPath = resolve(packageRoot, "package.json");
-      const manifest: RegistryManifest = (await isFile(manifestPath))
-        ? await readJson<RegistryManifest>(manifestPath)
-        : {};
-      const sourceRoot = resolve(packageRoot, "src");
-      const componentRoot = resolve(
-        packageRoot,
-        componentsPath ?? "src/components",
-      );
-      const relativeComponents = relative(sourceRoot, componentRoot);
-      if (
-        relativeComponents === ".." ||
-        relativeComponents.startsWith("../") ||
-        relativeComponents.startsWith("..\\")
-      )
-        throw Error(
-          `Registry component directory is outside src: ${componentsPath}`,
+        const manifestPath = resolve(packageRoot, "package.json");
+        const manifest: RegistryManifest = (await isFile(manifestPath))
+          ? await readJson<RegistryManifest>(manifestPath)
+          : {};
+        const sourceRoot = resolve(packageRoot, "src");
+        const componentRoot = resolve(
+          packageRoot,
+          componentsPath ?? "src/components",
         );
+        const relativeComponents = relative(sourceRoot, componentRoot);
+        if (
+          relativeComponents === ".." ||
+          relativeComponents.startsWith("../") ||
+          relativeComponents.startsWith("..\\")
+        )
+          throw Error(
+            `Registry component directory is outside src: ${componentsPath}`,
+          );
 
-      return {
-        sourceRoot,
-        componentRoot,
-        nameOverrides: nameOverrides ?? {},
-        runnersRoot: runnersPath ? resolve(packageRoot, runnersPath) : undefined,
-        declared: {
-          ...declaredShared,
-          ...manifest.peerDependencies,
-          ...manifest.dependencies,
-          ...manifest.registryDependencies,
-        },
-      };
-    }),
+        return {
+          sourceRoot,
+          componentRoot,
+          nameOverrides: nameOverrides ?? {},
+          runnersRoot: runnersPath
+            ? resolve(packageRoot, runnersPath)
+            : undefined,
+          declared: {
+            ...declaredShared,
+            ...manifest.peerDependencies,
+            ...manifest.dependencies,
+            ...manifest.registryDependencies,
+          },
+        };
+      },
+    ),
   );
 
   return {
@@ -232,8 +236,10 @@ export async function discoverSpecs(ctx: BuildContext) {
   for (const source of ctx.sources) {
     if (await pathExists(source.componentRoot))
       await discoverComponents(source.componentRoot, source);
-    if (source.runnersRoot && await pathExists(source.runnersRoot)) {
-      for (const dir of await readdir(source.runnersRoot, { withFileTypes: true })) {
+    if (source.runnersRoot && (await pathExists(source.runnersRoot))) {
+      for (const dir of await readdir(source.runnersRoot, {
+        withFileTypes: true,
+      })) {
         if (!dir.isDirectory()) continue;
         const entry = resolve(source.runnersRoot, dir.name, "index.ts");
         if (await isFile(entry))
@@ -350,7 +356,11 @@ export async function buildItem(
 
   return {
     name,
-    type: spec.template ? "registry:block" : spec.utility ? "registry:lib" : "registry:component",
+    type: spec.template
+      ? "registry:block"
+      : spec.utility
+        ? "registry:lib"
+        : "registry:component",
     title: titleCase(name),
     description: `Editable MoyaForge ${name} source. Components import their own CSS.`,
     ...(docs ? { docs } : {}),

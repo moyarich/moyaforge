@@ -43,7 +43,12 @@ export default function Example() {
     <JSXGraphBoard
       options={{ boundingbox: [-5, 10, 10, -5] }}
       expressions={[
-        { id: "square", label: "Quadratic", expression: "x^2", color: "#2563eb" },
+        {
+          id: "square",
+          label: "Quadratic",
+          expression: "x^2",
+          color: "#2563eb",
+        },
       ]}
     />
   );

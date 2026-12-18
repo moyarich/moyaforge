@@ -10,7 +10,10 @@ Opt native JSXGraph elements into the sidebar with metadata. No mathematical exp
 ::::preview-code[Mixed graph elements]{preview="Example.tsx" replacements="portable"}
 
 ```tsx filename="Example.tsx"
-import { JSXGraphBoard, GraphElement } from "../../../../src/components/JSXGraphBoard/index.js";
+import {
+  JSXGraphBoard,
+  GraphElement,
+} from "../../../../src/components/JSXGraphBoard/index.js";
 
 export default function Example() {
   return (
@@ -21,7 +24,13 @@ export default function Example() {
       ]}
     >
       <GraphElement
-        create={(board) => board.create("point", [2, 3], { name: "P", strokeColor: "#dc2626", fillColor: "#dc2626" })}
+        create={(board) =>
+          board.create("point", [2, 3], {
+            name: "P",
+            strokeColor: "#dc2626",
+            fillColor: "#dc2626",
+          })
+        }
         sidebar={{ id: "point", label: "Point P", color: "#dc2626" }}
       />
       <GraphElement
@@ -37,7 +46,14 @@ export default function Example() {
       />
       <GraphElement
         create={(board) =>
-          board.create("segment", [[-3, -2], [1, -3]], { strokeColor: "#9333ea", fixed: true })
+          board.create(
+            "segment",
+            [
+              [-3, -2],
+              [1, -3],
+            ],
+            { strokeColor: "#9333ea", fixed: true },
+          )
         }
         sidebar={{ id: "segment", label: "Segment", color: "#9333ea" }}
       />

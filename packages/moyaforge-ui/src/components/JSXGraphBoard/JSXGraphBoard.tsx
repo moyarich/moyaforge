@@ -1,11 +1,45 @@
-import { useEffect, useId, useRef, useState, useMemo, useCallback, type ReactNode, type CSSProperties, type Dispatch, type SetStateAction } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useMemo,
+  useCallback,
+  type ReactNode,
+  type CSSProperties,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { compileGraphExpression } from "./graphExpressions.js";
-import type { GraphSidebarMetadata, GraphExpression, GraphBounds, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphExpressionCompiler, GraphBoardOptions } from "./graphTypes.js";
-import { GraphBoardSurface, sameGraphBounds, defaultBounds, isGraphBounds, type GraphBoard, type GraphBoardReadyHandler } from "./GraphBoard.js";
+import type {
+  GraphSidebarMetadata,
+  GraphExpression,
+  GraphBounds,
+  GraphResetOptions,
+  GraphActionContext,
+  GraphInteractionConfig,
+  GraphExpressionCompiler,
+  GraphBoardOptions,
+} from "./graphTypes.js";
+import {
+  GraphBoardSurface,
+  sameGraphBounds,
+  defaultBounds,
+  isGraphBounds,
+  type GraphBoard,
+  type GraphBoardReadyHandler,
+} from "./GraphBoard.js";
 import { GraphSidebar, type GraphSidebarConfig } from "./GraphSidebar.js";
-import { GraphDivider, useGraphSidebarResize, clampSidebar } from "./GraphDivider.js";
+import {
+  GraphDivider,
+  useGraphSidebarResize,
+  clampSidebar,
+} from "./GraphDivider.js";
 import { GraphToolbar, type GraphToolbarConfig } from "./GraphToolbar.js";
-import { JSXGraphBoardContext, type JSXGraphBoardContextValue } from "./GraphContext.js";
+import {
+  JSXGraphBoardContext,
+  type JSXGraphBoardContextValue,
+} from "./GraphContext.js";
 import type { GraphInfoboxRenderer } from "./GraphBoardInfobox.js";
 import "./JSXGraphBoard.css";
 
@@ -80,7 +114,8 @@ export type JSXGraphBoardProps = {
    * @example
    * curveTooltipFields={["label", "equation"]}
    */
-  curveTooltipFields?: readonly import("./GraphValueText.js").GraphTextField[] | false;
+  curveTooltipFields?:
+    readonly import("./GraphValueText.js").GraphTextField[] | false;
   /** Render native and managed point/glider infobox content using the shared board portal. Return null to hide it. */
   renderInfobox?: GraphInfoboxRenderer;
   /** Retain the last hovered tooltip for browser developer tools; Escape clears it. @default false */
@@ -113,7 +148,34 @@ export type JSXGraphBoardProps = {
  */
 const emptyExpressions: readonly GraphExpression[] = [];
 
-export function JSXGraphBoard({ children, toolbar = true, id: rootId, className, style, interaction, compileExpression = compileGraphExpression, expressions: inputExpressions = emptyExpressions, onBoardReady, options, initialExpressions, onExpressionsChange, resetOptions, viewport, onViewportChange, hiddenIds, onHiddenIdsChange, selectedId, onSelectedIdChange, sidebar, renderSidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderInfobox, debugKeepTooltips = false }: JSXGraphBoardProps) {
+export function JSXGraphBoard({
+  children,
+  toolbar = true,
+  id: rootId,
+  className,
+  style,
+  interaction,
+  compileExpression = compileGraphExpression,
+  expressions: inputExpressions = emptyExpressions,
+  onBoardReady,
+  options,
+  initialExpressions,
+  onExpressionsChange,
+  resetOptions,
+  viewport,
+  onViewportChange,
+  hiddenIds,
+  onHiddenIdsChange,
+  selectedId,
+  onSelectedIdChange,
+  sidebar,
+  renderSidebar,
+  showCoordinates = true,
+  showEndpoints = true,
+  curveTooltipFields,
+  renderInfobox,
+  debugKeepTooltips = false,
+}: JSXGraphBoardProps) {
   const bounds = options?.boundingbox ?? options?.boundingBox ?? defaultBounds;
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const container = useRef<HTMLDivElement>(null);
@@ -121,106 +183,306 @@ export function JSXGraphBoard({ children, toolbar = true, id: rootId, className,
   const initialBounds = useRef<GraphBounds | null>(null);
   const boardCallback = useRef(onBoardReady);
   boardCallback.current = onBoardReady;
-  const handleBoardReady = useCallback<GraphBoardReadyHandler>(native => {
+  const handleBoardReady = useCallback<GraphBoardReadyHandler>((native) => {
     initialBounds.current = [...native.getBoundingBox()];
     setBoard(native);
     const cleanup = boardCallback.current?.(native);
-    return () => { try { if (typeof cleanup === "function") cleanup(); } finally { setBoard(null); } };
+    return () => {
+      try {
+        if (typeof cleanup === "function") cleanup();
+      } finally {
+        setBoard(null);
+      }
+    };
   }, []);
   const originalExpressions = useRef(inputExpressions.slice());
-  const compiledExpressions = useMemo(() => board ? inputExpressions.map(value => compileExpression(value, board)) : [], [inputExpressions, compileExpression, board]);
-  const [elementSidebarValues, setElementSidebarValues] = useState<GraphSidebarMetadata[]>([]);
+  const compiledExpressions = useMemo(
+    () =>
+      board
+        ? inputExpressions.map((value) => compileExpression(value, board))
+        : [],
+    [inputExpressions, compileExpression, board],
+  );
+  const [elementSidebarValues, setElementSidebarValues] = useState<
+    GraphSidebarMetadata[]
+  >([]);
   const registerSidebarElement = useCallback((value: GraphSidebarMetadata) => {
-    setElementSidebarValues(previous => [...previous, value]);
-    return () => setElementSidebarValues(previous => previous.filter(item => item !== value));
+    setElementSidebarValues((previous) => [...previous, value]);
+    return () =>
+      setElementSidebarValues((previous) =>
+        previous.filter((item) => item !== value),
+      );
   }, []);
   const allSidebarValues = useMemo(() => {
     const rows = board ? compiledExpressions : inputExpressions;
-    const seen = new Set(rows.map(value => value.id));
-    return [...rows, ...elementSidebarValues.filter(value => {
-      if (seen.has(value.id)) return false;
-      seen.add(value.id);
-      return true;
-    })];
+    const seen = new Set(rows.map((value) => value.id));
+    return [
+      ...rows,
+      ...elementSidebarValues.filter((value) => {
+        if (seen.has(value.id)) return false;
+        seen.add(value.id);
+        return true;
+      }),
+    ];
   }, [board, inputExpressions, compiledExpressions, elementSidebarValues]);
-  const [view, setView] = useControllableGraphState<GraphBounds>(viewport === undefined ? undefined : isGraphBounds(viewport) ? viewport : defaultBounds, () => [...(isGraphBounds(bounds) ? bounds : defaultBounds)], onViewportChange, sameGraphBounds);
-  const [hidden, setHidden] = useControllableGraphState<string[]>(hiddenIds, () => [], onHiddenIdsChange, (a,b) => a.length === b.length && a.every(id => b.includes(id)));
-  const [selected, setSelected] = useControllableGraphState<string | null>(selectedId, () => null, onSelectedIdChange);
+  const [view, setView] = useControllableGraphState<GraphBounds>(
+    viewport === undefined
+      ? undefined
+      : isGraphBounds(viewport)
+        ? viewport
+        : defaultBounds,
+    () => [...(isGraphBounds(bounds) ? bounds : defaultBounds)],
+    onViewportChange,
+    sameGraphBounds,
+  );
+  const [hidden, setHidden] = useControllableGraphState<string[]>(
+    hiddenIds,
+    () => [],
+    onHiddenIdsChange,
+    (a, b) => a.length === b.length && a.every((id) => b.includes(id)),
+  );
+  const [selected, setSelected] = useControllableGraphState<string | null>(
+    selectedId,
+    () => null,
+    onSelectedIdChange,
+  );
   const [hovered, setHovered] = useState<string | null>(null);
-  const focused = [hovered, selected].find(id => id !== null && !hidden.includes(id) && compiledExpressions.some(value => value.id === id)) ?? null;
+  const focused =
+    [hovered, selected].find(
+      (id) =>
+        id !== null &&
+        !hidden.includes(id) &&
+        compiledExpressions.some((value) => value.id === id),
+    ) ?? null;
   // Initial controlled IDs may belong to native children that have not mounted yet.
   // Prune only IDs that were previously registered and have since disappeared.
   const knownIds = useRef(new Set<string>());
   useEffect(() => {
-    const next = new Set(allSidebarValues.map(value => value.id));
-    const removed = new Set([...knownIds.current].filter(id => !next.has(id)));
+    const next = new Set(allSidebarValues.map((value) => value.id));
+    const removed = new Set(
+      [...knownIds.current].filter((id) => !next.has(id)),
+    );
     knownIds.current = next;
     if (!removed.size) return;
-    setHidden(previous => previous.filter(id => !removed.has(id)));
-    setSelected(previous => previous !== null && removed.has(previous) ? null : previous);
-    setHovered(previous => previous !== null && removed.has(previous) ? null : previous);
+    setHidden((previous) => previous.filter((id) => !removed.has(id)));
+    setSelected((previous) =>
+      previous !== null && removed.has(previous) ? null : previous,
+    );
+    setHovered((previous) =>
+      previous !== null && removed.has(previous) ? null : previous,
+    );
   }, [allSidebarValues, setHidden, setSelected]);
   const removeExpression = (id: string) => {
-    if (!onExpressionsChange || !inputExpressions.some(value => value.id === id)) return false;
-    onExpressionsChange(inputExpressions.filter(value => value.id !== id));
+    if (
+      !onExpressionsChange ||
+      !inputExpressions.some((value) => value.id === id)
+    )
+      return false;
+    onExpressionsChange(inputExpressions.filter((value) => value.id !== id));
     return true;
   };
   const [expanded, setExpanded] = useState(false);
-  const { sidebarSize, setSidebarSize, stacked, resizeDrag } = useGraphSidebarResize(container, sidebar ? sidebar.initialWidth : undefined);
+  const { sidebarSize, setSidebarSize, stacked, resizeDrag } =
+    useGraphSidebarResize(
+      container,
+      sidebar ? sidebar.initialWidth : undefined,
+    );
   const [inspectionReset, setInspectionReset] = useState(0);
   const reset = (options: GraphResetOptions = {}) => {
     const all = Object.keys(options).length === 0;
-    const enabled = (key: keyof GraphResetOptions) => all || options[key] === true;
-    if (enabled("view")) setView([...(initialBounds.current ? initialBounds.current : isGraphBounds(bounds) ? bounds : defaultBounds)]);
-    if (enabled("expressions") && onExpressionsChange) onExpressionsChange([...(initialExpressions ?? originalExpressions.current)]);
+    const enabled = (key: keyof GraphResetOptions) =>
+      all || options[key] === true;
+    if (enabled("view"))
+      setView([
+        ...(initialBounds.current
+          ? initialBounds.current
+          : isGraphBounds(bounds)
+            ? bounds
+            : defaultBounds),
+      ]);
+    if (enabled("expressions") && onExpressionsChange)
+      onExpressionsChange([
+        ...(initialExpressions ?? originalExpressions.current),
+      ]);
     if (enabled("visibility")) setHidden([]);
-    if (enabled("selection")) { setSelected(null); setHovered(null); setInspectionReset(previous => previous + 1); }
-    if (enabled("sidebar")) { resizeDrag.current = null; setSidebarSize(clampSidebar(sidebar ? sidebar.initialWidth ?? 30 : 30)); }
+    if (enabled("selection")) {
+      setSelected(null);
+      setHovered(null);
+      setInspectionReset((previous) => previous + 1);
+    }
+    if (enabled("sidebar")) {
+      resizeDrag.current = null;
+      setSidebarSize(clampSidebar(sidebar ? (sidebar.initialWidth ?? 30) : 30));
+    }
     if (enabled("fullscreen")) setExpanded(false);
   };
-  const graphActions: GraphActionContext = { reset, canResetExpressions: !!onExpressionsChange };
+  const graphActions: GraphActionContext = {
+    reset,
+    canResetExpressions: !!onExpressionsChange,
+  };
   const setVisible = (id: string, visible: boolean) => {
-    if (!allSidebarValues.some(value => value.id === id)) return;
-    setHidden(previous => visible ? previous.filter(value => value !== id) : previous.includes(id) ? previous : [...previous, id]);
-    if (!visible) setSelected(previous => previous === id ? null : previous);
+    if (!allSidebarValues.some((value) => value.id === id)) return;
+    setHidden((previous) =>
+      visible
+        ? previous.filter((value) => value !== id)
+        : previous.includes(id)
+          ? previous
+          : [...previous, id],
+    );
+    if (!visible)
+      setSelected((previous) => (previous === id ? null : previous));
   };
   const selectValue = (id: string, active: boolean) => {
-    if (interaction?.selection === false || !allSidebarValues.some(value => value.id === id)) return;
-    setSelected(previous => active && !hidden.includes(id) ? id : previous === id ? null : previous);
+    if (
+      interaction?.selection === false ||
+      !allSidebarValues.some((value) => value.id === id)
+    )
+      return;
+    setSelected((previous) =>
+      active && !hidden.includes(id) ? id : previous === id ? null : previous,
+    );
   };
-  const context: JSXGraphBoardContextValue = { ...graphActions, board, viewport: view, expressions: inputExpressions, compiledExpressions, sidebarValues: allSidebarValues, registerSidebarElement, inspectionReset, debugKeepTooltips, setHovered, hiddenIds: hidden, selectedId: selected, expanded, setViewport: next => { if (isGraphBounds(next)) setView([...next]); }, setExpanded, setVisible, setSelected: selectValue, remove: removeExpression };
+  const context: JSXGraphBoardContextValue = {
+    ...graphActions,
+    board,
+    viewport: view,
+    expressions: inputExpressions,
+    compiledExpressions,
+    sidebarValues: allSidebarValues,
+    registerSidebarElement,
+    inspectionReset,
+    debugKeepTooltips,
+    setHovered,
+    hiddenIds: hidden,
+    selectedId: selected,
+    expanded,
+    setViewport: (next) => {
+      if (isGraphBounds(next)) setView([...next]);
+    },
+    setExpanded,
+    setVisible,
+    setSelected: selectValue,
+    remove: removeExpression,
+  };
 
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape" && container.current?.contains(document.activeElement)) { setExpanded(false); setSelected(null); setHovered(null); setInspectionReset(previous => previous + 1); } };
+    const onKey = (event: KeyboardEvent) => {
+      if (
+        event.key === "Escape" &&
+        container.current?.contains(document.activeElement)
+      ) {
+        setExpanded(false);
+        setSelected(null);
+        setHovered(null);
+        setInspectionReset((previous) => previous + 1);
+      }
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const sidebarConfig = sidebar === false ? {} : sidebar ?? {};
-  const sidebarValues = allSidebarValues.filter(value => !sidebarConfig.ids || sidebarConfig.ids.includes(value.id));
-  const hasSidebar = sidebar !== false && (sidebarValues.length > 0 || !!renderSidebar);
+  const sidebarConfig = sidebar === false ? {} : (sidebar ?? {});
+  const sidebarValues = allSidebarValues.filter(
+    (value) => !sidebarConfig.ids || sidebarConfig.ids.includes(value.id),
+  );
+  const hasSidebar =
+    sidebar !== false && (sidebarValues.length > 0 || !!renderSidebar);
   const resizable = hasSidebar && sidebarConfig.resizable !== false;
 
-  return <JSXGraphBoardContext.Provider value={context}><div id={rootId} ref={container} tabIndex={-1} onPointerDownCapture={event => { if (event.target instanceof Element && event.target.closest(".jsxgraph-board-surface")) container.current?.focus({preventScroll:true}); }} style={{ ...style, "--_mf-jsxgraph-board-sidebar-size": `${sidebarSize}%` } as CSSProperties} className={`jsxgraph-board${className ? ` ${className}` : ""}${expanded ? " jsxgraph-board-expanded" : ""}${hasSidebar ? "" : " jsxgraph-board-no-sidebar"}${stacked ? " jsxgraph-board-stacked" : ""}${resizable ? " jsxgraph-board-resizable" : ""}`}>
-    {hasSidebar && <GraphSidebar id={`jsxgraph-board-sidebar-${id}`} config={sidebarConfig}>{renderSidebar?.(context)}</GraphSidebar>}
-    {resizable && <GraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
-    <div className="jsxgraph-board-main">
-      <div role="img" aria-label="Interactive JSXGraph board" className="jsxgraph-board-viewport"><GraphBoardSurface inspectionReset={inspectionReset} controlledViewport={viewport !== undefined} onBoardReady={handleBoardReady} boardOptions={options} interaction={interaction} expressions={compiledExpressions} hidden={hidden} focused={focused} view={view} setView={setView} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderInfobox={renderInfobox} debugKeepTooltips={debugKeepTooltips} /></div>
-      {toolbar !== false && <GraphToolbar {...(typeof toolbar === "object" ? toolbar : {})} resetOptions={resetOptions} />}
-      {children}
-    </div>
-  </div></JSXGraphBoardContext.Provider>;
+  return (
+    <JSXGraphBoardContext.Provider value={context}>
+      <div
+        id={rootId}
+        ref={container}
+        tabIndex={-1}
+        onPointerDownCapture={(event) => {
+          if (
+            event.target instanceof Element &&
+            event.target.closest(".jsxgraph-board-surface")
+          )
+            container.current?.focus({ preventScroll: true });
+        }}
+        style={
+          {
+            ...style,
+            "--_mf-jsxgraph-board-sidebar-size": `${sidebarSize}%`,
+          } as CSSProperties
+        }
+        className={`jsxgraph-board${className ? ` ${className}` : ""}${expanded ? " jsxgraph-board-expanded" : ""}${hasSidebar ? "" : " jsxgraph-board-no-sidebar"}${stacked ? " jsxgraph-board-stacked" : ""}${resizable ? " jsxgraph-board-resizable" : ""}`}
+      >
+        {hasSidebar && (
+          <GraphSidebar
+            id={`jsxgraph-board-sidebar-${id}`}
+            config={sidebarConfig}
+          >
+            {renderSidebar?.(context)}
+          </GraphSidebar>
+        )}
+        {resizable && (
+          <GraphDivider
+            id={id}
+            container={container}
+            sidebarSize={sidebarSize}
+            setSidebarSize={setSidebarSize}
+            stacked={stacked}
+            resizeDrag={resizeDrag}
+            initialWidth={sidebarConfig.initialWidth ?? 30}
+          />
+        )}
+        <div className="jsxgraph-board-main">
+          <div
+            role="img"
+            aria-label="Interactive JSXGraph board"
+            className="jsxgraph-board-viewport"
+          >
+            <GraphBoardSurface
+              inspectionReset={inspectionReset}
+              controlledViewport={viewport !== undefined}
+              onBoardReady={handleBoardReady}
+              boardOptions={options}
+              interaction={interaction}
+              expressions={compiledExpressions}
+              hidden={hidden}
+              focused={focused}
+              view={view}
+              setView={setView}
+              showCoordinates={showCoordinates}
+              showEndpoints={showEndpoints}
+              tooltipFields={curveTooltipFields}
+              renderInfobox={renderInfobox}
+              debugKeepTooltips={debugKeepTooltips}
+            />
+          </div>
+          {toolbar !== false && (
+            <GraphToolbar
+              {...(typeof toolbar === "object" ? toolbar : {})}
+              resetOptions={resetOptions}
+            />
+          )}
+          {children}
+        </div>
+      </div>
+    </JSXGraphBoardContext.Provider>
+  );
 }
 
 /** React controlled/uncontrolled state. Controlled values stay authoritative; callbacks run outside state updaters. */
-function useControllableGraphState<T>(controlled: T | undefined, initial: () => T, onChange?: (value: T) => void, equal: (a: T, b: T) => boolean = Object.is): [T, Dispatch<SetStateAction<T>>] {
+function useControllableGraphState<T>(
+  controlled: T | undefined,
+  initial: () => T,
+  onChange?: (value: T) => void,
+  equal: (a: T, b: T) => boolean = Object.is,
+): [T, Dispatch<SetStateAction<T>>] {
   const [internal, setInternal] = useState(initial);
   const value = controlled === undefined ? internal : controlled;
   const current = useRef({ value, controlled, onChange, equal });
   current.current = { value, controlled, onChange, equal };
-  const setValue = useCallback<Dispatch<SetStateAction<T>>>(update => {
+  const setValue = useCallback<Dispatch<SetStateAction<T>>>((update) => {
     const state = current.current;
-    const next = typeof update === "function" ? (update as (previous: T) => T)(state.value) : update;
+    const next =
+      typeof update === "function"
+        ? (update as (previous: T) => T)(state.value)
+        : update;
     if (state.equal(state.value, next)) return;
     if (state.controlled === undefined) {
       state.value = next;

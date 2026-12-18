@@ -4,7 +4,8 @@ import { javascriptRunner } from "../javascript/index.js";
 export const typescriptRunner: CodeRuntime = {
   languages: ["typescript", "ts"],
   async run(request) {
-    if (request.signal.aborted) throw new DOMException("Execution stopped", "AbortError");
+    if (request.signal.aborted)
+      throw new DOMException("Execution stopped", "AbortError");
     const { transform } = await import("sucrase");
     const { code } = transform(request.file.value, {
       transforms: ["typescript"],

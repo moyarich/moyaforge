@@ -30,7 +30,9 @@ export default function Example() {
         sidebar={false}
       >
         <GraphElement
-          create={(board) => board.create("point", position, { name: "P", fixed: false })}
+          create={(board) =>
+            board.create("point", position, { name: "P", fixed: false })
+          }
           update={(point) => {
             if (point.X() !== position[0] || point.Y() !== position[1]) {
               point.moveTo(position, 0);
@@ -39,11 +41,15 @@ export default function Example() {
           onCreate={(point) => {
             const onDrag = () => setPosition([point.X(), point.Y()]);
             point.on("drag", onDrag);
-            return () => { point.off("drag", onDrag); };
+            return () => {
+              point.off("drag", onDrag);
+            };
           }}
         />
       </JSXGraphBoard>
-      <button type="button" onClick={() => setPosition([1, 2])}>Reset point</button>
+      <button type="button" onClick={() => setPosition([1, 2])}>
+        Reset point
+      </button>
       <p>Point: ({position.map((value) => value.toFixed(2)).join(", ")})</p>
     </>
   );

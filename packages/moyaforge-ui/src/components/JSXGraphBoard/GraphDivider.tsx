@@ -1,10 +1,28 @@
-import { useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
-export const clampSidebar = (size: number) => Math.min(60, Math.max(15, Number.isFinite(size) ? size : 30));
+import {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type RefObject,
+  type SetStateAction,
+} from "react";
+export const clampSidebar = (size: number) =>
+  Math.min(60, Math.max(15, Number.isFinite(size) ? size : 30));
 
-export function useGraphSidebarResize(container: RefObject<HTMLDivElement | null>, initialWidth = 30) {
-  const [sidebarSize, setSidebarSize] = useState(() => clampSidebar(initialWidth));
+export function useGraphSidebarResize(
+  container: RefObject<HTMLDivElement | null>,
+  initialWidth = 30,
+) {
+  const [sidebarSize, setSidebarSize] = useState(() =>
+    clampSidebar(initialWidth),
+  );
   const [stacked, setStacked] = useState(false);
-  const resizeDrag = useRef<{ position: number; size: number; extent: number; stacked: boolean } | null>(null);
+  const resizeDrag = useRef<{
+    position: number;
+    size: number;
+    extent: number;
+    stacked: boolean;
+  } | null>(null);
   useEffect(() => {
     const node = container.current;
     if (!node) return;
@@ -18,16 +36,30 @@ export function useGraphSidebarResize(container: RefObject<HTMLDivElement | null
   return { sidebarSize, setSidebarSize, stacked, resizeDrag };
 }
 
-export function GraphDivider({ id, container, sidebarSize, setSidebarSize, stacked, resizeDrag, initialWidth }: {
+export function GraphDivider({
+  id,
+  container,
+  sidebarSize,
+  setSidebarSize,
+  stacked,
+  resizeDrag,
+  initialWidth,
+}: {
   id: string;
   container: RefObject<HTMLDivElement | null>;
   sidebarSize: number;
   setSidebarSize: Dispatch<SetStateAction<number>>;
   stacked: boolean;
-  resizeDrag: RefObject<{position:number;size:number;extent:number;stacked:boolean} | null>;
+  resizeDrag: RefObject<{
+    position: number;
+    size: number;
+    extent: number;
+    stacked: boolean;
+  } | null>;
   initialWidth: number;
 }) {
-  return <div
+  return (
+    <div
       className="jsxgraph-board-divider"
       role="separator"
       tabIndex={0}
@@ -38,35 +70,55 @@ export function GraphDivider({ id, container, sidebarSize, setSidebarSize, stack
       aria-valuemax={60}
       aria-valuenow={Math.round(sidebarSize)}
       aria-valuetext={`${Math.round(sidebarSize)}%`}
-      onPointerDown={event => {
+      onPointerDown={(event) => {
         if (event.button !== 0 || !container.current) return;
-        const extent = (stacked ? container.current.clientHeight : container.current.clientWidth) - 8;
+        const extent =
+          (stacked
+            ? container.current.clientHeight
+            : container.current.clientWidth) - 8;
         if (extent <= 0) return;
-        resizeDrag.current = { position: stacked ? event.clientY : event.clientX, size: sidebarSize, extent, stacked };
+        resizeDrag.current = {
+          position: stacked ? event.clientY : event.clientX,
+          size: sidebarSize,
+          extent,
+          stacked,
+        };
         event.currentTarget.focus();
         event.currentTarget.setPointerCapture(event.pointerId);
         event.preventDefault();
       }}
-      onPointerMove={event => {
+      onPointerMove={(event) => {
         const drag = resizeDrag.current;
         if (!drag) return;
-        const delta = (drag.stacked ? event.clientY : event.clientX) - drag.position;
-        setSidebarSize(clampSidebar(drag.size + delta / drag.extent * 100));
+        const delta =
+          (drag.stacked ? event.clientY : event.clientX) - drag.position;
+        setSidebarSize(clampSidebar(drag.size + (delta / drag.extent) * 100));
       }}
-      onPointerUp={() => { resizeDrag.current = null; }}
-      onPointerCancel={() => { resizeDrag.current = null; }}
-      onLostPointerCapture={() => { resizeDrag.current = null; }}
+      onPointerUp={() => {
+        resizeDrag.current = null;
+      }}
+      onPointerCancel={() => {
+        resizeDrag.current = null;
+      }}
+      onLostPointerCapture={() => {
+        resizeDrag.current = null;
+      }}
       onDoubleClick={() => setSidebarSize(clampSidebar(initialWidth))}
-      onKeyDown={event => {
+      onKeyDown={(event) => {
         const decrease = stacked ? "ArrowUp" : "ArrowLeft";
         const increase = stacked ? "ArrowDown" : "ArrowRight";
         if (event.key === decrease || event.key === increase) {
           event.preventDefault();
-          setSidebarSize(size => clampSidebar(size + (event.key === decrease ? -5 : 5)));
+          setSidebarSize((size) =>
+            clampSidebar(size + (event.key === decrease ? -5 : 5)),
+          );
         } else if (event.key === "Home" || event.key === "End") {
           event.preventDefault();
           setSidebarSize(event.key === "Home" ? 15 : 60);
         }
       }}
-    ><span aria-hidden="true" /></div>;
+    >
+      <span aria-hidden="true" />
+    </div>
+  );
 }
