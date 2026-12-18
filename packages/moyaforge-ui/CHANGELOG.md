@@ -13,6 +13,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Expose native board options, board access hooks, `GraphElement` and `GraphPoint`, with optional controlled viewport, visibility and selection state.
 - Distribute CartesianGraph through the npm component entry point and the editable `cartesian-graph` registry item, with live documentation examples.
 
+### Fixed
+
+- Keep CartesianGraph at the available container width in flex and grid layouts, including narrow previews and fullscreen transitions.
+
 ## [0.2.2] - 2026-12-12
 
 ### Added

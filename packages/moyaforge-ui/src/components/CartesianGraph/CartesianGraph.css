@@ -48,6 +48,10 @@
   --_cg-fullscreen-z-index: var(--cartesian-graph-fullscreen-z-index, 1000);
   --_cg-tooltip-z-index: var(--cartesian-graph-tooltip-z-index, 1100);
   display: grid;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   grid-template-columns: minmax(0, var(--_cg-sidebar-size, 30%)) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   height: var(--_cg-height);
@@ -85,7 +89,14 @@
   border-color: var(--_cg-border);
 }
 .cartesian-graph-main { min-width: 0; min-height: 0; position: relative; overflow: hidden; }
-.cartesian-graph-expanded { position: fixed; inset: var(--_cg-fullscreen-inset); height: auto; z-index: var(--_cg-fullscreen-z-index); }
+.cartesian-graph-expanded {
+  position: fixed;
+  inset: var(--_cg-fullscreen-inset);
+  width: auto;
+  max-width: none;
+  height: auto;
+  z-index: var(--_cg-fullscreen-z-index);
+}
 .cartesian-graph-resizable { grid-template-columns: minmax(0, calc(var(--_cg-sidebar-size, 30%) - 4px)) 8px minmax(0, 1fr); }
 .cartesian-graph-resizable .cartesian-graph-sidebar { border: 0; }
 .cartesian-graph-stacked { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, var(--_cg-sidebar-size, 30%)) minmax(0, 1fr); height: var(--_cg-stacked-height); }
