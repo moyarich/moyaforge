@@ -11,11 +11,11 @@ import { createPortal } from "react-dom";
 import JXG from "jsxgraph";
 import type { GraphBoard, registerGraphBoardCleanup } from "./GraphBoard.js";
 import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
-import type { GraphDisplayMetadata } from "./graphTypes.js";
+import type { GraphElementMetadata } from "./graphTypes.js";
 import { GraphInfobox } from "./GraphInfobox.js";
 
 /** Direct native constructions have display defaults but no application ID. */
-type InfoboxMetadata = Omit<GraphDisplayMetadata, "id"> & { id?: string } & Record<string, unknown>;
+type InfoboxMetadata = Omit<GraphElementMetadata, "id"> & { id?: string };
 
 export type GraphHit = {
   /** Native construction owning the active anchor. */
@@ -82,7 +82,7 @@ export function nearestGraphHit(
 }
 
 /** Native point/glider context, also used by managed infoboxes. */
-export type GraphInfoboxContext<T = JXG.Point, TData = unknown> = {
+export type GraphInfoboxContext<T = JXG.Point, TData = unknown, TMetadata extends InfoboxMetadata = InfoboxMetadata> = {
   board: GraphBoard;
   /** GraphElement's create result. At board level this is the native point or glider. */
   element: T;
@@ -95,13 +95,13 @@ export type GraphInfoboxContext<T = JXG.Point, TData = unknown> = {
   /** Vertical coordinate in board units. */
   y: number;
   /** Shared presentation for the inspected construction or GraphElement, even without a sidebar row. */
-  metadata?: InfoboxMetadata;
+  metadata?: TMetadata;
   /** Native infoboxText, when provided. */
   text?: string;
 };
 /** Return null, undefined or false to suppress infobox content. */
-export type GraphInfoboxRenderer<T = JXG.Point, TData = unknown> = (
-  context: GraphInfoboxContext<T, TData>,
+export type GraphInfoboxRenderer<T = JXG.Point, TData = unknown, TMetadata extends InfoboxMetadata = InfoboxMetadata> = (
+  context: GraphInfoboxContext<T, TData, TMetadata>,
 ) => ReactNode;
 
 // Native element identity already scopes each renderer to its board.

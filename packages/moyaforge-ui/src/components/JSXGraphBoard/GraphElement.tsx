@@ -18,11 +18,11 @@ import {
 import { registerGraphBoardCleanup, type GraphBoard } from "./GraphBoard.js";
 
 /** React lifetime for native JSXGraph geometry. Change the React key to reconstruct it. */
-export type GraphElementProps<T, TData = undefined> = {
+export type GraphElementProps<T, TData = undefined, TMetadata extends GraphElementMetadata = GraphElementMetadata> = {
   /** Create the native object once per board/key lifetime. */
   create: (board: GraphBoard, data: TData) => T;
   /** Customize native point/glider infobox content; opt in with showInfobox. */
-  renderInfobox?: GraphInfoboxRenderer<T, TData>;
+  renderInfobox?: GraphInfoboxRenderer<T, TData, TMetadata>;
   /** Subscribe to native events; return a cleanup function to unsubscribe. */
   onCreate?: (element: T, board: GraphBoard) => void | (() => void);
   /** Synchronize React props or state with the existing native object after each render. */
@@ -33,7 +33,7 @@ export type GraphElementProps<T, TData = undefined> = {
   (
     | {
         /** Shared presentation for infoboxes and optional sidebar rows. */
-        metadata: GraphElementMetadata;
+        metadata: TMetadata;
         /** Register a sidebar row using this metadata. @default false */
         sidebar?: boolean;
       }
@@ -71,7 +71,7 @@ function visibilityTargets(element: unknown): VisibilityElement[] {
  *   create={(board) => board.create("point", [2, 3], { name: "A", showInfobox: true })}
  * />
  */
-export function GraphElement<T, TData = undefined>({
+export function GraphElement<T, TData = undefined, TMetadata extends GraphElementMetadata = GraphElementMetadata>({
   data: inputData,
   create,
   onCreate,
@@ -79,7 +79,7 @@ export function GraphElement<T, TData = undefined>({
   sidebar = false,
   metadata,
   renderInfobox,
-}: GraphElementProps<T, TData>) {
+}: GraphElementProps<T, TData, TMetadata>) {
   // The props require data whenever TData excludes undefined.
   const data = inputData as TData;
   const { board, hiddenIds, registerSidebarElement } = useGraphContext();
@@ -90,7 +90,7 @@ export function GraphElement<T, TData = undefined>({
     Object.keys(metadata).some((key) => !Object.prototype.hasOwnProperty.call(previous, key) ||
       (key === "domain" ? previous.domain?.length !== metadata.domain?.length ||
         previous.domain?.some((value, index) => !Object.is(value, metadata.domain?.[index])) :
-        !Object.is(previous[key], metadata[key]))))) {
+        !Object.is(previous[key as keyof TMetadata], metadata[key as keyof TMetadata]))))) {
     stableMetadata.current = metadata;
   }
   const entry = stableMetadata.current;
@@ -166,6 +166,7 @@ export function GraphElement<T, TData = undefined>({
             latest.current.renderInfobox?.({
               ...context,
               element: current.element,
+              metadata: context.metadata as TMetadata | undefined,
               data: latest.current.data,
             })
         : undefined,

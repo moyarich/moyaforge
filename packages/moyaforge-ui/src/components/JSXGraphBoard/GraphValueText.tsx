@@ -1,12 +1,12 @@
 import katex from "katex";
 import "katex/dist/katex.min.css";
-import type { GraphDisplayMetadata } from "./graphTypes.js";
+import type { GraphElementMetadata } from "./graphTypes.js";
 
 /** Display fields available to sidebar rows and tooltips, in consumer-defined order. */
 export type GraphTextField = "label" | "equation" | "description" | "domain";
 
 function graphTextField(
-  metadata: Omit<GraphDisplayMetadata, "id">,
+  metadata: Omit<GraphElementMetadata, "id">,
   field: GraphTextField,
 ) {
   if (field === "label")
@@ -45,7 +45,7 @@ export function GraphValueText({
   metadata,
   fields,
 }: {
-  metadata: Omit<GraphDisplayMetadata, "id">;
+  metadata: Omit<GraphElementMetadata, "id">;
   fields: readonly GraphTextField[];
 }) {
   return (

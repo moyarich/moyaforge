@@ -1,7 +1,7 @@
 import type JXG from "jsxgraph";
 
 /** Shared identity and presentation for native geometry, charts and expressions. */
-export type GraphDisplayMetadata = GraphMathMetadata & {
+export interface GraphElementMetadata extends GraphMathMetadata {
   /** Stable unique identifier for visibility, selection, and actions. */
   id: string;
   /** Human-readable name for the element. */
@@ -14,10 +14,7 @@ export type GraphDisplayMetadata = GraphMathMetadata & {
   removable?: boolean;
   /** Heading used when all visible sidebar rows belong to this group. */
   groupLabel?: string;
-};
-
-/** Shared display fields plus consumer-defined metadata. */
-export type GraphElementMetadata = GraphDisplayMetadata & Record<string, unknown>;
+}
 
 /** Optional mathematical notation for any element, including native lines and circles. */
 export type GraphMathMetadata = GraphDomain & {
