@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useId, useRef, useState, type ReactNode, type PointerEvent, type Dispatch, type RefObject, type SetStateAction } from "react";
+import { useEffect, useLayoutEffect, useId, useRef, useState, type ReactNode, type Dispatch, type RefObject, type SetStateAction } from "react";
 import JXG from "jsxgraph";
 import { createPortal } from "react-dom";
 import type { CompiledGraphValue, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
@@ -420,28 +420,35 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, sh
   const { w, h } = size;
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
   const [dragging, setDragging] = useState(false);
-  const pointers = useRef(new Set<number>());
-  const inspectPointer = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse" || event.buttons !== 0 || pointers.current.size || interaction?.hover === false) return;
-    if (!board) return;
-    const [x,y] = board.getMousePosition(event.nativeEvent);
-    setHover(x >= 0 && x <= board.canvasWidth && y >= 0 && y <= board.canvasHeight ? { x,y } : null);
-  };
   useEffect(() => {
-    const end = (event: globalThis.PointerEvent) => {
-      pointers.current.delete(event.pointerId);
-      if (!pointers.current.size) setDragging(false);
+    if (!board) return;
+    const element = host.current;
+    const clear = () => { setHover(null); setDragging(false); };
+    const move = (event: MouseEvent | PointerEvent, mode: number) => {
+      const busy = mode !== board.BOARD_MODE_NONE || event.buttons !== 0;
+      setDragging(busy);
+      if (busy || interaction?.hover === false || ("pointerType" in event && event.pointerType !== "mouse")) {
+        setHover(null);
+        return;
+      }
+      if (typeof event.clientX !== "number") return;
+      const [x, y] = board.getMousePosition(event);
+      setHover(x >= 0 && x <= board.canvasWidth && y >= 0 && y <= board.canvasHeight ? { x, y } : null);
     };
-    const blur = () => { pointers.current.clear(); setDragging(false); setHover(null); };
-    window.addEventListener("pointerup", end);
-    window.addEventListener("pointercancel", end);
-    window.addEventListener("blur", blur);
-    return () => {
-      window.removeEventListener("pointerup", end);
-      window.removeEventListener("pointercancel", end);
-      window.removeEventListener("blur", blur);
+    const down = () => { setHover(null); setDragging(true); };
+    board.on("move", move);
+    board.on("down", down);
+    board.on("up", clear);
+    element?.addEventListener("pointerleave", clear);
+    const cleanup = () => {
+      board.off("move", move);
+      board.off("down", down);
+      board.off("up", clear);
+      element?.removeEventListener("pointerleave", clear);
     };
-  }, []);
+    const unregister = registerGraphBoardCleanup(board, cleanup);
+    return () => { unregister(); cleanup(); };
+  }, [board, interaction?.hover]);
   const inspected = inspectGraph(board, curves, markers, interaction?.hover === false ? null : hover, hidden);
   const nearest = dragging ? undefined : nearestGraphHit(inspected, focused);
   const [retained, setRetained] = useState<typeof nearest>();
@@ -458,14 +465,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, sh
   const custom = hit && tooltipFields !== false && renderTooltip ? renderTooltip({ value: hit.value, x: hit.x, y: hit.y }) : undefined;
   const tooltipEnabled = tooltipFields !== false && (renderTooltip ? custom !== null && custom !== undefined && custom !== false : showCoordinates || (tooltipFields ?? ["label"]).length > 0);
   const cursor = dragging ? "grabbing" : nearest && tooltipEnabled ? "none" : boardOptions?.pan?.enabled === false ? "default" : "grab";
-  return <div className="cartesian-graph-board-wrap"
-    onPointerDownCapture={event => {
-      if (event.button !== 0) return;
-      pointers.current.add(event.pointerId); setHover(null); setDragging(true);
-    }}
-    onPointerMoveCapture={inspectPointer}
-    onPointerUpCapture={event => { pointers.current.delete(event.pointerId); if (!pointers.current.size) { setDragging(false); inspectPointer(event); } }}
-    onPointerLeave={() => setHover(null)}>
+  return <div className="cartesian-graph-board-wrap">
     <div id={`cartesian-graph-board-${id}`} ref={host} className={`cartesian-graph-board cartesian-graph-cursor-${cursor}`} data-engine="jsxgraph" data-cursor={cursor} />
     {board && board.infobox.rendNode instanceof HTMLElement && <NativeCurveInfobox board={board} hit={tooltipEnabled ? hit : undefined} showPoint={!hasMarker} fields={tooltipFields === false ? undefined : tooltipFields} showCoordinates={showCoordinates} precision={interaction?.coordinatePrecision} custom={custom} isCustom={!!renderTooltip} />}
   </div>;
