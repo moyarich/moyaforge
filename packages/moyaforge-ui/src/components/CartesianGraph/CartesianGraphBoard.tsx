@@ -424,7 +424,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, sh
     if (!board) return;
     const element = host.current;
     const clear = () => { setHover(null); setDragging(false); };
-    const move = (event: MouseEvent | PointerEvent, mode: number) => {
+    const move = (event: MouseEvent | PointerEvent, mode = board.BOARD_MODE_NONE) => {
       const busy = mode !== board.BOARD_MODE_NONE || event.buttons !== 0;
       setDragging(busy);
       if (busy || interaction?.hover === false || ("pointerType" in event && event.pointerType !== "mouse")) {
