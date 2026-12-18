@@ -238,3 +238,20 @@ test("GraphElement synchronizes a controlled native point in both directions", a
   await expect.poll(async () => JSON.parse((await position.textContent())!)[0]).toBeGreaterThan(0);
   await expect.poll(async () => JSON.parse((await position.textContent())!)[1]).toBeGreaterThan(0);
 });
+
+test("controlled expressions can be removed and restored independently of native elements", async ({ page }) => {
+  await page.goto("/app/cartesian-graph?controlled-expressions");
+  const ids = page.getByLabel("Expression IDs");
+  const sidebar = page.getByRole("complementary", { name: "Graph elements" });
+  await expect(ids).toHaveText('["linear"]');
+  await expect(sidebar.getByRole("button", { name: "Delete Segment", exact: true })).toBeDisabled();
+  await sidebar.getByRole("button", { name: "Delete Linear", exact: true }).click();
+  await expect(ids).toHaveText("[]");
+  await expect(sidebar.getByRole("button", { name: "Linear", exact: true })).toHaveCount(0);
+  await expect(sidebar.getByRole("button", { name: "Segment", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Reset graph", exact: true }).click();
+  await expect(ids).toHaveText('["linear","square"]');
+  await expect(sidebar.getByRole("button", { name: "Linear", exact: true })).toBeVisible();
+  await expect(sidebar.getByRole("button", { name: "Square", exact: true })).toBeVisible();
+  await expect(sidebar.getByRole("button", { name: "Segment", exact: true })).toBeVisible();
+});

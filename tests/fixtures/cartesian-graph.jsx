@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
-import { CartesianGraph, GraphElement } from "@moyarich/moyaforge-ui/components/CartesianGraph";
+import { CartesianGraph, GraphElement, compileGraphExpression } from "@moyarich/moyaforge-ui/components/CartesianGraph";
 import "@moyarich/moyaforge-ui/components/CartesianGraph/styles.css";
 import "katex/dist/katex.min.css";
 
-const values = [
+const expressions = [
   { id: "linear", label: "Linear", expression: "x", color: "#2563eb" },
 ];
 
@@ -114,8 +114,42 @@ function ControlledNativePointFixture() {
   );
 }
 
+const initialExpressions = [
+  ...expressions,
+  { id: "square", label: "Square", expression: "x^2", color: "#16a34a" },
+];
+
+function ControlledExpressionsFixture() {
+  const [inputExpressions, setExpressions] = useState(expressions);
+  return (
+    <main>
+      <CartesianGraph
+        expressions={inputExpressions}
+        initialExpressions={initialExpressions}
+        onExpressionsChange={setExpressions}
+        compileExpression={compileGraphExpression}
+        resetOptions={{ expressions: true }}
+        toolbar={{ actions: ["reset"] }}
+        sidebar={{ actions: ["visibility", {
+          id: "delete",
+          label: ({ value }) => `Delete ${value.label}`,
+          disabled: ({ canRemove }) => !canRemove,
+          onClick: ({ remove }) => remove(),
+        }] }}
+      >
+        <GraphElement
+          sidebar={{ id: "segment", label: "Segment", color: "#9333ea" }}
+          create={board => board.create("segment", [[-3, -2], [1, -3]], { strokeColor: "#9333ea", fixed: true })}
+        />
+      </CartesianGraph>
+      <output aria-label="Expression IDs">{JSON.stringify(inputExpressions.map(expression => expression.id))}</output>
+    </main>
+  );
+}
+
 export default function CartesianGraphFixture() {
   const [viewport, setViewport] = useState([-5, 5, 5, -5]);
+  if (new URLSearchParams(window.location.search).has("controlled-expressions")) return <ControlledExpressionsFixture />;
   if (new URLSearchParams(window.location.search).has("controlled-native-point")) return <ControlledNativePointFixture />;
   if (new URLSearchParams(window.location.search).has("native-sidebar")) return <NativeSidebarFixture />;
   if (new URLSearchParams(window.location.search).has("3d")) {
@@ -136,7 +170,7 @@ export default function CartesianGraphFixture() {
           options={{ boundingbox: [-5, 5, 5, -5], grid: false }}
           viewport={viewport}
           onViewportChange={setViewport}
-          values={values}
+          expressions={expressions}
           curveTooltipFields={["label", "equation"]}
           renderCurveTooltip={new URLSearchParams(window.location.search).has("custom-tooltip")
             ? ({ value }) => <strong>Custom {value.label}</strong>

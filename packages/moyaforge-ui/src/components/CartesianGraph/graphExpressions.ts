@@ -1,6 +1,6 @@
 import type JXG from "jsxgraph";
 import { parse } from "mathjs"; // Display-only LaTeX formatting.
-import type { GraphValue, CompiledGraphValue, GraphBounds } from "./graphTypes.js";
+import type { GraphExpression, CompiledGraphExpression, GraphBounds } from "./graphTypes.js";
 import type { GraphBoard, GraphEngine, GraphBoardTheme } from "./GraphBoard.js";
 
 /** Math.js is used for display only; JessieCode is the numerical source of truth. */
@@ -27,7 +27,7 @@ function numericEvaluator(evaluate: GraphEvaluator, predicate?: (x: number) => b
 }
 
 /** Compile against the actual board's JessieCode interpreter, not a second math engine. */
-export function compileGraphValue(value: GraphValue, board: Pick<GraphBoard, "jc">): CompiledGraphValue {
+export function compileGraphExpression(value: GraphExpression, board: Pick<GraphBoard, "jc">): CompiledGraphExpression {
   if (value.expression === undefined) {
     return { ...value, equation: value.equation ?? "", evaluate: numericEvaluator(value.evaluate ?? invalidEvaluation) };
   }
@@ -58,7 +58,7 @@ export function compileGraphValue(value: GraphValue, board: Pick<GraphBoard, "jc
 /** Infer interval endpoints for simple numeric inequalities and conjunctions.
  * Other predicates still work for evaluation, but do not imply a single interval.
  */
-export function inferGraphDomain(predicate: string): Pick<GraphValue, "domain" | "openStart" | "openEnd"> {
+export function inferGraphDomain(predicate: string): Pick<GraphExpression, "domain" | "openStart" | "openEnd"> {
   const numeric = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
   let min = -Infinity, max = Infinity, openStart = false, openEnd = false;
   const clauses = predicate.trim().split(/\s*(?:\band\b|&&)\s*/);
@@ -90,21 +90,21 @@ export function inferGraphDomain(predicate: string): Pick<GraphValue, "domain" |
 
 export type Point = { x: number; y: number };
 
-export function inDomain(value: Pick<GraphValue, "domain" | "openStart" | "openEnd">, x: number) {
+export function inDomain(value: Pick<GraphExpression, "domain" | "openStart" | "openEnd">, x: number) {
   const [min, max] = value.domain ?? [-Infinity, Infinity];
   return (value.openStart ? x > min : x >= min) &&
     (value.openEnd ? x < (max ?? Infinity) : x <= (max ?? Infinity));
 }
 
 /** Finite boundaries are point identities, independent of their current y-coordinate. */
-export function graphEndpoints(value: CompiledGraphValue) {
+export function graphEndpoints(value: CompiledGraphExpression) {
   if (!value.domain || value.integerOnly) return [];
   const [min,max] = value.domain;
   return ([[min,!!value.openStart],[max,!!value.openEnd]] as const).flatMap(([x,open]) =>
     x === undefined || !Number.isFinite(x) ? [] : [{x,open}]);
 }
 
-export type GraphMarker = { x:number; open:boolean; kind:"endpoint" | "discrete"; value:CompiledGraphValue };
+export type GraphMarker = { x:number; open:boolean; kind:"endpoint" | "discrete"; value:CompiledGraphExpression };
 
 function markerY({x,open,value}: GraphMarker) {
   try {
@@ -114,9 +114,9 @@ function markerY({x,open,value}: GraphMarker) {
 }
 
 /** Select finite endpoints and visible integer inputs; JSXGraph evaluates and clips the points. */
-export function collectGraphMarkers(values: readonly CompiledGraphValue[], [l,,r]: GraphBounds, showEndpoints: boolean) {
+export function collectGraphMarkers(expressions: readonly CompiledGraphExpression[], [l,,r]: GraphBounds, showEndpoints: boolean) {
   const markers: GraphMarker[] = [];
-  for (const value of values) {
+  for (const value of expressions) {
     if (value.integerOnly) {
       const start = Math.ceil(Math.max(l,value.domain?.[0] ?? l));
       const end = Math.floor(Math.min(r,value.domain?.[1] ?? r));
@@ -133,7 +133,7 @@ export function collectGraphMarkers(values: readonly CompiledGraphValue[], [l,,r
   return markers;
 }
 
-function createFunctionGraph({ board, value }: { board: GraphBoard; value: CompiledGraphValue }): JXG.Functiongraph {
+function createFunctionGraph({ board, value }: { board: GraphBoard; value: CompiledGraphExpression }): JXG.Functiongraph {
   const [min,max] = value.domain ?? [];
   // JSXGraph owns interval clipping. For strict boundaries, use the unrestricted
   // evaluator at the exact endpoint and let the native point show inclusion.
@@ -153,9 +153,9 @@ function createFunctionGraph({ board, value }: { board: GraphBoard; value: Compi
 }
 
 /** Reconcile only owned elements. Native objects added by consumers are left intact. */
-export function reconcileExpressions(engine: GraphEngine, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, theme: Pick<GraphBoardTheme, "selectedCurveWidth" | "curveWidth" | "dimmedOpacity">) {
+export function reconcileExpressions(engine: GraphEngine, expressions: readonly CompiledGraphExpression[], hidden: readonly string[], focused: string | null, theme: Pick<GraphBoardTheme, "selectedCurveWidth" | "curveWidth" | "dimmedOpacity">) {
   const { board, curves } = engine;
-  const continuous = values.filter(value => !value.integerOnly);
+  const continuous = expressions.filter(value => !value.integerOnly);
   const desired = new Map(continuous.map(value => [value.id, value]));
   board.suspendUpdate();
   try {
@@ -166,7 +166,7 @@ export function reconcileExpressions(engine: GraphEngine, values: readonly Compi
         curves.delete(id);
       }
     }
-    const activeFocus = focused !== null && values.some(value => value.id === focused && !hidden.includes(value.id));
+    const activeFocus = focused !== null && expressions.some(value => value.id === focused && !hidden.includes(value.id));
     for (const value of continuous) {
       let managed = curves.get(value.id);
       if (!managed) {
@@ -195,8 +195,8 @@ export function reconcileExpressions(engine: GraphEngine, values: readonly Compi
 export type GraphMarkerInstance = { point: JXG.Point; marker: GraphMarker; appearance: string };
 
 /** Reconcile point identities and styling; JSXGraph owns coordinates, clipping and hit testing. */
-export function reconcileMarkers(board: GraphBoard, owned: Map<string, GraphMarkerInstance>, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, view: GraphBounds, showEndpoints: boolean, theme: Pick<GraphBoardTheme, "dimmedOpacity" | "endpointSize" | "discreteSize" | "endpointRingWidth" | "endpointBackground">) {
-  const active = values.filter(value => !hidden.includes(value.id));
+export function reconcileMarkers(board: GraphBoard, owned: Map<string, GraphMarkerInstance>, expressions: readonly CompiledGraphExpression[], hidden: readonly string[], focused: string | null, view: GraphBounds, showEndpoints: boolean, theme: Pick<GraphBoardTheme, "dimmedOpacity" | "endpointSize" | "discreteSize" | "endpointRingWidth" | "endpointBackground">) {
+  const active = expressions.filter(value => !hidden.includes(value.id));
   const markers = collectGraphMarkers(active,view,showEndpoints);
   const desired = new Map(markers.map(marker => [JSON.stringify([marker.value.id,marker.x,marker.open]), marker]));
   const focusVisible = active.some(value => value.id === focused);

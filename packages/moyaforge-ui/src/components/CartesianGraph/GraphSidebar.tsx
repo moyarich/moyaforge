@@ -2,16 +2,16 @@ import { createContext, useContext, useId, useState, type CSSProperties, type Re
 import { useCartesianGraph, type CartesianGraphContextValue } from "./GraphContext.js";
 import { createPortal } from "react-dom";
 import { FunctionSquare, Eye, EyeOff } from "lucide-react";
-import type { GraphValue, SidebarTooltipRenderer, GraphActionContext } from "./graphTypes.js";
+import type { GraphSidebarItem, SidebarTooltipRenderer, GraphActionContext } from "./graphTypes.js";
 import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
 
 /** Display, tooltip, action and resize options for the graph sidebar. */
 export type GraphSidebarConfig = {
   /** Custom header; false hides it. */
   header?: ReactNode | ((graph: CartesianGraphContextValue) => ReactNode);
-  /** Replace expression rows with custom content. */
-  renderRow?: (value: GraphValue, graph: CartesianGraphContextValue) => ReactNode;
-  /** Content rendered below the expression list. */
+  /** Replace sidebar rows with custom content. */
+  renderRow?: (value: GraphSidebarItem, graph: CartesianGraphContextValue) => ReactNode;
+  /** Content rendered below the element list. */
   footer?: ReactNode | ((graph: CartesianGraphContextValue) => ReactNode);
   /** Ordered fields in each row. @default ["label"] */
   fields?: readonly GraphTextField[];
@@ -50,7 +50,7 @@ const defaultSidebarFields = ["label"] as const;
 const defaultTooltipFields = ["label", "equation", "description", "domain"] as const;
 
 function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectCurve, onSetVisible, onSetSelected, onRemove, canRemove, graphActions, selected, debugKeepTooltips }: {
-  value: GraphValue;
+  value: GraphSidebarItem;
   config: GraphSidebarConfig;
   visible: boolean;
   debugKeepTooltips?: boolean;
@@ -104,7 +104,7 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
   </div>;
 }
 
-/** A reusable expression row connected to the nearest graph. */
+/** A reusable sidebar row connected to the nearest graph. */
 export function GraphSidebarRow({ id, config }: { id: string; config?: GraphSidebarConfig }) {
   const inherited = useContext(SidebarConfigContext);
   const resolved = { ...inherited, ...config };
@@ -117,14 +117,14 @@ export function GraphSidebarRow({ id, config }: { id: string; config?: GraphSide
     debugKeepTooltips={graph.debugKeepTooltips} onHoverCurve={graph.setHovered}
     onToggle={() => graph.setVisible(id,!visible)} onSelectCurve={() => graph.setSelected(id,!selected)}
     onSetVisible={next => graph.setVisible(id,next)} onSetSelected={next => graph.setSelected(id,next)}
-    onRemove={() => graph.remove(id)} canRemove={graph.canResetValues && graph.values.some(value => value.id === id)} graphActions={graph} />;
+    onRemove={() => graph.remove(id)} canRemove={graph.canResetExpressions && graph.expressions.some(value => value.id === id)} graphActions={graph} />;
 }
 
 /** Standalone sidebar presentation using the shared graph context. */
 export function GraphSidebar({ id, config = {}, children }: { id?: string; config?: GraphSidebarConfig; children?: ReactNode }) {
   const graph = useCartesianGraph();
   const values = graph.sidebarValues.filter(value => !config.ids || config.ids.includes(value.id));
-  const hasNative = values.some(value => !graph.compiledValues.some(expression => expression.id === value.id));
+  const hasNative = values.some(value => !graph.compiledExpressions.some(expression => expression.id === value.id));
   const count = values.filter(value => !graph.hiddenIds.includes(value.id)).length;
   return <SidebarConfigContext.Provider value={config}><aside id={id} className="cartesian-graph-sidebar" aria-label={hasNative ? "Graph elements" : "Graph expressions"}>
     {config.header !== false && <div className="cartesian-graph-sidebar-header">{config.header === undefined ? <><FunctionSquare size={15} aria-hidden /><span>{hasNative ? "Elements" : "Expressions"}</span><small aria-label={`${count} of ${values.length} visible`}>{count}/{values.length}</small></> : typeof config.header === "function" ? config.header(graph) : config.header}</div>}
@@ -133,10 +133,10 @@ export function GraphSidebar({ id, config = {}, children }: { id?: string; confi
   </aside></SidebarConfigContext.Provider>;
 }
 
-/** Expression-specific and graph-wide operations available to sidebar actions. */
+/** Row-specific and graph-wide operations available to sidebar actions. */
 export type GraphSidebarActionContext = GraphActionContext & {
-  /** Expression represented by this row. */
-  value: GraphValue;
+  /** Item represented by this row. */
+  value: GraphSidebarItem;
   /** Whether this expression is currently plotted. */
   visible: boolean;
   /** Whether this expression is persistently selected, independent of hover. */
@@ -149,10 +149,10 @@ export type GraphSidebarActionContext = GraphActionContext & {
   toggleVisibility: () => void;
   /** Toggle persistent selection without changing visibility. */
   toggleSelection: () => void;
-  /** True for function values when onValuesChange is supplied. */
+  /** True for expressions when onExpressionsChange is supplied. */
   canRemove: boolean;
   /**
-   * Request deletion through onValuesChange. Returns true if a request was sent,
+   * Request deletion through onExpressionsChange. Returns true if a request was sent,
    * not necessarily accepted. Returns false for a read-only or missing expression.
    * @example onClick: ({ remove }) => { remove(); }
    */

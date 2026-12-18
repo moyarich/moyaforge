@@ -16,7 +16,7 @@ export default function Example() {
   return (
     <CartesianGraph
       options={{ boundingbox: [-5, 5, 5, -5], keepAspectRatio: true }}
-      values={[
+      expressions={[
         { id: "linear", label: "Line", expression: "x", color: "#2563eb" },
       ]}
     >
@@ -48,6 +48,6 @@ export default function Example() {
 
 ::::
 
-Use a unique, stable sidebar ID across function values and native elements. The optional `equation` and `description` are display metadata only. Visibility is managed through `hiddenIds`, `onHiddenIdsChange`, and the native element's `setAttribute`. Use React mounting and unmounting to add or remove native elements; expression deletion actions only operate on `values`. Selection of a native row does not apply function-specific curve styling or coordinate tooltips.
+Use a unique, stable sidebar ID across expressions and native elements. The optional `equation` and `description` are display metadata only. Visibility is managed through `hiddenIds`, `onHiddenIdsChange`, and the native element's `setAttribute`. Use React mounting and unmounting to add or remove native elements; expression deletion actions only operate on `expressions`. Selection of a native row does not apply function-specific curve styling or coordinate tooltips.
 
-Custom sidebar implementations can use `graph.sidebarValues` for all registered items, while `graph.compiledValues` remains limited to function graphs.
+Custom sidebar implementations can use `graph.sidebarValues` for all registered items, while `graph.compiledExpressions` remains limited to function graphs.

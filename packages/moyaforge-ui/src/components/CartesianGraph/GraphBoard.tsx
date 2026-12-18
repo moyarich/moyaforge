@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useId, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import JXG from "jsxgraph";
-import type { CompiledGraphValue, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
+import type { CompiledGraphExpression, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphTextField } from "./GraphValueText.js";
 import { reconcileExpressions, reconcileMarkers, type GraphMarkerInstance } from "./graphExpressions.js";
 import { GraphInfobox, inspectGraph, nearestGraphHit } from "./GraphInfobox.js";
@@ -63,7 +63,7 @@ export type GraphBoard = JXG.Board;
 /** Called when a board is ready. Optionally return a cleanup function for native objects/listeners. */
 export type GraphBoardReadyHandler = (board: GraphBoard) => void | (() => void);
 
-type ManagedCurve = { source: CompiledGraphValue; element: JXG.Functiongraph; inspection: JXG.Point };
+type ManagedCurve = { source: CompiledGraphExpression; element: JXG.Functiongraph; inspection: JXG.Point };
 export type GraphEngine = {
   board: GraphBoard;
   curves: Map<string, ManagedCurve>;
@@ -165,7 +165,7 @@ export function disposeGraphEngine(engine: GraphEngine) {
 type EngineOptions = {
   view: GraphBounds;
   setView: Dispatch<SetStateAction<GraphBounds>>;
-  values: readonly CompiledGraphValue[];
+  expressions: readonly CompiledGraphExpression[];
   hidden: readonly string[];
   focused: string | null;
   onBoardReady?: GraphBoardReadyHandler;
@@ -260,7 +260,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
     };
   }, [host]);
 
-  const { view, values, hidden, focused, onBoardReady, showEndpoints } = options;
+  const { view, expressions, hidden, focused, onBoardReady, showEndpoints } = options;
 
   useLayoutEffect(() => {
     if (!engine) return;
@@ -278,22 +278,22 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
 
   useLayoutEffect(() => {
     if (!engine || !theme) return;
-    reconcileExpressions(engine,values,hidden,focused,theme);
-  }, [engine,values,hidden,focused,theme]);
+    reconcileExpressions(engine,expressions,hidden,focused,theme);
+  }, [engine,expressions,hidden,focused,theme]);
 
   // Only integer samples require viewport-dependent membership. Native points update and clip themselves.
-  const markerView = values.some(value => value.integerOnly && !hidden.includes(value.id)) ? view : null;
+  const markerView = expressions.some(value => value.integerOnly && !hidden.includes(value.id)) ? view : null;
   useLayoutEffect(() => {
     if (!engine || !theme) return;
     const {board,markers} = engine;
-    if (!markers.size && !values.some(value => value.integerOnly || (showEndpoints && value.domain))) return;
+    if (!markers.size && !expressions.some(value => value.integerOnly || (showEndpoints && value.domain))) return;
     board.suspendUpdate();
     try {
-      reconcileMarkers(board,markers,values,hidden,focused,board.getBoundingBox(),showEndpoints,theme);
+      reconcileMarkers(board,markers,expressions,hidden,focused,board.getBoundingBox(),showEndpoints,theme);
     } finally {
       board.unsuspendUpdate();
     }
-  }, [engine,values,hidden,focused,markerView,theme,showEndpoints]);
+  }, [engine,expressions,hidden,focused,markerView,theme,showEndpoints]);
 
   useLayoutEffect(() => {
     if (!engine || !onBoardReady) return;
@@ -315,8 +315,8 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
 }
 
 /** Native JSXGraph surface with an optional React tooltip renderer. */
-export function CartesianGraphBoard({ values, hidden, focused, view, setView, showCoordinates, showEndpoints, tooltipFields, renderTooltip, debugKeepTooltips, interaction, onBoardReady, boardOptions, inspectionReset, controlledViewport }: {
-  values: readonly CompiledGraphValue[];
+export function CartesianGraphBoard({ expressions, hidden, focused, view, setView, showCoordinates, showEndpoints, tooltipFields, renderTooltip, debugKeepTooltips, interaction, onBoardReady, boardOptions, inspectionReset, controlledViewport }: {
+  expressions: readonly CompiledGraphExpression[];
   hidden: readonly string[];
   focused: string | null;
   view: GraphBounds;
@@ -334,7 +334,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, sh
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const host = useRef<HTMLDivElement>(null);
-  const { size, board, curves, markers } = useJSXGraphEngine(host, { values, hidden, focused, view, setView, onBoardReady, boardOptions, controlledViewport, showEndpoints });
+  const { size, board, curves, markers } = useJSXGraphEngine(host, { expressions, hidden, focused, view, setView, onBoardReady, boardOptions, controlledViewport, showEndpoints });
   const { w, h } = size;
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -375,7 +375,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, sh
   }, [debugKeepTooltips, nearest]);
   useEffect(() => { if (!debugKeepTooltips) setRetained(undefined); }, [debugKeepTooltips]);
   useEffect(() => { setHover(null); setRetained(undefined); }, [inspectionReset]);
-  const savedCoords = board && debugKeepTooltips && retained && !hidden.includes(retained.value.id) && values.includes(retained.value)
+  const savedCoords = board && debugKeepTooltips && retained && !hidden.includes(retained.value.id) && expressions.includes(retained.value)
     ? new JXG.Coords(JXG.COORDS_BY_USER,[retained.x,retained.y],board,false).scrCoords : undefined;
   const saved = savedCoords && retained ? { ...retained,sx:savedCoords[1],sy:savedCoords[2] } : undefined;
   const hit = dragging || interaction?.hover === false ? undefined : nearest ?? (saved && saved.sx >= 0 && saved.sx <= w && saved.sy >= 0 && saved.sy <= h ? saved : undefined);

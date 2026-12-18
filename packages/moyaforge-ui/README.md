@@ -42,7 +42,7 @@ export default function Example() {
   return (
     <CartesianGraph
       options={{ boundingbox: [-5, 10, 10, -5] }}
-      values={[
+      expressions={[
         { id: "square", label: "Quadratic", expression: "x^2", color: "#2563eb" },
       ]}
     />

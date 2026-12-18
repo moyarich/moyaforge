@@ -1,16 +1,16 @@
 import { createContext, useContext } from "react";
 import type { GraphBoard } from "./GraphBoard.js";
-import type { GraphActionContext, GraphBounds, GraphValue, CompiledGraphValue, GraphSidebarMetadata } from "./graphTypes.js";
+import type { GraphActionContext, GraphBounds, GraphExpression, CompiledGraphExpression, GraphSidebarMetadata, GraphSidebarItem } from "./graphTypes.js";
 
 /** Shared state and operations for components inside a CartesianGraph. */
 export type CartesianGraphContextValue = GraphActionContext & {
   /** Native board, null until the rendering surface is initialized. */
   board: GraphBoard | null;
   viewport: GraphBounds;
-  values: readonly GraphValue[];
-  compiledValues: readonly CompiledGraphValue[];
+  expressions: readonly GraphExpression[];
+  compiledExpressions: readonly CompiledGraphExpression[];
   /** Compiled expressions followed by registered native sidebar metadata. */
-  sidebarValues: readonly GraphValue[];
+  sidebarValues: readonly GraphSidebarItem[];
   /** Register an opt-in native element for the lifetime of its React owner. */
   registerSidebarElement: (value: GraphSidebarMetadata) => () => void;
   inspectionReset: number;

@@ -12,10 +12,10 @@ Compare representative growth functions as input size increases. Use the sidebar
 ```tsx filename="Example.tsx"
 import {
   CartesianGraph,
-  type GraphValue,
+  type GraphExpression,
 } from "../../../../src/components/CartesianGraph/index.js";
 
-const values: readonly GraphValue[] = [
+const expressions: readonly GraphExpression[] = [
   {
     id: "constant",
     description: "Work stays the same as input grows.",
@@ -82,7 +82,7 @@ const values: readonly GraphValue[] = [
 ];
 
 export default function Example() {
-  return <CartesianGraph values={values} />;
+  return <CartesianGraph expressions={expressions} />;
 }
 ```
 

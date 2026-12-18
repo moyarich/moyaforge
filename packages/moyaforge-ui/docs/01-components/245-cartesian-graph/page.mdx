@@ -27,6 +27,10 @@ import "@moyarich/moyaforge-ui/components/CartesianGraph/styles.css";
 import "katex/dist/katex.min.css";
 ```
 
+## Expressions and native geometry
+
+Supply mathematical expressions through the `expressions` prop (`GraphExpression[]`). Use `GraphElement` for any other JSXGraph element, such as a point, segment, circle, or 3D surface. No element type discriminator is needed for expressions.
+
 ## Native board
 
 Pass JSXGraph initialization options through `options`. Access the native board with `onBoardReady` or `useJSXGraphBoard()`, or create React-managed geometry with `GraphElement`. This works for native 2D geometry and 3D views, without a separate graph engine.

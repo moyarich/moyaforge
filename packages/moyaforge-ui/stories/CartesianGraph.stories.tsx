@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CartesianGraph, GraphElement, type GraphValue } from "../src/components/CartesianGraph/index.js";
+import { CartesianGraph, GraphElement, type GraphExpression } from "../src/components/CartesianGraph/index.js";
 
 const meta = {
   title: "Visualization/CartesianGraph",
@@ -17,7 +17,7 @@ type Story = StoryObj<typeof meta>;
 export const Expressions: Story = {
   args: {
     options: { boundingbox: [-5, 10, 10, -5] },
-    values: [
+    expressions: [
       { id: "linear", label: "Linear", expression: "x", color: "#2563eb" },
       {
         id: "square",
@@ -46,7 +46,7 @@ export const NativeGeometry: Story = {
 export const NativeSidebar: Story = {
   args: {
     options: { boundingbox: [-5, 5, 5, -5], keepAspectRatio: true },
-    values: [{ id: "linear", label: "Line", expression: "x", color: "#2563eb" }],
+    expressions: [{ id: "linear", label: "Line", expression: "x", color: "#2563eb" }],
     children: <>
       <GraphElement create={board => board.create("point", [2, 3], { name: "P" })}
         sidebar={{ id: "point", label: "Point P", color: "#dc2626" }} />
@@ -109,7 +109,7 @@ export const RuledSurface3D: Story = {
   },
 };
 
-const growthValues: readonly GraphValue[] = [
+const growthExpressions: readonly GraphExpression[] = [
   {
     id: "constant",
     description: "Work stays the same as input grows.",
@@ -176,5 +176,5 @@ const growthValues: readonly GraphValue[] = [
 ];
 
 export const BigONotation: Story = {
-  args: { values: growthValues },
+  args: { expressions: growthExpressions },
 };

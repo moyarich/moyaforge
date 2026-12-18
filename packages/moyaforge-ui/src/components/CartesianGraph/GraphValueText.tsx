@@ -1,11 +1,11 @@
 import katex from "katex";
 import "katex/dist/katex.min.css";
-import type { GraphValue } from "./graphTypes.js";
+import type { GraphSidebarItem } from "./graphTypes.js";
 
 /** Display fields available to sidebar rows and tooltips, in consumer-defined order. */
 export type GraphTextField = "label" | "equation" | "description" | "domain";
 
-function graphTextField(value: GraphValue, field: GraphTextField) {
+function graphTextField(value: GraphSidebarItem, field: GraphTextField) {
   if (field === "label") return { className: "cartesian-graph-label", text: value.label };
   if (field === "description") return value.description ? { className: "cartesian-graph-detail", text: value.description } : null;
   let latex = value.equation ?? value.expression ?? "";
@@ -23,7 +23,7 @@ function graphTextField(value: GraphValue, field: GraphTextField) {
 }
 
 export function GraphValueText({ value, fields }: {
-  value: GraphValue;
+  value: GraphSidebarItem;
   fields: readonly GraphTextField[];
 }) {
   return <>{fields.map(field => {

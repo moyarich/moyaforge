@@ -2,18 +2,18 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import JXG from "jsxgraph";
 import type { GraphBoard, GraphEngine, registerGraphBoardCleanup } from "./GraphBoard.js";
-import type { CompiledGraphValue } from "./graphTypes.js";
+import type { CompiledGraphExpression } from "./graphTypes.js";
 import type { GraphTextField } from "./GraphValueText.js";
 import { inDomain, type Point } from "./graphExpressions.js";
 import { GraphInfoboxContent } from "./GraphInfoboxContent.js";
 
-export type GraphHit = { value: CompiledGraphValue; x:number; y:number; sx:number; sy:number; distance:number };
+export type GraphHit = { value: CompiledGraphExpression; x:number; y:number; sx:number; sy:number; distance:number };
 
 /** Native hit testing; coordinate evaluation is solely for educational presentation. */
 export function inspectGraph(board: GraphBoard | null, curves: GraphEngine["curves"] | undefined, markers: GraphEngine["markers"] | undefined, hover: Point | null, hidden: readonly string[]): GraphHit[] {
   if (!board || !hover) return [];
   const hits: GraphHit[] = [];
-  const add = (value: CompiledGraphValue, coords: JXG.Coords) => {
+  const add = (value: CompiledGraphExpression, coords: JXG.Coords) => {
     const [,x,y] = coords.usrCoords;
     if (hidden.includes(value.id) || !Number.isFinite(x) || !Number.isFinite(y)) return;
     const [,sx,sy] = coords.scrCoords;

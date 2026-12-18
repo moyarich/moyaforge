@@ -1,7 +1,7 @@
 import { collectGraphMarkers, reconcileExpressions, reconcileMarkers } from "../../src/components/CartesianGraph/graphExpressions.js";
 import { describe, expect, it } from "vitest";
 import JXG from "jsxgraph";
-import { compileGraphValue } from "../../src/components/CartesianGraph/graphExpressions.js";
+import { compileGraphExpression } from "../../src/components/CartesianGraph/graphExpressions.js";
 import { inDomain, graphEndpoints } from "../../src/components/CartesianGraph/graphExpressions.js";
 import { clampSidebar } from "../../src/components/CartesianGraph/graphViewport.js";
 import { createElement } from "react";
@@ -14,7 +14,7 @@ import type { GraphEngine } from "../../src/components/CartesianGraph/GraphBoard
 // Upstream declarations omit the low-level constructor and NoRenderer.
 const { NoRenderer } = JXG as unknown as { NoRenderer: new () => object };
 const board = Reflect.construct(JXG.Board, [null, new NoRenderer(), "expression-test", [250, 250], 1, 1, 50, 50, 500, 500, { ...JXG.Options.board, registerevents: false }]) as JXG.Board;
-const compile = (value: Parameters<typeof compileGraphValue>[0]) => compileGraphValue(value, board);
+const compile = (value: Parameters<typeof compileGraphExpression>[0]) => compileGraphExpression(value, board);
 
 const markerTheme = { dimmedOpacity: 0.5, endpointSize: 8, discreteSize: 7, endpointRingWidth: 1.5, endpointBackground: "#fff" };
 const curve = compile({ id: "linear", label: "Linear", expression: "x", color: "#123456", domain: [1, 5], openEnd: true });

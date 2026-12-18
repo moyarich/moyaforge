@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type JXG from "jsxgraph";
 
-/** Metadata for a native element that opts into the graph sidebar. IDs must be unique across the graph. */
+/** Display metadata shared by expressions and native sidebar elements. IDs must be unique across the graph. */
 export type GraphSidebarMetadata = {
   /** Stable unique identifier for visibility, selection, and actions. */
   id: string;
@@ -21,7 +21,7 @@ export type GraphSidebarMetadata = {
  * @example
  * { id: "square", label: "Quadratic", expression: "x^2", color: "#2563eb", domain: [1, 5] }
  */
-export type GraphValue = GraphSidebarMetadata & {
+export type GraphExpression = GraphSidebarMetadata & {
   /**
    * JessieCode expression in x. Accepts y= prefixes and inline domain predicates.
    * @example "y = x^2 {x >= 1}"
@@ -46,8 +46,11 @@ export type GraphValue = GraphSidebarMetadata & {
   openEnd?: boolean;
 };
 
-/** Normalized graph value with a numerical evaluator and display equation. */
-export type CompiledGraphValue = GraphValue & {
+/** Display fields for a sidebar row, whether it represents an expression or native geometry. */
+export type GraphSidebarItem = GraphSidebarMetadata & Pick<GraphExpression, "expression" | "domain" | "openStart" | "openEnd">;
+
+/** Normalized expression with a numerical evaluator and display equation. */
+export type CompiledGraphExpression = GraphExpression & {
   /** Resolved LaTeX display equation. */
   equation: string;
   /** Evaluate the expression, including inline domain constraints. */
@@ -62,17 +65,17 @@ export type GraphBounds = [left: number, top: number, right: number, bottom: num
 /** Mathematical point and expression passed to a custom curve tooltip. */
 export type CurveTooltipContext = {
   /** The curve at the inspected point. */
-  value: CompiledGraphValue;
+  value: CompiledGraphExpression;
   /** Mathematical x coordinate, not a pixel offset. */
   x: number;
   /** Mathematical y coordinate, not a pixel offset. */
   y: number;
 };
-/** Expression and current visibility passed to a sidebar tooltip. */
+/** Sidebar item and current visibility passed to a sidebar tooltip. */
 export type SidebarTooltipContext = {
-  /** Expression represented by the sidebar row. */
-  value: GraphValue;
-  /** Whether the expression is plotted. */
+  /** Item represented by the sidebar row. */
+  value: GraphSidebarItem;
+  /** Whether the item is visible. */
   visible: boolean;
 };
 /** Render custom curve tooltip content; return null, undefined or false to suppress it. */
@@ -87,13 +90,13 @@ export type SidebarTooltipRenderer = (context: SidebarTooltipContext) => ReactNo
  * @example
  * reset({ view: true })
  * @example
- * reset({ values: true, visibility: true })
+ * reset({ expressions: true, visibility: true })
  */
 export type GraphResetOptions = {
   /** Restore the viewport to the native boundingbox option. */
   view?: boolean;
-  /** Restore initialValues or the first mounted list. Requires onValuesChange. */
-  values?: boolean;
+  /** Restore initialExpressions or the first mounted list. Requires onExpressionsChange. */
+  expressions?: boolean;
   /** Show all managed graph elements. */
   visibility?: boolean;
   /** Clear persistent selection, hover and inspection tooltips. */
@@ -106,8 +109,8 @@ export type GraphResetOptions = {
 
 /** Graph-wide operations shared by custom actions. */
 export type GraphActionContext = {
-  /** True when onValuesChange is supplied, enabling expression restoration. */
-  canResetValues: boolean;
+  /** True when onExpressionsChange is supplied, enabling expression restoration. */
+  canResetExpressions: boolean;
   /**
    * Reset graph state. Call reset() or reset({}) for a full reset.
    * Only true flags are applied when a nonempty options object is supplied.
@@ -129,7 +132,7 @@ export type GraphInteractionConfig = {
 };
 
 /** Override the board-aware JessieCode compiler. */
-export type GraphCompiler = (value: GraphValue, board: JXG.Board) => CompiledGraphValue;
+export type GraphExpressionCompiler = (value: GraphExpression, board: JXG.Board) => CompiledGraphExpression;
 
 /** Direct native board options, with documented runtime forms missing from upstream types. */
 export type GraphBoardOptions = Omit<Partial<JXG.BoardAttributes>, "axis" | "grid" | "zoom"> & {

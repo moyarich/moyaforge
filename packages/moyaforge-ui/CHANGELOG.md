@@ -19,6 +19,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
+- Rename the unreleased CartesianGraph expression API to `expressions`, `initialExpressions`, `onExpressionsChange`, `GraphExpression`, and `CompiledGraphExpression`; align the compiler, context and reset names. Use `GraphElement` for native geometry.
+
 - Use `GraphElement` for all React-managed native geometry, including controlled points via `update` and native drag events.
 - CartesianGraph evaluates mathematical expressions using the native board's JessieCode interpreter. Math.js is retained only for automatic LaTeX presentation. Expression syntax now follows JessieCode; custom evaluators and explicit domain bounds remain supported.
 
