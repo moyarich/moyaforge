@@ -17,7 +17,7 @@ export default function Example() {
     <CartesianGraph
       options={{ boundingbox: [-5, 5, 5, -5], keepAspectRatio: true }}
       onBoardReady={(board) => {
-        const center = board.create("point", [0, 0], { name: "A" });
+        const center = board.create("point", [0, 0], { name: "A", showInfobox: true });
         board.create("circle", [center, 2], { strokeColor: "#2563eb" });
         board.create("segment", [center, [3, -2]], { strokeColor: "#9333ea" });
       }}
@@ -29,3 +29,5 @@ export default function Example() {
 ::::
 
 For React-managed geometry, use `GraphElement`. Use `useJSXGraphBoard()` inside the graph context to access the native board.
+
+Native points and gliders can opt into JSXGraph's own infobox with `showInfobox: true` (or the board's native `options.showInfobox`). For custom native infobox content, set the point's `infoboxText`. CartesianGraph preserves native infobox handlers for consumer geometry, even when the point lies on a managed expression.

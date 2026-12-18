@@ -160,8 +160,48 @@ function ArrowheadsFixture() {
   />;
 }
 
+const infoboxExpressions = [
+  ...expressions,
+  { id: "sample", label: "Sample", expression: "1", color: "#9333ea", integerOnly: true, domain: [-2, -2] },
+];
+
+function MixedInfoboxFixture() {
+  return (
+    <CartesianGraph
+      expressions={infoboxExpressions}
+      options={{ boundingbox: [-5, 5, 5, -5] }}
+      showEndpoints={false}
+      sidebar={false}
+      onBoardReady={board => {
+        const update = board.updateInfobox;
+        board.updateInfobox = element => {
+          if (element.getAttribute("showInfobox") === true) {
+            board.containerObj.dataset.infoboxElementType = element.elType;
+          }
+          return update.call(board, element);
+        };
+        return () => { board.updateInfobox = update; };
+      }}
+    >
+      <GraphElement
+        create={board => board.create("point", [2, 3], { name: "P", showInfobox: true })}
+        onCreate={point => { point.rendNode.setAttribute("data-testid", "consumer-native-point"); }}
+      />
+      <GraphElement
+        create={board => {
+          const point = board.create("point", [-2, -2], { name: "Q", showInfobox: true });
+          point.infoboxText = "Consumer infobox";
+          return point;
+        }}
+        onCreate={point => { point.rendNode.setAttribute("data-testid", "consumer-custom-point"); }}
+      />
+    </CartesianGraph>
+  );
+}
+
 export default function CartesianGraphFixture() {
   const [viewport, setViewport] = useState([-5, 5, 5, -5]);
+  if (new URLSearchParams(window.location.search).has("mixed-infobox")) return <MixedInfoboxFixture />;
   if (new URLSearchParams(window.location.search).has("curve-arrows")) return <ArrowheadsFixture />;
   if (new URLSearchParams(window.location.search).has("controlled-expressions")) return <ControlledExpressionsFixture />;
   if (new URLSearchParams(window.location.search).has("controlled-native-point")) return <ControlledNativePointFixture />;

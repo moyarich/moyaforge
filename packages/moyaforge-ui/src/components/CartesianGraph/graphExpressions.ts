@@ -173,7 +173,7 @@ export function reconcileExpressions(engine: GraphEngine, expressions: readonly 
         const element = createFunctionGraph({ board, value });
         const inspection = board.create("glider", [0, 0, element], {
           name: "", visible: false, fixed: true, withLabel: false, highlight: false,
-          showInfobox: false, tabindex: -1,
+          showInfobox: false, snapToGrid: false, snapToPoints: false, layer: 13, tabindex: -1,
         } as JXG.PointAttributes) as JXG.Point;
         managed = { source: value, element, inspection };
         curves.set(value.id, managed);

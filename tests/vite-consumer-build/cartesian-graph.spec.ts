@@ -268,3 +268,29 @@ test("CartesianGraph renders native SVG arrowheads on functiongraphs", async ({ 
   await toggle.click();
   await expect(curve).toBeVisible();
 });
+
+test("managed infobox uses the existing glider and sample point and preserves consumer infoboxes", async ({ page }) => {
+  await page.goto("/app/cartesian-graph?mixed-infobox");
+  const board = page.locator('[data-engine="jsxgraph"]');
+  await expect(board.locator(":scope > svg")).toBeVisible();
+  const box = (await board.boundingBox())!;
+  const move = async (x: number, y: number) =>
+    page.mouse.move(box.x + box.width * (x+5)/10, box.y + box.height * (5-y)/10);
+  const tooltip = page.getByRole("tooltip");
+  const native = board.locator(".JXGinfobox");
+  await move(1,1);
+  await expect(tooltip).toHaveAttribute("data-curve-id", "linear");
+  await expect(board).toHaveAttribute("data-infobox-element-type", "glider");
+  await move(-2,1);
+  await expect(tooltip).toHaveAttribute("data-curve-id", "sample");
+  await expect(board).toHaveAttribute("data-infobox-element-type", "point");
+  await page.getByTestId("consumer-native-point").hover();
+  await expect(tooltip).toHaveCount(0);
+  await expect(native).toBeVisible();
+  await expect(native).toContainText(/\(2[^\d]+3\)/);
+  await page.getByTestId("consumer-custom-point").hover();
+  await expect(native).toContainText("Consumer infobox");
+  await move(1,1);
+  await expect(tooltip).toHaveAttribute("data-curve-id", "linear");
+  await expect(board).toHaveAttribute("data-infobox-element-type", "glider");
+});

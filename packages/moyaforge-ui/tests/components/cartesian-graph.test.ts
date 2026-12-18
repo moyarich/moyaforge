@@ -7,7 +7,7 @@ import { clampSidebar } from "../../src/components/CartesianGraph/graphViewport.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { GraphInfoboxContent } from "../../src/components/CartesianGraph/GraphInfoboxContent.js";
-import { nearestGraphHit } from "../../src/components/CartesianGraph/GraphInfobox.js";
+import { nearestGraphHit, inspectGraph, type GraphHit } from "../../src/components/CartesianGraph/GraphInfobox.js";
 import type { GraphEngine } from "../../src/components/CartesianGraph/GraphBoard.js";
 
 // The native no-renderer board exercises JessieCode without a DOM or a mocked evaluator.
@@ -93,12 +93,42 @@ describe("graph utilities", () => {
 });
 
 it("chooses the nearest native hit, preferring selection at ties", () => {
-  const first = {value:curve,x:3,y:3,sx:30,sy:70,distance:1};
-  const second = {...first,value:{...curve,id:"second"},distance:4};
-  expect(nearestGraphHit([first,second],null)).toBe(first);
-  const tied = {...second,distance:1};
-  expect(nearestGraphHit([first,tied],"second")).toBe(tied);
-  expect(nearestGraphHit([],null)).toBeUndefined();
+  const point = board.create("point", [3,3], {withLabel:false});
+  try {
+    const first: GraphHit = {value:curve,point,kind:"marker",x:3,y:3,sx:30,sy:70,distance:1};
+    const second = {...first,value:{...curve,id:"second"},distance:4};
+    expect(nearestGraphHit([first,second],null)).toBe(first);
+    const tied = {...second,distance:1};
+    expect(nearestGraphHit([first,tied],"second")).toBe(tied);
+    expect(nearestGraphHit([],null)).toBeUndefined();
+  } finally {
+    board.removeObject(point);
+  }
+});
+
+it("returns the actual native glider and marker as infobox anchors", () => {
+  const engine: GraphEngine = {board, curves: new Map(), markers: new Map()};
+  const value = compile({id:"inspect",label:"Line",expression:"x",color:"#2563eb"});
+  const sample = compile({id:"sample",label:"Sample",expression:"1",color:"#9333ea",integerOnly:true,domain:[-2,-2]});
+  const theme = {curveWidth: 2, selectedCurveWidth: 3, dimmedOpacity: 0.5};
+  const bounds: [number,number,number,number] = [-5,5,5,-5];
+  try {
+    reconcileExpressions(engine,[value,sample],[],null,theme);
+    reconcileMarkers(board,engine.markers,[value,sample],[],null,bounds,true,markerTheme);
+    const glider = engine.curves.get(value.id)!.inspection;
+    const [,sx,sy] = new JXG.Coords(JXG.COORDS_BY_USER,[2,2],board,false).scrCoords;
+    const curveHit = nearestGraphHit(inspectGraph(board,engine.curves,engine.markers,{x:sx,y:sy},[]),null);
+    expect(curveHit?.point).toBe(glider);
+    expect(curveHit?.kind).toBe("curve");
+    const marker = [...engine.markers.values()][0].point;
+    const [,mx,my] = marker.coords.scrCoords;
+    const markerHit = nearestGraphHit(inspectGraph(board,engine.curves,engine.markers,{x:mx,y:my},[]),null);
+    expect(markerHit?.point).toBe(marker);
+    expect(markerHit?.kind).toBe("marker");
+  } finally {
+    reconcileMarkers(board,engine.markers,[],[],null,bounds,true,markerTheme);
+    reconcileExpressions(engine,[],[],null,theme);
+  }
 });
 
 it("renders finite endpoints of strict and inclusive inline restrictions", () => {

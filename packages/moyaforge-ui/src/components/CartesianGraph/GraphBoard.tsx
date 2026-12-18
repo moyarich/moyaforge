@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useId, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
+import { useEffect, useLayoutEffect, useId, useRef, useState, useCallback, type Dispatch, type RefObject, type SetStateAction } from "react";
 import JXG from "jsxgraph";
 import type { CompiledGraphExpression, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphTextField } from "./GraphValueText.js";
 import { reconcileExpressions, reconcileMarkers, type GraphMarkerInstance } from "./graphExpressions.js";
-import { GraphInfobox, inspectGraph, nearestGraphHit } from "./GraphInfobox.js";
+import { GraphInfobox, inspectGraph, nearestGraphHit, readGraphHit, type GraphHit } from "./GraphInfobox.js";
 import { isGraphBounds } from "./graphViewport.js";
 
 /** Resolved public CSS theme tokens passed to the native JSXGraph elements. */
@@ -336,24 +336,53 @@ export function CartesianGraphBoard({ expressions, hidden, focused, view, setVie
   const host = useRef<HTMLDivElement>(null);
   const { size, board, curves, markers } = useJSXGraphEngine(host, { expressions, hidden, focused, view, setView, onBoardReady, boardOptions, controlledViewport, showEndpoints });
   const { w, h } = size;
-  const [hover, setHover] = useState<{ x: number; y: number } | null>(null);
+  const hover = useRef<{x:number;y:number} | null>(null);
+  const [nearest, setNearest] = useState<GraphHit | undefined>(undefined);
+  const [retained, setRetained] = useState<GraphHit | undefined>(undefined);
   const [dragging, setDragging] = useState(false);
+  const policy = useRef({ hidden, focused, hoverEnabled: interaction?.hover !== false, debugKeepTooltips });
+  policy.current = { hidden, focused, hoverEnabled: interaction?.hover !== false, debugKeepTooltips };
+  const inspect = useCallback((underMouse?: ReadonlySet<unknown>) => {
+    const current = policy.current;
+    const hit = nearestGraphHit(inspectGraph(board,curves,markers,current.hoverEnabled ? hover.current : null,current.hidden,underMouse),current.focused);
+    setNearest(hit);
+    if (current.debugKeepTooltips && hit) setRetained(hit);
+  }, [board,curves,markers]);
+
   useEffect(() => {
     if (!board) return;
     const element = host.current;
-    const clear = () => { setHover(null); setDragging(false); };
+    const clearHover = () => { hover.current = null; setNearest(undefined); };
+    const clear = () => { clearHover(); setDragging(false); };
     const move = (event: MouseEvent | PointerEvent, mode = board.BOARD_MODE_NONE) => {
       const busy = mode !== board.BOARD_MODE_NONE || event.buttons !== 0;
       setDragging(busy);
-      if (busy || interaction?.hover === false || ("pointerType" in event && event.pointerType !== "mouse")) {
-        setHover(null);
+      if (busy || !policy.current.hoverEnabled || ("pointerType" in event && event.pointerType !== "mouse")) {
+        clearHover();
         return;
       }
       if (typeof event.clientX !== "number") return;
+      // An opted-in consumer point takes precedence even if it lies on a managed curve.
+      const underMouse = board.getAllObjectsUnderMouse(event);
+      const nativePoint = underMouse.find((element): element is JXG.Point => {
+        if (!(element instanceof JXG.Point)) return false;
+        const showInfobox = element.getAttribute("showInfobox");
+        const boardInfobox = (board.attr as typeof board.attr & { showinfobox?: boolean }).showinfobox;
+        if (showInfobox !== true && !(showInfobox === "inherit" && boardInfobox)) return false;
+        return ![...(curves?.values() ?? [])].some(curve => curve.inspection === element)
+          && ![...(markers?.values() ?? [])].some(marker => marker.point === element);
+      });
+      if (nativePoint) {
+        clearHover();
+        setRetained(undefined);
+        board.updateInfobox(nativePoint);
+        return;
+      }
       const [x, y] = board.getMousePosition(event);
-      setHover(x >= 0 && x <= board.canvasWidth && y >= 0 && y <= board.canvasHeight ? { x, y } : null);
+      hover.current = x >= 0 && x <= board.canvasWidth && y >= 0 && y <= board.canvasHeight ? { x, y } : null;
+      inspect(new Set(underMouse));
     };
-    const down = () => { setHover(null); setDragging(true); };
+    const down = () => { clearHover(); setDragging(true); };
     board.on("move", move);
     board.on("down", down);
     board.on("up", clear);
@@ -366,25 +395,31 @@ export function CartesianGraphBoard({ expressions, hidden, focused, view, setVie
     };
     const unregister = registerGraphBoardCleanup(board, cleanup);
     return () => { unregister(); cleanup(); };
-  }, [board, interaction?.hover]);
-  const inspected = inspectGraph(board, curves, markers, interaction?.hover === false ? null : hover, hidden);
-  const nearest = dragging ? undefined : nearestGraphHit(inspected, focused);
-  const [retained, setRetained] = useState<typeof nearest>();
-  useEffect(() => {
-    if (debugKeepTooltips && nearest) setRetained(previous => previous?.value === nearest.value && previous.x === nearest.x && previous.y === nearest.y ? previous : nearest);
-  }, [debugKeepTooltips, nearest]);
+  }, [board, curves, markers, inspect]);
+
+  // Re-evaluate the pointer after reconciliation or viewport changes, outside React render.
+  useLayoutEffect(() => {
+    if (hover.current) inspect();
+  }, [inspect,expressions,hidden,focused,view,w,h,showEndpoints,interaction?.hover]);
+  useLayoutEffect(() => {
+    hover.current = null;
+    setNearest(undefined);
+    setRetained(undefined);
+  }, [board,inspectionReset]);
   useEffect(() => { if (!debugKeepTooltips) setRetained(undefined); }, [debugKeepTooltips]);
-  useEffect(() => { setHover(null); setRetained(undefined); }, [inspectionReset]);
-  const savedCoords = board && debugKeepTooltips && retained && !hidden.includes(retained.value.id) && expressions.includes(retained.value)
-    ? new JXG.Coords(JXG.COORDS_BY_USER,[retained.x,retained.y],board,false).scrCoords : undefined;
-  const saved = savedCoords && retained ? { ...retained,sx:savedCoords[1],sy:savedCoords[2] } : undefined;
-  const hit = dragging || interaction?.hover === false ? undefined : nearest ?? (saved && saved.sx >= 0 && saved.sx <= w && saved.sy >= 0 && saved.sy <= h ? saved : undefined);
-  const hasMarker = !!hit && !!markers && [...markers.values()].some(({point,marker}) => marker.value.id === hit.value.id && point.X() === hit.x && point.Y() === hit.y);
+
+  // Retention follows the existing native point; disposed or hidden geometry cannot be inspected.
+  const liveHit = (candidate: GraphHit | undefined) =>
+    board && candidate && !hidden.includes(candidate.value.id) && expressions.includes(candidate.value)
+      ? readGraphHit(board,candidate.value,candidate.point,candidate.kind) : undefined;
+  const current = liveHit(nearest);
+  const hit = dragging || interaction?.hover === false ? undefined
+    : current ?? (debugKeepTooltips ? liveHit(retained) : undefined);
   const custom = hit && tooltipFields !== false && renderTooltip ? renderTooltip({ value: hit.value, x: hit.x, y: hit.y }) : undefined;
   const tooltipEnabled = tooltipFields !== false && (renderTooltip ? custom !== null && custom !== undefined && custom !== false : showCoordinates || (tooltipFields ?? ["label"]).length > 0);
-  const cursor = dragging ? "grabbing" : nearest && tooltipEnabled ? "none" : boardOptions?.pan?.enabled === false ? "default" : "grab";
+  const cursor = dragging ? "grabbing" : current && tooltipEnabled ? "none" : boardOptions?.pan?.enabled === false ? "default" : "grab";
   return <div className="cartesian-graph-board-wrap">
     <div id={`cartesian-graph-board-${id}`} ref={host} className={`cartesian-graph-board cartesian-graph-cursor-${cursor}`} data-engine="jsxgraph" data-cursor={cursor} />
-    {board && board.infobox.rendNode instanceof HTMLElement && <GraphInfobox board={board} registerCleanup={registerGraphBoardCleanup} hit={tooltipEnabled ? hit : undefined} showPoint={!hasMarker} fields={tooltipFields === false ? undefined : tooltipFields} showCoordinates={showCoordinates} precision={interaction?.coordinatePrecision} custom={custom} isCustom={!!renderTooltip} />}
+    {board && board.infobox.rendNode instanceof HTMLElement && <GraphInfobox board={board} registerCleanup={registerGraphBoardCleanup} hit={tooltipEnabled ? hit : undefined} fields={tooltipFields === false ? undefined : tooltipFields} showCoordinates={showCoordinates} precision={interaction?.coordinatePrecision} custom={custom} isCustom={!!renderTooltip} />}
   </div>;
 }
