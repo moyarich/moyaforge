@@ -50,3 +50,23 @@ test.each([
     compile(":::preview-code-editor[Invalid]\n\n" + body + "\n\n:::", options),
   ).rejects.toThrow(/preview-code-editor/);
 });
+
+test("normalizes React fence languages for Monaco", async () => {
+  const result = String(await compile([
+    "::::preview-code-editor[React]",
+    "",
+    '```tsx filename="Example.tsx"',
+    "export default () => <div />;",
+    "```",
+    "",
+    '```jsx filename="Other.jsx"',
+    "export default () => <div />;",
+    "```",
+    "",
+    "::::",
+  ].join("\n"), options));
+  expect(result).toMatch(/language["']?\s*:\s*"typescript"/);
+  expect(result).toMatch(/language["']?\s*:\s*"javascript"/);
+  expect(result).toContain("Example.tsx");
+  expect(result).toContain("Other.jsx");
+});
