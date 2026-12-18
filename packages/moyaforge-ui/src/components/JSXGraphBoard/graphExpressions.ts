@@ -4,6 +4,7 @@ import type {
   GraphExpression,
   CompiledGraphExpression,
   GraphBounds,
+  GraphFunctionAttributes,
 } from "./graphTypes.js";
 import type { GraphBoard, GraphEngine, GraphBoardTheme } from "./GraphBoard.js";
 
@@ -222,6 +223,7 @@ export type ExpressionCurve = JXG.Functiongraph & {
 function createExpressionCurve(
   board: GraphBoard,
   value: CompiledGraphExpression,
+  appearance: GraphFunctionAttributes,
 ) {
   const [min, max] = value.domain ?? [];
   // JSXGraph owns interval clipping. For strict boundaries, use the unrestricted
@@ -251,7 +253,7 @@ function createExpressionCurve(
     strokeColor: value.color,
     doAdvancedPlot: true,
     ...value.attributes,
-    visible: false,
+    ...appearance,
   };
   const element = board.create(
     "functiongraph",
@@ -290,37 +292,52 @@ export function reconcileExpressions(
   >,
 ) {
   const { board, curves } = engine;
-  const continuous = expressions.filter((value) => !value.integerOnly);
-  const desired = new Map(continuous.map((value) => [value.id, value]));
+  const hiddenIds = new Set(hidden);
+  const desired = new Map(expressions.map((value) => [value.id, value]));
+  const activeFocus =
+    focused !== null && desired.has(focused) && !hiddenIds.has(focused);
+  const removed = [...curves.values()].filter(
+    ({ expressionSource }) =>
+      desired.get(expressionSource.id) !== expressionSource,
+  );
+  // Only focus, theme and visibility can change while the compiled source is stable.
+  const changes = [];
+  for (const value of expressions) {
+    if (value.integerOnly) continue;
+    const selected = value.id === focused;
+    const appearance = {
+      strokeWidth:
+        value.attributes?.strokeWidth ??
+        (selected ? theme.selectedCurveWidth : theme.curveWidth),
+      strokeOpacity:
+        value.attributes?.strokeOpacity ??
+        (activeFocus && !selected ? theme.dimmedOpacity : 1),
+      layer: value.attributes?.layer ?? (selected ? 8 : 5),
+      visible: !hiddenIds.has(value.id),
+    };
+    const curve = curves.get(value.id);
+    if (
+      curve?.expressionSource === value &&
+      Object.entries(appearance).every(
+        ([key, next]) => curve.getAttribute(key) === next,
+      )
+    )
+      continue;
+    changes.push({ value, appearance });
+  }
+  // JSXGraph performs a full redraw when updates resume, even for an empty batch.
+  if (!removed.length && !changes.length) return;
   board.suspendUpdate();
   try {
-    for (const [id, managed] of curves) {
-      if (desired.get(id) !== managed.expressionSource) {
-        board.removeObject(managed);
-        curves.delete(id);
-      }
+    for (const curve of removed) {
+      curves.delete(curve.expressionSource.id);
+      board.removeObject(curve);
     }
-    const activeFocus =
-      focused !== null &&
-      expressions.some(
-        (value) => value.id === focused && !hidden.includes(value.id),
-      );
-    for (const value of continuous) {
-      let managed = curves.get(value.id);
-      if (!managed) {
-        managed = createExpressionCurve(board, value);
-        curves.set(value.id, managed);
-      }
-      managed.setAttribute({
-        strokeColor: value.color,
-        strokeWidth:
-          value.id === focused ? theme.selectedCurveWidth : theme.curveWidth,
-        strokeOpacity:
-          activeFocus && value.id !== focused ? theme.dimmedOpacity : 1,
-        layer: value.id === focused ? 8 : 5,
-        ...value.attributes,
-        visible: !hidden.includes(value.id),
-      });
+    for (const { value, appearance } of changes) {
+      const curve = curves.get(value.id);
+      if (curve) curve.setAttribute(appearance);
+      else
+        curves.set(value.id, createExpressionCurve(board, value, appearance));
     }
   } finally {
     board.unsuspendUpdate();

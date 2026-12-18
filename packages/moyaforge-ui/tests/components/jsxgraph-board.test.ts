@@ -3,7 +3,7 @@ import {
   reconcileExpressions,
   reconcileMarkers,
 } from "../../src/components/JSXGraphBoard/graphExpressions.js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import JXG from "jsxgraph";
 import { compileGraphExpression } from "../../src/components/JSXGraphBoard/graphExpressions.js";
 import {
@@ -137,6 +137,46 @@ describe("graph utilities", () => {
         dimmedOpacity: 0.5,
       });
       board.removeObject(point);
+    }
+  });
+
+  it("skips unchanged curves and keeps native overrides across focus changes", () => {
+    const engine: GraphEngine = {
+      board,
+      curves: new Map(),
+      markers: new Map(),
+    };
+    const theme = { curveWidth: 2, selectedCurveWidth: 4, dimmedOpacity: 0.3 };
+    const other = compile({
+      id: "other",
+      label: "Other",
+      color: "#abcdef",
+      expression: "-x",
+      attributes: { strokeWidth: 7, layer: 6 },
+    });
+    const draw = (focus: string | null, hidden: string[] = []) =>
+      reconcileExpressions(engine, [curve, other], hidden, focus, theme);
+    try {
+      draw(null);
+      const line = engine.curves.get(curve.id)!;
+      const custom = engine.curves.get(other.id)!;
+      const update = vi.spyOn(board, "fullUpdate");
+      const style = vi.spyOn(line, "setAttribute");
+      draw(null, ["unrelated"]);
+      expect(update).not.toHaveBeenCalled();
+      expect(style).not.toHaveBeenCalled();
+      draw(other.id);
+      expect(line.getAttribute("strokeOpacity")).toBe(0.3);
+      expect(custom.getAttribute("strokeWidth")).toBe(7);
+      expect(custom.getAttribute("layer")).toBe(6);
+      draw(other.id, [other.id]);
+      expect(line.getAttribute("strokeOpacity")).toBe(1);
+      draw(curve.id);
+      expect(line.getAttribute("strokeWidth")).toBe(4);
+      expect(engine.curves.get(curve.id)).toBe(line);
+    } finally {
+      vi.restoreAllMocks();
+      reconcileExpressions(engine, [], [], null, theme);
     }
   });
 
