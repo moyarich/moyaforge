@@ -1,5 +1,6 @@
 import "./Preview.css";
 import {
+  useEffect,
   useId,
   useState,
   type ComponentPropsWithoutRef,
@@ -38,8 +39,10 @@ export interface PreviewProps extends Omit<
   output?: ReactNode;
   /** Label for the output region and toggle. */
   outputLabel?: string;
-  /** Initial visibility of the output region. */
-  defaultOutputOpen?: boolean;
+  /** Output visibility, synchronized when the prop changes. */
+  showOutput?: boolean;
+  /** Called when the user toggles output visibility. */
+  onOutputChange?: (visible: boolean) => void;
 }
 /**
  * Coordinate the live view, source view, output and refresh state for preview slots.
@@ -53,14 +56,16 @@ export function Preview({
   defaultView = "preview",
   output,
   outputLabel = "Output",
-  defaultOutputOpen = true,
+  showOutput = false,
+  onOutputChange,
   className,
   ...props
 }: PreviewProps) {
   const [view, setView] = useState<View>(defaultView);
   const contentId = useId();
   const outputId = useId();
-  const [outputOpen, setOutputOpen] = useState(defaultOutputOpen);
+  const [outputOpen, setOutputOpen] = useState(showOutput);
+  useEffect(() => setOutputOpen(showOutput), [showOutput]);
   const state: PreviewState = {
     view,
     setView,
@@ -68,7 +73,10 @@ export function Preview({
     source,
     outputId,
     outputOpen,
-    setOutputOpen,
+    setOutputOpen: (open) => {
+      setOutputOpen(open);
+      onOutputChange?.(open);
+    },
     outputLabel,
   };
   const hasSlots = Array.isArray(children)

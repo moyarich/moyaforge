@@ -69,7 +69,7 @@ test("live preview offers a collapsed configurable console without discarding it
       renderPreview={() => <button>Counter</button>}
       renderOutput={() => <div>Captured logs</div>}
       outputLabel="Console"
-      defaultOutputOpen={false}
+      showOutput={false}
     />,
   );
   expect(html).toContain("Show Console");
@@ -78,12 +78,20 @@ test("live preview offers a collapsed configurable console without discarding it
   expect(html).toContain('aria-label="Console" hidden=""');
 });
 
-test("live preview can opt into the built-in scoped console", () => {
+test("live preview includes the built-in scoped console by default", () => {
   const renderPreview = vi.fn(() => <div>Live</div>);
   const html = renderToStaticMarkup(
     <PreviewCodeEditor title="Live" files={files} renderPreview={renderPreview}
-      showConsole defaultOutputOpen={false} />,
+       />,
   );
   expect(html).toContain("Show Console");
   expect(renderPreview).toHaveBeenCalledWith(files, expect.objectContaining({ log: expect.any(Function) }));
+});
+
+test("showOutput opens the default console", () => {
+  const html = renderToStaticMarkup(
+    <PreviewCodeEditor title="Live" files={files} renderPreview={() => null} showOutput />,
+  );
+  expect(html).toContain("Hide Console");
+  expect(html).toContain('aria-expanded="true"');
 });

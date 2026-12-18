@@ -1,7 +1,5 @@
 import * as React from "react";
 import { transform } from "sucrase";
-import { Console, useConsoleMessages } from "@moyarich/console";
-import "@moyarich/console/styles.css";
 import { PreviewCodeEditor } from "../../../../src/components/PreviewCodeEditor/index.js";
 
 const initialSource = `import React from "react";
@@ -76,19 +74,15 @@ class RenderBoundary extends React.Component<
 }
 
 export default function Example() {
-  const { messages, console: output, clear } = useConsoleMessages();
   return (
     <PreviewCodeEditor
       title="React counter with console"
       files={[
         { name: "Counter.tsx", language: "typescript", value: initialSource },
       ]}
-      renderPreview={(files) => (
+      renderPreview={(files, output) => (
         <LiveComponent source={files[0]?.value ?? ""} output={output} />
       )}
-      renderOutput={() => <Console messages={messages} onClear={clear} />}
-      outputLabel="Console"
-      defaultOutputOpen={false}
     />
   );
 }

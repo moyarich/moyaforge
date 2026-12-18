@@ -58,10 +58,9 @@ interface PreviewCodeEditorBaseProps {
   tools?: ReactNode;
   runtimes?: readonly CodeRuntime[];
   onExecutionEvent?: (event: ExecutionEvent) => void;
-  /** Show a scoped console in live preview mode. Pass the supplied console to evaluated code. */
-  showConsole?: boolean;
   outputLabel?: string;
-  defaultOutputOpen?: boolean;
+  showOutput?: boolean;
+  onOutputChange?: (visible: boolean) => void;
   showBreadcrumbs?: boolean;
   renderBreadcrumbs?: (file: MonacoFile) => ReactNode;
 }
@@ -109,9 +108,9 @@ export function PreviewCodeEditor<T = unknown>({
   tools,
   showBreadcrumbs = false,
   renderBreadcrumbs,
-  showConsole = false,
-  outputLabel = renderPreview && !showConsole ? "Output" : "Console",
-  defaultOutputOpen = true,
+  outputLabel = renderOutput && renderPreview ? "Output" : "Console",
+  showOutput,
+  onOutputChange,
 }: PreviewCodeEditorProps<T>) {
   const inheritedRuntimes = useRuntimeRegistry();
   const [activeFile, setActiveFile] = useState(
@@ -237,7 +236,8 @@ export function PreviewCodeEditor<T = unknown>({
       title={title}
       source={usageSource ?? currentFiles[0]?.value}
       outputLabel={outputLabel}
-      defaultOutputOpen={defaultOutputOpen}
+      showOutput={showOutput}
+      onOutputChange={onOutputChange}
       onKeyDownCapture={(event) => {
         if (
           explicit &&
@@ -254,7 +254,7 @@ export function PreviewCodeEditor<T = unknown>({
         <PreviewTitle>{title}</PreviewTitle>
         <PreviewActions>
           {!explicit && <PreviewCodeToggle />}
-          {(explicit || renderOutput || showConsole) && <PreviewOutputToggle />}
+          <PreviewOutputToggle />
           {explicit && (
             <button
               type="button"
@@ -333,7 +333,7 @@ export function PreviewCodeEditor<T = unknown>({
           <div className="mf-preview-code-editor-source">{editor}</div>
         </PreviewSource>
       )}
-      {!explicit && (renderOutput || showConsole) && (
+      {!explicit && (
         <PreviewOutput>
           {renderOutput ? (renderOutput as () => ReactNode)() :
             <Console messages={messages} onClear={clearMessages} />}

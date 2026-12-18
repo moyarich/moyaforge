@@ -73,7 +73,7 @@ test("normalizes React fence languages for Monaco", async () => {
 
 test("forwards arbitrary declarative editor props without an allowlist", async () => {
   const result = String(await compile([
-    ':::preview-code-editor[Example]{showConsole defaultOutputOpen=false height=440 futureProp="custom" options=\'json:{"minimap":{"enabled":false}}\'}',
+    ':::preview-code-editor[Example]{showOutput=false height=440 futureProp="custom" options=\'json:{"minimap":{"enabled":false}}\'}',
     "",
     "```tsx",
     "export default () => null;",
@@ -81,8 +81,7 @@ test("forwards arbitrary declarative editor props without an allowlist", async (
     "",
     ":::",
   ].join("\n"), options));
-  expect(result).toContain("showConsole: true");
-  expect(result).toContain("defaultOutputOpen: false");
+  expect(result).toContain("showOutput: false");
   expect(result).toContain("height: 440");
   expect(result).toContain('futureProp: "custom"');
   expect(result).toContain("minimap");
