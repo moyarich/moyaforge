@@ -15,13 +15,14 @@ function formatGraphCoordinates(hit: Hit, coordinatePrecision = 5) {
 
 /** React content for the native JSXGraph infobox. */
 export function GraphInfoboxContent({ hit, fields = ["label"], showCoordinates = true, coordinatePrecision, custom, isCustom = false }: {
-  hit: Hit;
+  hit?: Hit;
   fields?: readonly GraphTextField[];
   showCoordinates?: boolean;
   coordinatePrecision?: number;
   custom?: ReactNode;
   isCustom?: boolean;
 }) {
+  if (!hit) return null;
   const content = <>
     {fields.length > 0 && <div className="cartesian-graph-hit-details"><GraphValueText value={hit.value} fields={fields} /></div>}
     {showCoordinates && <span className="cartesian-graph-hit-coordinates">{formatGraphCoordinates(hit, coordinatePrecision)}</span>}

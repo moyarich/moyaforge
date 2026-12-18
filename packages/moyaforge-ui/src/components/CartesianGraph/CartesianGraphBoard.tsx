@@ -318,7 +318,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
 /** A single native inspection point follows the coordinates already projected by JSXGraph. */
 function NativeCurveInfobox({ board, hit, showPoint, fields, showCoordinates, precision, custom, isCustom }: {
   board: GraphBoard;
-  hit: GraphHit;
+  hit?: GraphHit;
   showPoint: boolean;
   fields?: readonly GraphTextField[];
   showCoordinates: boolean;
@@ -326,7 +326,7 @@ function NativeCurveInfobox({ board, hit, showPoint, fields, showCoordinates, pr
   custom?: ReactNode;
   isCustom: boolean;
 }) {
-  const [portalHost, setPortalHost] = useState<HTMLSpanElement | null>(null);
+  const [portalHost, setPortalHost] = useState<HTMLDivElement | null>(null);
   const point = useRef<(JXG.Point & { prepareUpdate(): void; updateRenderer(): void }) | null>(null);
   useLayoutEffect(() => {
     const marker = board.create("point", [0, 0], {
@@ -335,15 +335,25 @@ function NativeCurveInfobox({ board, hit, showPoint, fields, showCoordinates, pr
       tabindex: -1,
     } as JXG.PointAttributes) as NonNullable<typeof point.current>;
     point.current = marker;
-    const target = document.createElement("span");
+    const target = document.createElement("div");
+    target.className = "react-infobox-root";
     setPortalHost(target);
     const node = board.infobox.rendNode;
-    node.classList.add("cartesian-graph-native-infobox");
-    node.setAttribute("role", "tooltip");
+    const highlight = board.highlightInfobox;
+    const managedHighlight: typeof highlight = (x, y, element) => {
+      if (element === marker) return board;
+      node.classList.remove("cartesian-graph-native-infobox");
+      node.removeAttribute("role");
+      node.removeAttribute("data-curve-id");
+      target.remove();
+      return highlight.call(board, x, y, element);
+    };
+    board.highlightInfobox = managedHighlight;
     const cleanup = () => {
       if (point.current !== marker) return;
       point.current = null;
       target.remove();
+      if (board.highlightInfobox === managedHighlight) board.highlightInfobox = highlight;
       board.displayInfobox(false);
       node.classList.remove("cartesian-graph-native-infobox");
       node.removeAttribute("role");
@@ -359,6 +369,14 @@ function NativeCurveInfobox({ board, hit, showPoint, fields, showCoordinates, pr
     const marker = point.current;
     if (!marker || !portalHost) return;
     const node = board.infobox.rendNode;
+    if (!hit) {
+      marker.setAttribute({ visible: false });
+      if (portalHost.parentNode === node) board.displayInfobox(false);
+      return;
+    }
+    node.classList.add("cartesian-graph-native-infobox");
+    node.setAttribute("role", "tooltip");
+    if (portalHost.parentNode !== node) node.replaceChildren(portalHost);
     const style = getComputedStyle(node);
     const size = Number.parseFloat(style.getPropertyValue("--mf-cartesian-graph-coordinate-size")) || 9;
     const ring = style.getPropertyValue("--mf-cartesian-graph-coordinate-ring").trim()
@@ -371,19 +389,9 @@ function NativeCurveInfobox({ board, hit, showPoint, fields, showCoordinates, pr
     node.style.setProperty("--_mf-cartesian-graph-curve-color", hit.value.color);
     node.setAttribute("data-curve-id", hit.value.id);
 
-    // Only customize the managed update; consumer-native point infobox handlers stay intact.
-    const highlight = board.highlightInfobox;
-    board.highlightInfobox = (x, y, element) => element === marker
-      ? board.highlightCustomInfobox("", marker)
-      : highlight.call(board, x, y, element);
-    try {
-      board.updateInfobox(marker);
-      // JSXGraph may replace its text children; React owns only this stable host.
-      node.appendChild(portalHost);
-      // JSXGraph skips infobox size measurement by default; centered rich text needs it.
-      (board.infobox as JXG.Text & { updateSize(): void }).updateSize();
-    }
-    finally { board.highlightInfobox = highlight; }
+    board.updateInfobox(marker);
+    board.displayInfobox(true);
+    (board.infobox as JXG.Text & { updateSize(): void }).updateSize();
   }, [board, hit, showPoint, fields, showCoordinates, precision, custom, isCustom, portalHost]);
   return portalHost ? createPortal(<GraphInfoboxContent hit={hit} fields={fields} showCoordinates={showCoordinates} coordinatePrecision={precision} custom={custom} isCustom={isCustom} />, portalHost) : null;
 }
@@ -459,6 +467,6 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, sh
     onPointerUpCapture={event => { pointers.current.delete(event.pointerId); if (!pointers.current.size) { setDragging(false); inspectPointer(event); } }}
     onPointerLeave={() => setHover(null)}>
     <div id={`cartesian-graph-board-${id}`} ref={host} className={`cartesian-graph-board cartesian-graph-cursor-${cursor}`} data-engine="jsxgraph" data-cursor={cursor} />
-    {hit && tooltipEnabled && board && board.infobox.rendNode instanceof HTMLElement && <NativeCurveInfobox board={board} hit={hit} showPoint={!hasMarker} fields={tooltipFields === false ? undefined : tooltipFields} showCoordinates={showCoordinates} precision={interaction?.coordinatePrecision} custom={custom} isCustom={!!renderTooltip} />}
+    {board && board.infobox.rendNode instanceof HTMLElement && <NativeCurveInfobox board={board} hit={tooltipEnabled ? hit : undefined} showPoint={!hasMarker} fields={tooltipFields === false ? undefined : tooltipFields} showCoordinates={showCoordinates} precision={interaction?.coordinatePrecision} custom={custom} isCustom={!!renderTooltip} />}
   </div>;
 }
