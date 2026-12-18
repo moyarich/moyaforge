@@ -5,6 +5,7 @@
 }
 .jsxgraph-board-surface-wrap {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
 }
 .jsxgraph-board-surface {
