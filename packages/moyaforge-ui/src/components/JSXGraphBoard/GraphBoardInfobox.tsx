@@ -11,11 +11,11 @@ import { createPortal } from "react-dom";
 import JXG from "jsxgraph";
 import type { GraphBoard, registerGraphBoardCleanup } from "./GraphBoard.js";
 import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
-import type { GraphElementMetadata } from "./graphTypes.js";
+import type { GraphDisplayMetadata } from "./graphTypes.js";
 import { GraphInfobox } from "./GraphInfobox.js";
 
 /** Direct native constructions have display defaults but no application ID. */
-type InfoboxMetadata = Omit<GraphElementMetadata, "id"> & { id?: string };
+type InfoboxMetadata = Omit<GraphDisplayMetadata, "id"> & { id?: string } & Record<string, unknown>;
 
 export type GraphHit = {
   /** Native construction owning the active anchor. */

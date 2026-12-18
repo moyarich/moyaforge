@@ -83,19 +83,18 @@ export function GraphElement<T, TData = undefined>({
   // The props require data whenever TData excludes undefined.
   const data = inputData as TData;
   const { board, hiddenIds, registerSidebarElement } = useGraphContext();
-  const {
-    id,
-    label,
-    color,
-    description,
-    equation,
-    removable,
-    groupLabel,
-    domain,
-    openStart,
-    openEnd,
-  } = metadata ?? {};
-  const [min, max] = domain ?? [];
+  const stableMetadata = useRef(metadata);
+  const previous = stableMetadata.current;
+  if (previous !== metadata && (!previous || !metadata ||
+    Object.keys(previous).length !== Object.keys(metadata).length ||
+    Object.keys(metadata).some((key) => !Object.prototype.hasOwnProperty.call(previous, key) ||
+      (key === "domain" ? previous.domain?.length !== metadata.domain?.length ||
+        previous.domain?.some((value, index) => !Object.is(value, metadata.domain?.[index])) :
+        !Object.is(previous[key], metadata[key]))))) {
+    stableMetadata.current = metadata;
+  }
+  const entry = stableMetadata.current;
+  const id = entry?.id;
   const sidebarVisible =
     !sidebar || id === undefined || !hiddenIds.includes(id);
   const [elementData] = useState(() => createElementData(data));
@@ -179,32 +178,8 @@ export function GraphElement<T, TData = undefined>({
     elementData.set(data);
   });
   useLayoutEffect(() => {
-    if (
-      !board ||
-      !instance.current ||
-      id === undefined ||
-      label === undefined ||
-      color === undefined
-    )
-      return;
+    if (!board || !instance.current || !entry) return;
     const target = instance.current.targets[0];
-    const entry = {
-      id,
-      label,
-      color,
-      description,
-      equation,
-      removable,
-      groupLabel,
-      domain:
-        min === undefined
-          ? undefined
-          : max === undefined
-            ? ([min] as const)
-            : ([min, max] as const),
-      openStart,
-      openEnd,
-    };
     const resolved = target?.[elementPresentation]?.(entry) ?? entry;
     elementData.setMetadata(resolved);
     const row = { ...resolved, [sidebarData]: elementData };
@@ -220,17 +195,7 @@ export function GraphElement<T, TData = undefined>({
     registerSidebarElement,
     sidebar,
     elementData,
-    id,
-    label,
-    color,
-    description,
-    equation,
-    removable,
-    groupLabel,
-    min,
-    max,
-    openStart,
-    openEnd,
+    entry,
   ]);
 
   useLayoutEffect(() => {
