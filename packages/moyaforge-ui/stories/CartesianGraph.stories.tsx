@@ -166,7 +166,7 @@ const growthValues: readonly GraphValue[] = [
     label: "O(n!)",
     equation: String.raw`y = \Gamma(x+1)`,
     color: "#c74383",
-    expression: "gamma(x + 1)",
+    expression: "import('math').gamma(x + 1)",
     domain: [1],
   },
 ];

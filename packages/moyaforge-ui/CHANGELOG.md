@@ -17,6 +17,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
+- CartesianGraph evaluates mathematical expressions using the native board's JessieCode interpreter. Math.js is retained only for automatic LaTeX presentation. Expression syntax now follows JessieCode; custom evaluators and explicit domain bounds remain supported.
+
 - Resize the graph toolbar directly from its free border edge instead of a separate resize button; double-click the edge to fit the actions automatically.
 
 ### Fixed

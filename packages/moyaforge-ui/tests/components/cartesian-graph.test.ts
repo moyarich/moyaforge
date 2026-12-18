@@ -1,15 +1,23 @@
-import { collectGraphMarkers } from "../../src/components/CartesianGraph/graphExpressions.js";
+import { collectGraphMarkers, reconcileNativeExpressions } from "../../src/components/CartesianGraph/graphExpressions.js";
 import { describe, expect, it } from "vitest";
+import JXG from "jsxgraph";
 import { compileGraphValue } from "../../src/components/CartesianGraph/graphExpressions.js";
 import { inDomain, graphEndpoints } from "../../src/components/CartesianGraph/graphExpressions.js";
 import { clampSidebar } from "../../src/components/CartesianGraph/graphViewport.js";
 import { nearestGraphHit } from "../../src/components/CartesianGraph/GraphCurveTooltip.js";
+import type { GraphEngine } from "../../src/components/CartesianGraph/CartesianGraphBoard.js";
 
-const curve = compileGraphValue({ id: "linear", label: "Linear", expression: "x", color: "#123456", domain: [1, 5], openEnd: true });
+// The native no-renderer board exercises JessieCode without a DOM or a mocked evaluator.
+// Upstream declarations omit the low-level constructor and NoRenderer.
+const { NoRenderer } = JXG as unknown as { NoRenderer: new () => object };
+const board = Reflect.construct(JXG.Board, [null, new NoRenderer(), "expression-test", [250, 250], 1, 1, 50, 50, 500, 500, { ...JXG.Options.board, registerevents: false }]) as JXG.Board;
+const compile = (value: Parameters<typeof compileGraphValue>[0]) => compileGraphValue(value, board);
+
+const curve = compile({ id: "linear", label: "Linear", expression: "x", color: "#123456", domain: [1, 5], openEnd: true });
 
 describe("graph utilities", () => {
   it("compiles expressions and domain predicates", () => {
-    const value = compileGraphValue({ id: "square", label: "Square", expression: "y = x^2 {x >= 1}", color: "#123456" });
+    const value = compile({ id: "square", label: "Square", expression: "y = x^2 {x >= 1}", color: "#123456" });
     expect(value.evaluate(3)).toBe(9);
     expect(value.evaluate(0)).toBeNaN();
     expect(value.equation).toContain("y =");
@@ -19,6 +27,38 @@ describe("graph utilities", () => {
     expect(inDomain(curve, 1)).toBe(true);
     expect(inDomain(curve, 5)).toBe(false);
     expect(inDomain(curve, 0)).toBe(false);
+  });
+
+  it("evaluates native JessieCode expressions and rejects malformed input", () => {
+    const value = compile({ id: "native", label: "Native", color: "#123456", expression: "sin(x) + log2(x)" });
+    expect(value.evaluate(2)).toBeCloseTo(Math.sin(2) + 1);
+    expect(compile({ ...value, expression: "x +" }).evaluate(2)).toBeNaN();
+    expect(compile({ ...value, expression: "sqrt(-1)" }).evaluate(2)).toBeNaN();
+  });
+
+  it("evaluates non-interval predicates using JessieCode", () => {
+    const value = compile({ id: "predicate", label: "Predicate", color: "#123456", expression: "x^2 {x < -1 || x > 1}" });
+    expect(value.evaluate(-2)).toBe(4);
+    expect(value.evaluate(0)).toBeNaN();
+    expect(value.evaluate(2)).toBe(4);
+  });
+
+  it("keeps a native functiongraph dependent on its board geometry", () => {
+    const point = board.create("point", [2, 3], {name: "P", withLabel: false});
+    const engine: GraphEngine = {board, curves: new Map(), markers: new Map()};
+    const value = compile({id: "dependent", label: "Dependent", color: "#123456", expression: "X(P) * x", domain: [1, 4], openEnd: true});
+    try {
+      reconcileNativeExpressions(engine, [value], [], null, {curveWidth: 2, selectedCurveWidth: 3, dimmedOpacity: 0.5});
+      const curve = engine.curves.get(value.id)!.element;
+      expect(curve.Y(2, false)).toBe(4);
+      expect(curve.Y(4, false)).toBe(8);
+      point.setPosition(JXG.COORDS_BY_USER, [3, 3]);
+      board.update();
+      expect(curve.Y(2, false)).toBe(6);
+    } finally {
+      reconcileNativeExpressions(engine, [], [], null, {curveWidth: 2, selectedCurveWidth: 3, dimmedOpacity: 0.5});
+      board.removeObject(point);
+    }
   });
 
   it("clamps sidebar dimensions", () => {
@@ -39,45 +79,45 @@ it("chooses the nearest native hit, preferring selection at ties", () => {
 });
 
 it("renders finite endpoints of strict and inclusive inline restrictions", () => {
-  const value = compileGraphValue({id:"interval",label:"Interval",color:"#2563eb",expression:"y = x^2 {1 < x <= 3}"});
+  const value = compile({id:"interval",label:"Interval",color:"#2563eb",expression:"y = x^2 {1 < x <= 3}"});
   expect(value.evaluate(1)).toBeNaN();
   expect(graphEndpoints(value)).toEqual([{x:1,y:1,open:true},{x:3,y:9,open:false}]);
 });
 
 it("keeps a finite upper endpoint without inventing a lower endpoint", () => {
-  const value = compileGraphValue({id:"upper",label:"Upper",color:"#2563eb",expression:"y = x {x < 2}"});
+  const value = compile({id:"upper",label:"Upper",color:"#2563eb",expression:"y = x {x < 2}"});
   expect(graphEndpoints(value)).toEqual([{x:2,y:2,open:true}]);
 });
 
 it("uses callback evaluations for explicit open endpoints", () => {
-  const value = compileGraphValue({id:"callback",label:"Callback",color:"#2563eb",evaluate:x=>x*2,domain:[1,4],openEnd:true});
+  const value = compile({id:"callback",label:"Callback",color:"#2563eb",evaluate:x=>x*2,domain:[1,4],openEnd:true});
   expect(graphEndpoints(value)).toEqual([{x:1,y:2,open:false},{x:4,y:8,open:true}]);
 });
 
 describe("graph markers", () => {
   it("groups coincident endpoints without shifting coordinates", () => {
-    const first = compileGraphValue({id:"a",label:"A",color:"#2563eb",expression:"x",domain:[1]});
-    const second = compileGraphValue({id:"b",label:"B",color:"#16a34a",expression:"x^2",domain:[1]});
+    const first = compile({id:"a",label:"A",color:"#2563eb",expression:"x",domain:[1]});
+    const second = compile({id:"b",label:"B",color:"#16a34a",expression:"x^2",domain:[1]});
     const groups = collectGraphMarkers([first,second],[0,10,10,0],true);
     expect(groups).toHaveLength(1);
     expect(groups[0].map(({x,y,value})=>({x,y,id:value.id}))).toEqual([{x:1,y:1,id:"a"},{x:1,y:1,id:"b"}]);
   });
 
   it("collects included integer points even when endpoint markers are disabled", () => {
-    const discrete = compileGraphValue({id:"d",label:"Discrete",color:"#ba487f",evaluate:x=>x*x,domain:[1,3],integerOnly:true});
+    const discrete = compile({id:"d",label:"Discrete",color:"#ba487f",evaluate:x=>x*x,domain:[1,3],integerOnly:true});
     const groups = collectGraphMarkers([discrete],[0,10,4,0],false);
     expect(groups.flat().map(({x,y,open})=>({x,y,open}))).toEqual([{x:1,y:1,open:false},{x:2,y:4,open:false},{x:3,y:9,open:false}]);
   });
 
   it("does not merge distinct nearby coordinates", () => {
-    const first = compileGraphValue({id:"a",label:"A",color:"#2563eb",expression:"x",domain:[1]});
-    const second = compileGraphValue({id:"b",label:"B",color:"#16a34a",expression:"x + 0.001",domain:[1]});
+    const first = compile({id:"a",label:"A",color:"#2563eb",expression:"x",domain:[1]});
+    const second = compile({id:"b",label:"B",color:"#16a34a",expression:"x + 0.001",domain:[1]});
     expect(collectGraphMarkers([first,second],[0,10,10,0],true)).toHaveLength(2);
   });
 });
 
 it("plots the factorial gamma extension continuously without standalone integer markers", () => {
-  const factorial = compileGraphValue({id:"permutations",label:"Factorial",color:"#c74383",expression:"gamma(x + 1)",domain:[1]});
+  const factorial = compile({id:"permutations",label:"Factorial",color:"#c74383",expression:"import('math').gamma(x + 1)",domain:[1]});
   expect(factorial.evaluate(3)).toBeCloseTo(6);
   expect(factorial.evaluate(4)).toBeCloseTo(24);
   expect(factorial.evaluate(2.5)).toBeCloseTo(3.3233509704);
@@ -89,7 +129,7 @@ it("retains finite endpoints outside the viewport for native clipping", () => {
 });
 
 it("anchors large integer sample ranges independently of pan position", () => {
-  const value = compileGraphValue({id:"d",label:"D",color:"#123456",expression:"0",integerOnly:true});
+  const value = compile({id:"d",label:"D",color:"#123456",expression:"0",integerOnly:true});
   const sample = (left:number) => collectGraphMarkers([value],[left,1,left+5000,-1],false).flat().map(marker=>marker.x);
   const first = sample(0), second = sample(1);
   expect(first.length).toBeLessThanOrEqual(2000);

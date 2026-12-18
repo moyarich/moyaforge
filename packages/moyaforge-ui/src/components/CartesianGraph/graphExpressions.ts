@@ -1,32 +1,58 @@
 import type JXG from "jsxgraph";
-import { parse } from "mathjs";
+import { parse } from "mathjs"; // Display-only LaTeX formatting.
 import type { GraphValue, CompiledGraphValue, GraphBounds } from "./graphTypes.js";
 import type { GraphBoard, GraphEngine, GraphBoardTheme } from "./CartesianGraphBoard.js";
 
-export function compileGraphValue(value: GraphValue): CompiledGraphValue {
-  if (value.expression !== undefined) {
-    try {
-      const source = value.expression.trim().replace(/^y\s*=\s*/, "");
-      const match = source.match(/^(.*?)\s*\{\s*(.*?)\s*\}$/);
-      const node = parse(match ? match[1] : source);
-      const constraint = match ? parse(match[2]).compile() : null;
-      const compiled = node.compile();
-      const evaluateEndpoint = (x: number) => {
-        try {
-          const result: unknown = compiled.evaluate({ x });
-          return typeof result === "number" ? result : NaN;
-        } catch { return NaN; }
-      };
-      const inferred = match ? inferGraphDomain(match[2]) : {};
-      return { ...inferred, ...value, evaluateEndpoint, equation: value.equation ?? "y = " + node.toTex() + (match ? " \\quad " + parse(match[2]).toTex() : ""), evaluate: x => {
-        try {
-          if (constraint && constraint.evaluate({ x }) !== true) return NaN;
-          return evaluateEndpoint(x);
-        } catch { return NaN; }
-      } };
-    } catch { return { ...value, equation: value.equation ?? value.expression, evaluate: () => NaN }; }
+/** Math.js is used for display only; JessieCode is the numerical source of truth. */
+function formatEquation(source: string, predicate?: string) {
+  try {
+    return "y = " + parse(source).toTex() + (predicate ? " \\quad " + parse(predicate).toTex() : "");
+  } catch {
+    return "y = " + source + (predicate ? " \\quad " + predicate : "");
   }
-  return { ...value, equation: value.equation ?? "", evaluate: value.evaluate ?? (() => NaN) };
+}
+
+type NativeEvaluator = ((x: number) => unknown) & { deps?: Record<string, unknown> };
+const invalidEvaluation = () => NaN;
+
+function numericEvaluator(evaluate: NativeEvaluator, predicate?: (x: number) => boolean, dependencies?: NativeEvaluator) {
+  // Preserve native JessieCode dependencies so JSXGraph can update dependent curves.
+  return Object.assign((x: number) => {
+    try {
+      if (predicate && !predicate(x)) return NaN;
+      const result = evaluate(x);
+      return typeof result === "number" && Number.isFinite(result) ? result : NaN;
+    } catch { return NaN; }
+  }, { deps: { ...evaluate.deps, ...dependencies?.deps } });
+}
+
+/** Compile against the actual board's JessieCode interpreter, not a second math engine. */
+export function compileGraphValue(value: GraphValue, board: Pick<GraphBoard, "jc">): CompiledGraphValue {
+  if (value.expression === undefined) {
+    return { ...value, equation: value.equation ?? "", evaluate: numericEvaluator(value.evaluate ?? invalidEvaluation) };
+  }
+
+  const source = value.expression.trim().replace(/^y\s*=\s*/, "");
+  const match = source.match(/^(.*?)\s*\{\s*(.*?)\s*\}$/);
+  const term = match ? match[1] : source;
+  const predicate = match?.[2];
+  const equation = value.equation ?? formatEquation(term, predicate);
+  try {
+    const evaluate = board.jc.snippet(term, true, "x") as NativeEvaluator;
+    const inferred = predicate ? inferGraphDomain(predicate) : {};
+    // A simple interval needs no second expression evaluator. For other predicates,
+    // JessieCode supplies the condition (including native logical operators).
+    const constraint = predicate && !inferred.domain
+      ? board.jc.snippet(predicate.replace(/\band\b/g, "&&"), true, "x") as NativeEvaluator
+      : undefined;
+    const allowed = inferred.domain
+      ? (x: number) => inDomain(inferred, x)
+      : constraint ? (x: number) => constraint(x) === true : undefined;
+    const evaluateEndpoint = numericEvaluator(evaluate);
+    return { ...inferred, ...value, equation, evaluateEndpoint, evaluate: allowed ? numericEvaluator(evaluate, allowed, constraint) : evaluateEndpoint };
+  } catch {
+    return { ...value, equation, evaluate: invalidEvaluation };
+  }
 }
 
 /** Infer interval endpoints for simple numeric inequalities and conjunctions.
@@ -64,7 +90,7 @@ export function inferGraphDomain(predicate: string): Pick<GraphValue, "domain" |
 
 export type Point = { x: number; y: number };
 
-export function inDomain(value: CompiledGraphValue, x: number) {
+export function inDomain(value: Pick<GraphValue, "domain" | "openStart" | "openEnd">, x: number) {
   const [min, max] = value.domain ?? [-Infinity, Infinity];
   return (value.openStart ? x > min : x >= min) &&
     (value.openEnd ? x < (max ?? Infinity) : x <= (max ?? Infinity));
@@ -126,14 +152,16 @@ export function collectGraphMarkers(values: readonly CompiledGraphValue[], [l,t,
 }
 
 function createFunctionGraph({ board, value }: { board: GraphBoard; value: CompiledGraphValue }): JXG.Functiongraph {
-  const endpoints = graphEndpoints(value);
-  // The mathematical function may exclude a finite endpoint. Draw up to it;
-  // native endpoint points indicate whether it is open or closed.
-  const evaluate = (x: number) => {
-    const result = endpoints.find(point => point.x === x)?.y ?? safeEvaluate(value, x);
-    return Number.isFinite(result) ? result : NaN;
-  };
   const [min,max] = value.domain ?? [];
+  // JSXGraph owns interval clipping. For strict boundaries, use the unrestricted
+  // evaluator at the exact endpoint and let the native point show inclusion.
+  const evaluate = Object.assign((x: number) => {
+    try {
+      const endpoint = (value.openStart && x === min) || (value.openEnd && x === max);
+      const result = endpoint ? (value.evaluateEndpoint ?? value.evaluate)(x) : value.evaluate(x);
+      return Number.isFinite(result) ? result : NaN;
+    } catch { return NaN; }
+  }, { deps: (value.evaluate as NativeEvaluator).deps });
   // Undefined limits use the native curve's default visible plotting interval.
   const attributes = {
     name: "", withLabel: false, fixed: true, highlight: false,
@@ -143,7 +171,7 @@ function createFunctionGraph({ board, value }: { board: GraphBoard; value: Compi
 }
 
 /** Reconcile only owned elements. Native objects added by consumers are left intact. */
-export function reconcileNativeExpressions(engine: GraphEngine, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, theme: GraphBoardTheme) {
+export function reconcileNativeExpressions(engine: GraphEngine, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, theme: Pick<GraphBoardTheme, "selectedCurveWidth" | "curveWidth" | "dimmedOpacity">) {
   const { board, curves } = engine;
   const continuous = values.filter(value => !value.integerOnly);
   const desired = new Map(continuous.map(value => [value.id, value]));

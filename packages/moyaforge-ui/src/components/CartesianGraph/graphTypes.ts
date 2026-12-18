@@ -23,7 +23,7 @@ export type GraphSidebarMetadata = {
  */
 export type GraphValue = GraphSidebarMetadata & {
   /**
-   * Math.js expression in x. Accepts y= prefixes and inline domain predicates.
+   * JessieCode expression in x. Accepts y= prefixes and inline domain predicates.
    * @example "y = x^2 {x >= 1}"
    */
   expression?: string;
@@ -128,8 +128,8 @@ export type GraphInteractionConfig = {
   coordinatePrecision?: number;
 };
 
-/** Override the built-in mathematical compiler. */
-export type GraphCompiler = (value: GraphValue) => CompiledGraphValue;
+/** Override the board-aware JessieCode compiler. */
+export type GraphCompiler = (value: GraphValue, board: JXG.Board) => CompiledGraphValue;
 
 /** Direct native board options, with documented runtime forms missing from upstream types. */
 export type GraphBoardOptions = Omit<Partial<JXG.BoardAttributes>, "axis" | "grid" | "zoom"> & {

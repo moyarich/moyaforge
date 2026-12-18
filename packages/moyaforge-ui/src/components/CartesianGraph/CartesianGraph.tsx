@@ -39,7 +39,7 @@ export type CartesianGraphProps = {
   style?: CSSProperties & Record<`--${string}`, string | number>;
   /** Pointer and selection policies. */
   interaction?: GraphInteractionConfig;
-  /** Override the default Math.js compiler. */
+  /** Override the default board-aware JessieCode compiler. */
   compileValue?: GraphCompiler;
   /** Expressions to plot, in sidebar order. IDs must be unique and stable. @default [] */
   values?: readonly GraphValue[];
@@ -144,20 +144,21 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
     return () => { try { if (typeof cleanup === "function") cleanup(); } finally { setBoard(null); } };
   }, []);
   const originalValues = useRef(inputValues.slice());
-  const values = useMemo(() => inputValues.map(compileValue), [inputValues, compileValue]);
+  const values = useMemo(() => board ? inputValues.map(value => compileValue(value, board)) : [], [inputValues, compileValue, board]);
   const [nativeSidebarValues, setNativeSidebarValues] = useState<GraphSidebarMetadata[]>([]);
   const registerSidebarElement = useCallback((value: GraphSidebarMetadata) => {
     setNativeSidebarValues(previous => [...previous, value]);
     return () => setNativeSidebarValues(previous => previous.filter(item => item !== value));
   }, []);
   const allSidebarValues = useMemo(() => {
-    const seen = new Set(values.map(value => value.id));
-    return [...values, ...nativeSidebarValues.filter(value => {
+    const rows = board ? values : inputValues;
+    const seen = new Set(rows.map(value => value.id));
+    return [...rows, ...nativeSidebarValues.filter(value => {
       if (seen.has(value.id)) return false;
       seen.add(value.id);
       return true;
     })];
-  }, [values, nativeSidebarValues]);
+  }, [board, inputValues, values, nativeSidebarValues]);
   const [view, setView] = useControllableGraphState<GraphBounds>(viewport === undefined ? undefined : isGraphBounds(viewport) ? viewport : defaultBounds, () => [...(isGraphBounds(bounds) ? bounds : defaultBounds)], onViewportChange, sameGraphBounds);
   const [hidden, setHidden] = useControllableGraphState<string[]>(hiddenIds, () => [], onHiddenIdsChange, (a,b) => a.length === b.length && a.every(id => b.includes(id)));
   const [selected, setSelected] = useControllableGraphState<string | null>(selectedId, () => null, onSelectedIdChange);

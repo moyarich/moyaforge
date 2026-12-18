@@ -5,7 +5,7 @@ description: Plot numerical and symbolic functions with an expression sidebar.
 
 # Function graphs
 
-Plot expressions using Math.js or supply a numerical evaluator. JSXGraph handles the graph rendering and navigation.
+Plot expressions using JSXGraph's JessieCode or supply a numerical evaluator. JSXGraph handles evaluation, rendering and navigation.
 
 ::::preview-code[Function graph]{preview="Example.tsx" replacements="portable"}
 
@@ -29,7 +29,7 @@ export default function Example() {
 
 ## Expression configuration
 
-A graph value has a stable `id`, a display `label`, and a `color`. Supply a Math.js `expression` or a numerical `evaluate(x)` callback. Use `equation` for optional LaTeX presentation.
+A graph value has a stable `id`, a display `label`, and a `color`. Supply a JessieCode `expression` or a numerical `evaluate(x)` callback. Use `equation` for optional LaTeX presentation.
 
 | Option | Purpose |
 | --- | --- |
@@ -39,4 +39,6 @@ A graph value has a stable `id`, a display `label`, and a `color`. Supply a Math
 | `attributes` | Native JSXGraph functiongraph attributes. |
 | `description` | Additional information for the expression tooltip. |
 
-Inline restrictions such as `y = x^2 {1 < x <= 3}` are also supported. The expression compiler handles mathematical input, while JSXGraph owns rendering and native geometry.
+Inline restrictions such as `y = x^2 {1 < x <= 3}` are also supported. Prefer explicit `domain`, `openStart` and `openEnd` when the interval is known. Other predicates use JessieCode conditions (`&&`, `||`). The optional `equation` is display-only; automatic LaTeX formatting does not affect evaluation.
+
+Use native JessieCode syntax, including `PI`, `EULER`, and `import('math').gamma(x + 1)` for the continuous gamma extension of factorial. For arbitrary JavaScript or a different expression language, supply an `evaluate` callback or a custom `compileValue(value, board)`.
