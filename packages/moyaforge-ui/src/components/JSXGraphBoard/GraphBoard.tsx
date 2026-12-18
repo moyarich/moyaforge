@@ -566,22 +566,16 @@ export function GraphBoardSurface({
     (!!renderInfobox ||
       showCoordinates ||
       (tooltipFields ?? ["label"]).length > 0);
-  const cursor = dragging
-    ? "grabbing"
-    : current && tooltipEnabled
-      ? "pointer"
-      : boardOptions?.pan?.enabled === false
-        ? "default"
-        : "grab";
+  // Native JSXGraph owns drag and pan cursors. Only inspection adds a cursor.
+  const inspecting = !dragging && !!current && tooltipEnabled;
   return (
     <div className="jsxgraph-board-surface-wrap">
       <div
         id={`jsxgraph-board-surface-${id}`}
         ref={host}
-        className={`jsxgraph-board-surface jsxgraph-board-cursor-${cursor}`}
+        className="jsxgraph-board-surface"
         data-engine="jsxgraph"
-        data-cursor={cursor}
-        style={cursor === "pointer" ? { cursor: "pointer" } : undefined}
+        style={inspecting ? { cursor: "pointer" } : undefined}
       />
       {board && board.infobox.rendNode instanceof HTMLElement && (
         <GraphBoardInfobox
