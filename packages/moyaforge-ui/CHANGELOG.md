@@ -15,6 +15,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Fixed
 
+- Download a native JSXGraph SVG screenshot from the toolbar instead of opening a clipped renderer overlay.
+- Align CartesianGraph styling with MoyaForge CSS variable and class conventions.
 - Keep CartesianGraph at the available container width in flex and grid layouts, including narrow previews and fullscreen transitions.
 
 ## [0.2.2] - 2026-12-12

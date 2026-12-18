@@ -33,7 +33,7 @@ export default function CartesianGraphFixture() {
               ? false
               : undefined
           }
-          toolbar={{ actions: ["fullscreen", "zoom-in", "zoom-out", "reset"] }}
+          toolbar={{ actions: ["fullscreen", "zoom-in", "zoom-out", "screenshot", "reset"] }}
         />
       </div>
       <output aria-label="Viewport">{JSON.stringify(viewport)}</output>

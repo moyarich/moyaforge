@@ -69,7 +69,7 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
   const [tooltipTheme, setTooltipTheme] = useState<CSSProperties>({});
   const openTooltip = (element: HTMLButtonElement) => {
     const computed = getComputedStyle(element);
-    const tokens = ["--_cg-tooltip-background", "--_cg-tooltip-foreground", "--_cg-tooltip-border", "--_cg-tooltip-radius", "--_cg-tooltip-shadow", "--_cg-muted-foreground", "--_cg-tooltip-z-index"];
+    const tokens = ["--_mf-cartesian-graph-tooltip-background", "--_mf-cartesian-graph-tooltip-foreground", "--_mf-cartesian-graph-tooltip-border", "--_mf-cartesian-graph-tooltip-radius", "--_mf-cartesian-graph-tooltip-shadow", "--_mf-cartesian-graph-muted-foreground", "--_mf-cartesian-graph-tooltip-z-index"];
     setTooltipTheme(Object.fromEntries(tokens.map(token => [token, computed.getPropertyValue(token)])) as CSSProperties);
     setAnchor(element.getBoundingClientRect());
   };
@@ -78,7 +78,7 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
   const tooltipFields = config.tooltipFields ?? defaultTooltipFields;
   const enabled = tooltipFields !== false && (!!config.renderTooltip || tooltipFields.some(field => field !== "description" && field !== "domain" || field === "description" && !!value.description || field === "domain" && !!value.domain));
   const actions = config.actions ?? (config.showVisibility === false ? [] : ["visibility"] as const);
-  return <div className="cartesian-graph-expression" data-hidden={!visible} data-selected={selected} style={{ "--_cg-curve-color": value.color } as React.CSSProperties} onMouseEnter={() => onHoverCurve(visible ? value.id : null)} onMouseLeave={() => onHoverCurve(null)}>
+  return <div className={`cartesian-graph-expression${selected ? " cartesian-graph-expression-selected" : ""}${!visible ? " cartesian-graph-expression-hidden" : ""}`} data-hidden={!visible} data-selected={selected} style={{ "--_mf-cartesian-graph-curve-color": value.color } as React.CSSProperties} onMouseEnter={() => onHoverCurve(visible ? value.id : null)} onMouseLeave={() => onHoverCurve(null)}>
     {config.showColor !== false && <span className="cartesian-graph-dot" style={{ background: value.color, opacity: visible ? 1 : 0.25 }} />}
     <button type="button" className="cartesian-graph-button cartesian-graph-fields cartesian-graph-tooltip-trigger"
       aria-label={`Select ${value.label}`}
@@ -175,7 +175,7 @@ type ActionOption<T> = T | ((context: GraphSidebarActionContext) => T);
  * }
  */
 export type GraphSidebarAction = {
-  /** Unique action ID within the array. Also exposed as data-action-id for CSS. */
+  /** Unique action ID within the array. Also exposed as data-action-id for inspection. */
   id: string;
   /** Accessible button name and native hover title. May depend on row state. */
   label: ActionOption<string>;
@@ -215,14 +215,14 @@ export function GraphSidebarActions({ actions, context }: {
       seen.add(id);
       if (action === "visibility") {
         const Icon = context.visible ? Eye : EyeOff;
-        return <button key="visibility" type="button" className="cartesian-graph-button cartesian-graph-sidebar-action" data-action-id="visibility" aria-label={context.value.label} aria-pressed={context.visible} title={context.visible ? "Hide curve" : "Show curve"} onClick={context.toggleVisibility}><Icon size={16} strokeWidth={1.75} aria-hidden /></button>;
+        return <button key="visibility" type="button" className="cartesian-graph-button cartesian-graph-sidebar-action cartesian-graph-sidebar-visibility" data-action-id="visibility" aria-label={context.value.label} aria-pressed={context.visible} title={context.visible ? "Hide curve" : "Show curve"} onClick={context.toggleVisibility}><Icon size={16} strokeWidth={1.75} aria-hidden /></button>;
       }
       if (!resolve(action.visible, context, true)) return null;
       const label = resolve(action.label, context, "");
       const active = action.active === undefined ? undefined : resolve(action.active, context, false);
       const Icon = action.icon;
       return <button key={action.id} type="button"
-        className={["cartesian-graph-button cartesian-graph-sidebar-action", resolve(action.className, context, "")].filter(Boolean).join(" ")}
+        className={["cartesian-graph-button cartesian-graph-sidebar-action", action.id === "visibility" ? "cartesian-graph-sidebar-visibility" : "", resolve(action.className, context, "")].filter(Boolean).join(" ")}
         data-action-id={action.id}
         aria-label={label}
         title={label}

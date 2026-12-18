@@ -1,7 +1,7 @@
-.cartesian-graph-divider { --_cg-divider-color: var(--cartesian-graph-divider-color, var(--_cg-border)); --_cg-divider-hover: var(--cartesian-graph-divider-hover-background, var(--_cg-accent)); position: relative; display: flex; align-items: center; justify-content: center; cursor: col-resize; touch-action: none; user-select: none; }
-.cartesian-graph-divider::before { content: ""; position: absolute; inset-block: 0; width: 1px; background: var(--_cg-divider-color); }
-.cartesian-graph-divider span { z-index: 1; width: 6px; height: 24px; border: 1px solid var(--_cg-border); border-radius: 3px; background: var(--_cg-muted); }
-.cartesian-graph-divider:hover, .cartesian-graph-divider:focus-visible { background: var(--_cg-divider-hover); }
+.cartesian-graph-divider { --_mf-cartesian-graph-divider-color: var(--mf-cartesian-graph-divider-color, var(--_mf-cartesian-graph-border)); --_mf-cartesian-graph-divider-hover: var(--mf-cartesian-graph-divider-hover-background, var(--_mf-cartesian-graph-accent)); position: relative; display: flex; align-items: center; justify-content: center; cursor: col-resize; touch-action: none; user-select: none; }
+.cartesian-graph-divider::before { content: ""; position: absolute; inset-block: 0; width: 1px; background: var(--_mf-cartesian-graph-divider-color); }
+.cartesian-graph-divider span { z-index: 1; width: 6px; height: 24px; border: 1px solid var(--_mf-cartesian-graph-border); border-radius: 3px; background: var(--_mf-cartesian-graph-muted); }
+.cartesian-graph-divider:hover, .cartesian-graph-divider:focus-visible { background: var(--_mf-cartesian-graph-divider-hover); }
 .cartesian-graph-stacked .cartesian-graph-divider { cursor: row-resize; }
 .cartesian-graph-stacked .cartesian-graph-divider::before { inset-block: auto; inset-inline: 0; width: auto; height: 1px; }
 .cartesian-graph-stacked .cartesian-graph-divider span { width: 24px; height: 6px; }

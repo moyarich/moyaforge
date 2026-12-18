@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 test("packaged CartesianGraph renders native geometry and zoom controls", async ({
@@ -82,3 +83,21 @@ for (const sidebar of [true, false]) {
     );
   });
 }
+
+test("CartesianGraph downloads the rendered JSXGraph screenshot", async ({
+  page,
+}) => {
+  await page.goto("/app/cartesian-graph");
+  await expect(page.locator('[data-engine="jsxgraph"] > svg')).toBeVisible();
+  const screenshot = page.getByRole("button", { name: "Screenshot", exact: true });
+  await expect(screenshot).toBeEnabled();
+  const downloadPromise = page.waitForEvent("download");
+  await screenshot.click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("cartesian-graph.svg");
+  const svg = await readFile(await download.path(), "utf8");
+  expect(svg).toContain("<svg");
+  expect(svg).toContain("http://www.w3.org/2000/svg");
+  expect(svg).toContain("<path");
+  await expect(page.locator('[data-engine="jsxgraph"] > svg')).toBeVisible();
+});

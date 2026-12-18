@@ -128,7 +128,7 @@ export default function Example() {
 
 ::::
 
-The toolbar includes fullscreen, pan, zoom, fit points, clear traces, screenshot (where supported), and reset actions by default. Use `actions: ["default", customAction]` to extend that set, or supply an explicit list to replace it. The toolbar supports moving, resizing and collapsing; disable these individually with `movable`, `resizable` and `collapsible`.
+The toolbar includes fullscreen, pan, zoom, fit points, clear traces, screenshot (download the native SVG board; SVG renderer only), and reset actions by default. Use `actions: ["default", customAction]` to extend that set, or supply an explicit list to replace it. The toolbar supports moving, resizing and collapsing; disable these individually with `movable`, `resizable` and `collapsible`.
 
 The sidebar supports custom headers, footers, rows, tooltip fields and actions. Use `renderSidebar` to replace the expression list, or `sidebar={false}` to remove it.
 
@@ -179,12 +179,12 @@ The graph fills its parent by default, including inside flex and grid layouts. S
 
 | CSS property | Purpose |
 | --- | --- |
-| `--cartesian-graph-height` | Standard graph height. |
-| `--cartesian-graph-stacked-height` | Height in the narrow, stacked layout. |
-| `--cartesian-graph-background` | Graph background. |
-| `--cartesian-graph-foreground` | Graph foreground. |
-| `--cartesian-graph-curve-width` | Default managed curve width. |
-| `--cartesian-graph-button-size` | Graph control size. |
+| `--mf-cartesian-graph-height` | Standard graph height. |
+| `--mf-cartesian-graph-stacked-height` | Height in the narrow, stacked layout. |
+| `--mf-cartesian-graph-background` | Graph background. |
+| `--mf-cartesian-graph-foreground` | Graph foreground. |
+| `--mf-cartesian-graph-curve-width` | Default managed curve width. |
+| `--mf-cartesian-graph-button-size` | Graph control size. |
 
 Use `curveTooltipFields={false}` to disable the curve tooltip, or `renderCurveTooltip` for custom React content. Use `sidebar.tooltipFields` and `sidebar.renderTooltip` for the sidebar.
 

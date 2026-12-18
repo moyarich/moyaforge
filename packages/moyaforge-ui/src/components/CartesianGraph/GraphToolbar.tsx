@@ -63,10 +63,20 @@ function builtin(id: GraphToolbarBuiltin, resetOptions?: GraphResetOptions): Gra
     case "zoom-100": return { id, label: "Zoom to 100%", icon: Scan, disabled: graph => !graph.board, onClick: ({board}) => { board?.zoom100(); } };
     case "fit-points": return { id, label: "Fit visible points", icon: Focus, disabled: graph => !graph.board, onClick: ({board}) => { board?.zoomAllPoints(); } };
     case "clear-traces": return { id, label: "Clear traces", icon: Eraser, disabled: graph => !graph.board, onClick: ({board}) => { board?.clearTraces(); } };
-    case "screenshot": return { id, label: "Screenshot", icon: Camera, disabled: ({board}) => !board || typeof (board.renderer as {screenshot?:unknown}).screenshot !== "function", onClick: ({board}) => {
-      // Native renderer screenshot is missing from the upstream TypeScript declaration.
-      if (board) (board.renderer as unknown as {screenshot?: (board:NonNullable<CartesianGraphContextValue["board"]>, imageId:string, ignoreTexts:boolean) => void}).screenshot?.(board,"",false);
-    } };
+    case "screenshot": return {
+      id, label: "Screenshot", icon: Camera,
+      disabled: ({board}) => !board || (board.renderer as typeof board.renderer & { type?: string }).type !== "svg",
+      onClick: ({board}) => {
+        if (!board) return;
+        // Export the native SVG board rather than opening a renderer-owned overlay
+        // inside the clipped React graph surface.
+        const link = board.containerObj.ownerDocument.createElement("a");
+        link.href = board.renderer.dumpToDataURI();
+        link.download = "cartesian-graph.svg";
+        link.ownerDocument.body.appendChild(link);
+        try { link.click(); } finally { link.remove(); }
+      },
+    };
     case "reset": return { id, label: resetOptions === undefined ? "Reset view" : "Reset graph", icon: RotateCcw, onClick: graph => graph.reset(resetOptions ?? { view: true }) };
   }
 }
@@ -126,7 +136,7 @@ export function GraphToolbar({ actions = defaultActions, label = "Graph navigati
   if (buttons.at(-1)?.id === "separator") buttons.pop();
   return <>{fullscreen}{buttons.length > 0 && <div ref={pill}
     className={["cartesian-graph-controls", className].filter(Boolean).join(" ")}
-    style={{"--_cg-controls-x":at.x,"--_cg-controls-y":at.y, width: !minimized && width !== undefined && Number.isFinite(width) ? Math.max(0,width) : undefined} as CSSProperties}
+    style={{"--_mf-cartesian-graph-controls-x":at.x,"--_mf-cartesian-graph-controls-y":at.y, width: !minimized && width !== undefined && Number.isFinite(width) ? Math.max(0,width) : undefined} as CSSProperties}
     data-collapsed={minimized}
     role="group" aria-label={label}>
     {movable && <button type="button" className="cartesian-graph-button cartesian-graph-controls-grip"
