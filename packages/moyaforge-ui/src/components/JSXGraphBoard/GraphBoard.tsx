@@ -550,7 +550,7 @@ export function GraphBoardSurface({
 
   // Retention follows the existing native point; disposed or hidden geometry cannot be inspected.
   const liveHit = (candidate: GraphHit | undefined) =>
-    board && candidate && !hidden.includes(candidate.value.id)
+    board && candidate && !hidden.includes(candidate.metadata.id)
       ? readGraphHit(board, candidate)
       : undefined;
   const current = liveHit(nearest);

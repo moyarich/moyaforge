@@ -1,7 +1,7 @@
 import type JXG from "jsxgraph";
 
 /** Shared identity and presentation for native geometry, charts and expressions. */
-export type GraphElementMetadata = {
+export type GraphElementMetadata = GraphMathMetadata & {
   /** Stable unique identifier for visibility, selection, and actions. */
   id: string;
   /** Human-readable name for the element. */
@@ -115,4 +115,3 @@ export const disposeElement = Symbol("disposeElement");
 
 /** Let a native construction supply display defaults and follow its React owner's metadata. */
 export const elementPresentation = Symbol("elementPresentation");
-export type ElementPresentation = GraphElementMetadata & GraphMathMetadata;

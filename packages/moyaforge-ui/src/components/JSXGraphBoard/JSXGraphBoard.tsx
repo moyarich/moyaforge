@@ -1,3 +1,4 @@
+import type { GraphElementMetadata } from "./graphTypes.js";
 import {
   useEffect,
   useId,
@@ -25,11 +26,7 @@ import {
   type GraphBoard,
   type GraphBoardReadyHandler,
 } from "./GraphBoard.js";
-import {
-  GraphSidebar,
-  type GraphSidebarConfig,
-  type GraphSidebarMetadata,
-} from "./GraphSidebar.js";
+import { GraphSidebar, type GraphSidebarConfig } from "./GraphSidebar.js";
 import {
   GraphDivider,
   useGraphSidebarResize,
@@ -162,9 +159,9 @@ export function JSXGraphBoard({
   }, []);
 
   const [elementSidebarValues, setElementSidebarValues] = useState<
-    GraphSidebarMetadata[]
+    GraphElementMetadata[]
   >([]);
-  const registerSidebarElement = useCallback((value: GraphSidebarMetadata) => {
+  const registerSidebarElement = useCallback((value: GraphElementMetadata) => {
     setElementSidebarValues((previous) => [...previous, value]);
     return () =>
       setElementSidebarValues((previous) =>

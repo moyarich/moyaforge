@@ -19,11 +19,13 @@ export default function Example() {
   return (
     <JSXGraphBoard options={{ boundingbox: [-5, 10, 10, -5] }}>
       <GraphElement
-        sidebar={{ id: "linear", label: "Linear", color: "#2563eb" }}
+        sidebar
+        metadata={{ id: "linear", label: "Linear", color: "#2563eb" }}
         create={(board) => board.create("mfexpression", [{ expression: "x" }])}
       />
       <GraphElement
-        sidebar={{ id: "square", label: "Quadratic", color: "#16a34a" }}
+        sidebar
+        metadata={{ id: "square", label: "Quadratic", color: "#16a34a" }}
         create={(board) =>
           board.create("mfexpression", [
             {
@@ -35,7 +37,8 @@ export default function Example() {
         }
       />
       <GraphElement
-        sidebar={{ id: "samples", label: "Integer samples", color: "#9333ea" }}
+        sidebar
+        metadata={{ id: "samples", label: "Integer samples", color: "#9333ea" }}
         create={(board) =>
           board.create("mfexpression", [
             {
@@ -56,7 +59,7 @@ export default function Example() {
 
 ## Expression configuration
 
-Set `id`, `label` and `color` on the optional `GraphElement` sidebar entry. Omitting `sidebar` leaves the function off the list and keeps hover inspection available. Supply a JessieCode `expression` or a numerical `evaluate(x)` callback. Use `equation` for optional LaTeX presentation.
+Set `id`, `label` and `color` in the `metadata` prop of `GraphElement`. Omitting `sidebar` leaves the function off the list and keeps hover inspection available. Supply a JessieCode `expression` or a numerical `evaluate(x)` callback. Use `equation` for optional LaTeX presentation.
 
 | Option                 | Purpose                                                                                        |
 | ---------------------- | ---------------------------------------------------------------------------------------------- |
@@ -94,7 +97,8 @@ export default function Example() {
   return (
     <JSXGraphBoard options={{ boundingbox: [-4, 2, 4, -2] }}>
       <GraphElement
-        sidebar={{ id: "sine", label: "Sine with arrows", color: "#2563eb" }}
+        sidebar
+        metadata={{ id: "sine", label: "Sine with arrows", color: "#2563eb" }}
         create={(board) =>
           board.create(
             "mfexpression",

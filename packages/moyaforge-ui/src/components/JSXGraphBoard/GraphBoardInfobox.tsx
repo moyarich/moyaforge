@@ -11,13 +11,13 @@ import { createPortal } from "react-dom";
 import JXG from "jsxgraph";
 import type { GraphBoard, registerGraphBoardCleanup } from "./GraphBoard.js";
 import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
-import type { GraphSidebarItem } from "./GraphSidebar.js";
+import type { GraphElementMetadata } from "./graphTypes.js";
 import { GraphInfobox } from "./GraphInfobox.js";
 
 export type GraphHit = {
   /** Native construction owning the active anchor. */
   owner?: object;
-  value: GraphSidebarItem;
+  metadata: GraphElementMetadata;
   point: JXG.Point;
   kind: string;
   activate?: () => void;
@@ -70,8 +70,8 @@ export function nearestGraphHit(
       !best ||
       hit.distance < best.distance ||
       (hit.distance === best.distance &&
-        hit.value.id === focused &&
-        best.value.id !== focused)
+        hit.metadata.id === focused &&
+        best.metadata.id !== focused)
         ? hit
         : best,
     undefined,
@@ -91,8 +91,8 @@ export type GraphInfoboxContext<T = JXG.Point, TData = unknown> = {
   x: number;
   /** Vertical coordinate in board units. */
   y: number;
-  /** Metadata for the inspected element. Absent for standalone native points. */
-  value?: GraphSidebarItem;
+  /** Shared presentation for the inspected construction or GraphElement, even without a sidebar row. */
+  metadata?: GraphElementMetadata;
   /** Native infoboxText, when provided. */
   text?: string;
 };
@@ -139,7 +139,7 @@ export function GraphInfoboxContent({
   showCoordinates = true,
   coordinatePrecision = 5,
 }: {
-  hit: Pick<GraphHit, "value" | "x" | "y">;
+  hit: Pick<GraphHit, "metadata" | "x" | "y">;
   fields?: readonly GraphTextField[];
   showCoordinates?: boolean;
   coordinatePrecision?: number;
@@ -148,10 +148,10 @@ export function GraphInfoboxContent({
     ? Math.max(1, Math.min(15, Math.trunc(coordinatePrecision)))
     : 5;
   return (
-    <GraphInfobox color={hit.value.color}>
+    <GraphInfobox color={hit.metadata.color}>
       {fields.length > 0 && (
         <div className="jsxgraph-board-hit-details">
-          <GraphValueText value={hit.value} fields={fields} />
+          <GraphValueText metadata={hit.metadata} fields={fields} />
         </div>
       )}
       {showCoordinates && (
@@ -224,16 +224,19 @@ export function GraphBoardInfobox({
       text: Pick<InfoboxContent, "coordinates" | "text">,
     ) => {
       if (!(element instanceof JXG.Point)) return false;
-      const value =
-        anchor.current?.point === element ? anchor.current.value : undefined;
-      if (!value) nativePoint.current = { point: element, displaced: false };
+      const metadata =
+        anchor.current?.point === element ? anchor.current.metadata : undefined;
+      if (!metadata) nativePoint.current = { point: element, displaced: false };
       else if (nativePoint.current) nativePoint.current.displaced = true;
       const [, x, y] = element.coords.usrCoords;
       node.classList.add("jsxgraph-board-native-infobox");
       if (target.parentNode !== node) node.replaceChildren(target);
-      if (value) {
-        node.setAttribute("data-curve-id", value.id);
-        node.style.setProperty("--_mf-jsxgraph-board-curve-color", value.color);
+      if (metadata) {
+        node.setAttribute("data-curve-id", metadata.id);
+        node.style.setProperty(
+          "--_mf-jsxgraph-board-curve-color",
+          metadata.color,
+        );
       } else {
         node.removeAttribute("data-curve-id");
         node.style.removeProperty("--_mf-jsxgraph-board-curve-color");
@@ -242,10 +245,10 @@ export function GraphBoardInfobox({
         board,
         element,
         anchor: element,
-        owner: value ? anchor.current?.owner : undefined,
+        owner: metadata ? anchor.current?.owner : undefined,
         x,
         y,
-        value,
+        metadata,
         ...text,
       });
       return true;
@@ -306,17 +309,18 @@ export function GraphBoardInfobox({
       : undefined;
   const binding = context && bindings.get(context.owner ?? context.element);
   const source = binding?.source ?? emptyData;
-  const data = useSyncExternalStore(
+  const { data, metadata: ownerMetadata } = useSyncExternalStore(
     source.subscribe,
     source.getSnapshot,
     source.getSnapshot,
   );
+  const metadata = ownerMetadata ?? context?.metadata;
   const renderer = binding?.render ?? renderInfobox;
   const body = !context ? null : renderer ? (
-    renderer({ ...context, data })
-  ) : context.value ? (
+    renderer({ ...context, metadata, data })
+  ) : metadata && context.text === undefined ? (
     <GraphInfoboxContent
-      hit={{ value: context.value, x: context.x, y: context.y }}
+      hit={{ metadata, x: context.x, y: context.y }}
       fields={fields}
       showCoordinates={showCoordinates}
       coordinatePrecision={precision}

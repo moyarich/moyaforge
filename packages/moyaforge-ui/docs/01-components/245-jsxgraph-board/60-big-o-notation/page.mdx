@@ -14,10 +14,10 @@ import {
   JSXGraphBoard,
   GraphElement,
   type GraphExpression,
-  type GraphSidebarMetadata,
+  type GraphElementMetadata,
 } from "../../../../src/components/JSXGraphBoard/index.js";
 
-const expressions: readonly (GraphExpression & GraphSidebarMetadata)[] = [
+const expressions: readonly (GraphExpression & GraphElementMetadata)[] = [
   {
     id: "constant",
     description: "Work stays the same as input grows.",
@@ -91,7 +91,8 @@ export default function Example() {
         ({ id, label, color, equation, description, ...geometry }) => (
           <GraphElement
             key={id}
-            sidebar={{ id, label, color, equation, description }}
+            sidebar
+            metadata={{ id, label, color, equation, description }}
             create={(board) => board.create("mfexpression", [geometry])}
           />
         ),

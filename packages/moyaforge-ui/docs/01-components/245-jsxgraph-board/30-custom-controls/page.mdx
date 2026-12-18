@@ -41,7 +41,8 @@ export default function Example() {
       }}
     >
       <GraphElement
-        sidebar={{ id: "square", label: "Square", color: "#2563eb" }}
+        sidebar
+        metadata={{ id: "square", label: "Square", color: "#2563eb" }}
         create={(board) =>
           board.create("mfexpression", [{ expression: "x^2" }])
         }

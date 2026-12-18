@@ -484,16 +484,39 @@ test("infobox renderers receive current data, the construction and its live anch
   page,
 }) => {
   await page.goto("/app/jsxgraph-board?infobox-data");
+  await expect(page.getByRole("complementary")).toHaveCount(0);
   const tooltip = page.getByRole("tooltip");
   await page.getByTestId("data-point").hover();
-  await expect(tooltip).toHaveText("P in m");
+  await expect(tooltip).toHaveText("Marker P in m");
   const box = (await page.locator('[data-engine="jsxgraph"]').boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.35);
-  await expect(tooltip).toHaveText("x in m via glider");
+  await expect(tooltip).toHaveText("Original x in m via glider (#16a34a, 0,3)");
   await page
     .getByRole("button", { name: "Change units" })
     .evaluate((button: HTMLButtonElement) => button.click());
-  await expect(tooltip).toHaveText("x in cm via glider");
+  await expect(tooltip).toHaveText("Updated x in cm via glider (#16a34a, 0,3)");
   await page.getByTestId("data-point").hover();
-  await expect(tooltip).toHaveText("P in cm");
+  await expect(tooltip).toHaveText("Marker P in cm");
+});
+
+test("metadata survives opting into and out of the sidebar", async ({
+  page,
+}) => {
+  await page.goto("/app/jsxgraph-board?infobox-data");
+  const point = page.getByTestId("data-point");
+  const toggle = page.getByRole("button", { name: "Toggle marker row" });
+  const sidebar = page.getByRole("complementary");
+  await expect(point).toBeVisible();
+  await expect(sidebar).toHaveCount(0);
+  await toggle.click();
+  await expect(
+    sidebar.getByRole("button", { name: "Select Original" }),
+  ).toHaveCount(0);
+  await sidebar.getByRole("button", { name: "Marker", exact: true }).click();
+  await expect(point).toBeHidden();
+  await toggle.click();
+  await expect(sidebar).toHaveCount(0);
+  await expect(point).toBeVisible();
+  await point.hover();
+  await expect(page.getByRole("tooltip")).toHaveText("Marker P in m");
 });

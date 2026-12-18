@@ -5,7 +5,7 @@ import { readGraphHit, type GraphHit } from "./GraphBoardInfobox.js";
 import {
   disposeElement,
   elementPresentation,
-  type ElementPresentation,
+  type GraphElementMetadata,
 } from "./graphTypes.js";
 import {
   inDomain,
@@ -42,8 +42,8 @@ export type MFExpression = JXG.Composition & {
   dispose(): void;
   [disposeElement](): void;
   [elementPresentation](
-    metadata?: ElementPresentation,
-  ): ElementPresentation | undefined;
+    metadata?: GraphElementMetadata,
+  ): GraphElementMetadata | undefined;
 };
 
 declare module "jsxgraph" {
@@ -79,7 +79,7 @@ const defaults: Theme = {
 
 type Entry = {
   group: MFExpression;
-  presentation?: ElementPresentation;
+  presentation?: GraphElementMetadata;
   showEndpoints: boolean;
   visible: boolean;
   points: Set<JXG.Point>;
@@ -370,7 +370,7 @@ export function inspectGraph(
     if (hidden.includes(value.id)) return;
     const target = {
       owner: entries?.get(value.id)?.group,
-      value: entries?.get(value.id)?.presentation ?? value,
+      metadata: entries?.get(value.id)?.presentation ?? value,
       point,
       kind,
     };

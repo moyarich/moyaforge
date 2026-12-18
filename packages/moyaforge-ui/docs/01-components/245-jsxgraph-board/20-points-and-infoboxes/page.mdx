@@ -66,9 +66,11 @@ export default function Example() {
         create={(board) =>
           board.create("point", [-1, 2], { name: "B", showInfobox: true })
         }
-        data={{ label: "Destination" }}
-        renderInfobox={({ element, data }) => (
-          <GraphInfobox>{data.label} {element.name}</GraphInfobox>
+        metadata={{ id: "destination", label: "Destination", color: "#86efac" }}
+        renderInfobox={({ element, metadata }) => (
+          <GraphInfobox color={metadata?.color}>
+            {metadata?.label} {element.name}
+          </GraphInfobox>
         )}
       />
     </JSXGraphBoard>
@@ -80,7 +82,7 @@ export default function Example() {
 
 The `GraphElement` renderer takes precedence over the board renderer. It receives the `element` returned by `create`, the latest `data` prop, and the native `anchor` point or glider at `(x, y)`. TypeScript infers both the element and data types. Updating `data` also updates an open infobox.
 
-At board level, `element` is the native point or glider. The board handles different kinds of elements, so narrow `data` from `unknown` before reading it. Geometry created directly with `board.create()` has no React owner and supplies `undefined` for `data`. Use `value` for the inspected function’s display metadata.
+At board level, `element` is the native point or glider. The board handles different kinds of elements, so narrow `data` from `unknown` before reading it. Geometry created directly with `board.create()` has no React owner and supplies `undefined` for `data`. Use `metadata` for display fields such as `label`, `color`, `equation` and `domain`. The point above has metadata without a sidebar row.
 
 ---
 
@@ -173,9 +175,9 @@ export default function ExpressionCurve() {
   return (
     <JSXGraphBoard options={{ boundingbox: [-4, 10, 4, -2] }}>
       <GraphElement
+        metadata={{ id: "square", label: "y = x²", color: "#1e40af" }}
         data={{
           formula: "x^2",
-          label: "y = x²",
           slope: (x: number) => 2 * x,
         }}
         create={(board, data) =>
@@ -187,10 +189,10 @@ export default function ExpressionCurve() {
             },
           ])
         }
-        renderInfobox={({ element, anchor, data, x, y }) => (
-          <GraphInfobox color="#1e40af" style={{ color: "white" }}>
+        renderInfobox={({ element, anchor, metadata, data, x, y }) => (
+          <GraphInfobox color={metadata?.color} style={{ color: "white" }}>
             <strong>
-              {data.label}
+              {metadata?.label}
               {anchor !== element.inspectionGlider && " (endpoint)"}
             </strong>
             <span>({x.toFixed(2)}, {y.toFixed(2)})</span>

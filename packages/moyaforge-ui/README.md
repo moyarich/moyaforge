@@ -45,7 +45,8 @@ export default function Example() {
   return (
     <JSXGraphBoard options={{ boundingbox: [-5, 10, 10, -5] }}>
       <GraphElement
-        sidebar={{ id: "square", label: "Quadratic", color: "#2563eb" }}
+        sidebar
+        metadata={{ id: "square", label: "Quadratic", color: "#2563eb" }}
         create={(board) =>
           board.create("mfexpression", [{ expression: "x^2" }])
         }

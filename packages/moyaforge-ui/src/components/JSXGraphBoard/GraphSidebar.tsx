@@ -18,24 +18,18 @@ import {
 } from "./GraphContext.js";
 import { createPortal } from "react-dom";
 import { FunctionSquare, Eye, EyeOff } from "lucide-react";
-import type {
-  GraphElementMetadata,
-  GraphMathMetadata,
-  GraphActionContext,
-} from "./graphTypes.js";
+import type { GraphElementMetadata, GraphActionContext } from "./graphTypes.js";
 import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
 
 /** A sidebar entry can describe geometry or a group without requiring a function. */
-export type GraphSidebarMetadata = GraphElementMetadata & GraphMathMetadata;
-
-export type GraphSidebarItem = GraphSidebarMetadata;
+export type GraphSidebarItem = GraphElementMetadata;
 
 /** Sidebar item and current visibility passed to a sidebar tooltip. */
 export type SidebarTooltipContext = {
   /** The current GraphElement data. Narrow before use because rows can have different types. */
   data?: unknown;
   /** Item represented by the sidebar row. */
-  value: GraphSidebarItem;
+  metadata: GraphSidebarItem;
   /** Whether the item is visible. */
   visible: boolean;
 };
@@ -50,7 +44,7 @@ export type GraphSidebarConfig = {
   header?: ReactNode | ((graph: JSXGraphBoardContextValue) => ReactNode);
   /** Replace sidebar rows with custom content. */
   renderRow?: (
-    value: GraphSidebarItem,
+    metadata: GraphSidebarItem,
     graph: JSXGraphBoardContextValue,
   ) => ReactNode;
   /** Content rendered below the element list. */
@@ -84,8 +78,8 @@ export type GraphSidebarConfig = {
    * Render complete React controls beside each row, outside the selection button.
    * Include the second argument to keep configured actions, or return null to hide them.
    * @example
-   * renderActions: ({ value, visible, toggleVisibility }) => (
-   *   <input type="checkbox" aria-label={value.label} checked={visible} onChange={toggleVisibility} />
+   * renderActions: ({ metadata, visible, toggleVisibility }) => (
+   *   <input type="checkbox" aria-label={metadata.label} checked={visible} onChange={toggleVisibility} />
    * )
    */
   renderActions?: (
@@ -111,7 +105,7 @@ const defaultTooltipFields = [
 const emptyData = createElementData(undefined);
 
 function SidebarItem({
-  value,
+  metadata,
   config,
   visible,
   onToggle,
@@ -125,7 +119,7 @@ function SidebarItem({
   selected,
   debugKeepTooltips,
 }: {
-  value: GraphSidebarItem & {
+  metadata: GraphSidebarItem & {
     [sidebarData]?: ReturnType<typeof createElementData>;
   };
   config: GraphSidebarConfig;
@@ -141,8 +135,8 @@ function SidebarItem({
   graphActions: GraphActionContext;
   selected: boolean;
 }) {
-  const source = value[sidebarData] ?? emptyData;
-  const data = useSyncExternalStore(
+  const source = metadata[sidebarData] ?? emptyData;
+  const { data } = useSyncExternalStore(
     source.subscribe,
     source.getSnapshot,
     source.getSnapshot,
@@ -176,9 +170,9 @@ function SidebarItem({
       tooltipFields.some(
         (field) =>
           field === "label" ||
-          (field === "equation" && !!value.equation) ||
-          (field === "description" && !!value.description) ||
-          (field === "domain" && !!value.domain),
+          (field === "equation" && !!metadata.equation) ||
+          (field === "description" && !!metadata.description) ||
+          (field === "domain" && !!metadata.domain),
       ));
   const actions =
     config.actions ??
@@ -186,7 +180,7 @@ function SidebarItem({
   const actionContext: GraphSidebarActionContext = {
     ...graphActions,
     data,
-    value,
+    metadata,
     visible,
     selected,
     setVisible: onSetVisible,
@@ -206,22 +200,22 @@ function SidebarItem({
       data-selected={selected}
       style={
         {
-          "--_mf-jsxgraph-board-curve-color": value.color,
+          "--_mf-jsxgraph-board-curve-color": metadata.color,
         } as React.CSSProperties
       }
-      onMouseEnter={() => onHover(visible ? value.id : null)}
+      onMouseEnter={() => onHover(visible ? metadata.id : null)}
       onMouseLeave={() => onHover(null)}
     >
       {config.showColor !== false && (
         <span
           className="jsxgraph-board-dot"
-          style={{ background: value.color, opacity: visible ? 1 : 0.25 }}
+          style={{ background: metadata.color, opacity: visible ? 1 : 0.25 }}
         />
       )}
       <button
         type="button"
         className="jsxgraph-board-button jsxgraph-board-fields jsxgraph-board-tooltip-trigger"
-        aria-label={`Select ${value.label}`}
+        aria-label={`Select ${metadata.label}`}
         aria-pressed={selected}
         aria-disabled={!visible}
         onClick={() => {
@@ -240,7 +234,7 @@ function SidebarItem({
           if (event.key === "Escape") setAnchor(null);
         }}
       >
-        <GraphValueText value={value} fields={fields} />
+        <GraphValueText metadata={metadata} fields={fields} />
       </button>
       {config.renderActions
         ? config.renderActions(actionContext, defaultActions)
@@ -267,9 +261,9 @@ function SidebarItem({
             }}
           >
             {config.renderTooltip ? (
-              config.renderTooltip({ value, visible, data })
+              config.renderTooltip({ metadata, visible, data })
             ) : (
-              <GraphValueText value={value} fields={tooltipFields} />
+              <GraphValueText metadata={metadata} fields={tooltipFields} />
             )}
           </div>,
           document.body,
@@ -289,14 +283,14 @@ export function GraphSidebarRow({
   const inherited = useContext(SidebarConfigContext);
   const resolved = { ...inherited, ...config };
   const graph = useGraphContext();
-  const value = graph.sidebarValues.find((value) => value.id === id);
-  if (!value) return null;
+  const metadata = graph.sidebarValues.find((metadata) => metadata.id === id);
+  if (!metadata) return null;
   const visible = !graph.hiddenIds.includes(id);
   const selected = graph.selectedId === id;
   return (
     <SidebarItem
       key={`${id}:${graph.inspectionReset}`}
-      value={value}
+      metadata={metadata}
       config={resolved}
       visible={visible}
       selected={selected}
@@ -325,7 +319,7 @@ export function GraphSidebar({
 }) {
   const graph = useGraphContext();
   const values = graph.sidebarValues.filter(
-    (value) => !config.ids || config.ids.includes(value.id),
+    (metadata) => !config.ids || config.ids.includes(metadata.id),
   );
   const label = values[0]?.groupLabel;
   const heading =
@@ -333,7 +327,7 @@ export function GraphSidebar({
       ? label
       : "Elements";
   const count = values.filter(
-    (value) => !graph.hiddenIds.includes(value.id),
+    (metadata) => !graph.hiddenIds.includes(metadata.id),
   ).length;
   return (
     <SidebarConfigContext.Provider value={config}>
@@ -361,11 +355,15 @@ export function GraphSidebar({
         )}
         <div className="jsxgraph-board-sidebar-items">
           {children ??
-            values.map((value) =>
+            values.map((metadata) =>
               config.renderRow ? (
-                <div key={value.id}>{config.renderRow(value, graph)}</div>
+                <div key={metadata.id}>{config.renderRow(metadata, graph)}</div>
               ) : (
-                <GraphSidebarRow key={value.id} id={value.id} config={config} />
+                <GraphSidebarRow
+                  key={metadata.id}
+                  id={metadata.id}
+                  config={config}
+                />
               ),
             )}
         </div>
@@ -386,7 +384,7 @@ export type GraphSidebarActionContext = GraphActionContext & {
   /** The current GraphElement data, or undefined for elements without data. */
   data?: unknown;
   /** Item represented by this row. */
-  value: GraphSidebarItem;
+  metadata: GraphSidebarItem;
   /** Whether this item is currently visible. */
   visible: boolean;
   /** Whether this item is persistently selected, independent of hover. */
@@ -481,7 +479,7 @@ export function GraphSidebarActions({
               type="button"
               className="jsxgraph-board-button jsxgraph-board-sidebar-action jsxgraph-board-sidebar-visibility"
               data-action-id="visibility"
-              aria-label={context.value.label}
+              aria-label={context.metadata.label}
               aria-pressed={context.visible}
               title={context.visible ? "Hide element" : "Show element"}
               onClick={context.toggleVisibility}

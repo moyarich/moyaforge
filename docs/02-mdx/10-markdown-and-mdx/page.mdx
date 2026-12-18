@@ -271,11 +271,13 @@ import "katex/dist/katex.min.css";
 
 <JSXGraphBoard options={{ boundingbox: [-5, 10, 10, -5] }}>
   <GraphElement
-    sidebar={{ id: "linear", label: "Linear", color: "#2563eb" }}
+    sidebar
+    metadata={{ id: "linear", label: "Linear", color: "#2563eb" }}
     create={(board) => board.create("mfexpression", [{ expression: "x" }])}
   />
   <GraphElement
-    sidebar={{ id: "square", label: "Quadratic", color: "#16a34a" }}
+    sidebar
+    metadata={{ id: "square", label: "Quadratic", color: "#16a34a" }}
     create={(board) => board.create("mfexpression", [{ expression: "x^2" }])}
   />
 </JSXGraphBoard>

@@ -1,7 +1,7 @@
 import {
   disposeElement,
   elementPresentation,
-  type ElementPresentation,
+  type GraphElementMetadata,
 } from "./graphTypes.js";
 import { useLayoutEffect, useRef, useState } from "react";
 import type JXG from "jsxgraph";
@@ -14,15 +14,13 @@ import {
   registerElementInfobox,
   type GraphInfoboxRenderer,
 } from "./GraphBoardInfobox.js";
-import type { GraphSidebarMetadata } from "./GraphSidebar.js";
+
 import { registerGraphBoardCleanup, type GraphBoard } from "./GraphBoard.js";
 
 /** React lifetime for native JSXGraph geometry. Change the React key to reconstruct it. */
 export type GraphElementProps<T, TData = undefined> = {
   /** Create the native object once per board/key lifetime. */
   create: (board: GraphBoard, data: TData) => T;
-  /** Opt into a sidebar row for one construction or a nested array of elements. Omit to keep the geometry off the list. */
-  sidebar?: GraphSidebarMetadata;
   /** Customize native point/glider infobox content; opt in with showInfobox. */
   renderInfobox?: GraphInfoboxRenderer<T, TData>;
   /** Subscribe to native events; return a cleanup function to unsubscribe. */
@@ -31,12 +29,21 @@ export type GraphElementProps<T, TData = undefined> = {
   update?: (element: T, board: GraphBoard, data: TData) => void;
   /** Application data shared with create, update and this element’s infobox and sidebar renderers. */
   data?: TData;
-} & (undefined extends TData ? unknown : { data: TData });
+} & (undefined extends TData ? unknown : { data: TData }) &
+  (
+    | {
+        /** Shared presentation for infoboxes and optional sidebar rows. */
+        metadata: GraphElementMetadata;
+        /** Register a sidebar row using this metadata. @default false */
+        sidebar?: boolean;
+      }
+    | { metadata?: undefined; sidebar?: false }
+  );
 
 type VisibilityElement = {
   [elementPresentation]?: (
-    metadata?: ElementPresentation,
-  ) => ElementPresentation | undefined;
+    metadata?: GraphElementMetadata,
+  ) => GraphElementMetadata | undefined;
   setAttribute: (attributes: { visible: boolean }) => unknown;
   visProp?: { visible?: unknown };
   element2D?: VisibilityElement;
@@ -69,7 +76,8 @@ export function GraphElement<T, TData = undefined>({
   create,
   onCreate,
   update,
-  sidebar,
+  sidebar = false,
+  metadata,
   renderInfobox,
 }: GraphElementProps<T, TData>) {
   // The props require data whenever TData excludes undefined.
@@ -86,9 +94,10 @@ export function GraphElement<T, TData = undefined>({
     domain,
     openStart,
     openEnd,
-  } = sidebar ?? {};
+  } = metadata ?? {};
   const [min, max] = domain ?? [];
-  const sidebarVisible = id === undefined || !hiddenIds.includes(id);
+  const sidebarVisible =
+    !sidebar || id === undefined || !hiddenIds.includes(id);
   const [elementData] = useState(() => createElementData(data));
   const latest = useRef({ create, onCreate, update, renderInfobox, data });
   latest.current = { create, onCreate, update, renderInfobox, data };
@@ -96,6 +105,7 @@ export function GraphElement<T, TData = undefined>({
     element: T;
     board: GraphBoard;
     targets: VisibilityElement[];
+    hiddenBySidebar?: boolean;
   } | null>(null);
 
   useLayoutEffect(() => {
@@ -171,7 +181,7 @@ export function GraphElement<T, TData = undefined>({
   useLayoutEffect(() => {
     if (
       !board ||
-      !instance.current?.targets.length ||
+      !instance.current ||
       id === undefined ||
       label === undefined ||
       color === undefined
@@ -195,16 +205,20 @@ export function GraphElement<T, TData = undefined>({
       openStart,
       openEnd,
     };
-    const resolved = target[elementPresentation]?.(entry) ?? entry;
+    const resolved = target?.[elementPresentation]?.(entry) ?? entry;
+    elementData.setMetadata(resolved);
     const row = { ...resolved, [sidebarData]: elementData };
-    const unregister = registerSidebarElement(row);
+    const unregister =
+      sidebar && target ? registerSidebarElement(row) : undefined;
     return () => {
-      target[elementPresentation]?.();
-      unregister();
+      target?.[elementPresentation]?.();
+      elementData.setMetadata();
+      unregister?.();
     };
   }, [
     board,
     registerSidebarElement,
+    sidebar,
     elementData,
     id,
     label,
@@ -220,7 +234,9 @@ export function GraphElement<T, TData = undefined>({
   ]);
 
   useLayoutEffect(() => {
-    if (id === undefined || !instance.current) return;
+    if (!instance.current || (!sidebar && !instance.current.hiddenBySidebar))
+      return;
+    instance.current.hiddenBySidebar = !sidebarVisible;
     for (const element of instance.current.targets) {
       // JSXGraph owns the actual visibility and rendering. A shaded 3D surface
       // uses a polyhedron rather than its intentionally hidden wireframe.

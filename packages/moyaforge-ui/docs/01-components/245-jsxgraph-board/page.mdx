@@ -31,12 +31,13 @@ import "katex/dist/katex.min.css";
 
 JSXGraphBoard registers `mfexpression` before `onBoardReady` runs. A direct call such as `board.create("mfexpression", [{ expression: "x^2" }])` draws an inspectable function without adding a sidebar row. Use `dispose()` to remove it.
 
-To add a row, mount a `GraphElement` with `sidebar` metadata. Its ID controls visibility and selection. The row inherits the compiled equation and domain unless you override them. Unmounting the child removes its geometry and row.
+Pass `metadata` to `GraphElement` to supply labels, colors and math notation to infoboxes. Add the `sidebar` flag to show the same metadata in a row. Its ID controls visibility and selection. The row inherits the compiled equation and domain unless you override them. Unmounting the child removes its geometry and row.
 
 ```tsx
 <JSXGraphBoard>
   <GraphElement
-    sidebar={{ id: "square", label: "Square", color: "#2563eb" }}
+    sidebar
+    metadata={{ id: "square", label: "Square", color: "#2563eb" }}
     create={(board) => board.create("mfexpression", [{ expression: "x^2" }])}
   />
 </JSXGraphBoard>;
@@ -50,7 +51,7 @@ For a standalone JSXGraph board, call `registerMFExpression()` once before creat
 
 Pass JSXGraph initialization options through `options`. Access the native board with `onBoardReady` or `useJSXGraphBoard()`, or create React-managed geometry with `GraphElement`. This works for native 2D geometry and 3D views, without a separate graph engine.
 
-Supply `sidebar={{ id, label, color }}` on `GraphElement` to add native geometry to the sidebar alongside function graphs. The native element stays responsible for drawing; the graph manages its visibility.
+On `GraphElement`, `metadata` describes the element and `sidebar` is a boolean that defaults to `false`. On `JSXGraphBoard`, `sidebar` configures the whole list, including its layout and actions.
 
 Use `toolbar={false}` or `sidebar={false}` to hide the corresponding UI. See the [JSXGraph API](https://jsxgraph.uni-bayreuth.de/docs/) for native geometry, navigation and attributes.
 

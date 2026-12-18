@@ -4,16 +4,17 @@ import {
   GraphElement,
   GraphInfobox,
   type GraphExpression,
-  type GraphSidebarMetadata,
+  type GraphElementMetadata,
 } from "../src/components/JSXGraphBoard/index.js";
 
-type Plot = GraphExpression & GraphSidebarMetadata;
+type Plot = GraphExpression & GraphElementMetadata;
 function plot(definitions: readonly Plot[], showEndpoints = true) {
   return definitions.map(
     ({ id, label, color, description, equation, ...geometry }) => (
       <GraphElement
         key={id}
-        sidebar={{ id, label, color, description, equation }}
+        sidebar
+        metadata={{ id, label, color, description, equation }}
         create={(board) =>
           board.create("mfexpression", [geometry], { showEndpoints })
         }
@@ -158,20 +159,23 @@ export const NativeSidebar: Story = {
     children: (
       <>
         <GraphElement
-          sidebar={{ id: "linear", label: "Line", color: "#2563eb" }}
+          sidebar
+          metadata={{ id: "linear", label: "Line", color: "#2563eb" }}
           create={(board) =>
             board.create("mfexpression", [{ expression: "x" }])
           }
         />
         <GraphElement
           create={(board) => board.create("point", [2, 3], { name: "P" })}
-          sidebar={{ id: "point", label: "Point P", color: "#dc2626" }}
+          sidebar
+          metadata={{ id: "point", label: "Point P", color: "#dc2626" }}
         />
         <GraphElement
           create={(board) =>
             board.create("circle", [[0, 0], 2], { strokeColor: "#16a34a" })
           }
-          sidebar={{ id: "circle", label: "Circle", color: "#16a34a" }}
+          sidebar
+          metadata={{ id: "circle", label: "Circle", color: "#16a34a" }}
         />
         <GraphElement
           create={(board) =>
@@ -184,7 +188,8 @@ export const NativeSidebar: Story = {
               { strokeColor: "#9333ea", fixed: true },
             )
           }
-          sidebar={{ id: "segment", label: "Segment", color: "#9333ea" }}
+          sidebar
+          metadata={{ id: "segment", label: "Segment", color: "#9333ea" }}
         />
       </>
     ),

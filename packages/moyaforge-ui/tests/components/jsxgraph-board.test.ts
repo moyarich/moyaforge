@@ -231,7 +231,7 @@ it("chooses the nearest native hit, preferring selection at ties", () => {
   const point = board.create("point", [3, 3], { withLabel: false });
   try {
     const first: GraphHit = {
-      value: curve,
+      metadata: curve,
       point,
       kind: "point",
       x: 3,
@@ -240,7 +240,11 @@ it("chooses the nearest native hit, preferring selection at ties", () => {
       sy: 70,
       distance: 1,
     };
-    const second = { ...first, value: { ...curve, id: "second" }, distance: 4 };
+    const second = {
+      ...first,
+      metadata: { ...curve, id: "second" },
+      distance: 4,
+    };
     expect(nearestGraphHit([first, second], null)).toBe(first);
     const tied = { ...second, distance: 1 };
     expect(nearestGraphHit([first, tied], "second")).toBe(tied);
@@ -713,7 +717,7 @@ it("formats native infobox content in field order, escapes text and preserves co
     description: "A & B",
   };
   const hit = {
-    value,
+    metadata: value,
     x: 1.234567,
     y: 2.345678,
     sx: 100,

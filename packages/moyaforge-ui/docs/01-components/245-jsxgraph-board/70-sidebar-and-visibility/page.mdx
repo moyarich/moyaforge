@@ -21,7 +21,8 @@ export default function Example() {
       options={{ boundingbox: [-5, 5, 5, -5], keepAspectRatio: true }}
     >
       <GraphElement
-        sidebar={{ id: "linear", label: "Line", color: "#2563eb" }}
+        sidebar
+        metadata={{ id: "linear", label: "Line", color: "#2563eb" }}
         create={(board) => board.create("mfexpression", [{ expression: "x" }])}
       />
       <GraphElement
@@ -32,13 +33,15 @@ export default function Example() {
             fillColor: "#dc2626",
           })
         }
-        sidebar={{ id: "point", label: "Point P", color: "#dc2626" }}
+        sidebar
+        metadata={{ id: "point", label: "Point P", color: "#dc2626" }}
       />
       <GraphElement
         create={(board) =>
           board.create("circle", [[0, 0], 2], { strokeColor: "#16a34a" })
         }
-        sidebar={{
+        sidebar
+        metadata={{
           id: "circle",
           label: "Circle",
           color: "#16a34a",
@@ -56,7 +59,8 @@ export default function Example() {
             { strokeColor: "#9333ea", fixed: true },
           )
         }
-        sidebar={{ id: "segment", label: "Segment", color: "#9333ea" }}
+        sidebar
+        metadata={{ id: "segment", label: "Segment", color: "#9333ea" }}
       />
     </JSXGraphBoard>
   );
@@ -100,20 +104,20 @@ function MonthlyChart({ totals }: { totals: number[] }) {
     <JSXGraphBoard
       options={{ boundingbox: [-1, 9, 8, -1] }}
       sidebar={{
-        renderTooltip: ({ value, visible, data }) => (
+        renderTooltip: ({ metadata, visible, data }) => (
           <div>
-            <strong>{value.label} · {visible ? "Shown" : "Hidden"}</strong>
-            <div>{value.description}</div>
+            <strong>{metadata.label} · {visible ? "Shown" : "Hidden"}</strong>
+            <div>{metadata.description}</div>
             {isSeries(data) && (
               <div>{data.reduce((sum, n) => sum + n, 0)} orders</div>
             )}
           </div>
         ),
-        renderActions: ({ value, data, visible, toggleVisibility }, defaults) =>
+        renderActions: ({ metadata, data, visible, toggleVisibility }, defaults) =>
           isSeries(data) ? (
             <input
               type="checkbox"
-              aria-label={`Show ${value.label} (${data.length} months)`}
+              aria-label={`Show ${metadata.label} (${data.length} months)`}
               checked={visible}
               onChange={toggleVisibility}
             />
@@ -121,7 +125,8 @@ function MonthlyChart({ totals }: { totals: number[] }) {
       }}
     >
       <GraphElement
-        sidebar={metadata}
+        sidebar
+        metadata={metadata}
         data={totals}
         create={(board, values) =>
           board.create("chart", values, {
@@ -143,7 +148,7 @@ export default function ChartGroup() {
 
 ::::
 
-`GraphElementMetadata` supplies the ID, label, color and optional description. For a shape with a formula, `GraphMathMetadata` adds an optional LaTeX `equation`. The existing `GraphSidebarMetadata` type combines both. Only expressions need a function or evaluator.
+Use `GraphElementMetadata` for both infoboxes and sidebar rows. It includes `id`, `label`, `color` and optional fields such as `description`, `equation` and `domain`. Pass it through `metadata` and add `sidebar` only when the element should appear in the list. Both `renderTooltip` and `renderActions` receive the same `metadata` as `renderInfobox`.
 
 Data stays separate from the label and color. The sidebar can contain different data types, so `renderTooltip` and `renderActions` receive `data` as `unknown`. Check the shape before using it. Expressions and native elements without a `data` prop supply `undefined`.
 

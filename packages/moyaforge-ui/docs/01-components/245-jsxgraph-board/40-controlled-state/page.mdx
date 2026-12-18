@@ -77,10 +77,10 @@ import {
   JSXGraphBoard,
   GraphElement,
   type GraphExpression,
-  type GraphSidebarMetadata,
+  type GraphElementMetadata,
 } from "../../../../src/components/JSXGraphBoard/index.js";
 
-const initial: (GraphExpression & GraphSidebarMetadata)[] = [
+const initial: (GraphExpression & GraphElementMetadata)[] = [
   { id: "line", label: "Line", expression: "x", color: "#2563eb" },
   { id: "square", label: "Square", expression: "x^2", color: "#16a34a" },
 ];
@@ -100,7 +100,7 @@ export default function Functions() {
           "visibility",
           {
             id: "remove",
-            label: ({ value }) => `Remove ${value.label}`,
+            label: ({ metadata }) => `Remove ${metadata.label}`,
             onClick: ({ remove }) => {
               remove();
             },
@@ -111,7 +111,8 @@ export default function Functions() {
       {items.map((item) => (
         <GraphElement
           key={item.id}
-          sidebar={item}
+          sidebar
+          metadata={item}
           data={item}
           create={(board, data) =>
             board.create("mfexpression", [{ expression: data.expression }])

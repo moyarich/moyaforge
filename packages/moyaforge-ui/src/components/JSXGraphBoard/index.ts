@@ -24,7 +24,6 @@ export type {
 } from "./graphTypes.js";
 export type { GraphBoard, GraphBoardReadyHandler } from "./GraphBoard.js";
 export type {
-  GraphSidebarMetadata,
   GraphSidebarItem,
   SidebarTooltipContext,
   SidebarTooltipRenderer,
