@@ -96,38 +96,25 @@ export function inDomain(value: Pick<GraphValue, "domain" | "openStart" | "openE
     (value.openEnd ? x < (max ?? Infinity) : x <= (max ?? Infinity));
 }
 
-export function safeEvaluate(value: CompiledGraphValue, x: number) {
-  try { return value.evaluate(x); } catch { return NaN; }
-}
-
-/** Evaluate a finite endpoint, even when it is excluded by a strict inequality. */
+/** Finite boundaries are point identities, independent of their current y-coordinate. */
 export function graphEndpoints(value: CompiledGraphValue) {
   if (!value.domain || value.integerOnly) return [];
   const [min,max] = value.domain;
-  return ([[min,!!value.openStart],[max,!!value.openEnd]] as const).flatMap(([x,open]) => {
-    if (x === undefined || !Number.isFinite(x)) return [];
-    let y: number;
-    try { y = open ? (value.evaluateEndpoint ?? value.evaluate)(x) : value.evaluate(x); } catch { return []; }
-    return Number.isFinite(y) ? [{x,y,open}] : [];
-  });
+  return ([[min,!!value.openStart],[max,!!value.openEnd]] as const).flatMap(([x,open]) =>
+    x === undefined || !Number.isFinite(x) ? [] : [{x,open}]);
 }
 
-export type GraphMarker = { x:number; y:number; open:boolean; kind:"endpoint" | "discrete"; value:CompiledGraphValue };
+export type GraphMarker = { x:number; open:boolean; kind:"endpoint" | "discrete"; value:CompiledGraphValue };
 
-/** Group only mathematically coincident points, never nearby screen pixels. */
-export function groupGraphMarkers(markers: readonly GraphMarker[]) {
-  const groups = new Map<string, GraphMarker[]>();
-  for (const marker of markers) {
-    const key = `${marker.x}:${marker.y}`;
-    const group = groups.get(key);
-    if (group) {
-      if (!group.some(item => item.value.id === marker.value.id && item.open === marker.open)) group.push(marker);
-    } else groups.set(key, [marker]);
-  }
-  return [...groups.values()];
+function markerY({x,open,value}: GraphMarker) {
+  try {
+    const y = (open ? value.evaluateEndpoint ?? value.evaluate : value.evaluate)(x);
+    return Number.isFinite(y) ? y : NaN;
+  } catch { return NaN; }
 }
 
-export function collectGraphMarkers(values: readonly CompiledGraphValue[], [l,t,r,b]: GraphBounds, showEndpoints: boolean) {
+/** Select finite endpoints and visible integer inputs; JSXGraph evaluates and clips the points. */
+export function collectGraphMarkers(values: readonly CompiledGraphValue[], [l,,r]: GraphBounds, showEndpoints: boolean) {
   const markers: GraphMarker[] = [];
   for (const value of values) {
     if (value.integerOnly) {
@@ -137,18 +124,13 @@ export function collectGraphMarkers(values: readonly CompiledGraphValue[], [l,t,
       const step = Math.max(1,Math.ceil((end-start+1)/2000));
       for (let x=Math.ceil(start/step)*step; x<=end; x+=step) {
         if (x+step === x) break;
-        if (!inDomain(value,x)) continue;
-        const y = safeEvaluate(value,x);
-        if (Number.isFinite(y) && y>=b && y<=t) markers.push({x,y,open:false,kind:"discrete",value});
+        if (inDomain(value,x)) markers.push({x,open:false,kind:"discrete",value});
       }
     } else if (showEndpoints) {
-      for (const point of graphEndpoints(value)) {
-        // Finite endpoints are permanent native points. JSXGraph clips them.
-        markers.push({...point,kind:"endpoint",value});
-      }
+      for (const point of graphEndpoints(value)) markers.push({...point,kind:"endpoint",value});
     }
   }
-  return groupGraphMarkers(markers);
+  return markers;
 }
 
 function createFunctionGraph({ board, value }: { board: GraphBoard; value: CompiledGraphValue }): JXG.Functiongraph {
@@ -210,46 +192,60 @@ export function reconcileExpressions(engine: GraphEngine, values: readonly Compi
   }
 }
 
-export type GraphMarkerInstance = { point: JXG.Point; markers: readonly GraphMarker[]; appearance: string };
+export type GraphMarkerInstance = { point: JXG.Point; marker: GraphMarker; appearance: string };
 
-/** Own only expression markers. JSXGraph renders, clips and hit-tests each point. */
-export function reconcileMarkers(board: GraphBoard, owned: Map<string, GraphMarkerInstance>, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, view: GraphBounds, showEndpoints: boolean, theme: GraphBoardTheme) {
+/** Reconcile point identities and styling; JSXGraph owns coordinates, clipping and hit testing. */
+export function reconcileMarkers(board: GraphBoard, owned: Map<string, GraphMarkerInstance>, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, view: GraphBounds, showEndpoints: boolean, theme: Pick<GraphBoardTheme, "dimmedOpacity" | "endpointSize" | "discreteSize" | "endpointRingWidth" | "endpointBackground">) {
   const active = values.filter(value => !hidden.includes(value.id));
-  const groups = collectGraphMarkers(active,view,showEndpoints);
-  const desired = new Set<string>();
+  const markers = collectGraphMarkers(active,view,showEndpoints);
+  const desired = new Map(markers.map(marker => [JSON.stringify([marker.value.id,marker.x,marker.open]), marker]));
   const focusVisible = active.some(value => value.id === focused);
-  for (const group of groups) {
-    // Keep coincident points at their mathematical location. A closed marker is
-    // drawn over an open marker at the same coordinates, with an outer open ring.
-    for (const open of [true,false]) {
-      const members = group.filter(marker => marker.open === open);
-      if (!members.length) continue;
-      const {x,y,value} = members.find(marker => marker.value.id === focused) ?? members[0];
-      const key = `${x}:${y}:${open}`;
-      desired.add(key);
-      const opacity = focusVisible && !members.some(marker => marker.value.id === focused) ? theme.dimmedOpacity : 1;
-      const size = (members.some(marker => marker.kind === "endpoint") ? theme.endpointSize : theme.discreteSize) / 2;
-      const attributes = {
-        name: "", withLabel: false, fixed: true, highlight: false, face: "o",
-        size: open && group.some(marker => !marker.open) ? size + theme.endpointRingWidth : size,
-        strokeColor: value.color, fillColor: open ? theme.endpointBackground : value.color,
-        strokeWidth: open ? theme.endpointRingWidth : 0,
-        strokeOpacity: opacity, fillOpacity: opacity, layer: open ? 9 : 10,
-      } as JXG.PointAttributes;
-      const appearance = JSON.stringify(attributes);
-      let native = owned.get(key);
-      if (!native) {
-        native = {point:board.create("point",[x,y],attributes),markers:members,appearance};
-        owned.set(key,native);
-      } else {
-        if (native.appearance !== appearance) {
-          native.point.setAttribute(attributes);
-          native.appearance = appearance;
-        }
-        native.markers = members;
-      }
-
+  // Independent points can coincide now and separate later. Only the open ring
+  // needs to know whether a closed point occupies the same mathematical position.
+  const closedAtX = new Map<number, GraphMarker[]>();
+  for (const marker of desired.values()) {
+    if (!marker.open) {
+      const closed = closedAtX.get(marker.x);
+      if (closed) closed.push(marker);
+      else closedAtX.set(marker.x,[marker]);
     }
   }
-  for (const [key,native] of owned) if (!desired.has(key)) { board.removeObject(native.point); owned.delete(key); }
+  for (const [key, instance] of owned) {
+    if (desired.get(key)?.value !== instance.marker.value) {
+      board.removeObject(instance.point);
+      owned.delete(key);
+    }
+  }
+  for (const [key,marker] of desired) {
+    const {x,open,value,kind} = marker;
+    const selected = value.id === focused;
+    const opacity = focusVisible && !selected ? theme.dimmedOpacity : 1;
+    const size = (kind === "endpoint" ? theme.endpointSize : theme.discreteSize) / 2;
+    const attributes = {
+      name: "", withLabel: false, fixed: true, highlight: false, face: "o",
+      size, strokeColor: value.color, fillColor: open ? theme.endpointBackground : value.color,
+      strokeWidth: open ? theme.endpointRingWidth : 0,
+      strokeOpacity: opacity, fillOpacity: opacity, layer: (open ? 9 : 11) + Number(selected),
+    };
+    const appearance = JSON.stringify(attributes);
+    const style = {
+      ...attributes,
+      ...(open ? {size: () => {
+        const y = markerY(marker);
+        return closedAtX.get(x)?.some(closed => markerY(closed) === y) ? size + theme.endpointRingWidth : size;
+      }} : {}),
+    } as JXG.PointAttributes;
+    const instance = owned.get(key);
+    if (!instance) {
+      // The constrained y-coordinate is evaluated by JSXGraph on board updates,
+      // including updates caused by sliders and dependent native geometry.
+      const evaluate = open ? value.evaluateEndpoint ?? value.evaluate : value.evaluate;
+      const y = Object.assign(() => markerY(marker), {deps: (evaluate as GraphEvaluator).deps});
+      owned.set(key,{point:board.create("point",[x,y],style),marker,appearance});
+    } else if (instance.appearance !== appearance || open) {
+      // Open rings may need a fresh closed-point membership set.
+      instance.point.setAttribute(style);
+      instance.appearance = appearance;
+    }
+  }
 }

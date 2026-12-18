@@ -1,4 +1,4 @@
-import { collectGraphMarkers, reconcileExpressions } from "../../src/components/CartesianGraph/graphExpressions.js";
+import { collectGraphMarkers, reconcileExpressions, reconcileMarkers } from "../../src/components/CartesianGraph/graphExpressions.js";
 import { describe, expect, it } from "vitest";
 import JXG from "jsxgraph";
 import { compileGraphValue } from "../../src/components/CartesianGraph/graphExpressions.js";
@@ -16,6 +16,7 @@ const { NoRenderer } = JXG as unknown as { NoRenderer: new () => object };
 const board = Reflect.construct(JXG.Board, [null, new NoRenderer(), "expression-test", [250, 250], 1, 1, 50, 50, 500, 500, { ...JXG.Options.board, registerevents: false }]) as JXG.Board;
 const compile = (value: Parameters<typeof compileGraphValue>[0]) => compileGraphValue(value, board);
 
+const markerTheme = { dimmedOpacity: 0.5, endpointSize: 8, discreteSize: 7, endpointRingWidth: 1.5, endpointBackground: "#fff" };
 const curve = compile({ id: "linear", label: "Linear", expression: "x", color: "#123456", domain: [1, 5], openEnd: true });
 
 describe("graph utilities", () => {
@@ -84,38 +85,62 @@ it("chooses the nearest native hit, preferring selection at ties", () => {
 it("renders finite endpoints of strict and inclusive inline restrictions", () => {
   const value = compile({id:"interval",label:"Interval",color:"#2563eb",expression:"y = x^2 {1 < x <= 3}"});
   expect(value.evaluate(1)).toBeNaN();
-  expect(graphEndpoints(value)).toEqual([{x:1,y:1,open:true},{x:3,y:9,open:false}]);
+  expect(graphEndpoints(value)).toEqual([{x:1,open:true},{x:3,open:false}]);
+  const markers: GraphEngine["markers"] = new Map();
+  try {
+    reconcileMarkers(board,markers,[value],[],null,[0,10,5,0],true,markerTheme);
+    expect([...markers.values()].map(({point,marker})=>({x:point.X(),y:point.Y(),open:marker.open}))).toEqual([{x:1,y:1,open:true},{x:3,y:9,open:false}]);
+  } finally {
+    reconcileMarkers(board,markers,[],[],null,[0,10,5,0],true,markerTheme);
+  }
 });
 
 it("keeps a finite upper endpoint without inventing a lower endpoint", () => {
   const value = compile({id:"upper",label:"Upper",color:"#2563eb",expression:"y = x {x < 2}"});
-  expect(graphEndpoints(value)).toEqual([{x:2,y:2,open:true}]);
+  expect(graphEndpoints(value)).toEqual([{x:2,open:true}]);
 });
 
 it("uses callback evaluations for explicit open endpoints", () => {
   const value = compile({id:"callback",label:"Callback",color:"#2563eb",evaluate:x=>x*2,domain:[1,4],openEnd:true});
-  expect(graphEndpoints(value)).toEqual([{x:1,y:2,open:false},{x:4,y:8,open:true}]);
+  const markers: GraphEngine["markers"] = new Map();
+  try {
+    reconcileMarkers(board,markers,[value],[],null,[0,10,5,0],true,markerTheme);
+    expect([...markers.values()].map(({point,marker})=>({x:point.X(),y:point.Y(),open:marker.open}))).toEqual([{x:1,y:2,open:false},{x:4,y:8,open:true}]);
+  } finally {
+    reconcileMarkers(board,markers,[],[],null,[0,10,5,0],true,markerTheme);
+  }
 });
 
 describe("graph markers", () => {
-  it("groups coincident endpoints without shifting coordinates", () => {
+  it("keeps coincident endpoints independent and updates dependent points without reconciliation", () => {
+    const parent = board.create("point", [1,2], {name:"Q",withLabel:false});
     const first = compile({id:"a",label:"A",color:"#2563eb",expression:"x",domain:[1]});
-    const second = compile({id:"b",label:"B",color:"#16a34a",expression:"x^2",domain:[1]});
-    const groups = collectGraphMarkers([first,second],[0,10,10,0],true);
-    expect(groups).toHaveLength(1);
-    expect(groups[0].map(({x,y,value})=>({x,y,id:value.id}))).toEqual([{x:1,y:1,id:"a"},{x:1,y:1,id:"b"}]);
+    const second = compile({id:"b",label:"B",color:"#16a34a",expression:"X(Q)*x",domain:[1,3],openStart:true});
+    const discrete = compile({id:"d",label:"D",color:"#9333ea",expression:"X(Q)*x",domain:[1,2],integerOnly:true});
+    const markers: GraphEngine["markers"] = new Map();
+    const coords = () => [...markers.values()].map(({point,marker})=>[marker.value.id,point.X(),point.Y()]);
+    try {
+      reconcileMarkers(board,markers,[first,second,discrete],[],null,[0,10,5,0],true,markerTheme);
+      expect(coords()).toEqual([["a",1,1],["b",1,1],["b",3,3],["d",1,1],["d",2,2]]);
+      const instances = [...markers.values()].map(({point})=>point);
+      parent.setPosition(JXG.COORDS_BY_USER,[2,2]);
+      board.update();
+      expect(coords()).toEqual([["a",1,1],["b",1,2],["b",3,6],["d",1,2],["d",2,4]]);
+      expect([...markers.values()].every(({point},i)=>point === instances[i])).toBe(true);
+      reconcileMarkers(board,markers,[first,second,discrete],["b"],null,[0,10,5,0],true,markerTheme);
+      expect(coords()).toEqual([["a",1,1],["d",1,2],["d",2,4]]);
+      reconcileMarkers(board,markers,[first,second,discrete],[],null,[0,10,5,0],false,markerTheme);
+      expect(coords()).toEqual([["d",1,2],["d",2,4]]);
+    } finally {
+      reconcileMarkers(board,markers,[],[],null,[0,10,5,0],true,markerTheme);
+      board.removeObject(parent);
+    }
   });
 
-  it("collects included integer points even when endpoint markers are disabled", () => {
-    const discrete = compile({id:"d",label:"Discrete",color:"#ba487f",evaluate:x=>x*x,domain:[1,3],integerOnly:true});
-    const groups = collectGraphMarkers([discrete],[0,10,4,0],false);
-    expect(groups.flat().map(({x,y,open})=>({x,y,open}))).toEqual([{x:1,y:1,open:false},{x:2,y:4,open:false},{x:3,y:9,open:false}]);
-  });
-
-  it("does not merge distinct nearby coordinates", () => {
-    const first = compile({id:"a",label:"A",color:"#2563eb",expression:"x",domain:[1]});
-    const second = compile({id:"b",label:"B",color:"#16a34a",expression:"x + 0.001",domain:[1]});
-    expect(collectGraphMarkers([first,second],[0,10,10,0],true)).toHaveLength(2);
+  it("collects included integer inputs even when endpoint markers are disabled", () => {
+    const discrete = compile({id:"d",label:"Discrete",color:"#ba487f",evaluate:x=>x*x,domain:[1,3],integerOnly:true,openStart:true});
+    const markers = collectGraphMarkers([discrete],[0,10,4,0],false);
+    expect(markers.map(({x,open})=>({x,open}))).toEqual([{x:2,open:false},{x:3,open:false}]);
   });
 });
 
@@ -124,16 +149,16 @@ it("plots the factorial gamma extension continuously without standalone integer 
   expect(factorial.evaluate(3)).toBeCloseTo(6);
   expect(factorial.evaluate(4)).toBeCloseTo(24);
   expect(factorial.evaluate(2.5)).toBeCloseTo(3.3233509704);
-  expect(collectGraphMarkers([factorial],[0,30,5,0],true).flat().map(({x,kind})=>({x,kind}))).toEqual([{x:1,kind:"endpoint"}]);
+  expect(collectGraphMarkers([factorial],[0,30,5,0],true).map(({x,kind})=>({x,kind}))).toEqual([{x:1,kind:"endpoint"}]);
 });
 
 it("retains finite endpoints outside the viewport for native clipping", () => {
-  expect(collectGraphMarkers([curve],[20,30,40,10],true).flat().map(({x,y})=>[x,y])).toEqual([[1,1],[5,5]]);
+  expect(collectGraphMarkers([curve],[20,30,40,10],true).map(({x,open})=>({x,open}))).toEqual([{x:1,open:false},{x:5,open:true}]);
 });
 
 it("anchors large integer sample ranges independently of pan position", () => {
   const value = compile({id:"d",label:"D",color:"#123456",expression:"0",integerOnly:true});
-  const sample = (left:number) => collectGraphMarkers([value],[left,1,left+5000,-1],false).flat().map(marker=>marker.x);
+  const sample = (left:number) => collectGraphMarkers([value],[left,1,left+5000,-1],false).map(marker=>marker.x);
   const first = sample(0), second = sample(1);
   expect(first.length).toBeLessThanOrEqual(2000);
   expect(second.every(x=>first.includes(x) || x>5000)).toBe(true);

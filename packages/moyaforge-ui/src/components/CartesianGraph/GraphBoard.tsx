@@ -281,7 +281,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
     reconcileExpressions(engine,values,hidden,focused,theme);
   }, [engine,values,hidden,focused,theme]);
 
-  // Only integer samples require viewport-dependent membership. Native endpoints move with the board.
+  // Only integer samples require viewport-dependent membership. Native points update and clip themselves.
   const markerView = values.some(value => value.integerOnly && !hidden.includes(value.id)) ? view : null;
   useLayoutEffect(() => {
     if (!engine || !theme) return;
@@ -379,7 +379,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, sh
     ? new JXG.Coords(JXG.COORDS_BY_USER,[retained.x,retained.y],board,false).scrCoords : undefined;
   const saved = savedCoords && retained ? { ...retained,sx:savedCoords[1],sy:savedCoords[2] } : undefined;
   const hit = dragging || interaction?.hover === false ? undefined : nearest ?? (saved && saved.sx >= 0 && saved.sx <= w && saved.sy >= 0 && saved.sy <= h ? saved : undefined);
-  const hasMarker = !!hit && !!markers && [...markers.values()].some(native => native.markers.some(marker => marker.value.id === hit.value.id && marker.x === hit.x && marker.y === hit.y));
+  const hasMarker = !!hit && !!markers && [...markers.values()].some(({point,marker}) => marker.value.id === hit.value.id && point.X() === hit.x && point.Y() === hit.y);
   const custom = hit && tooltipFields !== false && renderTooltip ? renderTooltip({ value: hit.value, x: hit.x, y: hit.y }) : undefined;
   const tooltipEnabled = tooltipFields !== false && (renderTooltip ? custom !== null && custom !== undefined && custom !== false : showCoordinates || (tooltipFields ?? ["label"]).length > 0);
   const cursor = dragging ? "grabbing" : nearest && tooltipEnabled ? "none" : boardOptions?.pan?.enabled === false ? "default" : "grab";

@@ -20,10 +20,10 @@ export function inspectGraph(board: GraphBoard | null, curves: GraphEngine["curv
     if (!Number.isFinite(sx) || !Number.isFinite(sy) || sx < 0 || sy < 0 || sx > board.canvasWidth || sy > board.canvasHeight) return;
     hits.push({value,x,y,sx,sy,distance:Math.hypot(sx-hover.x,sy-hover.y)});
   };
-  for (const {point,markers: members} of markers?.values() ?? []) {
+  for (const {point,marker} of markers?.values() ?? []) {
     // The runtime Point method is missing in JSXGraph's declaration.
     if (!(point as unknown as {hasPoint:(x:number,y:number)=>boolean}).hasPoint(hover.x,hover.y)) continue;
-    for (const marker of members) add(marker.value,point.coords);
+    add(marker.value,point.coords);
   }
   for (const {source,element,inspection} of curves?.values() ?? []) {
     if (hidden.includes(source.id) || !element.hasPoint(hover.x,hover.y)) continue;
@@ -56,7 +56,7 @@ export function GraphInfobox({ board, hit, showPoint, fields, showCoordinates, p
   useLayoutEffect(() => {
     const marker = board.create("point", [0, 0], {
       name: "", withLabel: false, fixed: true, highlight: false, visible: false,
-      showInfobox: true, snapToGrid: false, snapToPoints: false, layer: 11,
+      showInfobox: true, snapToGrid: false, snapToPoints: false, layer: 13,
       tabindex: -1,
     } as JXG.PointAttributes) as NonNullable<typeof point.current>;
     point.current = marker;
