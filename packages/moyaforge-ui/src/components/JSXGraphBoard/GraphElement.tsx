@@ -29,6 +29,14 @@ type VisibilityElement = {
   polyhedron?: VisibilityElement | null;
 };
 
+/**
+ * Mount native geometry inside `JSXGraphBoard` and remove it on unmount.
+ * Use `update` to change an existing element or change its React key to recreate it.
+ * @example
+ * <GraphElement
+ *   create={(board) => board.create("point", [2, 3], { name: "A", showInfobox: true })}
+ * />
+ */
 export function GraphElement<T>({
   create,
   onCreate,

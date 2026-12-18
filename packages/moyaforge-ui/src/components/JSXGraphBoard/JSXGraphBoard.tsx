@@ -122,6 +122,8 @@ export type JSXGraphBoardProps = {
   debugKeepTooltips?: boolean;
 };
 
+const emptyExpressions: readonly GraphExpression[] = [];
+
 /**
  * Interactive JSXGraph board with mathematical expressions, domain restrictions,
  * pan/zoom, optional sidebar, and customizable actions and tooltips.
@@ -146,8 +148,6 @@ export type JSXGraphBoardProps = {
  *   }}
  * />
  */
-const emptyExpressions: readonly GraphExpression[] = [];
-
 export function JSXGraphBoard({
   children,
   toolbar = true,

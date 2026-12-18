@@ -60,7 +60,12 @@ export function readGraphHit(
   };
 }
 
-/** Native hit testing; coordinate evaluation is solely for educational presentation. */
+/**
+ * Find managed geometry under a pointer and move matching gliders to the projected position.
+ * @param hover - Board-relative screen pixels, or `null` when the pointer leaves.
+ * @param underMouse - Native hits for this event. Omit to repeat hit testing after a viewport change.
+ * @returns Candidates for {@link nearestGraphHit}, with distances in pixels.
+ */
 export function inspectGraph(
   board: GraphBoard | null,
   curves: GraphEngine["curves"] | undefined,
@@ -128,9 +133,13 @@ export function nearestGraphHit(
 /** Native point/glider context, also used by managed expression infoboxes. */
 export type GraphInfoboxContext<T = JXG.Point> = {
   board: GraphBoard;
+  /** Native element supplying the infobox position. */
   element: T;
+  /** Horizontal coordinate in board units. */
   x: number;
+  /** Vertical coordinate in board units. */
   y: number;
+  /** Compiled expression for managed curves and markers. Absent for standalone native points. */
   value?: CompiledGraphExpression;
   /** Native infoboxText, when provided. */
   text?: string;

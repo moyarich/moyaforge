@@ -50,7 +50,18 @@ function numericEvaluator(
   );
 }
 
-/** Compile against the actual board's JessieCode interpreter, not a second math engine. */
+/**
+ * Compile an expression with the board’s JessieCode interpreter or wrap a custom evaluator.
+ * @param value - Expression, styling and optional domain restrictions.
+ * @param board - Board that owns any referenced points or sliders.
+ * @returns A compiled expression whose evaluator returns `NaN` on evaluation errors.
+ * @example
+ * const square = compileGraphExpression(
+ *   { id: "sq", label: "Square", expression: "x^2 {x > 0}", color: "#2563eb" },
+ *   board,
+ * );
+ * square.evaluate(3); // 9
+ */
 export function compileGraphExpression(
   value: GraphExpression,
   board: Pick<GraphBoard, "jc">,
@@ -149,8 +160,10 @@ export function inferGraphDomain(
   };
 }
 
+/** Pointer position in pixels relative to the board’s top-left corner. */
 export type Point = { x: number; y: number };
 
+/** Test x against the interval bounds, respecting open endpoints. Predicate evaluation is separate. */
 export function inDomain(
   value: Pick<GraphExpression, "domain" | "openStart" | "openEnd">,
   x: number,
@@ -176,6 +189,7 @@ export function graphEndpoints(value: CompiledGraphExpression) {
   );
 }
 
+/** An endpoint or integer sample whose height is evaluated by JSXGraph. */
 export type GraphMarker = {
   x: number;
   open: boolean;
@@ -189,7 +203,13 @@ function markerY({ x, open, value }: GraphMarker) {
   );
 }
 
-/** Select finite endpoints and visible integer inputs; JSXGraph evaluates and clips the points. */
+/**
+ * Describe the points needed by {@link syncExpressionMarkers} without creating geometry.
+ * @param expressions - Visible compiled expressions.
+ * @param view - Board bounds in `[left, top, right, bottom]` order. Only integer samples depend on the view.
+ * @param showEndpoints - Include finite boundaries of continuous curves.
+ * @returns Marker descriptions with integer samples thinned for wide views.
+ */
 export function getExpressionMarkers(
   expressions: readonly CompiledGraphExpression[],
   [l, , r]: GraphBounds,
@@ -215,11 +235,16 @@ export function getExpressionMarkers(
   return markers;
 }
 
+/** Native function graph with its compiled source and hover glider. */
 export type ExpressionCurve = JXG.Functiongraph & {
   expressionSource: CompiledGraphExpression;
   inspection: JXG.Point;
 };
 
+/**
+ * Create a function graph and its hidden inspection glider on the same board.
+ * Removing the curve also removes the glider through JSXGraph’s dependency tracking.
+ */
 function createExpressionCurve(
   board: GraphBoard,
   value: CompiledGraphExpression,
@@ -280,7 +305,15 @@ function createExpressionCurve(
   return Object.assign(element, { expressionSource: value, inspection });
 }
 
-/** Reconcile only owned elements. Native objects added by consumers are left intact. */
+/**
+ * Synchronize continuous curves in place. Stable compiled objects retain their curve and glider.
+ * Use {@link syncExpressionMarkers} for endpoints and integer samples.
+ * @param engine - Owns the native board and the mutable curve map.
+ * @param expressions - Complete compiled list, including hidden expressions. Omitted curves are removed.
+ * @param hidden - IDs to hide without deleting their curves.
+ * @param focused - ID to emphasize, or `null` to clear focus.
+ * @param theme - Default stroke widths and opacity for unfocused curves.
+ */
 export function syncExpressionCurves(
   engine: GraphEngine,
   expressions: readonly CompiledGraphExpression[],
@@ -350,7 +383,18 @@ export type GraphMarkerInstance = {
   appearance: string;
 };
 
-/** Reconcile point identities and styling; JSXGraph owns coordinates, clipping and hit testing. */
+/**
+ * Create, update or remove native points for {@link getExpressionMarkers}.
+ * Call inside a board update batch. JSXGraph recalculates heights as dependencies change.
+ * @param board - Native board that owns the points.
+ * @param owned - Persistent marker map updated in place.
+ * @param expressions - Complete compiled list, including integer-only expressions.
+ * @param hidden - IDs whose markers should be removed.
+ * @param focused - ID to emphasize, or `null` for normal styling.
+ * @param view - Current bounds in `[left, top, right, bottom]` order.
+ * @param showEndpoints - Show finite curve boundaries independently of integer samples.
+ * @param theme - Marker sizes, open-ring styling and dimmed opacity.
+ */
 export function syncExpressionMarkers(
   board: GraphBoard,
   owned: Map<string, GraphMarkerInstance>,

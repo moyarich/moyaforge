@@ -237,7 +237,11 @@ export function sameGraphBounds(a: GraphBounds, b: GraphBounds) {
 
 const boardCleanups = new WeakMap<GraphBoard, Set<() => void>>();
 
-/** Release child-owned geometry before JSXGraph destroys its renderer. */
+/**
+ * Schedule cleanup before JSXGraph frees the renderer.
+ * @returns An idempotent release function suitable for a React effect cleanup.
+ * Calling it early runs the cleanup immediately and removes it from the board queue.
+ */
 export function registerGraphBoardCleanup(
   board: GraphBoard,
   cleanup: () => void,
@@ -255,6 +259,7 @@ export function registerGraphBoardCleanup(
   return release;
 }
 
+/** Release registered resources in reverse order, then free the native board. Safe to call twice. */
 export function disposeGraphEngine(engine: GraphEngine) {
   const board = engine.board;
   const cleanups = boardCleanups.get(board);
