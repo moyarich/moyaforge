@@ -273,9 +273,11 @@ test("managed infobox uses the existing glider and sample point and preserves co
   await page.goto("/app/cartesian-graph?mixed-infobox");
   const board = page.locator('[data-engine="jsxgraph"]');
   await expect(board.locator(":scope > svg")).toBeVisible();
-  const box = (await board.boundingBox())!;
-  const move = async (x: number, y: number) =>
-    page.mouse.move(box.x + box.width * (x+5)/10, box.y + box.height * (5-y)/10);
+  const move = async (x: number, y: number) => {
+    // Hovering lower SVG points can scroll the board; use its live screen bounds.
+    const box = (await board.boundingBox())!;
+    await page.mouse.move(box.x + box.width * (x+5)/10, box.y + box.height * (5-y)/10);
+  };
   const tooltip = page.getByRole("tooltip");
   const native = board.locator(".JXGinfobox");
   await move(1,1);

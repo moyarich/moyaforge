@@ -54,3 +54,48 @@ import "@moyarich/moyaforge-ui/components/CartesianGraph/styles.css";
 ```
 
 For native points the element renderer takes precedence over the board renderer. Managed expressions retain their existing `renderCurveTooltip` override. Native `board.updateInfobox(point)` and `board.displayInfobox(false)` continue to control the same infobox.
+
+
+## Different infoboxes for different points
+
+Hover over A and B to see their individual React infoboxes. Both points use the same native JSXGraph infobox, with content selected by the hovered element.
+
+::::preview-code[Custom point infoboxes]{preview="Example.tsx" replacements="portable"}
+
+```tsx filename="Example.tsx"
+import { CartesianGraph, GraphElement, GraphInfobox } from "../../../../src/components/CartesianGraph/index.js";
+
+export default function Example() {
+  return (
+    <CartesianGraph
+      sidebar={false}
+      options={{ boundingbox: [-1, 5, 6, -1], keepAspectRatio: true }}
+    >
+      <GraphElement
+        create={(board) => board.create("point", [1, 2], {
+          name: "A", showInfobox: true, fillColor: "#16a34a", strokeColor: "#15803d",
+        })}
+        renderInfobox={({ x, y }) => (
+          <GraphInfobox color="#86efac">
+            <strong>Start point</strong>
+            <span>({x}, {y})</span>
+          </GraphInfobox>
+        )}
+      />
+      <GraphElement
+        create={(board) => board.create("point", [4, 3], {
+          name: "B", showInfobox: true, fillColor: "#9333ea", strokeColor: "#7e22ce",
+        })}
+        renderInfobox={() => (
+          <GraphInfobox color="#d8b4fe">
+            <strong>Destination</strong>
+            <span>Target reached!</span>
+          </GraphInfobox>
+        )}
+      />
+    </CartesianGraph>
+  );
+}
+```
+
+::::

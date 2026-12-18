@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CartesianGraph, GraphElement, type GraphExpression } from "../src/components/CartesianGraph/index.js";
+import { CartesianGraph, GraphElement, GraphInfobox, type GraphExpression } from "../src/components/CartesianGraph/index.js";
 
 const meta = {
   title: "Visualization/CartesianGraph",
@@ -64,6 +64,37 @@ export const NativeGeometry: Story = {
       board.create("circle", [[0, 0], 2], { strokeColor: "#2563eb" });
       board.create("segment", [[0, 0], [3, -2]], { strokeColor: "#9333ea" });
     },
+  },
+};
+
+export const CustomPointInfoboxes: Story = {
+  args: {
+    sidebar: false,
+    options: { boundingbox: [-1, 5, 6, -1], keepAspectRatio: true },
+    children: <>
+      <GraphElement
+        create={(board) => board.create("point", [1, 2], {
+          name: "A", showInfobox: true, fillColor: "#16a34a", strokeColor: "#15803d",
+        })}
+        renderInfobox={({ x, y }) => (
+          <GraphInfobox color="#86efac">
+            <strong>Start point</strong>
+            <span>({x}, {y})</span>
+          </GraphInfobox>
+        )}
+      />
+      <GraphElement
+        create={(board) => board.create("point", [4, 3], {
+          name: "B", showInfobox: true, fillColor: "#9333ea", strokeColor: "#7e22ce",
+        })}
+        renderInfobox={() => (
+          <GraphInfobox color="#d8b4fe">
+            <strong>Destination</strong>
+            <span>Target reached!</span>
+          </GraphInfobox>
+        )}
+      />
+    </>,
   },
 };
 
