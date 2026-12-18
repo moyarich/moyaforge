@@ -25,7 +25,7 @@ export function GraphInfobox({
       style={
         {
           ...style,
-          ...(color ? { "--_mf-jsxgraph-board-curve-color": color } : {}),
+          ...(color ? { "--_mf-jsxgraph-board-infobox-color": color } : {}),
         } as CSSProperties
       }
     >

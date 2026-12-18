@@ -2,7 +2,7 @@
   --_mf-jsxgraph-board-infobox-background: var(
     --mf-jsxgraph-board-infobox-background,
     var(
-      --_mf-jsxgraph-board-curve-color,
+      --_mf-jsxgraph-board-infobox-color,
       var(--_mf-jsxgraph-board-tooltip-background, #f4f4f5)
     )
   );
@@ -79,11 +79,11 @@
 /* Blend the whole infobox once, including its arrow and custom content. */
 .jsxgraph-board-infobox-host,
 .jsxgraph-board-infobox:not(.jsxgraph-board-infobox-host *) {
-  --_mf-jsxgraph-board-tooltip-mix-blend-mode: var(
-    --mf-jsxgraph-board-tooltip-mix-blend-mode,
-    normal
+  --_mf-jsxgraph-board-infobox-mix-blend-mode: var(
+    --mf-jsxgraph-board-infobox-mix-blend-mode,
+    var(--mf-jsxgraph-board-tooltip-mix-blend-mode, normal)
   );
-  mix-blend-mode: var(--_mf-jsxgraph-board-tooltip-mix-blend-mode);
+  mix-blend-mode: var(--_mf-jsxgraph-board-infobox-mix-blend-mode);
 }
 
 /* JSXGraph owns the outer node's geometry; only React content paints a box. */

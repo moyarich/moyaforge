@@ -220,7 +220,7 @@ export function GraphBoardInfobox({
       node.classList.remove("jsxgraph-board-infobox-host");
       node.removeAttribute("role");
       node.removeAttribute("data-element-id");
-      node.style.removeProperty("--_mf-jsxgraph-board-curve-color");
+      node.style.removeProperty("--_mf-jsxgraph-board-infobox-color");
     };
     const update = (
       element: unknown,
@@ -239,12 +239,12 @@ export function GraphBoardInfobox({
           node.setAttribute("data-element-id", metadata.id);
         else node.removeAttribute("data-element-id");
         node.style.setProperty(
-          "--_mf-jsxgraph-board-curve-color",
+          "--_mf-jsxgraph-board-infobox-color",
           metadata.color,
         );
       } else {
         node.removeAttribute("data-element-id");
-        node.style.removeProperty("--_mf-jsxgraph-board-curve-color");
+        node.style.removeProperty("--_mf-jsxgraph-board-infobox-color");
       }
       publish({
         board,
