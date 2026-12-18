@@ -1,24 +1,22 @@
-import type { ReactNode } from "react";
 import type JXG from "jsxgraph";
-import type { GraphExpression } from "./graphExpressions.js";
 
-/** Display metadata shared by expressions and native sidebar elements. IDs must be unique across the graph. */
-export type GraphSidebarMetadata = {
+/** Shared identity and presentation for native geometry, charts and expressions. */
+export type GraphElementMetadata = {
   /** Stable unique identifier for visibility, selection, and actions. */
   id: string;
-  /** Human-readable sidebar label. */
+  /** Human-readable name for the element. */
   label: string;
   /** Sidebar indicator color and default color for expression curves and points. */
   color: string;
   /** Optional explanation. */
   description?: string;
-  /** Optional display-only LaTeX equation. */
-  equation?: string;
 };
 
-/** Display fields for a sidebar row, whether it represents an expression or native geometry. */
-export type GraphSidebarItem = GraphSidebarMetadata &
-  Pick<GraphExpression, "expression" | "domain" | "openStart" | "openEnd">;
+/** Optional mathematical notation for any element, including native lines and circles. */
+export type GraphMathMetadata = {
+  /** Display-only LaTeX. This does not create geometry or change the evaluator. */
+  equation?: string;
+};
 
 /** Cartesian viewport in [left, top, right, bottom] order. */
 export type GraphBounds = [
@@ -27,18 +25,6 @@ export type GraphBounds = [
   right: number,
   bottom: number,
 ];
-
-/** Sidebar item and current visibility passed to a sidebar tooltip. */
-export type SidebarTooltipContext = {
-  /** Item represented by the sidebar row. */
-  value: GraphSidebarItem;
-  /** Whether the item is visible. */
-  visible: boolean;
-};
-/** Render custom sidebar tooltip content. */
-export type SidebarTooltipRenderer = (
-  context: SidebarTooltipContext,
-) => ReactNode;
 
 /**
  * Reset categories. Omitted or empty options reset everything.

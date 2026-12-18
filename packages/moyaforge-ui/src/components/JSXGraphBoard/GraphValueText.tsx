@@ -1,6 +1,6 @@
 import katex from "katex";
 import "katex/dist/katex.min.css";
-import type { GraphSidebarItem } from "./graphTypes.js";
+import type { GraphSidebarItem } from "./GraphSidebar.js";
 
 /** Display fields available to sidebar rows and tooltips, in consumer-defined order. */
 export type GraphTextField = "label" | "equation" | "description" | "domain";

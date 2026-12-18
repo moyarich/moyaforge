@@ -16,7 +16,6 @@ import {
   type GraphExpressionCompiler,
 } from "./graphExpressions.js";
 import type {
-  GraphSidebarMetadata,
   GraphBounds,
   GraphResetOptions,
   GraphActionContext,
@@ -31,7 +30,11 @@ import {
   type GraphBoard,
   type GraphBoardReadyHandler,
 } from "./GraphBoard.js";
-import { GraphSidebar, type GraphSidebarConfig } from "./GraphSidebar.js";
+import {
+  GraphSidebar,
+  type GraphSidebarConfig,
+  type GraphSidebarMetadata,
+} from "./GraphSidebar.js";
 import {
   GraphDivider,
   useGraphSidebarResize,

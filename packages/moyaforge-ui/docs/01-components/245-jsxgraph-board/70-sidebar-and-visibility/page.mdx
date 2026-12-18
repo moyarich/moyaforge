@@ -67,3 +67,46 @@ export default function Example() {
 Use a unique, stable sidebar ID across expressions and native elements. The optional `equation` and `description` are display metadata only. Visibility is managed through `hiddenIds`, `onHiddenIdsChange`, and the native element's `setAttribute`. Use React mounting and unmounting to add or remove native elements; expression deletion actions only operate on `expressions`. Selection of a native row does not apply function-specific curve styling or coordinate tooltips.
 
 Custom sidebar implementations can use `graph.sidebarValues` for all registered items, while `graph.compiledExpressions` remains limited to function graphs.
+
+## Toggle a whole chart
+
+JSXGraph returns several objects for a chart with multiple styles. Return the chart directly from `create` to control its bars and line from one sidebar row. Toggle **Monthly totals** to hide or restore the whole series.
+
+::::preview-code[One row for a bar and line chart]{preview="ChartGroup.tsx" replacements="portable"}
+
+```tsx filename="ChartGroup.tsx"
+import {
+  GraphElement,
+  JSXGraphBoard,
+  type GraphElementMetadata,
+} from "../../../../src/components/JSXGraphBoard/index.js";
+
+const totals: GraphElementMetadata = {
+  id: "totals",
+  label: "Monthly totals",
+  color: "#0f766e",
+  description: "Orders from January through June",
+};
+
+export default function ChartGroup() {
+  return (
+    <JSXGraphBoard options={{ boundingbox: [-1, 9, 8, -1] }}>
+      <GraphElement
+        sidebar={totals}
+        create={(board) =>
+          board.create("chart", [2, 5, 4, 7, 6, 8], {
+            chartStyle: "bar,line",
+            strokeColor: totals.color,
+            fillColor: "#99f6e4",
+            width: 0.65,
+          })
+        }
+      />
+    </JSXGraphBoard>
+  );
+}
+```
+
+::::
+
+`GraphElementMetadata` supplies the ID, label, color and optional description. For a shape with a formula, `GraphMathMetadata` adds an optional LaTeX `equation`. The existing `GraphSidebarMetadata` type combines both. Only expressions need a function or evaluator.

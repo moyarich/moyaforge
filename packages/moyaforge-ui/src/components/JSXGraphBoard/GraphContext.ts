@@ -4,12 +4,8 @@ import type {
 } from "./graphExpressions.js";
 import { createContext, useContext } from "react";
 import type { GraphBoard } from "./GraphBoard.js";
-import type {
-  GraphActionContext,
-  GraphBounds,
-  GraphSidebarMetadata,
-  GraphSidebarItem,
-} from "./graphTypes.js";
+import type { GraphActionContext, GraphBounds } from "./graphTypes.js";
+import type { GraphSidebarMetadata, GraphSidebarItem } from "./GraphSidebar.js";
 
 /** Shared state and operations for components inside a JSXGraphBoard. */
 export type JSXGraphBoardContextValue = GraphActionContext & {

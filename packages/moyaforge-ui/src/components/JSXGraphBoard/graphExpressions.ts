@@ -1,6 +1,10 @@
 import type JXG from "jsxgraph";
 import { parse } from "mathjs"; // Display-only LaTeX formatting.
-import type { GraphBounds, GraphSidebarMetadata } from "./graphTypes.js";
+import type {
+  GraphBounds,
+  GraphElementMetadata,
+  GraphMathMetadata,
+} from "./graphTypes.js";
 import type { GraphBoard, GraphEngine, GraphBoardTheme } from "./GraphBoard.js";
 
 /** Curve arrows are supported by JSXGraph but omitted from its functiongraph declarations. */
@@ -13,26 +17,27 @@ export type GraphFunctionAttributes = Partial<JXG.FunctiongraphAttributes> &
  * @example
  * { id: "square", label: "Quadratic", expression: "x^2", color: "#2563eb", domain: [1, 5] }
  */
-type GraphExpressionBase = GraphSidebarMetadata & {
-  /**
-   * JessieCode expression in x. Accepts y= prefixes and inline domain predicates.
-   * @example "y = x^2 {x >= 1}"
-   */
-  expression?: string;
-  /** Custom numerical evaluator. Return NaN for undefined points. */
-  evaluate?: (x: number) => number;
-  /**
-   * Domain as [minimum, maximum]. Omit the maximum for an unbounded upper end.
-   * Finite endpoints are closed unless openStart or openEnd is true.
-   * @example [1, 10]
-   * @example [1]
-   */
-  domain?: readonly [number, number?];
-  /** Exclude the lower domain endpoint and render it as an open point. @default false */
-  openStart?: boolean;
-  /** Exclude the upper domain endpoint and render it as an open point. @default false */
-  openEnd?: boolean;
-};
+type GraphExpressionBase = GraphElementMetadata &
+  GraphMathMetadata & {
+    /**
+     * JessieCode expression in x. Accepts y= prefixes and inline domain predicates.
+     * @example "y = x^2 {x >= 1}"
+     */
+    expression?: string;
+    /** Custom numerical evaluator. Return NaN for undefined points. */
+    evaluate?: (x: number) => number;
+    /**
+     * Domain as [minimum, maximum]. Omit the maximum for an unbounded upper end.
+     * Finite endpoints are closed unless openStart or openEnd is true.
+     * @example [1, 10]
+     * @example [1]
+     */
+    domain?: readonly [number, number?];
+    /** Exclude the lower domain endpoint and render it as an open point. @default false */
+    openStart?: boolean;
+    /** Exclude the upper domain endpoint and render it as an open point. @default false */
+    openEnd?: boolean;
+  };
 
 type PointStyle = Pick<
   JXG.PointAttributes,

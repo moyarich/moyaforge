@@ -124,6 +124,24 @@ test("JSXGraphBoard renders and updates a native 3D surface", async ({
   await expect(projection).toBeVisible();
 });
 
+test("one sidebar row toggles all bars and the line of a native chart", async ({
+  page,
+}) => {
+  await page.goto("/app/jsxgraph-board?native-sidebar");
+  const toggle = page.getByRole("button", {
+    name: "Monthly totals",
+    exact: true,
+  });
+  const parts = page.getByTestId(/^(bar-[0-2]|series-line)$/);
+  await expect(parts).toHaveCount(4);
+  for (const part of await parts.all()) await expect(part).toBeVisible();
+  await toggle.click();
+  for (const part of await parts.all()) await expect(part).toBeHidden();
+  await expect(page.getByTestId("native-circle")).toBeVisible();
+  await toggle.click();
+  for (const part of await parts.all()) await expect(part).toBeVisible();
+});
+
 test("native geometry opts into sidebar visibility and unregisters on unmount", async ({
   page,
 }) => {

@@ -5,14 +5,14 @@ import {
   registerElementInfobox,
   type GraphInfoboxRenderer,
 } from "./GraphBoardInfobox.js";
-import type { GraphSidebarMetadata } from "./graphTypes.js";
+import type { GraphSidebarMetadata } from "./GraphSidebar.js";
 import { registerGraphBoardCleanup, type GraphBoard } from "./GraphBoard.js";
 
 /** React lifetime for native JSXGraph geometry. Change the React key to reconstruct it. */
 export type GraphElementProps<T> = {
   /** Create the native object once per board/key lifetime. */
   create: (board: GraphBoard) => T;
-  /** Opt into sidebar visibility and selection. The returned element must support native setAttribute. */
+  /** Control one native element or a nested array of elements, such as a chart, from a single sidebar row. */
   sidebar?: GraphSidebarMetadata;
   /** Customize native point/glider infobox content; opt in with showInfobox. */
   renderInfobox?: GraphInfoboxRenderer<T>;
@@ -28,6 +28,19 @@ type VisibilityElement = {
   element2D?: VisibilityElement;
   polyhedron?: VisibilityElement | null;
 };
+
+// JSXGraph charts return one entry per style, with nested arrays for bars and points.
+function visibilityTargets(element: unknown): VisibilityElement[] {
+  if (Array.isArray(element)) return element.flatMap(visibilityTargets);
+  if (
+    !element ||
+    typeof element !== "object" ||
+    !("setAttribute" in element) ||
+    typeof element.setAttribute !== "function"
+  )
+    return [];
+  return [element as VisibilityElement];
+}
 
 /**
  * Mount native geometry inside `JSXGraphBoard` and remove it on unmount.
@@ -49,7 +62,11 @@ export function GraphElement<T>({
   const sidebarVisible = id === undefined || !hiddenIds.includes(id);
   const latest = useRef({ create, onCreate, update, renderInfobox });
   latest.current = { create, onCreate, update, renderInfobox };
-  const instance = useRef<{ element: T; board: GraphBoard } | null>(null);
+  const instance = useRef<{
+    element: T;
+    board: GraphBoard;
+    targets: VisibilityElement[];
+  } | null>(null);
 
   useLayoutEffect(() => {
     if (!board) return;
@@ -65,7 +82,11 @@ export function GraphElement<T>({
       const element = latest.current.create(board);
       objects = owned();
       cleanup = latest.current.onCreate?.(element, board);
-      instance.current = { element, board };
+      instance.current = {
+        element,
+        board,
+        targets: visibilityTargets(element),
+      };
     } catch (error) {
       board.removeObject(owned().reverse());
       throw error;
@@ -99,28 +120,26 @@ export function GraphElement<T>({
   useLayoutEffect(() => {
     if (
       !board ||
-      !instance.current ||
+      !instance.current?.targets.length ||
       id === undefined ||
       label === undefined ||
       color === undefined
     )
       return;
-    const element = instance.current.element as VisibilityElement;
-    if (typeof element?.setAttribute !== "function") return;
     return registerSidebarElement({ id, label, color, description, equation });
   }, [board, registerSidebarElement, id, label, color, description, equation]);
 
   useLayoutEffect(() => {
     if (id === undefined || !instance.current) return;
-    const element = instance.current.element as VisibilityElement;
-    if (typeof element?.setAttribute !== "function") return;
-    // JSXGraph owns the actual visibility and rendering. A shaded 3D surface
-    // uses a polyhedron rather than its intentionally hidden wireframe.
-    if (element.visProp?.visible !== sidebarVisible) {
-      element.setAttribute({ visible: sidebarVisible });
-      if (element.polyhedron) {
-        element.element2D?.setAttribute({ visible: false });
-        element.polyhedron.setAttribute({ visible: sidebarVisible });
+    for (const element of instance.current.targets) {
+      // JSXGraph owns the actual visibility and rendering. A shaded 3D surface
+      // uses a polyhedron rather than its intentionally hidden wireframe.
+      if (element.visProp?.visible !== sidebarVisible) {
+        element.setAttribute({ visible: sidebarVisible });
+        if (element.polyhedron) {
+          element.element2D?.setAttribute({ visible: false });
+          element.polyhedron.setAttribute({ visible: sidebarVisible });
+        }
       }
     }
   });

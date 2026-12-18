@@ -16,11 +16,32 @@ import {
 import { createPortal } from "react-dom";
 import { FunctionSquare, Eye, EyeOff } from "lucide-react";
 import type {
-  GraphSidebarItem,
-  SidebarTooltipRenderer,
+  GraphElementMetadata,
+  GraphMathMetadata,
   GraphActionContext,
 } from "./graphTypes.js";
 import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
+
+import type { GraphExpression } from "./graphExpressions.js";
+
+/** A sidebar entry can describe geometry or a group without requiring a function. */
+export type GraphSidebarMetadata = GraphElementMetadata & GraphMathMetadata;
+
+/** Display fields for a sidebar row, whether it represents an expression or native geometry. */
+export type GraphSidebarItem = GraphSidebarMetadata &
+  Pick<GraphExpression, "expression" | "domain" | "openStart" | "openEnd">;
+
+/** Sidebar item and current visibility passed to a sidebar tooltip. */
+export type SidebarTooltipContext = {
+  /** Item represented by the sidebar row. */
+  value: GraphSidebarItem;
+  /** Whether the item is visible. */
+  visible: boolean;
+};
+/** Render custom sidebar tooltip content. */
+export type SidebarTooltipRenderer = (
+  context: SidebarTooltipContext,
+) => ReactNode;
 
 /** Display, tooltip, action and resize options for the graph sidebar. */
 export type GraphSidebarConfig = {

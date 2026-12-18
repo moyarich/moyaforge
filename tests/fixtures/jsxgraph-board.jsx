@@ -106,6 +106,18 @@ function NativeSidebarFixture() {
             point.rendNode.setAttribute("data-testid", "native-point")
           }
         />
+        <GraphElement
+          sidebar={{ id: "series", label: "Monthly totals", color: "#0f766e" }}
+          create={(board) =>
+            board.create("chart", [2, 4, 3], { chartStyle: "bar,line" })
+          }
+          onCreate={([bars, line]) => {
+            bars.forEach((bar, i) =>
+              bar.rendNode.setAttribute("data-testid", "bar-" + i),
+            );
+            line.rendNode.setAttribute("data-testid", "series-line");
+          }}
+        />
         {showCircle && (
           <GraphElement
             sidebar={{ id: "circle", label: "Circle", color: "#16a34a" }}
