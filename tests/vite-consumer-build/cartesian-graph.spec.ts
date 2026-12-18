@@ -285,7 +285,8 @@ test("managed infobox uses the existing glider and sample point and preserves co
   await expect(tooltip).toHaveAttribute("data-curve-id", "sample");
   await expect(board).toHaveAttribute("data-infobox-element-type", "point");
   await page.getByTestId("consumer-native-point").hover();
-  await expect(tooltip).toHaveCount(0);
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip.locator(".react-infobox-root .cartesian-graph-hit-tooltip")).toBeVisible();
   await expect(native).toBeVisible();
   await expect(native).toContainText(/\(2[^\d]+3\)/);
   await page.getByTestId("consumer-custom-point").hover();
@@ -293,4 +294,23 @@ test("managed infobox uses the existing glider and sample point and preserves co
   await move(1,1);
   await expect(tooltip).toHaveAttribute("data-curve-id", "linear");
   await expect(board).toHaveAttribute("data-infobox-element-type", "glider");
+});
+
+
+test("independent boards share their own native React infobox with element overrides", async ({ page }) => {
+  await page.goto("/app/cartesian-graph?multiple-infobox");
+  const a = page.getByTestId("graph-a");
+  const b = page.getByTestId("graph-b");
+  await page.getByTestId("point-a").hover();
+  await expect(a.getByRole("tooltip")).toContainText("Board A: A");
+  await expect(b.getByRole("tooltip")).toHaveCount(0);
+  await page.getByTestId("point-override").hover();
+  await expect(a.getByRole("tooltip")).toContainText("Element: Override");
+  await page.getByTestId("point-b").hover();
+  await expect(b.getByRole("tooltip")).toContainText("Board B: B");
+  await expect(a.getByRole("tooltip")).toHaveCount(0);
+  await expect(b.locator(".react-infobox-root")).toHaveCount(1);
+  await page.getByTestId("point-a").hover();
+  await expect(a.getByRole("tooltip")).toContainText("Board A: A");
+  await expect(b.getByRole("tooltip")).toHaveCount(0);
 });

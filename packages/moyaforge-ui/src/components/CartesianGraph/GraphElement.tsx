@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import type JXG from "jsxgraph";
 import { useCartesianGraph } from "./GraphContext.js";
+import { registerElementInfobox, type GraphInfoboxRenderer } from "./GraphBoardInfobox.js";
 import type { GraphSidebarMetadata } from "./graphTypes.js";
 import { registerGraphBoardCleanup, type GraphBoard } from "./GraphBoard.js";
 
@@ -10,6 +11,8 @@ export type GraphElementProps<T> = {
   create: (board: GraphBoard) => T;
   /** Opt into sidebar visibility and selection. The returned element must support native setAttribute. */
   sidebar?: GraphSidebarMetadata;
+  /** Customize native point/glider infobox content; opt in with showInfobox. */
+  renderInfobox?: GraphInfoboxRenderer<T>;
   /** Subscribe to native events; return a cleanup function to unsubscribe. */
   onCreate?: (element: T, board: GraphBoard) => void | (() => void);
   /** Synchronize React props or state with the existing native object after each render. */
@@ -23,12 +26,12 @@ type VisibilityElement = {
   polyhedron?: VisibilityElement | null;
 };
 
-export function GraphElement<T>({create,onCreate,update,sidebar}: GraphElementProps<T>) {
+export function GraphElement<T>({create,onCreate,update,sidebar,renderInfobox}: GraphElementProps<T>) {
   const { board, hiddenIds, registerSidebarElement } = useCartesianGraph();
   const { id, label, color, description, equation } = sidebar ?? {};
   const sidebarVisible = id === undefined || !hiddenIds.includes(id);
-  const latest = useRef({create,onCreate,update});
-  latest.current = {create,onCreate,update};
+  const latest = useRef({create,onCreate,update,renderInfobox});
+  latest.current = {create,onCreate,update,renderInfobox};
   const instance = useRef<{element:T; board:GraphBoard} | null>(null);
 
   useLayoutEffect(() => {
@@ -63,6 +66,13 @@ export function GraphElement<T>({create,onCreate,update,sidebar}: GraphElementPr
     return release;
   }, [board]);
 
+  useLayoutEffect(() => {
+    const current = instance.current;
+    if (!current || !renderInfobox) return;
+    const release = registerElementInfobox<T>(current.board, current.element, context => latest.current.renderInfobox?.(context));
+    const unregister = registerGraphBoardCleanup(current.board, release);
+    return () => { unregister(); release(); };
+  }, [board, !!renderInfobox]);
   useLayoutEffect(() => {
     const current = instance.current;
     if (current) latest.current.update?.(current.element,current.board);

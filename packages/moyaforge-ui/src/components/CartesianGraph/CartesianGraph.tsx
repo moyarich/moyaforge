@@ -7,6 +7,7 @@ import { GraphSidebar, type GraphSidebarConfig } from "./GraphSidebar.js";
 import { GraphDivider, useGraphSidebarResize } from "./GraphDivider.js";
 import { GraphToolbar, type GraphToolbarConfig } from "./GraphToolbar.js";
 import { CartesianGraphContext, type CartesianGraphContextValue } from "./GraphContext.js";
+import type { GraphInfoboxRenderer } from "./GraphBoardInfobox.js";
 import "./CartesianGraph.css";
 
 /** Configuration for the interactive Cartesian graph. */
@@ -83,6 +84,8 @@ export type CartesianGraphProps = {
   curveTooltipFields?: readonly import("./GraphValueText.js").GraphTextField[] | false;
   /** Replace the default curve tooltip with custom React content. Return null to hide it. */
   renderCurveTooltip?: CurveTooltipRenderer;
+  /** Render native and managed point/glider infobox content using the shared board portal. */
+  renderInfobox?: GraphInfoboxRenderer;
   /** Retain the last hovered tooltip for browser developer tools; Escape clears it. @default false */
   debugKeepTooltips?: boolean;
 };
@@ -113,7 +116,7 @@ export type CartesianGraphProps = {
  */
 const emptyExpressions: readonly GraphExpression[] = [];
 
-export function CartesianGraph({ children, toolbar = true, id: rootId, className, style, interaction, compileExpression = compileGraphExpression, expressions: inputExpressions = emptyExpressions, onBoardReady, options, initialExpressions, onExpressionsChange, resetOptions, viewport, onViewportChange, hiddenIds, onHiddenIdsChange, selectedId, onSelectedIdChange, sidebar, renderSidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, debugKeepTooltips = false }: CartesianGraphProps) {
+export function CartesianGraph({ children, toolbar = true, id: rootId, className, style, interaction, compileExpression = compileGraphExpression, expressions: inputExpressions = emptyExpressions, onBoardReady, options, initialExpressions, onExpressionsChange, resetOptions, viewport, onViewportChange, hiddenIds, onHiddenIdsChange, selectedId, onSelectedIdChange, sidebar, renderSidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, renderInfobox, debugKeepTooltips = false }: CartesianGraphProps) {
   const bounds = options?.boundingbox ?? options?.boundingBox ?? defaultBounds;
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const container = useRef<HTMLDivElement>(null);
@@ -205,7 +208,7 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
     {hasSidebar && <GraphSidebar id={`cartesian-graph-sidebar-${id}`} config={sidebarConfig}>{renderSidebar?.(context)}</GraphSidebar>}
     {resizable && <GraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
     <div className="cartesian-graph-main">
-      <div role="img" aria-label="Interactive Cartesian graph" className="cartesian-graph-viewport"><CartesianGraphBoard inspectionReset={inspectionReset} controlledViewport={viewport !== undefined} onBoardReady={handleBoardReady} boardOptions={options} interaction={interaction} expressions={compiledExpressions} hidden={hidden} focused={focused} view={view} setView={setView} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} debugKeepTooltips={debugKeepTooltips} /></div>
+      <div role="img" aria-label="Interactive Cartesian graph" className="cartesian-graph-viewport"><CartesianGraphBoard inspectionReset={inspectionReset} controlledViewport={viewport !== undefined} onBoardReady={handleBoardReady} boardOptions={options} interaction={interaction} expressions={compiledExpressions} hidden={hidden} focused={focused} view={view} setView={setView} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} renderInfobox={renderInfobox} debugKeepTooltips={debugKeepTooltips} /></div>
       {toolbar !== false && <GraphToolbar {...(typeof toolbar === "object" ? toolbar : {})} resetOptions={resetOptions} />}
       {children}
     </div>

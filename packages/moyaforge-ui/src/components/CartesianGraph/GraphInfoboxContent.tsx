@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import type { GraphTextField } from "./GraphValueText.js";
 import { GraphValueText } from "./GraphValueText.js";
-import type { GraphHit } from "./GraphInfobox.js";
+import type { GraphHit } from "./GraphBoardInfobox.js";
+import { GraphInfobox } from "./GraphInfobox.js";
 
 type InfoboxHit = Pick<GraphHit, "value" | "x" | "y">;
 
@@ -24,5 +25,5 @@ export function GraphInfoboxContent({ hit, fields = ["label"], showCoordinates =
     {fields.length > 0 && <div className="cartesian-graph-hit-details"><GraphValueText value={hit.value} fields={fields} /></div>}
     {showCoordinates && <span className="cartesian-graph-hit-coordinates">{formatGraphCoordinates(hit, coordinatePrecision)}</span>}
   </>;
-  return <div className={`cartesian-graph-hit-tooltip cartesian-graph-native-tooltip${isCustom ? " cartesian-graph-hit-tooltip-custom" : ""}`} data-custom={isCustom}>{isCustom ? custom : content}</div>;
+  return <GraphInfobox color={hit.value.color} custom={isCustom}>{isCustom ? custom : content}</GraphInfobox>;
 }

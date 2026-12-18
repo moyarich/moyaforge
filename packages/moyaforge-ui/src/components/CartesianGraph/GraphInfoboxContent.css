@@ -1,16 +1,16 @@
 .cartesian-graph-hit-tooltip {
-  --_mf-cartesian-graph-curve-tooltip-background: var(--mf-cartesian-graph-curve-tooltip-background, var(--_mf-cartesian-graph-curve-color));
+  --_mf-cartesian-graph-curve-tooltip-background: var(--mf-cartesian-graph-curve-tooltip-background, var(--_mf-cartesian-graph-curve-color, var(--_mf-cartesian-graph-tooltip-background, #f4f4f5)));
   --_mf-cartesian-graph-curve-tooltip-foreground: var(--mf-cartesian-graph-curve-tooltip-foreground, #171717);
   --_mf-cartesian-graph-curve-tooltip-radius: var(--mf-cartesian-graph-curve-tooltip-radius, 9px);
 }
-.cartesian-graph-hit-tooltip { position:relative; pointer-events:none; width:max-content; display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px 11px; border-radius:var(--_mf-cartesian-graph-curve-tooltip-radius); background:var(--_mf-cartesian-graph-curve-tooltip-background); color:var(--_mf-cartesian-graph-curve-tooltip-foreground); font-size:12px; font-weight:600; line-height:1.4; box-shadow:var(--_mf-cartesian-graph-tooltip-shadow); font-variant-numeric:tabular-nums; }
+.cartesian-graph-hit-tooltip { position:relative; pointer-events:none; width:max-content; display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px 11px; border-radius:var(--_mf-cartesian-graph-curve-tooltip-radius); background:var(--_mf-cartesian-graph-curve-tooltip-background); color:var(--_mf-cartesian-graph-curve-tooltip-foreground); font-size:12px; font-weight:600; line-height:1.4; box-shadow:var(--_mf-cartesian-graph-tooltip-shadow, 0 4px 12px #0002); font-variant-numeric:tabular-nums; }
 .cartesian-graph-hit-tooltip::after { content:""; position:absolute; width:8px; height:8px; background:inherit; left:calc(50% - 4px); bottom:-4px; transform:rotate(45deg); }
 .cartesian-graph-hit-coordinates { white-space:nowrap; font-size:11px; font-weight:500; }
 .cartesian-graph-hit-details { display:flex; flex-direction:column; gap:2px; font-weight:400; }
 .cartesian-graph-hit-details .cartesian-graph-label { font-weight:600; color:inherit; }
 .cartesian-graph-hit-details .cartesian-graph-detail { color:inherit; }
-.cartesian-graph-hit-tooltip.cartesian-graph-hit-tooltip-custom { background:var(--_mf-cartesian-graph-tooltip-background); color:var(--_mf-cartesian-graph-tooltip-foreground); border:1px solid var(--_mf-cartesian-graph-tooltip-border); border-radius:var(--_mf-cartesian-graph-tooltip-radius); padding:8px 12px; font-weight:400; align-items:stretch; overflow-wrap:anywhere; }
-.cartesian-graph-hit-tooltip.cartesian-graph-hit-tooltip-custom::after { border-right:1px solid var(--_mf-cartesian-graph-tooltip-border); border-bottom:1px solid var(--_mf-cartesian-graph-tooltip-border); }
+.cartesian-graph-hit-tooltip.cartesian-graph-hit-tooltip-custom { background:var(--_mf-cartesian-graph-tooltip-background, #f4f4f5); color:var(--_mf-cartesian-graph-tooltip-foreground, #171717); border:1px solid var(--_mf-cartesian-graph-tooltip-border, #d4d4d8); border-radius:var(--_mf-cartesian-graph-tooltip-radius, 8px); padding:8px 12px; font-weight:400; align-items:stretch; overflow-wrap:anywhere; }
+.cartesian-graph-hit-tooltip.cartesian-graph-hit-tooltip-custom::after { border-right:1px solid var(--_mf-cartesian-graph-tooltip-border, #d4d4d8); border-bottom:1px solid var(--_mf-cartesian-graph-tooltip-border, #d4d4d8); }
 
 /* JSXGraph owns the outer node's geometry; only React content paints a box. */
 .cartesian-graph-board .cartesian-graph-native-infobox {

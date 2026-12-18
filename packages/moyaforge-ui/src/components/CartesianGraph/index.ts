@@ -14,3 +14,7 @@ export { useCartesianGraph, useJSXGraphBoard } from "./GraphContext.js";
 export type { CartesianGraphContextValue } from "./GraphContext.js";
 export { GraphElement } from "./GraphElement.js";
 export type { GraphElementProps } from "./GraphElement.js";
+
+export { GraphInfobox } from "./GraphInfobox.js";
+export type { GraphInfoboxProps } from "./GraphInfobox.js";
+export type { GraphInfoboxContext, GraphInfoboxRenderer } from "./GraphBoardInfobox.js";

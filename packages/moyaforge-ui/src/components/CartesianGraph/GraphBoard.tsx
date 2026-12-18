@@ -3,7 +3,7 @@ import JXG from "jsxgraph";
 import type { CompiledGraphExpression, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphTextField } from "./GraphValueText.js";
 import { reconcileExpressions, reconcileMarkers, type GraphMarkerInstance } from "./graphExpressions.js";
-import { GraphInfobox, inspectGraph, nearestGraphHit, readGraphHit, type GraphHit } from "./GraphInfobox.js";
+import { GraphBoardInfobox, inspectGraph, nearestGraphHit, readGraphHit, type GraphHit, type GraphInfoboxRenderer } from "./GraphBoardInfobox.js";
 import { isGraphBounds } from "./graphViewport.js";
 
 /** Resolved public CSS theme tokens passed to the native JSXGraph elements. */
@@ -315,7 +315,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
 }
 
 /** Native JSXGraph surface with an optional React tooltip renderer. */
-export function CartesianGraphBoard({ expressions, hidden, focused, view, setView, showCoordinates, showEndpoints, tooltipFields, renderTooltip, debugKeepTooltips, interaction, onBoardReady, boardOptions, inspectionReset, controlledViewport }: {
+export function CartesianGraphBoard({ expressions, hidden, focused, view, setView, showCoordinates, showEndpoints, tooltipFields, renderTooltip, renderInfobox, debugKeepTooltips, interaction, onBoardReady, boardOptions, inspectionReset, controlledViewport }: {
   expressions: readonly CompiledGraphExpression[];
   hidden: readonly string[];
   focused: string | null;
@@ -325,6 +325,7 @@ export function CartesianGraphBoard({ expressions, hidden, focused, view, setVie
   showEndpoints: boolean;
   tooltipFields?: readonly GraphTextField[] | false;
   renderTooltip?: CurveTooltipRenderer;
+  renderInfobox?: GraphInfoboxRenderer;
   debugKeepTooltips?: boolean;
   interaction?: GraphInteractionConfig;
   onBoardReady?: GraphBoardReadyHandler;
@@ -415,11 +416,15 @@ export function CartesianGraphBoard({ expressions, hidden, focused, view, setVie
   const current = liveHit(nearest);
   const hit = dragging || interaction?.hover === false ? undefined
     : current ?? (debugKeepTooltips ? liveHit(retained) : undefined);
-  const custom = hit && tooltipFields !== false && renderTooltip ? renderTooltip({ value: hit.value, x: hit.x, y: hit.y }) : undefined;
-  const tooltipEnabled = tooltipFields !== false && (renderTooltip ? custom !== null && custom !== undefined && custom !== false : showCoordinates || (tooltipFields ?? ["label"]).length > 0);
+  const custom = hit && tooltipFields !== false
+    ? renderTooltip ? renderTooltip({ value: hit.value, x: hit.x, y: hit.y })
+      : board && renderInfobox ? renderInfobox({ board, element: hit.point, value: hit.value, x: hit.x, y: hit.y }) : undefined
+    : undefined;
+  const isCustom = !!(renderTooltip || renderInfobox);
+  const tooltipEnabled = tooltipFields !== false && (isCustom ? custom !== null && custom !== undefined && custom !== false : showCoordinates || (tooltipFields ?? ["label"]).length > 0);
   const cursor = dragging ? "grabbing" : current && tooltipEnabled ? "none" : boardOptions?.pan?.enabled === false ? "default" : "grab";
   return <div className="cartesian-graph-board-wrap">
     <div id={`cartesian-graph-board-${id}`} ref={host} className={`cartesian-graph-board cartesian-graph-cursor-${cursor}`} data-engine="jsxgraph" data-cursor={cursor} />
-    {board && board.infobox.rendNode instanceof HTMLElement && <GraphInfobox board={board} registerCleanup={registerGraphBoardCleanup} hit={tooltipEnabled ? hit : undefined} fields={tooltipFields === false ? undefined : tooltipFields} showCoordinates={showCoordinates} precision={interaction?.coordinatePrecision} custom={custom} isCustom={!!renderTooltip} />}
+    {board && board.infobox.rendNode instanceof HTMLElement && <GraphBoardInfobox board={board} registerCleanup={registerGraphBoardCleanup} hit={tooltipEnabled ? hit : undefined} fields={tooltipFields === false ? undefined : tooltipFields} showCoordinates={showCoordinates} precision={interaction?.coordinatePrecision} custom={custom} isCustom={isCustom} renderInfobox={renderInfobox} managedRenderer={!!renderInfobox && !renderTooltip} />}
   </div>;
 }

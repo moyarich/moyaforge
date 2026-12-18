@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { CartesianGraph, GraphElement, compileGraphExpression } from "@moyarich/moyaforge-ui/components/CartesianGraph";
+import { CartesianGraph, GraphElement, GraphInfobox, compileGraphExpression } from "@moyarich/moyaforge-ui/components/CartesianGraph";
 import "@moyarich/moyaforge-ui/components/CartesianGraph/styles.css";
 import "katex/dist/katex.min.css";
 
@@ -199,7 +199,35 @@ function MixedInfoboxFixture() {
   );
 }
 
+function MultipleInfoboxFixture() {
+  return <div style={{ display: "flex", gap: 16, width: "100%", height: 360 }}>
+    <div data-testid="graph-a" style={{ flex: 1, minWidth: 0 }}>
+      <CartesianGraph sidebar={false} options={{ boundingbox: [-5, 5, 5, -5] }}
+        renderInfobox={({ element }) => <GraphInfobox>Board A: {element.name}</GraphInfobox>}
+        onBoardReady={board => {
+          const point = board.create("point", [1, 1], { name: "A", showInfobox: true });
+          point.rendNode.setAttribute("data-testid", "point-a");
+        }}>
+        <GraphElement
+          create={board => board.create("point", [-1, -1], { name: "Override", showInfobox: true })}
+          onCreate={point => point.rendNode.setAttribute("data-testid", "point-override")}
+          renderInfobox={({ element }) => <GraphInfobox>Element: {element.name}</GraphInfobox>}
+        />
+      </CartesianGraph>
+    </div>
+    <div data-testid="graph-b" style={{ flex: 1, minWidth: 0 }}>
+      <CartesianGraph sidebar={false} options={{ boundingbox: [-5, 5, 5, -5] }}
+        renderInfobox={({ element }) => <GraphInfobox>Board B: {element.name}</GraphInfobox>}
+        onBoardReady={board => {
+          const point = board.create("point", [1, 1], { name: "B", showInfobox: true });
+          point.rendNode.setAttribute("data-testid", "point-b");
+        }} />
+    </div>
+  </div>;
+}
+
 export default function CartesianGraphFixture() {
+  if (new URLSearchParams(window.location.search).has("multiple-infobox")) return <MultipleInfoboxFixture />;
   const [viewport, setViewport] = useState([-5, 5, 5, -5]);
   if (new URLSearchParams(window.location.search).has("mixed-infobox")) return <MixedInfoboxFixture />;
   if (new URLSearchParams(window.location.search).has("curve-arrows")) return <ArrowheadsFixture />;

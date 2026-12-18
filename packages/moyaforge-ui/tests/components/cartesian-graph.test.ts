@@ -6,8 +6,9 @@ import { inDomain, graphEndpoints } from "../../src/components/CartesianGraph/gr
 import { clampSidebar } from "../../src/components/CartesianGraph/graphViewport.js";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { GraphInfobox } from "../../src/components/CartesianGraph/GraphInfobox.js";
 import { GraphInfoboxContent } from "../../src/components/CartesianGraph/GraphInfoboxContent.js";
-import { nearestGraphHit, inspectGraph, type GraphHit } from "../../src/components/CartesianGraph/GraphInfobox.js";
+import { nearestGraphHit, inspectGraph, type GraphHit } from "../../src/components/CartesianGraph/GraphBoardInfobox.js";
 import type { GraphEngine } from "../../src/components/CartesianGraph/GraphBoard.js";
 
 // The native no-renderer board exercises JessieCode without a DOM or a mocked evaluator.
@@ -249,4 +250,12 @@ it("formats native infobox content in field order, escapes text and preserves co
   expect(html).toContain('class="katex"');
   expect(html).toContain("(1.23, 2.35)");
   expect(renderToStaticMarkup(createElement(GraphInfoboxContent, { hit, fields: [], showCoordinates: false }))).not.toContain("cartesian-graph-hit-coordinates");
+});
+
+
+it("renders the standalone infobox without a board or graph context", () => {
+  const html = renderToStaticMarkup(createElement(GraphInfobox, { color: "#123456" }, "Standalone <content>"));
+  expect(html).toContain("cartesian-graph-hit-tooltip");
+  expect(html).toContain("#123456");
+  expect(html).toContain("Standalone &lt;content&gt;");
 });
