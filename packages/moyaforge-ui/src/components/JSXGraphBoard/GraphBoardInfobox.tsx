@@ -1,12 +1,11 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import JXG from "jsxgraph";
 import type { GraphBoard, GraphEngine, registerGraphBoardCleanup } from "./GraphBoard.js";
 import type { CompiledGraphExpression } from "./graphTypes.js";
-import type { GraphTextField } from "./GraphValueText.js";
+import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
 import { inDomain, type Point } from "./graphExpressions.js";
 import { GraphInfobox } from "./GraphInfobox.js";
-import { GraphInfoboxContent } from "./GraphInfoboxContent.js";
 
 export type GraphHit = {
   value: CompiledGraphExpression;
@@ -63,6 +62,7 @@ export type GraphInfoboxContext<T = JXG.Point> = {
   /** Native infoboxText, when provided. */
   text?: string;
 };
+/** Return null, undefined or false to suppress infobox content. */
 export type GraphInfoboxRenderer<T = JXG.Point> = (context: GraphInfoboxContext<T>) => ReactNode;
 
 const elementRenderers = new WeakMap<GraphBoard, WeakMap<object, GraphInfoboxRenderer>>();
@@ -75,82 +75,99 @@ export function registerElementInfobox<T>(board: GraphBoard, element: T, render:
   return () => { if (entries.get(element) === renderer) entries.delete(element); };
 }
 
-type NativeInfobox = GraphInfoboxContext & { coordinates?: string };
+type InfoboxContent = GraphInfoboxContext & { coordinates?: string };
+/** Last native point reported by JSXGraph; a competing managed anchor may need to yield. */
+export type NativeInfoboxCandidate = { point: JXG.Point; displaced: boolean };
 
-/** Bridge a single JSXGraph board's native infobox to a persistent React portal. */
-export function GraphBoardInfobox({ board, hit, fields, showCoordinates, precision, custom, isCustom, renderInfobox, managedRenderer, registerCleanup }: {
+/** Default expression presentation, using the same standalone infobox as native points. */
+export function GraphInfoboxContent({ hit, fields = ["label"], showCoordinates = true, coordinatePrecision = 5 }: {
+  hit: Pick<GraphHit, "value" | "x" | "y">;
+  fields?: readonly GraphTextField[];
+  showCoordinates?: boolean;
+  coordinatePrecision?: number;
+}) {
+  const precision = Number.isFinite(coordinatePrecision) ? Math.max(1, Math.min(15, Math.trunc(coordinatePrecision))) : 5;
+  return <GraphInfobox color={hit.value.color}>
+    {fields.length > 0 && <div className="jsxgraph-board-hit-details"><GraphValueText value={hit.value} fields={fields} /></div>}
+    {showCoordinates && <span className="jsxgraph-board-hit-coordinates">{`(${Number(hit.x.toPrecision(precision))}, ${Number(hit.y.toPrecision(precision))})`}</span>}
+  </GraphInfobox>;
+}
+
+/** One native callback path, one active content record and one portal per board. */
+export function GraphBoardInfobox({ board, hit, fields, showCoordinates, precision, renderInfobox, nativePoint, registerCleanup }: {
   board: GraphBoard;
   hit?: GraphHit;
   fields?: readonly GraphTextField[];
   showCoordinates: boolean;
   precision?: number;
-  custom?: ReactNode;
-  isCustom: boolean;
   renderInfobox?: GraphInfoboxRenderer;
-  managedRenderer?: boolean;
+  nativePoint: RefObject<NativeInfoboxCandidate | undefined>;
   registerCleanup: typeof registerGraphBoardCleanup;
 }) {
   const [portalHost, setPortalHost] = useState<HTMLDivElement | null>(null);
-  const [native, setNative] = useState<NativeInfobox>();
-  const active = useRef<GraphHit | undefined>(undefined);
-  const owner = useRef<"managed" | "native" | undefined>(undefined);
-
+  const [content, setContent] = useState<InfoboxContent>();
+  // Synchronous pointer to the current native callback record, not a second ownership model.
+  const current = useRef<InfoboxContent | undefined>(undefined);
+  // Only managed gliders/markers require activation and deactivation by React.
+  const anchor = useRef<GraphHit | undefined>(undefined);
+  const publish = (next: InfoboxContent | undefined) => {
+    current.current = next;
+    setContent(next);
+  };
   const deactivate = () => {
-    const previous = active.current;
-    active.current = undefined;
+    const previous = anchor.current;
+    anchor.current = undefined;
     if (previous && board.objects[previous.point.id] === previous.point) {
       previous.point.setAttribute({ showInfobox: false, ...(previous.kind === "curve" ? { visible: false } : {}) });
     }
-  };
-  const attach = (target: HTMLDivElement, kind: "managed" | "native", managed?: GraphHit) => {
-    const node = board.infobox.rendNode;
-    owner.current = kind;
-    node.classList.add("jsxgraph-board-native-infobox");
-    node.setAttribute("role", "tooltip");
-    if (managed) {
-      node.style.setProperty("--_mf-jsxgraph-board-curve-color", managed.value.color);
-      node.setAttribute("data-curve-id", managed.value.id);
-    } else {
-      node.style.removeProperty("--_mf-jsxgraph-board-curve-color");
-      node.removeAttribute("data-curve-id");
-    }
-    if (target.parentNode !== node) node.replaceChildren(target);
-  };
-  const detach = (target: HTMLDivElement) => {
-    const node = board.infobox.rendNode;
-    owner.current = undefined;
-    if (target.parentNode !== node) return;
-    target.remove();
-    node.classList.remove("jsxgraph-board-native-infobox");
-    node.removeAttribute("role");
-    node.removeAttribute("data-curve-id");
-    node.style.removeProperty("--_mf-jsxgraph-board-curve-color");
+    return previous;
   };
 
   useLayoutEffect(() => {
+    const node = board.infobox.rendNode;
     const target = document.createElement("div");
     target.className = "react-infobox-root";
     setPortalHost(target);
     const highlight = board.highlightInfobox;
     const highlightCustom = board.highlightCustomInfobox;
-    const showNative = (element: unknown, content: { coordinates?: string; text?: string }) => {
+    const detach = () => {
+      if (target.parentNode !== node) return;
+      target.remove();
+      node.classList.remove("jsxgraph-board-native-infobox");
+      node.removeAttribute("role");
+      node.removeAttribute("data-curve-id");
+      node.style.removeProperty("--_mf-jsxgraph-board-curve-color");
+    };
+    const update = (element: unknown, text: Pick<InfoboxContent, "coordinates" | "text">) => {
       if (!(element instanceof JXG.Point)) return false;
-      if (active.current?.point === element && owner.current === "managed") return true;
+      const value = anchor.current?.point === element ? anchor.current.value : undefined;
+      if (!value) nativePoint.current = { point: element, displaced: false };
+      else if (nativePoint.current) nativePoint.current.displaced = true;
       const [, x, y] = element.coords.usrCoords;
-      attach(target, "native");
-      setNative({ board, element, x, y, ...content });
+      node.classList.add("jsxgraph-board-native-infobox");
+      if (target.parentNode !== node) node.replaceChildren(target);
+      if (value) {
+        node.setAttribute("data-curve-id", value.id);
+        node.style.setProperty("--_mf-jsxgraph-board-curve-color", value.color);
+      } else {
+        node.removeAttribute("data-curve-id");
+        node.style.removeProperty("--_mf-jsxgraph-board-curve-color");
+      }
+      publish({ board, element, x, y, value, ...text });
       return true;
     };
     const reactHighlight: typeof highlight = (x, y, element) => {
-      if (showNative(element, { coordinates: `(${x}, ${y})` })) return board;
-      detach(target);
-      setNative(undefined);
+      if (update(element, { coordinates: `(${x}, ${y})` })) return board;
+      detach();
+      nativePoint.current = undefined;
+      publish(undefined);
       return highlight.call(board, x, y, element);
     };
     const reactCustom: typeof highlightCustom = (text, element) => {
-      if (showNative(element, { text })) return board;
-      detach(target);
-      setNative(undefined);
+      if (update(element, { text })) return board;
+      detach();
+      nativePoint.current = undefined;
+      publish(undefined);
       return highlightCustom.call(board, text, element);
     };
     board.highlightInfobox = reactHighlight;
@@ -159,36 +176,33 @@ export function GraphBoardInfobox({ board, hit, fields, showCoordinates, precisi
     const cleanup = () => {
       if (released) return;
       released = true;
-      const ownedInfobox = target.parentNode === board.infobox.rendNode;
       deactivate();
-      if (ownedInfobox) board.displayInfobox(false);
-      detach(target);
+      if (target.parentNode === node) board.displayInfobox(false);
+      detach();
+      nativePoint.current = undefined;
+      current.current = undefined;
       if (board.highlightInfobox === reactHighlight) board.highlightInfobox = highlight;
       if (board.highlightCustomInfobox === reactCustom) board.highlightCustomInfobox = highlightCustom;
     };
     const unregister = registerCleanup(board, cleanup);
     return () => { unregister(); cleanup(); };
-  }, [board, registerCleanup]);
+  }, [board, nativePoint, registerCleanup]);
 
   useLayoutEffect(() => {
     if (!portalHost) return;
-    const node = board.infobox.rendNode;
     if (!hit || board.objects[hit.point.id] !== hit.point) {
-      const managed = owner.current === "managed";
-      deactivate();
-      if (managed) {
+      const previous = deactivate();
+      if (previous && current.current?.element === previous.point) {
         board.displayInfobox(false);
-        detach(portalHost);
+        publish(undefined);
       }
       return;
     }
-    const changedPoint = active.current?.point !== hit.point;
+    const changedPoint = anchor.current?.point !== hit.point;
     if (changedPoint) deactivate();
-    active.current = hit;
-    attach(portalHost, "managed", hit);
-    setNative(undefined);
+    anchor.current = hit;
     if (hit.kind === "curve") {
-      const style = getComputedStyle(node);
+      const style = getComputedStyle(board.infobox.rendNode);
       const size = Number.parseFloat(style.getPropertyValue("--mf-jsxgraph-board-coordinate-size")) || 9;
       const ring = style.getPropertyValue("--mf-jsxgraph-board-coordinate-ring").trim()
         || style.getPropertyValue("--_mf-jsxgraph-board-background").trim() || "#fff";
@@ -196,26 +210,30 @@ export function GraphBoardInfobox({ board, hit, fields, showCoordinates, precisi
     } else if (changedPoint || hit.point.getAttribute("showInfobox") !== true) {
       hit.point.setAttribute({ showInfobox: true });
     }
+    // Both managed and consumer geometry reach the same native callback.
     board.updateInfobox(hit.point);
   }, [board, hit, portalHost]);
 
-  const nativeContext = native && board.objects[native.element.id] === native.element ? native : undefined;
-  const renderer = nativeContext && (elementRenderers.get(board)?.get(nativeContext.element) ?? renderInfobox);
-  const content = hit && owner.current !== "native"
-    ? managedRenderer ? custom : <GraphInfoboxContent hit={hit} fields={fields} showCoordinates={showCoordinates} coordinatePrecision={precision} custom={custom} isCustom={isCustom} />
-    : nativeContext
-      ? renderer
-        ? renderer(nativeContext)
-        : <GraphInfobox custom>{nativeContext.text !== undefined
-          ? <span dangerouslySetInnerHTML={{ __html: nativeContext.text }} />
-          : <span className="jsxgraph-board-hit-coordinates">{nativeContext.coordinates}</span>}</GraphInfobox>
-      : null;
+  const context = content && board.objects[content.element.id] === content.element ? content : undefined;
+  const renderer = context && (elementRenderers.get(board)?.get(context.element) ?? renderInfobox);
+  const body = !context ? null : renderer ? renderer(context) : context.value
+    ? <GraphInfoboxContent hit={{ value: context.value, x: context.x, y: context.y }} fields={fields} showCoordinates={showCoordinates} coordinatePrecision={precision} />
+    : <GraphInfobox custom>{context.text !== undefined
+      ? <span dangerouslySetInnerHTML={{ __html: context.text }} />
+      : <span className="jsxgraph-board-hit-coordinates">{context.coordinates}</span>}</GraphInfobox>;
   useLayoutEffect(() => {
-    if (portalHost?.parentNode === board.infobox.rendNode) {
-      if (content === null || content === undefined || content === false) board.infobox.rendNode.removeAttribute("role");
-      else board.infobox.rendNode.setAttribute("role", "tooltip");
+    const node = board.infobox.rendNode;
+    if (portalHost?.parentNode !== node) return;
+    if (body === null || body === undefined || body === false) {
+      // Do not hide a fresh callback that has not committed its content yet.
+      if (current.current === content) {
+        node.removeAttribute("role");
+        board.displayInfobox(false);
+      }
+    } else {
+      node.setAttribute("role", "tooltip");
       (board.infobox as JXG.Text & { updateSize(): void }).updateSize();
     }
   });
-  return portalHost ? createPortal(content, portalHost) : null;
+  return portalHost ? createPortal(body, portalHost) : null;
 }

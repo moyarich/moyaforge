@@ -1,10 +1,17 @@
 import { useEffect, useLayoutEffect, useId, useRef, useState, useCallback, type Dispatch, type RefObject, type SetStateAction } from "react";
 import JXG from "jsxgraph";
-import type { CompiledGraphExpression, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
+import type { CompiledGraphExpression, GraphBounds, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphTextField } from "./GraphValueText.js";
 import { reconcileExpressions, reconcileMarkers, type GraphMarkerInstance } from "./graphExpressions.js";
-import { GraphBoardInfobox, inspectGraph, nearestGraphHit, readGraphHit, type GraphHit, type GraphInfoboxRenderer } from "./GraphBoardInfobox.js";
-import { isGraphBounds } from "./graphViewport.js";
+import { GraphBoardInfobox, inspectGraph, nearestGraphHit, readGraphHit, type GraphHit, type GraphInfoboxRenderer, type NativeInfoboxCandidate } from "./GraphBoardInfobox.js";
+export const defaultBounds: GraphBounds = [-4, 24, 24, -6];
+
+/** Validate requested viewport bounds before handing them to JSXGraph. */
+export function isGraphBounds(bounds: GraphBounds): boolean {
+  const [left, top, right, bottom] = bounds;
+  const width = right - left, height = top - bottom;
+  return bounds.every(Number.isFinite) && Number.isFinite(width) && Number.isFinite(height) && width >= 1e-8 && height >= 1e-8 && width <= 1e12 && height <= 1e12;
+}
 
 /** Resolved public CSS theme tokens passed to the native JSXGraph elements. */
 export type GraphBoardTheme = {
@@ -315,7 +322,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
 }
 
 /** Native JSXGraph surface with an optional React tooltip renderer. */
-export function GraphBoardSurface({ expressions, hidden, focused, view, setView, showCoordinates, showEndpoints, tooltipFields, renderTooltip, renderInfobox, debugKeepTooltips, interaction, onBoardReady, boardOptions, inspectionReset, controlledViewport }: {
+export function GraphBoardSurface({ expressions, hidden, focused, view, setView, showCoordinates, showEndpoints, tooltipFields, renderInfobox, debugKeepTooltips, interaction, onBoardReady, boardOptions, inspectionReset, controlledViewport }: {
   expressions: readonly CompiledGraphExpression[];
   hidden: readonly string[];
   focused: string | null;
@@ -324,7 +331,6 @@ export function GraphBoardSurface({ expressions, hidden, focused, view, setView,
   showCoordinates: boolean;
   showEndpoints: boolean;
   tooltipFields?: readonly GraphTextField[] | false;
-  renderTooltip?: CurveTooltipRenderer;
   renderInfobox?: GraphInfoboxRenderer;
   debugKeepTooltips?: boolean;
   interaction?: GraphInteractionConfig;
@@ -338,6 +344,7 @@ export function GraphBoardSurface({ expressions, hidden, focused, view, setView,
   const { size, board, curves, markers } = useJSXGraphEngine(host, { expressions, hidden, focused, view, setView, onBoardReady, boardOptions, controlledViewport, showEndpoints });
   const { w, h } = size;
   const hover = useRef<{x:number;y:number} | null>(null);
+  const nativePoint = useRef<NativeInfoboxCandidate | undefined>(undefined);
   const [nearest, setNearest] = useState<GraphHit | undefined>(undefined);
   const [retained, setRetained] = useState<GraphHit | undefined>(undefined);
   const [dragging, setDragging] = useState(false);
@@ -363,25 +370,22 @@ export function GraphBoardSurface({ expressions, hidden, focused, view, setView,
         return;
       }
       if (typeof event.clientX !== "number") return;
-      // An opted-in consumer point takes precedence even if it lies on a managed curve.
-      const underMouse = board.getAllObjectsUnderMouse(event);
-      const nativePoint = underMouse.find((element): element is JXG.Point => {
-        if (!(element instanceof JXG.Point)) return false;
-        const showInfobox = element.getAttribute("showInfobox");
-        const boardInfobox = (board.attr as typeof board.attr & { showinfobox?: boolean }).showinfobox;
-        if (showInfobox !== true && !(showInfobox === "inherit" && boardInfobox)) return false;
-        return ![...(curves?.values() ?? [])].some(curve => curve.inspection === element)
-          && ![...(markers?.values() ?? [])].some(marker => marker.point === element);
-      });
-      if (nativePoint) {
+      if (!curves?.size && !markers?.size) { clearHover(); return; }
+      // The native callback identifies the consumer point. Only verify that it
+      // belongs to this move's native hit list (programmatic infoboxes may be stale).
+      const underMouse = new Set(board.getAllObjectsUnderMouse(event));
+      const native = nativePoint.current;
+      if (native && underMouse.has(native.point)) {
         clearHover();
         setRetained(undefined);
-        board.updateInfobox(nativePoint);
+        // Only repeat a native update if a managed anchor replaced its infobox in the same event.
+        if (native.displaced) board.updateInfobox(native.point);
         return;
       }
+      nativePoint.current = undefined;
       const [x, y] = board.getMousePosition(event);
       hover.current = x >= 0 && x <= board.canvasWidth && y >= 0 && y <= board.canvasHeight ? { x, y } : null;
-      inspect(new Set(underMouse));
+      inspect(underMouse);
     };
     const down = () => { clearHover(); setDragging(true); };
     board.on("move", move);
@@ -416,15 +420,10 @@ export function GraphBoardSurface({ expressions, hidden, focused, view, setView,
   const current = liveHit(nearest);
   const hit = dragging || interaction?.hover === false ? undefined
     : current ?? (debugKeepTooltips ? liveHit(retained) : undefined);
-  const custom = hit && tooltipFields !== false
-    ? renderTooltip ? renderTooltip({ value: hit.value, x: hit.x, y: hit.y })
-      : board && renderInfobox ? renderInfobox({ board, element: hit.point, value: hit.value, x: hit.x, y: hit.y }) : undefined
-    : undefined;
-  const isCustom = !!(renderTooltip || renderInfobox);
-  const tooltipEnabled = tooltipFields !== false && (isCustom ? custom !== null && custom !== undefined && custom !== false : showCoordinates || (tooltipFields ?? ["label"]).length > 0);
-  const cursor = dragging ? "grabbing" : current && tooltipEnabled ? "none" : boardOptions?.pan?.enabled === false ? "default" : "grab";
+  const tooltipEnabled = tooltipFields !== false && (!!renderInfobox || showCoordinates || (tooltipFields ?? ["label"]).length > 0);
+  const cursor = dragging ? "grabbing" : current && tooltipEnabled && !renderInfobox ? "none" : boardOptions?.pan?.enabled === false ? "default" : "grab";
   return <div className="jsxgraph-board-surface-wrap">
     <div id={`jsxgraph-board-surface-${id}`} ref={host} className={`jsxgraph-board-surface jsxgraph-board-cursor-${cursor}`} data-engine="jsxgraph" data-cursor={cursor} />
-    {board && board.infobox.rendNode instanceof HTMLElement && <GraphBoardInfobox board={board} registerCleanup={registerGraphBoardCleanup} hit={tooltipEnabled ? hit : undefined} fields={tooltipFields === false ? undefined : tooltipFields} showCoordinates={showCoordinates} precision={interaction?.coordinatePrecision} custom={custom} isCustom={isCustom} renderInfobox={renderInfobox} managedRenderer={!!renderInfobox && !renderTooltip} />}
+    {board && board.infobox.rendNode instanceof HTMLElement && <GraphBoardInfobox board={board} registerCleanup={registerGraphBoardCleanup} hit={tooltipEnabled ? hit : undefined} fields={tooltipFields === false ? undefined : tooltipFields} showCoordinates={showCoordinates} precision={interaction?.coordinatePrecision} renderInfobox={renderInfobox} nativePoint={nativePoint} />}
   </div>;
 }

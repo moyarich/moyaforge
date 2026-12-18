@@ -74,15 +74,6 @@ export type CompiledGraphExpression = GraphExpression & {
 /** Cartesian viewport in [left, top, right, bottom] order. */
 export type GraphBounds = [left: number, top: number, right: number, bottom: number];
 
-/** Mathematical point and expression passed to a custom curve tooltip. */
-export type CurveTooltipContext = {
-  /** The curve at the inspected point. */
-  value: CompiledGraphExpression;
-  /** Mathematical x coordinate, not a pixel offset. */
-  x: number;
-  /** Mathematical y coordinate, not a pixel offset. */
-  y: number;
-};
 /** Sidebar item and current visibility passed to a sidebar tooltip. */
 export type SidebarTooltipContext = {
   /** Item represented by the sidebar row. */
@@ -90,8 +81,6 @@ export type SidebarTooltipContext = {
   /** Whether the item is visible. */
   visible: boolean;
 };
-/** Render custom curve tooltip content; return null, undefined or false to suppress it. */
-export type CurveTooltipRenderer = (context: CurveTooltipContext) => ReactNode;
 /** Render custom sidebar tooltip content. */
 export type SidebarTooltipRenderer = (context: SidebarTooltipContext) => ReactNode;
 

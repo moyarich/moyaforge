@@ -1,10 +1,9 @@
 import { useEffect, useId, useRef, useState, useMemo, useCallback, type ReactNode, type CSSProperties, type Dispatch, type SetStateAction } from "react";
 import { compileGraphExpression } from "./graphExpressions.js";
-import { defaultBounds, clampSidebar, isGraphBounds } from "./graphViewport.js";
-import type { GraphSidebarMetadata, GraphExpression, GraphBounds, CurveTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphExpressionCompiler, GraphBoardOptions } from "./graphTypes.js";
-import { GraphBoardSurface, sameGraphBounds, type GraphBoard, type GraphBoardReadyHandler } from "./GraphBoard.js";
+import type { GraphSidebarMetadata, GraphExpression, GraphBounds, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphExpressionCompiler, GraphBoardOptions } from "./graphTypes.js";
+import { GraphBoardSurface, sameGraphBounds, defaultBounds, isGraphBounds, type GraphBoard, type GraphBoardReadyHandler } from "./GraphBoard.js";
 import { GraphSidebar, type GraphSidebarConfig } from "./GraphSidebar.js";
-import { GraphDivider, useGraphSidebarResize } from "./GraphDivider.js";
+import { GraphDivider, useGraphSidebarResize, clampSidebar } from "./GraphDivider.js";
 import { GraphToolbar, type GraphToolbarConfig } from "./GraphToolbar.js";
 import { JSXGraphBoardContext, type JSXGraphBoardContextValue } from "./GraphContext.js";
 import type { GraphInfoboxRenderer } from "./GraphBoardInfobox.js";
@@ -82,9 +81,7 @@ export type JSXGraphBoardProps = {
    * curveTooltipFields={["label", "equation"]}
    */
   curveTooltipFields?: readonly import("./GraphValueText.js").GraphTextField[] | false;
-  /** Replace the default curve tooltip with custom React content. Return null to hide it. */
-  renderCurveTooltip?: CurveTooltipRenderer;
-  /** Render native and managed point/glider infobox content using the shared board portal. */
+  /** Render native and managed point/glider infobox content using the shared board portal. Return null to hide it. */
   renderInfobox?: GraphInfoboxRenderer;
   /** Retain the last hovered tooltip for browser developer tools; Escape clears it. @default false */
   debugKeepTooltips?: boolean;
@@ -116,7 +113,7 @@ export type JSXGraphBoardProps = {
  */
 const emptyExpressions: readonly GraphExpression[] = [];
 
-export function JSXGraphBoard({ children, toolbar = true, id: rootId, className, style, interaction, compileExpression = compileGraphExpression, expressions: inputExpressions = emptyExpressions, onBoardReady, options, initialExpressions, onExpressionsChange, resetOptions, viewport, onViewportChange, hiddenIds, onHiddenIdsChange, selectedId, onSelectedIdChange, sidebar, renderSidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderCurveTooltip, renderInfobox, debugKeepTooltips = false }: JSXGraphBoardProps) {
+export function JSXGraphBoard({ children, toolbar = true, id: rootId, className, style, interaction, compileExpression = compileGraphExpression, expressions: inputExpressions = emptyExpressions, onBoardReady, options, initialExpressions, onExpressionsChange, resetOptions, viewport, onViewportChange, hiddenIds, onHiddenIdsChange, selectedId, onSelectedIdChange, sidebar, renderSidebar, showCoordinates = true, showEndpoints = true, curveTooltipFields, renderInfobox, debugKeepTooltips = false }: JSXGraphBoardProps) {
   const bounds = options?.boundingbox ?? options?.boundingBox ?? defaultBounds;
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const container = useRef<HTMLDivElement>(null);
@@ -208,7 +205,7 @@ export function JSXGraphBoard({ children, toolbar = true, id: rootId, className,
     {hasSidebar && <GraphSidebar id={`jsxgraph-board-sidebar-${id}`} config={sidebarConfig}>{renderSidebar?.(context)}</GraphSidebar>}
     {resizable && <GraphDivider id={id} container={container} sidebarSize={sidebarSize} setSidebarSize={setSidebarSize} stacked={stacked} resizeDrag={resizeDrag} initialWidth={sidebarConfig.initialWidth ?? 30} />}
     <div className="jsxgraph-board-main">
-      <div role="img" aria-label="Interactive JSXGraph board" className="jsxgraph-board-viewport"><GraphBoardSurface inspectionReset={inspectionReset} controlledViewport={viewport !== undefined} onBoardReady={handleBoardReady} boardOptions={options} interaction={interaction} expressions={compiledExpressions} hidden={hidden} focused={focused} view={view} setView={setView} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderTooltip={renderCurveTooltip} renderInfobox={renderInfobox} debugKeepTooltips={debugKeepTooltips} /></div>
+      <div role="img" aria-label="Interactive JSXGraph board" className="jsxgraph-board-viewport"><GraphBoardSurface inspectionReset={inspectionReset} controlledViewport={viewport !== undefined} onBoardReady={handleBoardReady} boardOptions={options} interaction={interaction} expressions={compiledExpressions} hidden={hidden} focused={focused} view={view} setView={setView} showCoordinates={showCoordinates} showEndpoints={showEndpoints} tooltipFields={curveTooltipFields} renderInfobox={renderInfobox} debugKeepTooltips={debugKeepTooltips} /></div>
       {toolbar !== false && <GraphToolbar {...(typeof toolbar === "object" ? toolbar : {})} resetOptions={resetOptions} />}
       {children}
     </div>

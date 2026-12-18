@@ -19,6 +19,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
+- Use a single `renderInfobox` callback for managed expressions and consumer-created native elements, replacing `renderCurveTooltip`. The board uses one React portal and JSXGraph's native infobox callbacks.
+
 - Rename the unreleased `CartesianGraph` component to `JSXGraphBoard`, including the npm entry point, `jsxgraph-board` registry item, context hook (`useGraphContext`), and styling namespace. Native `useJSXGraphBoard`, `GraphElement`, and `GraphInfobox` remain unchanged.
 
 - Accept native JSXGraph point attributes for integer-only JSXGraphBoard expressions, using the same `attributes` prop as continuous function graphs.

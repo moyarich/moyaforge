@@ -3,12 +3,11 @@ import { describe, expect, it } from "vitest";
 import JXG from "jsxgraph";
 import { compileGraphExpression } from "../../src/components/JSXGraphBoard/graphExpressions.js";
 import { inDomain, graphEndpoints } from "../../src/components/JSXGraphBoard/graphExpressions.js";
-import { clampSidebar } from "../../src/components/JSXGraphBoard/graphViewport.js";
+import { clampSidebar } from "../../src/components/JSXGraphBoard/GraphDivider.js";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { GraphInfobox } from "../../src/components/JSXGraphBoard/GraphInfobox.js";
-import { GraphInfoboxContent } from "../../src/components/JSXGraphBoard/GraphInfoboxContent.js";
-import { nearestGraphHit, inspectGraph, type GraphHit } from "../../src/components/JSXGraphBoard/GraphBoardInfobox.js";
+import { GraphInfoboxContent, nearestGraphHit, inspectGraph, type GraphHit } from "../../src/components/JSXGraphBoard/GraphBoardInfobox.js";
 import type { GraphEngine } from "../../src/components/JSXGraphBoard/GraphBoard.js";
 
 // The native no-renderer board exercises JessieCode without a DOM or a mocked evaluator.

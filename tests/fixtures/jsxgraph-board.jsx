@@ -254,8 +254,8 @@ export default function JSXGraphBoardFixture() {
           onViewportChange={setViewport}
           expressions={expressions}
           curveTooltipFields={["label", "equation"]}
-          renderCurveTooltip={new URLSearchParams(window.location.search).has("custom-tooltip")
-            ? ({ value }) => <strong>Custom {value.label}</strong>
+          renderInfobox={new URLSearchParams(window.location.search).has("custom-tooltip")
+            ? ({ value }) => <GraphInfobox custom><strong>Custom {value?.label}</strong></GraphInfobox>
             : undefined}
           onBoardReady={(board) => {
             board.create("point", [2, 3], { name: "P" });

@@ -53,7 +53,7 @@ import "@moyarich/moyaforge-ui/components/JSXGraphBoard/styles.css";
 </JSXGraphBoard>
 ```
 
-For native points the element renderer takes precedence over the board renderer. Managed expressions retain their existing `renderCurveTooltip` override. Native `board.updateInfobox(point)` and `board.displayInfobox(false)` continue to control the same infobox.
+The element renderer takes precedence over the board-wide `renderInfobox`. Managed expressions use the same renderer and include their metadata as `value`. Native `board.updateInfobox(point)` and `board.displayInfobox(false)` continue to control the same infobox.
 
 
 ## Different infoboxes for different points

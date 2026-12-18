@@ -15,15 +15,18 @@ function formatEquation(source: string, predicate?: string) {
 type GraphEvaluator = ((x: number) => unknown) & { deps?: Record<string, unknown> };
 const invalidEvaluation = () => NaN;
 
+function finiteValue(evaluate: () => unknown): number {
+  try {
+    const result = evaluate();
+    return typeof result === "number" && Number.isFinite(result) ? result : NaN;
+  } catch { return NaN; }
+}
+
 function numericEvaluator(evaluate: GraphEvaluator, predicate?: (x: number) => boolean, dependencies?: GraphEvaluator) {
   // Preserve native JessieCode dependencies so JSXGraph can update dependent curves.
-  return Object.assign((x: number) => {
-    try {
-      if (predicate && !predicate(x)) return NaN;
-      const result = evaluate(x);
-      return typeof result === "number" && Number.isFinite(result) ? result : NaN;
-    } catch { return NaN; }
-  }, { deps: { ...evaluate.deps, ...dependencies?.deps } });
+  return Object.assign((x: number) => finiteValue(() => predicate && !predicate(x) ? NaN : evaluate(x)), {
+    deps: { ...evaluate.deps, ...dependencies?.deps },
+  });
 }
 
 /** Compile against the actual board's JessieCode interpreter, not a second math engine. */
@@ -107,10 +110,7 @@ export function graphEndpoints(value: CompiledGraphExpression) {
 export type GraphMarker = { x:number; open:boolean; kind:"endpoint" | "discrete"; value:CompiledGraphExpression };
 
 function markerY({x,open,value}: GraphMarker) {
-  try {
-    const y = (open ? value.evaluateEndpoint ?? value.evaluate : value.evaluate)(x);
-    return Number.isFinite(y) ? y : NaN;
-  } catch { return NaN; }
+  return finiteValue(() => (open ? value.evaluateEndpoint ?? value.evaluate : value.evaluate)(x));
 }
 
 /** Select finite endpoints and visible integer inputs; JSXGraph evaluates and clips the points. */
@@ -137,13 +137,10 @@ function createFunctionGraph({ board, value }: { board: GraphBoard; value: Compi
   const [min,max] = value.domain ?? [];
   // JSXGraph owns interval clipping. For strict boundaries, use the unrestricted
   // evaluator at the exact endpoint and let the native point show inclusion.
-  const evaluate = Object.assign((x: number) => {
-    try {
-      const endpoint = (value.openStart && x === min) || (value.openEnd && x === max);
-      const result = endpoint ? (value.evaluateEndpoint ?? value.evaluate)(x) : value.evaluate(x);
-      return Number.isFinite(result) ? result : NaN;
-    } catch { return NaN; }
-  }, { deps: (value.evaluate as GraphEvaluator).deps });
+  const evaluate = Object.assign((x: number) => finiteValue(() => {
+    const endpoint = (value.openStart && x === min) || (value.openEnd && x === max);
+    return endpoint ? (value.evaluateEndpoint ?? value.evaluate)(x) : value.evaluate(x);
+  }), { deps: { ...(value.evaluate as GraphEvaluator).deps, ...(value.evaluateEndpoint as GraphEvaluator | undefined)?.deps } });
   // Undefined limits use the native curve's default visible plotting interval.
   const attributes = {
     name: "", withLabel: false, fixed: true, highlight: false,

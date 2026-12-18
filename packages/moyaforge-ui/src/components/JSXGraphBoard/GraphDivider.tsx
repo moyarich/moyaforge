@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
-import { clampSidebar } from "./graphViewport.js";
+export const clampSidebar = (size: number) => Math.min(60, Math.max(15, Number.isFinite(size) ? size : 30));
 
 export function useGraphSidebarResize(container: RefObject<HTMLDivElement | null>, initialWidth = 30) {
   const [sidebarSize, setSidebarSize] = useState(() => clampSidebar(initialWidth));

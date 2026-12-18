@@ -750,11 +750,6 @@
           "target": "~/src/components/ui/JSXGraphBoard/GraphInfoboxContent.css"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphInfoboxContent.tsx",
-          "type": "registry:file",
-          "target": "~/src/components/ui/JSXGraphBoard/GraphInfoboxContent.tsx"
-        },
-        {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphSidebar.css",
           "type": "registry:file",
           "target": "~/src/components/ui/JSXGraphBoard/GraphSidebar.css"
@@ -803,11 +798,6 @@
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/graphTypes.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/JSXGraphBoard/graphTypes.ts"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/graphViewport.ts",
-          "type": "registry:file",
-          "target": "~/src/components/ui/JSXGraphBoard/graphViewport.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/index.ts",
