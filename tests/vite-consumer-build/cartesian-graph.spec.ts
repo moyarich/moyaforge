@@ -101,3 +101,16 @@ test("CartesianGraph downloads the rendered JSXGraph screenshot", async ({
   expect(svg).toContain("<path");
   await expect(page.locator('[data-engine="jsxgraph"] > svg')).toBeVisible();
 });
+
+test("CartesianGraph renders and updates a native 3D surface", async ({
+  page,
+}) => {
+  await page.goto("/app/cartesian-graph?3d");
+  const projection = page.getByTestId("surface-projection");
+  await expect(projection).toBeVisible();
+  await expect(projection).toHaveAttribute("d", /[ML]/i);
+  const original = await projection.getAttribute("d");
+  await page.getByRole("button", { name: "Change radius" }).click();
+  await expect(projection).not.toHaveAttribute("d", original!);
+  await expect(projection).toBeVisible();
+});

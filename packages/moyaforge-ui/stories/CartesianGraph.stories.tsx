@@ -49,3 +49,44 @@ export const CompactToolbar: Story = {
     sidebar: { fields: ["label", "equation"] },
   },
 };
+
+export const RuledSurface3D: Story = {
+  args: {
+    sidebar: false,
+    options: {
+      boundingbox: [-7, 7, 7, -7],
+      axis: false,
+      grid: false,
+      keepAspectRatio: false,
+      pan: { enabled: false },
+      zoom: { enabled: false },
+    },
+    toolbar: { actions: ["fullscreen", "screenshot"] },
+    onBoardReady: (board) => {
+      const view = board.create(
+        "view3d",
+        [[-5.5, -3], [10, 9], [[-4, 4], [-4, 4], [-3, 3]]],
+        {},
+      );
+      const radius = board.create(
+        "slider",
+        [[-5, -5.5], [3, -5.5], [0.5, 1, 2]],
+        { name: "r", snapWidth: 0.1 },
+      );
+
+      view.create(
+        "parametricsurface3d",
+        [
+          (u: number, v: number) =>
+            radius.Value() * Math.cos(u) - v * Math.sin(u),
+          (u: number, v: number) =>
+            radius.Value() * Math.sin(u) + v * Math.cos(u),
+          (_u: number, v: number) => v,
+          [0, 2 * Math.PI],
+          [-2.5, 2.5],
+        ],
+        { strokeColor: "#2563eb", stepsU: 24, stepsV: 6 },
+      );
+    },
+  },
+};

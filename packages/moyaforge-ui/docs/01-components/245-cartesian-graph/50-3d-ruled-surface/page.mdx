@@ -1,0 +1,61 @@
+---
+title: 3D ruled surface
+description: Explore a hyperboloid with a native JSXGraph 3D view and radius slider.
+---
+
+# 3D ruled surface
+
+Drag the 3D view to change perspective. Adjust the radius slider to change the waist of the hyperboloid. The surface is formed by straight lines and is rendered entirely by JSXGraph.
+
+::::preview-code[Interactive hyperboloid]{preview="Example.tsx" replacements="portable"}
+
+```tsx filename="Example.tsx"
+import { CartesianGraph } from "../../../../src/components/CartesianGraph/index.js";
+
+export default function Example() {
+  return (
+    <CartesianGraph
+      sidebar={false}
+      options={{
+        boundingbox: [-7, 7, 7, -7],
+        axis: false,
+        grid: false,
+        keepAspectRatio: false,
+        pan: { enabled: false },
+        zoom: { enabled: false },
+      }}
+      toolbar={{ actions: ["fullscreen", "screenshot"] }}
+      onBoardReady={(board) => {
+        const view = board.create(
+          "view3d",
+          [[-5.5, -3], [10, 9], [[-4, 4], [-4, 4], [-3, 3]]],
+          {},
+        );
+        const radius = board.create(
+          "slider",
+          [[-5, -5.5], [3, -5.5], [0.5, 1, 2]],
+          { name: "r", snapWidth: 0.1 },
+        );
+
+        view.create(
+          "parametricsurface3d",
+          [
+            (u: number, v: number) =>
+              radius.Value() * Math.cos(u) - v * Math.sin(u),
+            (u: number, v: number) =>
+              radius.Value() * Math.sin(u) + v * Math.cos(u),
+            (_u: number, v: number) => v,
+            [0, 2 * Math.PI],
+            [-2.5, 2.5],
+          ],
+          { strokeColor: "#2563eb", stepsU: 24, stepsV: 6 },
+        );
+      }}
+    />
+  );
+}
+```
+
+::::
+
+The native `view3d` owns the projection and the native `parametricsurface3d` owns the surface. The native slider changes the radius without rebuilding the board. Disable 2D pan and zoom so they do not compete with 3D rotation. Fullscreen and screenshot remain available.
