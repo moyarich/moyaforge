@@ -18,7 +18,6 @@ export function GraphCurveTooltip({ hit, width, height, fields, showCoordinates,
   coordinatePrecision?: number;
   renderTooltip?: CurveTooltipRenderer;
 }) {
-  const coordinates = formatGraphCoordinates(hit, coordinatePrecision);
   const tooltip = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState({width: 120, height: 28});
   const displayFields = fields === false ? [] : fields ?? ["label"] as const;
@@ -52,10 +51,7 @@ export function GraphCurveTooltip({ hit, width, height, fields, showCoordinates,
       "--_mf-cartesian-graph-arrow-offset": `${hit.sx-left}px`,
       top,
     } as CSSProperties}>
-      {renderTooltip ? custom : <>
-      {showDetails && <div className="cartesian-graph-hit-details"><GraphValueText value={hit.value} fields={displayFields} /></div>}
-      {showCoordinates && <span className="cartesian-graph-hit-coordinates">{coordinates}</span>}
-      </>}
+      {renderTooltip ? custom : <GraphInfoboxContent hit={hit} fields={displayFields} showCoordinates={showCoordinates} coordinatePrecision={coordinatePrecision} native={false} />}
     </div>
   </>;
 }
@@ -65,17 +61,19 @@ function formatGraphCoordinates(hit: Hit, coordinatePrecision = 5) {
   return `(${Number(hit.x.toPrecision(precision))}, ${Number(hit.y.toPrecision(precision))})`;
 }
 
-/** React content rendered into the native JSXGraph infobox. */
-export function GraphInfoboxContent({ hit, fields = ["label"], showCoordinates = true, coordinatePrecision }: {
+/** Shared React content for native and custom-positioned infoboxes. */
+export function GraphInfoboxContent({ hit, fields = ["label"], showCoordinates = true, coordinatePrecision, native = true }: {
   hit: Hit;
   fields?: readonly GraphTextField[];
   showCoordinates?: boolean;
   coordinatePrecision?: number;
+  native?: boolean;
 }) {
-  return <div className="cartesian-graph-hit-tooltip cartesian-graph-native-tooltip">
+  const content = <>
     {fields.length > 0 && <div className="cartesian-graph-hit-details"><GraphValueText value={hit.value} fields={fields} /></div>}
     {showCoordinates && <span className="cartesian-graph-hit-coordinates">{formatGraphCoordinates(hit, coordinatePrecision)}</span>}
-  </div>;
+  </>;
+  return native ? <div className="cartesian-graph-hit-tooltip cartesian-graph-native-tooltip">{content}</div> : content;
 }
 
 // Native geometry utility is available at runtime but absent from the upstream declarations.
