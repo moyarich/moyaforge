@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useId, useRef, useState, type PointerEvent, type Dispatch, type RefObject, type SetStateAction } from "react";
 import JXG from "jsxgraph";
+import { createPortal } from "react-dom";
 import type { CompiledGraphValue, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphTextField } from "./GraphValueText.js";
 import { reconcileNativeExpressions, reconcileNativeMarkers, type NativeMarker } from "./graphExpressions.js";
-import { GraphCurveTooltip, graphInfoboxHtml, inspectGraph, nearestGraphHit, type GraphHit } from "./GraphCurveTooltip.js";
+import { GraphCurveTooltip, GraphInfoboxContent, inspectGraph, nearestGraphHit, type GraphHit } from "./GraphCurveTooltip.js";
 import { isGraphBounds } from "./graphViewport.js";
 
 /** Resolved public CSS theme tokens passed to the native JSXGraph elements. */
@@ -324,6 +325,7 @@ function NativeCurveInfobox({ board, hit, showPoint, fields, showCoordinates, pr
   precision?: number;
   autoPlacement: boolean;
 }) {
+  const [portalHost, setPortalHost] = useState<HTMLSpanElement | null>(null);
   const point = useRef<(JXG.Point & { prepareUpdate(): void; updateRenderer(): void }) | null>(null);
   useLayoutEffect(() => {
     const marker = board.create("point", [0, 0], {
@@ -332,12 +334,15 @@ function NativeCurveInfobox({ board, hit, showPoint, fields, showCoordinates, pr
       tabindex: -1,
     } as JXG.PointAttributes) as NonNullable<typeof point.current>;
     point.current = marker;
+    const target = document.createElement("span");
+    setPortalHost(target);
     const node = board.infobox.rendNode;
     node.classList.add("cartesian-graph-native-infobox");
     node.setAttribute("role", "tooltip");
     const cleanup = () => {
       if (point.current !== marker) return;
       point.current = null;
+      target.remove();
       board.displayInfobox(false);
       node.classList.remove("cartesian-graph-native-infobox");
       node.removeAttribute("role");
@@ -354,7 +359,7 @@ function NativeCurveInfobox({ board, hit, showPoint, fields, showCoordinates, pr
 
   useLayoutEffect(() => {
     const marker = point.current;
-    if (!marker) return;
+    if (!marker || !portalHost) return;
     const node = board.infobox.rendNode;
     const style = getComputedStyle(node);
     const size = Number.parseFloat(style.getPropertyValue("--mf-cartesian-graph-coordinate-size")) || 9;
@@ -369,13 +374,14 @@ function NativeCurveInfobox({ board, hit, showPoint, fields, showCoordinates, pr
     node.setAttribute("data-curve-id", hit.value.id);
 
     // Only customize the managed update; consumer-native point infobox handlers stay intact.
-    const html = graphInfoboxHtml(hit, fields, showCoordinates, precision);
     const highlight = board.highlightInfobox;
     board.highlightInfobox = (x, y, element) => element === marker
-      ? board.highlightCustomInfobox(html, marker)
+      ? board.highlightCustomInfobox("", marker)
       : highlight.call(board, x, y, element);
     try {
       board.updateInfobox(marker);
+      // JSXGraph may replace its text children; React owns only this stable host.
+      node.appendChild(portalHost);
       if (autoPlacement) {
         // Select native text anchors near board edges instead of positioning an overlay.
         const half = node.offsetWidth / 2;
@@ -386,14 +392,15 @@ function NativeCurveInfobox({ board, hit, showPoint, fields, showCoordinates, pr
           node.dataset.anchorY = anchorY;
           board.infobox.setAttribute({ anchorX, anchorY, distanceY: anchorY === "top" ? -12 : 12 } as JXG.TextAttributes);
           board.updateInfobox(marker);
+          node.appendChild(portalHost);
         }
       }
       // JSXGraph skips infobox size measurement by default; centered rich text needs it.
       (board.infobox as JXG.Text & { updateSize(): void }).updateSize();
     }
     finally { board.highlightInfobox = highlight; }
-  }, [board, hit, showPoint, fields, showCoordinates, precision, autoPlacement]);
-  return null;
+  }, [board, hit, showPoint, fields, showCoordinates, precision, autoPlacement, portalHost]);
+  return portalHost ? createPortal(<GraphInfoboxContent hit={hit} fields={fields} showCoordinates={showCoordinates} coordinatePrecision={precision} />, portalHost) : null;
 }
 
 /** Native JSXGraph surface with an optional React tooltip renderer. */

@@ -34,14 +34,3 @@ export function GraphValueText({ value, fields }: {
       : <span key={field} className={content.className}>{content.text}</span>;
   })}</>;
 }
-
-/** JSXGraph accepts HTML for its infobox; escape plain consumer text, not KaTeX output. */
-export function graphValueTextHtml(value: GraphValue, fields: readonly GraphTextField[]) {
-  return fields.map(field => {
-    const content = graphTextField(value, field);
-    if (!content) return "";
-    const html = content.html ?? (content.text ?? "").replace(/[&<>"']/g, character =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!);
-    return `<span class="${content.className}">${html}</span>`;
-  }).join("");
-}

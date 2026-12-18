@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { CurveTooltipRenderer, CompiledGraphValue } from "./graphTypes.js";
 import type { GraphTextField } from "./GraphValueText.js";
-import { GraphValueText, graphValueTextHtml } from "./GraphValueText.js";
+import { GraphValueText } from "./GraphValueText.js";
 import JXG from "jsxgraph";
 import { inDomain, type Point } from "./graphExpressions.js";
 import type { GraphBoard, GraphEngine } from "./CartesianGraphBoard.js";
@@ -65,11 +65,17 @@ function formatGraphCoordinates(hit: Hit, coordinatePrecision = 5) {
   return `(${Number(hit.x.toPrecision(precision))}, ${Number(hit.y.toPrecision(precision))})`;
 }
 
-/** Content only: JSXGraph owns the infobox element, visibility and positioning. */
-export function graphInfoboxHtml(hit: Hit, fields: readonly GraphTextField[] = ["label"], showCoordinates = true, coordinatePrecision?: number) {
-  const details = fields.length ? `<div class="cartesian-graph-hit-details">${graphValueTextHtml(hit.value, fields)}</div>` : "";
-  const coordinates = showCoordinates ? `<span class="cartesian-graph-hit-coordinates">${formatGraphCoordinates(hit, coordinatePrecision)}</span>` : "";
-  return `<div class="cartesian-graph-hit-tooltip cartesian-graph-native-tooltip">${details}${coordinates}</div>`;
+/** React content rendered into the native JSXGraph infobox. */
+export function GraphInfoboxContent({ hit, fields = ["label"], showCoordinates = true, coordinatePrecision }: {
+  hit: Hit;
+  fields?: readonly GraphTextField[];
+  showCoordinates?: boolean;
+  coordinatePrecision?: number;
+}) {
+  return <div className="cartesian-graph-hit-tooltip cartesian-graph-native-tooltip">
+    {fields.length > 0 && <div className="cartesian-graph-hit-details"><GraphValueText value={hit.value} fields={fields} /></div>}
+    {showCoordinates && <span className="cartesian-graph-hit-coordinates">{formatGraphCoordinates(hit, coordinatePrecision)}</span>}
+  </div>;
 }
 
 // Native geometry utility is available at runtime but absent from the upstream declarations.
