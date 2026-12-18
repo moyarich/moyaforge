@@ -1,1 +1,16 @@
-export * from "./CartesianGraph.js";
+export { CartesianGraph } from "./CartesianGraph.js";
+export type { CartesianGraphProps } from "./CartesianGraph.js";
+
+export { compileGraphExpression } from "./graphExpressions.js";
+export type { GraphSidebarMetadata, GraphSidebarItem, GraphExpression, CompiledGraphExpression, CurveTooltipContext, CurveTooltipRenderer, SidebarTooltipContext, SidebarTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphExpressionCompiler, GraphBounds, GraphBoardOptions, GraphFunctionAttributes } from "./graphTypes.js";
+export type { GraphBoard, GraphBoardReadyHandler } from "./GraphBoard.js";
+export type { GraphSidebarAction, GraphSidebarActionEntry, GraphSidebarActionContext } from "./GraphSidebar.js";
+export { GraphSidebar, GraphSidebarRow } from "./GraphSidebar.js";
+export type { GraphSidebarConfig } from "./GraphSidebar.js";
+export type { GraphTextField } from "./GraphValueText.js";
+export { GraphToolbar } from "./GraphToolbar.js";
+export type { GraphToolbarConfig, GraphToolbarAction, GraphToolbarActionEntry, GraphToolbarBuiltin, GraphToolbarPosition } from "./GraphToolbar.js";
+export { useCartesianGraph, useJSXGraphBoard } from "./GraphContext.js";
+export type { CartesianGraphContextValue } from "./GraphContext.js";
+export { GraphElement } from "./GraphElement.js";
+export type { GraphElementProps } from "./GraphElement.js";

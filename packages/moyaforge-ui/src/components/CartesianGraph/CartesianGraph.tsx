@@ -2,26 +2,11 @@ import { useEffect, useId, useRef, useState, useMemo, useCallback, type ReactNod
 import { compileGraphExpression } from "./graphExpressions.js";
 import { defaultBounds, clampSidebar, isGraphBounds } from "./graphViewport.js";
 import type { GraphSidebarMetadata, GraphExpression, GraphBounds, CurveTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphExpressionCompiler, GraphBoardOptions } from "./graphTypes.js";
-export { compileGraphExpression } from "./graphExpressions.js";
-export type { GraphSidebarMetadata, GraphSidebarItem, GraphExpression, CompiledGraphExpression, CurveTooltipContext, CurveTooltipRenderer, SidebarTooltipContext, SidebarTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphExpressionCompiler, GraphBounds, GraphBoardOptions, GraphFunctionAttributes } from "./graphTypes.js";
-import { CartesianGraphBoard } from "./GraphBoard.js";
-import { sameGraphBounds } from "./GraphBoard.js";
-import type { GraphBoard, GraphBoardReadyHandler } from "./GraphBoard.js";
-export type { GraphBoard, GraphBoardReadyHandler } from "./GraphBoard.js";
+import { CartesianGraphBoard, sameGraphBounds, type GraphBoard, type GraphBoardReadyHandler } from "./GraphBoard.js";
 import { GraphSidebar, type GraphSidebarConfig } from "./GraphSidebar.js";
 import { GraphDivider, useGraphSidebarResize } from "./GraphDivider.js";
-export type { GraphSidebarAction, GraphSidebarActionEntry, GraphSidebarActionContext } from "./GraphSidebar.js";
-export { GraphSidebar, GraphSidebarRow } from "./GraphSidebar.js";
-export type { GraphSidebarConfig } from "./GraphSidebar.js";
-export type { GraphTextField } from "./GraphValueText.js";
 import { GraphToolbar, type GraphToolbarConfig } from "./GraphToolbar.js";
-export { GraphToolbar } from "./GraphToolbar.js";
-export type { GraphToolbarConfig, GraphToolbarAction, GraphToolbarActionEntry, GraphToolbarBuiltin, GraphToolbarPosition } from "./GraphToolbar.js";
 import { CartesianGraphContext, type CartesianGraphContextValue } from "./GraphContext.js";
-export { useCartesianGraph, useJSXGraphBoard } from "./GraphContext.js";
-export type { CartesianGraphContextValue } from "./GraphContext.js";
-export { GraphElement } from "./GraphElement.js";
-export type { GraphElementProps } from "./GraphElement.js";
 import "./CartesianGraph.css";
 
 /** Configuration for the interactive Cartesian graph. */
