@@ -38,6 +38,7 @@ export const NativeGeometry: Story = {
     children: <GraphElement create={board => board.create("point", [2, 3], { name: "P" })} />,
     onBoardReady: (board) => {
       board.create("circle", [[0, 0], 2], { strokeColor: "#2563eb" });
+      board.create("segment", [[0, 0], [3, -2]], { strokeColor: "#9333ea" });
     },
   },
 };
@@ -52,6 +53,9 @@ export const NativeSidebar: Story = {
       <GraphElement
         create={board => board.create("circle", [[0, 0], 2], { strokeColor: "#16a34a" })}
         sidebar={{ id: "circle", label: "Circle", color: "#16a34a" }} />
+      <GraphElement
+        create={board => board.create("segment", [[-3, -2], [1, -3]], { strokeColor: "#9333ea", fixed: true })}
+        sidebar={{ id: "segment", label: "Segment", color: "#9333ea" }} />
     </>,
   },
 };

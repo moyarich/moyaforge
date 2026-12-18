@@ -143,6 +143,16 @@ test("native geometry opts into sidebar visibility and unregisters on unmount", 
   await page.getByRole("button", { name: "Toggle circle mount" }).click();
   await expect(circleToggle).toBeVisible();
   await expect(circle).toBeVisible();
+
+  const segment = page.getByTestId("native-segment");
+  const segmentToggle = sidebar.getByRole("button", { name: "Segment", exact: true });
+  await expect(segment).toBeVisible();
+  await segmentToggle.click();
+  await expect(segment).toBeHidden();
+  await expect(page.getByLabel("Hidden IDs")).toHaveText('["segment"]');
+  await segmentToggle.click();
+  await expect(segment).toBeVisible();
+  await expect(page.getByLabel("Hidden IDs")).toHaveText("[]");
 });
 
 for (const side of ["left", "right"] as const) {

@@ -35,6 +35,12 @@ export default function Example() {
           equation: "x^2+y^2=4",
         }}
       />
+      <GraphElement
+        create={(board) =>
+          board.create("segment", [[-3, -2], [1, -3]], { strokeColor: "#9333ea", fixed: true })
+        }
+        sidebar={{ id: "segment", label: "Segment", color: "#9333ea" }}
+      />
     </CartesianGraph>
   );
 }

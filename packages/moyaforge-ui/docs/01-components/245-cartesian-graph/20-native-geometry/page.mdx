@@ -1,6 +1,6 @@
 ---
 title: Native geometry
-description: Create JSXGraph points, circles and other native geometry.
+description: Create JSXGraph points, circles, segments and other native geometry.
 ---
 
 # Native geometry
@@ -19,6 +19,7 @@ export default function Example() {
       onBoardReady={(board) => {
         const center = board.create("point", [0, 0], { name: "A" });
         board.create("circle", [center, 2], { strokeColor: "#2563eb" });
+        board.create("segment", [center, [3, -2]], { strokeColor: "#9333ea" });
       }}
     />
   );

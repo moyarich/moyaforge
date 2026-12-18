@@ -78,6 +78,11 @@ function NativeSidebarFixture() {
           create={board => board.create("circle", [[0, 0], 2], { strokeColor: "#16a34a" })}
           onCreate={circle => circle.rendNode.setAttribute("data-testid", "native-circle")}
         />}
+        <GraphElement
+          sidebar={{ id: "segment", label: "Segment", color: "#9333ea" }}
+          create={board => board.create("segment", [[-3, -2], [1, -3]], { strokeColor: "#9333ea", fixed: true })}
+          onCreate={segment => segment.rendNode.setAttribute("data-testid", "native-segment")}
+        />
       </CartesianGraph>
       <button onClick={() => setShowCircle(value => !value)}>Toggle circle mount</button>
       <output aria-label="Hidden IDs">{JSON.stringify(hidden)}</output>
