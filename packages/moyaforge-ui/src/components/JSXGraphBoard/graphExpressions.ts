@@ -190,7 +190,7 @@ function markerY({ x, open, value }: GraphMarker) {
 }
 
 /** Select finite endpoints and visible integer inputs; JSXGraph evaluates and clips the points. */
-export function collectGraphMarkers(
+export function getExpressionMarkers(
   expressions: readonly CompiledGraphExpression[],
   [l, , r]: GraphBounds,
   showEndpoints: boolean,
@@ -281,7 +281,7 @@ function createExpressionCurve(
 }
 
 /** Reconcile only owned elements. Native objects added by consumers are left intact. */
-export function reconcileExpressions(
+export function syncExpressionCurves(
   engine: GraphEngine,
   expressions: readonly CompiledGraphExpression[],
   hidden: readonly string[],
@@ -351,7 +351,7 @@ export type GraphMarkerInstance = {
 };
 
 /** Reconcile point identities and styling; JSXGraph owns coordinates, clipping and hit testing. */
-export function reconcileMarkers(
+export function syncExpressionMarkers(
   board: GraphBoard,
   owned: Map<string, GraphMarkerInstance>,
   expressions: readonly CompiledGraphExpression[],
@@ -369,7 +369,7 @@ export function reconcileMarkers(
   >,
 ) {
   const active = expressions.filter((value) => !hidden.includes(value.id));
-  const markers = collectGraphMarkers(active, view, showEndpoints);
+  const markers = getExpressionMarkers(active, view, showEndpoints);
   const desired = new Map(
     markers.map((marker) => [
       JSON.stringify([marker.value.id, marker.x, marker.open]),

@@ -1,7 +1,7 @@
 import {
-  collectGraphMarkers,
-  reconcileExpressions,
-  reconcileMarkers,
+  getExpressionMarkers,
+  syncExpressionCurves,
+  syncExpressionMarkers,
 } from "../../src/components/JSXGraphBoard/graphExpressions.js";
 import { describe, expect, it, vi } from "vitest";
 import JXG from "jsxgraph";
@@ -119,7 +119,7 @@ describe("graph utilities", () => {
       openEnd: true,
     });
     try {
-      reconcileExpressions(engine, [value], [], null, {
+      syncExpressionCurves(engine, [value], [], null, {
         curveWidth: 2,
         selectedCurveWidth: 3,
         dimmedOpacity: 0.5,
@@ -131,7 +131,7 @@ describe("graph utilities", () => {
       board.update();
       expect(curve.Y(2, false)).toBe(6);
     } finally {
-      reconcileExpressions(engine, [], [], null, {
+      syncExpressionCurves(engine, [], [], null, {
         curveWidth: 2,
         selectedCurveWidth: 3,
         dimmedOpacity: 0.5,
@@ -155,7 +155,7 @@ describe("graph utilities", () => {
       attributes: { strokeWidth: 7, layer: 6 },
     });
     const draw = (focus: string | null, hidden: string[] = []) =>
-      reconcileExpressions(engine, [curve, other], hidden, focus, theme);
+      syncExpressionCurves(engine, [curve, other], hidden, focus, theme);
     try {
       draw(null);
       const line = engine.curves.get(curve.id)!;
@@ -176,7 +176,7 @@ describe("graph utilities", () => {
       expect(engine.curves.get(curve.id)).toBe(line);
     } finally {
       vi.restoreAllMocks();
-      reconcileExpressions(engine, [], [], null, theme);
+      syncExpressionCurves(engine, [], [], null, theme);
     }
   });
 
@@ -196,22 +196,22 @@ describe("graph utilities", () => {
       attributes: { firstArrow: true, lastArrow: { type: 7, size: 6 } },
     });
     try {
-      reconcileExpressions(engine, [value], [], null, theme);
+      syncExpressionCurves(engine, [value], [], null, theme);
       const element = engine.curves.get(value.id)!;
       expect(element.getAttribute("firstArrow")).toBe(true);
       expect(element.getAttribute("lastArrow")).toMatchObject({
         type: 7,
         size: 6,
       });
-      reconcileExpressions(engine, [value], [value.id], null, theme);
+      syncExpressionCurves(engine, [value], [value.id], null, theme);
       expect(element.getAttribute("visible")).toBe(false);
       expect(engine.curves.get(value.id)).toBe(element);
       expect(board.objects[element.inspection.id]).toBe(element.inspection);
-      reconcileExpressions(engine, [], [], null, theme);
+      syncExpressionCurves(engine, [], [], null, theme);
       expect(board.objects[element.id]).toBeUndefined();
       expect(board.objects[element.inspection.id]).toBeUndefined();
     } finally {
-      reconcileExpressions(engine, [], [], null, theme);
+      syncExpressionCurves(engine, [], [], null, theme);
     }
   });
 
@@ -264,8 +264,8 @@ it("returns the actual native glider and marker as infobox anchors", () => {
   const theme = { curveWidth: 2, selectedCurveWidth: 3, dimmedOpacity: 0.5 };
   const bounds: [number, number, number, number] = [-5, 5, 5, -5];
   try {
-    reconcileExpressions(engine, [value, sample], [], null, theme);
-    reconcileMarkers(
+    syncExpressionCurves(engine, [value, sample], [], null, theme);
+    syncExpressionMarkers(
       board,
       engine.markers,
       [value, sample],
@@ -293,7 +293,7 @@ it("returns the actual native glider and marker as infobox anchors", () => {
     expect(markerHit?.point).toBe(marker);
     expect(markerHit?.kind).toBe("marker");
   } finally {
-    reconcileMarkers(
+    syncExpressionMarkers(
       board,
       engine.markers,
       [],
@@ -303,7 +303,7 @@ it("returns the actual native glider and marker as infobox anchors", () => {
       true,
       markerTheme,
     );
-    reconcileExpressions(engine, [], [], null, theme);
+    syncExpressionCurves(engine, [], [], null, theme);
   }
 });
 
@@ -321,7 +321,7 @@ it("renders finite endpoints of strict and inclusive inline restrictions", () =>
   ]);
   const markers: GraphEngine["markers"] = new Map();
   try {
-    reconcileMarkers(
+    syncExpressionMarkers(
       board,
       markers,
       [value],
@@ -342,7 +342,7 @@ it("renders finite endpoints of strict and inclusive inline restrictions", () =>
       { x: 3, y: 9, open: false },
     ]);
   } finally {
-    reconcileMarkers(
+    syncExpressionMarkers(
       board,
       markers,
       [],
@@ -376,7 +376,7 @@ it("uses callback evaluations for explicit open endpoints", () => {
   });
   const markers: GraphEngine["markers"] = new Map();
   try {
-    reconcileMarkers(
+    syncExpressionMarkers(
       board,
       markers,
       [value],
@@ -397,7 +397,7 @@ it("uses callback evaluations for explicit open endpoints", () => {
       { x: 4, y: 8, open: true },
     ]);
   } finally {
-    reconcileMarkers(
+    syncExpressionMarkers(
       board,
       markers,
       [],
@@ -447,7 +447,7 @@ describe("graph markers", () => {
         point.Y(),
       ]);
     try {
-      reconcileMarkers(
+      syncExpressionMarkers(
         board,
         markers,
         [first, second, discrete],
@@ -477,7 +477,7 @@ describe("graph markers", () => {
       expect(
         [...markers.values()].every(({ point }, i) => point === instances[i]),
       ).toBe(true);
-      reconcileMarkers(
+      syncExpressionMarkers(
         board,
         markers,
         [first, second, discrete],
@@ -492,7 +492,7 @@ describe("graph markers", () => {
         ["d", 1, 2],
         ["d", 2, 4],
       ]);
-      reconcileMarkers(
+      syncExpressionMarkers(
         board,
         markers,
         [first, second, discrete],
@@ -507,7 +507,7 @@ describe("graph markers", () => {
         ["d", 2, 4],
       ]);
     } finally {
-      reconcileMarkers(
+      syncExpressionMarkers(
         board,
         markers,
         [],
@@ -539,7 +539,7 @@ describe("graph markers", () => {
     });
     const markers: GraphEngine["markers"] = new Map();
     try {
-      reconcileMarkers(
+      syncExpressionMarkers(
         board,
         markers,
         [value],
@@ -557,7 +557,7 @@ describe("graph markers", () => {
         expect(point.getAttribute("fixed")).toBe(true);
         expect(point.getAttribute("visible")).toBe(true);
       }
-      reconcileMarkers(
+      syncExpressionMarkers(
         board,
         markers,
         [value],
@@ -569,7 +569,7 @@ describe("graph markers", () => {
       );
       expect(markers.size).toBe(0);
     } finally {
-      reconcileMarkers(
+      syncExpressionMarkers(
         board,
         markers,
         [],
@@ -592,7 +592,7 @@ describe("graph markers", () => {
       integerOnly: true,
       openStart: true,
     });
-    const markers = collectGraphMarkers([discrete], [0, 10, 4, 0], false);
+    const markers = getExpressionMarkers([discrete], [0, 10, 4, 0], false);
     expect(markers.map(({ x, open }) => ({ x, open }))).toEqual([
       { x: 2, open: false },
       { x: 3, open: false },
@@ -612,7 +612,7 @@ it("plots the factorial gamma extension continuously without standalone integer 
   expect(factorial.evaluate(4)).toBeCloseTo(24);
   expect(factorial.evaluate(2.5)).toBeCloseTo(3.3233509704);
   expect(
-    collectGraphMarkers([factorial], [0, 30, 5, 0], true).map(
+    getExpressionMarkers([factorial], [0, 30, 5, 0], true).map(
       ({ x, kind }) => ({ x, kind }),
     ),
   ).toEqual([{ x: 1, kind: "endpoint" }]);
@@ -620,10 +620,12 @@ it("plots the factorial gamma extension continuously without standalone integer 
 
 it("retains finite endpoints outside the viewport for native clipping", () => {
   expect(
-    collectGraphMarkers([curve], [20, 30, 40, 10], true).map(({ x, open }) => ({
-      x,
-      open,
-    })),
+    getExpressionMarkers([curve], [20, 30, 40, 10], true).map(
+      ({ x, open }) => ({
+        x,
+        open,
+      }),
+    ),
   ).toEqual([
     { x: 1, open: false },
     { x: 5, open: true },
@@ -639,7 +641,7 @@ it("anchors large integer sample ranges independently of pan position", () => {
     integerOnly: true,
   });
   const sample = (left: number) =>
-    collectGraphMarkers([value], [left, 1, left + 5000, -1], false).map(
+    getExpressionMarkers([value], [left, 1, left + 5000, -1], false).map(
       (marker) => marker.x,
     );
   const first = sample(0),

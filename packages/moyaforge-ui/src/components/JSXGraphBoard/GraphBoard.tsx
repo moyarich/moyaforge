@@ -18,8 +18,8 @@ import type {
 } from "./graphTypes.js";
 import type { GraphTextField } from "./GraphValueText.js";
 import {
-  reconcileExpressions,
-  reconcileMarkers,
+  syncExpressionCurves,
+  syncExpressionMarkers,
   type GraphMarkerInstance,
   type ExpressionCurve,
 } from "./graphExpressions.js";
@@ -427,7 +427,7 @@ export function useJSXGraphEngine(
 
   useLayoutEffect(() => {
     if (!engine || !theme) return;
-    reconcileExpressions(engine, expressions, hidden, focused, theme);
+    syncExpressionCurves(engine, expressions, hidden, focused, theme);
   }, [engine, expressions, hidden, focused, theme]);
 
   // Only integer samples require viewport-dependent membership. Native points update and clip themselves.
@@ -448,7 +448,7 @@ export function useJSXGraphEngine(
       return;
     board.suspendUpdate();
     try {
-      reconcileMarkers(
+      syncExpressionMarkers(
         board,
         markers,
         expressions,
