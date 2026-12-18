@@ -21,7 +21,9 @@ type NativeVisibilityElement = {
 };
 
 export function GraphElement<T>({create,onCreate,update,sidebar}: GraphElementProps<T>) {
-  const board = useJSXGraphBoard();
+  const { board, hiddenIds, registerSidebarElement } = useCartesianGraph();
+  const { id, label, color, description, equation } = sidebar ?? {};
+  const sidebarVisible = id === undefined || !hiddenIds.includes(id);
   const latest = useRef({create,onCreate,update});
   latest.current = {create,onCreate,update};
   const instance = useRef<{element:T; board:GraphBoard} | null>(null);
