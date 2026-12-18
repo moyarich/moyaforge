@@ -11,7 +11,19 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Add `CartesianGraph`, a reusable JSXGraph-powered React component for function plots, native geometry, restricted domains, open and closed endpoints, and discrete samples.
 - Provide a movable, resizable and collapsible graph toolbar, a configurable expression sidebar, and color-matched coordinate and KaTeX tooltips.
 - Expose native board options, board access hooks, `GraphElement` and `GraphPoint`, with optional controlled viewport, visibility and selection state.
-- Distribute CartesianGraph through the npm component entry point and the editable `cartesian-graph` registry item, with live documentation examples.
+- Distribute CartesianGraph through the npm component entry point and the editable `cartesian-graph` registry item, with individual live documentation examples, including a native 3D ruled surface and Big O growth comparison.
+
+- Allow native JSXGraph geometry, including points, circles and 3D surfaces, to opt into sidebar rows and controlled visibility through `GraphElement` or `GraphPoint` metadata.
+
+### Changed
+
+- Resize the graph toolbar directly from its free border edge instead of a separate resize button; double-click the edge to fit the actions automatically.
+
+### Fixed
+
+- Download a native JSXGraph SVG screenshot from the toolbar instead of opening a clipped renderer overlay.
+- Align CartesianGraph styling with MoyaForge CSS variable and class conventions.
+- Keep CartesianGraph at the available container width in flex and grid layouts, including narrow previews and fullscreen transitions.
 
 ## [0.2.2] - 2026-12-12
 

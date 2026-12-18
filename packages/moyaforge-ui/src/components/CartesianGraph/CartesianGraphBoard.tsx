@@ -29,7 +29,7 @@ export type GraphBoardTheme = {
 
 export function readGraphBoardTheme(element: HTMLElement): GraphBoardTheme {
   const style = getComputedStyle(element);
-  const token = (key: string, fallback: string) => style.getPropertyValue("--_cg-" + key).trim() || fallback;
+  const token = (key: string, fallback: string) => style.getPropertyValue("--_mf-cartesian-graph-" + key).trim() || fallback;
   const number = (key: string, fallback: number, min = 0, max = 1000) => {
     const value = Number.parseFloat(token(key, String(fallback)));
     return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
@@ -381,7 +381,7 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, sh
     onPointerMoveCapture={inspectPointer}
     onPointerUpCapture={event => { pointers.current.delete(event.pointerId); if (!pointers.current.size) { setDragging(false); inspectPointer(event); } }}
     onPointerLeave={() => setHover(null)}>
-    <div id={`cartesian-graph-board-${id}`} ref={host} className="cartesian-graph-board" data-engine="jsxgraph" data-cursor={cursor} />
+    <div id={`cartesian-graph-board-${id}`} ref={host} className={`cartesian-graph-board cartesian-graph-cursor-${cursor}`} data-engine="jsxgraph" data-cursor={cursor} />
     {hit && <GraphCurveTooltip hit={hit} coordinatePrecision={interaction?.coordinatePrecision} showPoint={!hasMarker} width={w} height={h} fields={tooltipFields} renderTooltip={renderTooltip} showCoordinates={showCoordinates} />}
   </div>;
 }

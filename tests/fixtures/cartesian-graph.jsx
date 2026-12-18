@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { CartesianGraph } from "@moyarich/moyaforge-ui/components/CartesianGraph";
+import { useRef, useState } from "react";
+import { CartesianGraph, GraphElement, GraphPoint } from "@moyarich/moyaforge-ui/components/CartesianGraph";
 import "@moyarich/moyaforge-ui/components/CartesianGraph/styles.css";
 import "katex/dist/katex.min.css";
 
@@ -7,20 +7,123 @@ const values = [
   { id: "linear", label: "Linear", expression: "x", color: "#2563eb" },
 ];
 
-export default function CartesianGraphFixture() {
-  const [viewport, setViewport] = useState([-5, 5, 5, -5]);
+function NativeSurfaceFixture() {
+  const changeRadius = useRef(null);
   return (
     <main>
       <CartesianGraph
-        options={{ boundingbox: [-5, 5, 5, -5], grid: false }}
-        viewport={viewport}
-        onViewportChange={setViewport}
-        values={values}
-        onBoardReady={(board) => {
-          board.create("point", [2, 3], { name: "P" });
+        options={{
+          boundingbox: [-7, 7, 7, -7],
+          axis: false,
+          grid: false,
+          pan: { enabled: false },
+          zoom: { enabled: false },
         }}
-        toolbar={{ actions: ["zoom-in", "zoom-out", "reset"] }}
-      />
+        toolbar={{ actions: ["fullscreen", "screenshot"] }}
+      >
+        <GraphElement sidebar={{ id: "surface", label: "Hyperboloid", color: "#2563eb" }} create={(board) => {
+          const view = board.create(
+            "view3d",
+            [[-5.5, -3], [10, 9], [[-4, 4], [-4, 4], [-3, 3]]],
+            {},
+          );
+          const radius = board.create(
+            "slider",
+            [[-5, -5.5], [3, -5.5], [0.5, 1, 2]],
+            { name: "r" },
+          );
+          const surface = view.create(
+            "parametricsurface3d",
+            [
+              (u, v) => radius.Value() * Math.cos(u) - v * Math.sin(u),
+              (u, v) => radius.Value() * Math.sin(u) + v * Math.cos(u),
+              (_u, v) => v,
+              [0, 2 * Math.PI],
+              [-2.5, 2.5],
+            ],
+            { type: "wireframe", strokeColor: "#2563eb", stepsU: 24, stepsV: 6 },
+          );
+          // JSXGraph may render a wireframe or a collection of shaded face paths.
+          const projections = surface.polyhedron
+            ? surface.polyhedron.faces.map(face => face.element2D)
+            : [surface.element2D];
+          for (const projection of projections) {
+            projection.rendNode.setAttribute("data-testid", "surface-projection");
+          }
+          changeRadius.current = () => {
+            radius.setValue(1.8);
+            board.update();
+          };
+          return surface;
+        }} onCreate={() => () => { changeRadius.current = null; }} />
+      </CartesianGraph>
+      <button onClick={() => changeRadius.current?.()}>Change radius</button>
+    </main>
+  );
+}
+
+function NativeSidebarFixture() {
+  const [hidden, setHidden] = useState(["point"]);
+  const [showCircle, setShowCircle] = useState(true);
+  return (
+    <main>
+      <CartesianGraph hiddenIds={hidden} onHiddenIdsChange={setHidden}>
+        <GraphPoint
+          defaultPosition={[2, 3]}
+          attributes={{ name: "P" }}
+          sidebar={{ id: "point", label: "Point P", color: "#dc2626" }}
+          onCreate={point => point.rendNode.setAttribute("data-testid", "native-point")}
+        />
+        {showCircle && <GraphElement
+          sidebar={{ id: "circle", label: "Circle", color: "#16a34a" }}
+          create={board => board.create("circle", [[0, 0], 2], { strokeColor: "#16a34a" })}
+          onCreate={circle => circle.rendNode.setAttribute("data-testid", "native-circle")}
+        />}
+      </CartesianGraph>
+      <button onClick={() => setShowCircle(value => !value)}>Toggle circle mount</button>
+      <output aria-label="Hidden IDs">{JSON.stringify(hidden)}</output>
+    </main>
+  );
+}
+
+export default function CartesianGraphFixture() {
+  const [viewport, setViewport] = useState([-5, 5, 5, -5]);
+  if (new URLSearchParams(window.location.search).has("native-sidebar")) return <NativeSidebarFixture />;
+  if (new URLSearchParams(window.location.search).has("3d")) {
+    return <NativeSurfaceFixture />;
+  }
+  return (
+    <main>
+      <div
+        data-testid="graph-stage"
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          maxWidth: 800,
+        }}
+      >
+        <CartesianGraph
+          options={{ boundingbox: [-5, 5, 5, -5], grid: false }}
+          viewport={viewport}
+          onViewportChange={setViewport}
+          values={values}
+          onBoardReady={(board) => {
+            board.create("point", [2, 3], { name: "P" });
+          }}
+          sidebar={
+            new URLSearchParams(window.location.search).has("no-sidebar")
+              ? false
+              : undefined
+          }
+          toolbar={{
+            position: new URLSearchParams(window.location.search).has("toolbar-left")
+              ? "bottom-left"
+              : "bottom-right",
+            actions: ["fullscreen", "zoom-in", "zoom-out", "screenshot", "reset"],
+          }}
+        />
+      </div>
       <output aria-label="Viewport">{JSON.stringify(viewport)}</output>
     </main>
   );

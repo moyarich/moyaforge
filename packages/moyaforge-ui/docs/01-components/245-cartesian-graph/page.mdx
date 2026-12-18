@@ -5,7 +5,7 @@ description: Plot mathematical expressions and compose native JSXGraph geometry 
 
 # Cartesian graph
 
-CartesianGraph combines native JSXGraph geometry, navigation and rendering with a customizable React toolbar, expression sidebar and educational tooltips. Use JSXGraph's documented board options directly.
+CartesianGraph combines native JSXGraph geometry, navigation and rendering with a customizable React toolbar, graph sidebar and educational tooltips. Use JSXGraph's documented board options directly.
 
 ## Installation
 
@@ -27,164 +27,26 @@ import "@moyarich/moyaforge-ui/components/CartesianGraph/styles.css";
 import "katex/dist/katex.min.css";
 ```
 
-## Expressions
+## Native board
 
-::::preview-code[Function graph]{preview="Example.tsx"}
+Pass JSXGraph initialization options through `options`. Access the native board with `onBoardReady` or `useJSXGraphBoard()`, or create React-managed geometry with `GraphElement` and `GraphPoint`. This works for native 2D geometry and 3D views, without a separate graph engine.
 
-```tsx filename="Example.tsx"
-import { CartesianGraph } from "../../../src/components/CartesianGraph/index.js";
+Supply `sidebar={{ id, label, color }}` on `GraphElement` or `GraphPoint` to add native geometry to the sidebar alongside function graphs. The native element stays responsible for drawing; the graph manages its visibility.
 
-export default function Example() {
-  return (
-    <CartesianGraph
-      options={{ boundingbox: [-5, 10, 10, -5] }}
-      values={[
-        { id: "linear", label: "Linear", expression: "x", color: "#2563eb" },
-        { id: "square", label: "Quadratic", expression: "x^2", color: "#16a34a", domain: [0, 3] },
-      ]}
-    />
-  );
-}
-```
-
-::::
-
-## Native geometry
-
-::::preview-code[Native JSXGraph]{preview="Example.tsx"}
-
-```tsx filename="Example.tsx"
-import { CartesianGraph } from "../../../src/components/CartesianGraph/index.js";
-
-export default function Example() {
-  return (
-    <CartesianGraph
-      options={{ boundingbox: [-5, 5, 5, -5], keepAspectRatio: true }}
-      onBoardReady={(board) => {
-        const center = board.create("point", [0, 0], { name: "A" });
-        board.create("circle", [center, 2], { strokeColor: "#2563eb" });
-      }}
-    />
-  );
-}
-```
-
-::::
-
-Use `options` for native board configuration, `onBoardReady` or `useJSXGraphBoard()` for the native board, and `GraphElement` or `GraphPoint` for React-managed native geometry. Use `toolbar={false}` or `sidebar={false}` to hide the corresponding UI. Toolbar actions, expression visibility, selection and viewport can be customized independently. See the [JSXGraph API](https://jsxgraph.uni-bayreuth.de/docs/) for native geometry and attributes.
-
-## Expression configuration
-
-A graph value has a stable `id`, a display `label`, and a `color`. Supply a Math.js `expression` or a numerical `evaluate(x)` callback. Use `equation` for optional LaTeX presentation.
-
-| Option | Purpose |
-| --- | --- |
-| `domain` | Restrict the curve to a lower bound and an optional upper bound. |
-| `openStart`, `openEnd` | Exclude the corresponding finite endpoint. |
-| `integerOnly` | Plot integer inputs as individual points. |
-| `attributes` | Native JSXGraph functiongraph attributes. |
-| `description` | Additional information for the expression tooltip. |
-
-Inline restrictions such as `y = x^2 {1 < x <= 3}` are also supported. The expression compiler handles mathematical input, while JSXGraph owns rendering and native geometry.
-
-## Toolbar and sidebar
-
-::::preview-code[Custom controls]{preview="Example.tsx"}
-
-```tsx filename="Example.tsx"
-import { CartesianGraph } from "../../../src/components/CartesianGraph/index.js";
-import { RotateCcw } from "lucide-react";
-
-export default function Example() {
-  return (
-    <CartesianGraph
-      values={[
-        { id: "square", label: "Square", expression: "x^2", color: "#2563eb" },
-      ]}
-      toolbar={{
-        position: "top-right",
-        defaultWidth: 220,
-        actions: [
-          "zoom-in",
-          "zoom-out",
-          "separator",
-          {
-            id: "restore",
-            label: "Restore view",
-            icon: RotateCcw,
-            onClick: ({ reset }) => reset({ view: true }),
-          },
-        ],
-      }}
-      sidebar={{
-        initialWidth: 35,
-        fields: ["label", "equation"],
-        actions: ["visibility"],
-      }}
-    />
-  );
-}
-```
-
-::::
-
-The toolbar includes fullscreen, pan, zoom, fit points, clear traces, screenshot (where supported), and reset actions by default. Use `actions: ["default", customAction]` to extend that set, or supply an explicit list to replace it. The toolbar supports moving, resizing and collapsing; disable these individually with `movable`, `resizable` and `collapsible`.
-
-The sidebar supports custom headers, footers, rows, tooltip fields and actions. Use `renderSidebar` to replace the expression list, or `sidebar={false}` to remove it.
-
-## Controlled state
-
-::::preview-code[Controlled viewport and point]{preview="Example.tsx"}
-
-```tsx filename="Example.tsx"
-import { useState } from "react";
-import {
-  CartesianGraph,
-  GraphPoint,
-  type GraphBounds,
-  type GraphPointPosition,
-} from "../../../src/components/CartesianGraph/index.js";
-
-export default function Example() {
-  const [viewport, setViewport] = useState<GraphBounds>([-5, 5, 5, -5]);
-  const [position, setPosition] = useState<GraphPointPosition>([1, 2]);
-
-  return (
-    <>
-      <CartesianGraph
-        viewport={viewport}
-        onViewportChange={setViewport}
-        options={{ boundingbox: [-5, 5, 5, -5] }}
-        sidebar={false}
-      >
-        <GraphPoint
-          position={position}
-          onPositionChange={setPosition}
-          attributes={{ name: "P", fixed: false }}
-        />
-      </CartesianGraph>
-      <p>Point: ({position.map((value) => value.toFixed(2)).join(", ")})</p>
-    </>
-  );
-}
-```
-
-::::
-
-Use `hiddenIds` and `onHiddenIdsChange` to control expression visibility, and `selectedId` and `onSelectedIdChange` to control selection. For expression removal or restoration, supply `onValuesChange` and update the supplied `values`.
+Use `toolbar={false}` or `sidebar={false}` to hide the corresponding UI. See the [JSXGraph API](https://jsxgraph.uni-bayreuth.de/docs/) for native geometry, navigation and attributes.
 
 ## Styling and tooltips
 
-Set CSS custom properties on the graph or an ancestor. The native axes and grid use initial theme defaults unless explicit native options are supplied.
+The graph fills its parent by default, including inside flex and grid layouts. Set a custom width with `style` or `className`; the expression sidebar stacks automatically in narrow containers. Set CSS custom properties on the graph or an ancestor. The native axes and grid use initial theme defaults unless explicit native options are supplied.
 
 | CSS property | Purpose |
 | --- | --- |
-| `--cartesian-graph-height` | Standard graph height. |
-| `--cartesian-graph-stacked-height` | Height in the narrow, stacked layout. |
-| `--cartesian-graph-background` | Graph background. |
-| `--cartesian-graph-foreground` | Graph foreground. |
-| `--cartesian-graph-curve-width` | Default managed curve width. |
-| `--cartesian-graph-button-size` | Graph control size. |
+| `--mf-cartesian-graph-height` | Standard graph height. |
+| `--mf-cartesian-graph-stacked-height` | Height in the narrow, stacked layout. |
+| `--mf-cartesian-graph-background` | Graph background. |
+| `--mf-cartesian-graph-foreground` | Graph foreground. |
+| `--mf-cartesian-graph-curve-width` | Default managed curve width. |
+| `--mf-cartesian-graph-button-size` | Graph control size. |
 
 Use `curveTooltipFields={false}` to disable the curve tooltip, or `renderCurveTooltip` for custom React content. Use `sidebar.tooltipFields` and `sidebar.renderTooltip` for the sidebar.
 

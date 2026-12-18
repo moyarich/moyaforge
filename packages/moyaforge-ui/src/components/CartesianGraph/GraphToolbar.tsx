@@ -1,5 +1,5 @@
-import { Maximize, Minimize, Plus, Minus, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Scan, Focus, Eraser, Camera, Grip, ChevronsDown, Ellipsis, Scaling } from "lucide-react";
-import { useRef, useState, type ComponentType, type MouseEvent, type ReactNode, type CSSProperties } from "react";
+import { Maximize, Minimize, Plus, Minus, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Scan, Focus, Eraser, Camera, Grip, ChevronsDown, Ellipsis } from "lucide-react";
+import { useLayoutEffect, useRef, useState, type ComponentType, type MouseEvent, type ReactNode, type CSSProperties } from "react";
 import { useCartesianGraph, type CartesianGraphContextValue } from "./CartesianGraphContext.js";
 import type { GraphResetOptions } from "./graphTypes.js";
 
@@ -63,12 +63,41 @@ function builtin(id: GraphToolbarBuiltin, resetOptions?: GraphResetOptions): Gra
     case "zoom-100": return { id, label: "Zoom to 100%", icon: Scan, disabled: graph => !graph.board, onClick: ({board}) => { board?.zoom100(); } };
     case "fit-points": return { id, label: "Fit visible points", icon: Focus, disabled: graph => !graph.board, onClick: ({board}) => { board?.zoomAllPoints(); } };
     case "clear-traces": return { id, label: "Clear traces", icon: Eraser, disabled: graph => !graph.board, onClick: ({board}) => { board?.clearTraces(); } };
-    case "screenshot": return { id, label: "Screenshot", icon: Camera, disabled: ({board}) => !board || typeof (board.renderer as {screenshot?:unknown}).screenshot !== "function", onClick: ({board}) => {
-      // Native renderer screenshot is missing from the upstream TypeScript declaration.
-      if (board) (board.renderer as unknown as {screenshot?: (board:NonNullable<CartesianGraphContextValue["board"]>, imageId:string, ignoreTexts:boolean) => void}).screenshot?.(board,"",false);
-    } };
+    case "screenshot": return {
+      id, label: "Screenshot", icon: Camera,
+      disabled: ({board}) => !board || (board.renderer as typeof board.renderer & { type?: string }).type !== "svg",
+      onClick: ({board}) => {
+        if (!board) return;
+        // Export the native SVG board rather than opening a renderer-owned overlay
+        // inside the clipped React graph surface.
+        const link = board.containerObj.ownerDocument.createElement("a");
+        link.href = board.renderer.dumpToDataURI();
+        link.download = "cartesian-graph.svg";
+        link.ownerDocument.body.appendChild(link);
+        try { link.click(); } finally { link.remove(); }
+      },
+    };
     case "reset": return { id, label: resetOptions === undefined ? "Reset view" : "Reset graph", icon: RotateCcw, onClick: graph => graph.reset(resetOptions ?? { view: true }) };
   }
+}
+
+type ResizeRange = { minimum: number; limit: number; width: number };
+
+function readToolbarSize(node: HTMLDivElement | null): ResizeRange | null {
+  const parent = node?.offsetParent;
+  if (!node || !(parent instanceof HTMLElement)) return null;
+  const actionRow = node.querySelector<HTMLElement>(".cartesian-graph-controls-actions");
+  const actions = actionRow?.querySelectorAll("button");
+  const columns = Math.min(2, actions?.length ?? 0);
+  const buttonWidth = actions?.[0]?.offsetWidth ?? 30;
+  const limit = Math.max(0, parent.clientWidth - 20);
+  const overhead = node.offsetWidth - (actionRow?.clientWidth ?? 0);
+  const minimum = Math.min(limit, overhead + columns * buttonWidth + Math.max(0, columns - 1));
+  return { minimum, limit, width: node.offsetWidth };
+}
+
+function boundedWidth(value: number, minimum: number, limit: number) {
+  return Math.max(minimum, Math.min(limit, value));
 }
 
 /** Reusable navigation toolbar. Render as a child of CartesianGraph with toolbar={false} for custom placement. */
@@ -82,21 +111,13 @@ export function GraphToolbar({ actions = defaultActions, label = "Graph navigati
   const [collapsed,setCollapsed] = useState(defaultCollapsed);
   const pill = useRef<HTMLDivElement>(null);
   const [width,setWidth] = useState(defaultWidth);
-  const resizing = useRef<{x:number;width:number;direction:number;limit:number;minimum:number} | null>(null);
-  const resizeLimits = () => {
-    const node = pill.current, parent = node?.offsetParent;
-    if (!node || !(parent instanceof HTMLElement)) return null;
-    const limit = Math.max(0,parent.clientWidth-20);
-    const actionRow = node.querySelector(".cartesian-graph-controls-actions");
-    const buttonWidth = actionRow?.querySelector("button")?.offsetWidth ?? 30;
-    // Leave room for at least two actions alongside the persistent handles.
-    const minimum = Math.min(limit,Math.max(96,node.offsetWidth-(actionRow?.clientWidth ?? 0)+2*buttonWidth+1));
-    return {node,limit,minimum};
-  };
-  const boundedWidth = (value:number,minimum:number,limit:number) => Math.max(minimum,Math.min(limit,value));
+  const resizing = useRef<{ x: number; width: number; factor: number; limit: number; minimum: number } | null>(null);
+  const [resizeRange, setResizeRange] = useState<ResizeRange | null>(null);
   const drag = useRef<{x:number;y:number;left:number;top:number;travelX:number;travelY:number} | null>(null);
   const at = moved ?? anchor;
   const minimized = collapsible && collapsed;
+  const resizeFromLeft = at.x > .5;
+  const showResize = resizable && !minimized;
   const seen = new Set<string>();
   const entries = actions.flatMap(action => action === "default" ? defaultActions : [action]);
   const buttons: { id: string; button: ReactNode }[] = [];
@@ -124,11 +145,82 @@ export function GraphToolbar({ actions = defaultActions, label = "Graph navigati
     else buttons.push({ id: action.id, button });
   }
   if (buttons.at(-1)?.id === "separator") buttons.pop();
+  const actionColumns = minimized ? 0 : Math.min(2, buttons.filter(item => item.id !== "separator").length);
+  const fixedButtons = Number(movable) + Number(collapsible);
+  const flexItems = fixedButtons + Number(!minimized);
+  // Reserve space for controls and at least two actions (when available).
+  // Keep the minimum responsive to the graph's available width.
+  const extraWidth = 6 + Number(showResize) * 8 + Math.max(0, flexItems - 1) + Math.max(0, actionColumns - 1);
+  const minimumWidth = `min(calc(var(--_mf-cartesian-graph-controls-button-size) * ${fixedButtons + actionColumns} + ${extraWidth}px), calc(100% - 20px))`;
+
+  useLayoutEffect(() => {
+    const node = pill.current;
+    const parent = node?.offsetParent;
+    if (!showResize || !node || !(parent instanceof HTMLElement)) return;
+    const update = () => {
+      const next = readToolbarSize(node);
+      if (!next) return;
+      setResizeRange(previous => previous?.width === next.width && previous.minimum === next.minimum && previous.limit === next.limit ? previous : next);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    observer.observe(parent);
+    return () => observer.disconnect();
+  }, [showResize, buttons.length, movable, collapsible, resizeFromLeft]);
+
+  const resizeEdge = showResize && (
+    <div
+      className="cartesian-graph-controls-resize"
+      role="separator"
+      tabIndex={0}
+      aria-orientation="vertical"
+      aria-label="Resize toolbar"
+      aria-valuemin={resizeRange?.minimum}
+      aria-valuemax={resizeRange?.limit}
+      aria-valuenow={resizeRange?.width}
+      aria-valuetext={resizeRange ? `${resizeRange.width} pixels` : undefined}
+      title="Drag edge to resize; double-click to fit content"
+      onPointerDown={event => {
+        if (event.button !== 0) return;
+        const limits = readToolbarSize(pill.current);
+        if (!limits) return;
+        // The normalized anchor stays fixed. Scale the drag so the free edge
+        // follows the pointer even when the toolbar floats between the corners.
+        const factor = resizeFromLeft ? -at.x : 1 - at.x;
+        resizing.current = { x: event.clientX, width: limits.width, factor, limit: limits.limit, minimum: limits.minimum };
+        event.currentTarget.focus();
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={event => {
+        const start = resizing.current;
+        if (start) setWidth(boundedWidth(start.width + (event.clientX - start.x) / start.factor, start.minimum, start.limit));
+      }}
+      onPointerUp={() => { resizing.current = null; }}
+      onPointerCancel={() => { resizing.current = null; }}
+      onLostPointerCapture={() => { resizing.current = null; }}
+      onDoubleClick={() => setWidth(undefined)}
+      onKeyDown={event => {
+        const limits = readToolbarSize(pill.current);
+        if (!limits) return;
+        if (event.key === "Home") {
+          event.preventDefault();
+          setWidth(undefined);
+        } else if (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "End") {
+          event.preventDefault();
+          const direction = resizeFromLeft ? -1 : 1;
+          const delta = (event.key === "ArrowRight" ? 24 : -24) * direction;
+          setWidth(event.key === "End" ? limits.limit : boundedWidth(limits.width + delta, limits.minimum, limits.limit));
+        }
+      }}
+    />
+  );
   return <>{fullscreen}{buttons.length > 0 && <div ref={pill}
-    className={["cartesian-graph-controls", className].filter(Boolean).join(" ")}
-    style={{"--_cg-controls-x":at.x,"--_cg-controls-y":at.y, width: !minimized && width !== undefined && Number.isFinite(width) ? Math.max(0,width) : undefined} as CSSProperties}
+    className={["cartesian-graph-controls", showResize ? (resizeFromLeft ? "cartesian-graph-controls-resize-left" : "cartesian-graph-controls-resize-right") : "", className].filter(Boolean).join(" ")}
+    style={{"--_mf-cartesian-graph-controls-x":at.x,"--_mf-cartesian-graph-controls-y":at.y, width: !minimized && width !== undefined && Number.isFinite(width) ? Math.max(0,width) : undefined, minWidth: minimumWidth} as CSSProperties}
     data-collapsed={minimized}
     role="group" aria-label={label}>
+    {resizeFromLeft && resizeEdge}
     {movable && <button type="button" className="cartesian-graph-button cartesian-graph-controls-grip"
       aria-label="Move toolbar" title="Drag or use arrow keys to move toolbar"
       onPointerDown={event => {
@@ -158,36 +250,11 @@ export function GraphToolbar({ actions = defaultActions, label = "Graph navigati
         else if (event.key === "Home") {event.preventDefault();setMoved(null);}
       }}><Grip size={16} aria-hidden /></button>}
     {!minimized && <div className="cartesian-graph-controls-actions">{buttons.map(item => item.button)}</div>}
-    {resizable && !minimized && <button type="button" className="cartesian-graph-button cartesian-graph-controls-resize"
-      aria-label="Resize toolbar" title="Drag or use arrow keys to resize toolbar"
-      onPointerDown={event => {
-        if (event.button !== 0) return;
-        const limits = resizeLimits();
-        if (!limits) return;
-        resizing.current = {x:event.clientX,width:limits.node.offsetWidth,direction:at.x > .5 ? -1 : 1,limit:limits.limit,minimum:limits.minimum};
-        event.currentTarget.setPointerCapture(event.pointerId);
-      }}
-      onPointerMove={event => {
-        const start = resizing.current;
-        if (start) setWidth(boundedWidth(start.width+(event.clientX-start.x)*start.direction,start.minimum,start.limit));
-      }}
-      onPointerUp={() => {resizing.current=null;}}
-      onPointerCancel={() => {resizing.current=null;}}
-      onLostPointerCapture={() => {resizing.current=null;}}
-      onDoubleClick={() => setWidth(defaultWidth)}
-      onKeyDown={event => {
-        const limits = resizeLimits();
-        if (!limits) return;
-        if (event.key === "Home") {event.preventDefault();setWidth(defaultWidth);}
-        else if (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "End") {
-          event.preventDefault();
-          setWidth(event.key === "End" ? limits.limit : boundedWidth(limits.node.offsetWidth+(event.key === "ArrowRight" ? 24 : -24),limits.minimum,limits.limit));
-        }
-      }}><Scaling size={16} aria-hidden /></button>}
     {collapsible && <button type="button" className="cartesian-graph-button"
       aria-label={minimized ? "Show toolbar" : "Minimize toolbar"} title={minimized ? "Show toolbar" : "Minimize toolbar"}
       aria-expanded={!minimized} onClick={() => setCollapsed(!collapsed)}>
       {minimized ? <Ellipsis size={16} aria-hidden /> : <ChevronsDown size={16} aria-hidden />}
     </button>}
+    {!resizeFromLeft && resizeEdge}
   </div>}</>;
 }

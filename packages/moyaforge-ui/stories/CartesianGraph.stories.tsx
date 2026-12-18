@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CartesianGraph, GraphPoint } from "../src/components/CartesianGraph/index.js";
+import { CartesianGraph, GraphElement, GraphPoint, type GraphValue } from "../src/components/CartesianGraph/index.js";
 
 const meta = {
   title: "Visualization/CartesianGraph",
@@ -42,10 +42,135 @@ export const NativeGeometry: Story = {
   },
 };
 
+export const NativeSidebar: Story = {
+  args: {
+    options: { boundingbox: [-5, 5, 5, -5], keepAspectRatio: true },
+    values: [{ id: "linear", label: "Line", expression: "x", color: "#2563eb" }],
+    children: <>
+      <GraphPoint defaultPosition={[2, 3]} attributes={{ name: "P" }}
+        sidebar={{ id: "point", label: "Point P", color: "#dc2626" }} />
+      <GraphElement
+        create={board => board.create("circle", [[0, 0], 2], { strokeColor: "#16a34a" })}
+        sidebar={{ id: "circle", label: "Circle", color: "#16a34a" }} />
+    </>,
+  },
+};
+
 export const CompactToolbar: Story = {
   args: {
     ...Expressions.args,
     toolbar: { position: "top-right", defaultWidth: 180 },
     sidebar: { fields: ["label", "equation"] },
   },
+};
+
+export const RuledSurface3D: Story = {
+  args: {
+    sidebar: false,
+    options: {
+      boundingbox: [-7, 7, 7, -7],
+      axis: false,
+      grid: false,
+      keepAspectRatio: false,
+      pan: { enabled: false },
+      zoom: { enabled: false },
+    },
+    toolbar: { actions: ["fullscreen", "screenshot"] },
+    onBoardReady: (board) => {
+      const view = board.create(
+        "view3d",
+        [[-5.5, -3], [10, 9], [[-4, 4], [-4, 4], [-3, 3]]],
+        {},
+      );
+      const radius = board.create(
+        "slider",
+        [[-5, -5.5], [3, -5.5], [0.5, 1, 2]],
+        { name: "r", snapWidth: 0.1 },
+      );
+
+      view.create(
+        "parametricsurface3d",
+        [
+          (u: number, v: number) =>
+            radius.Value() * Math.cos(u) - v * Math.sin(u),
+          (u: number, v: number) =>
+            radius.Value() * Math.sin(u) + v * Math.cos(u),
+          (_u: number, v: number) => v,
+          [0, 2 * Math.PI],
+          [-2.5, 2.5],
+        ],
+        { type: "wireframe", strokeColor: "#2563eb", stepsU: 24, stepsV: 6 },
+      );
+    },
+  },
+};
+
+const growthValues: readonly GraphValue[] = [
+  {
+    id: "constant",
+    description: "Work stays the same as input grows.",
+    label: "O(1)",
+    equation: "y = 1",
+    color: "#0089ef",
+    expression: "1",
+    domain: [1],
+  },
+  {
+    id: "binary",
+    description: "Doubling the input adds one unit of work.",
+    label: "O(log n)",
+    equation: String.raw`y = \log_2(x)`,
+    color: "#08b653",
+    expression: "log2(x)",
+    domain: [1],
+  },
+  {
+    id: "linear",
+    description: "Doubling the input doubles the work.",
+    label: "O(n)",
+    equation: "y = x",
+    color: "#efc535",
+    expression: "x",
+    domain: [1],
+  },
+  {
+    id: "n-log-n",
+    description: "Work grows slightly faster than linear.",
+    label: "O(n log n)",
+    equation: String.raw`y = x\log_2(x)`,
+    color: "#f47721",
+    expression: "x * log2(x)",
+    domain: [1],
+  },
+  {
+    id: "square",
+    description: "Doubling the input quadruples the work.",
+    label: "O(n²)",
+    equation: "y = x^2",
+    color: "#af8bea",
+    expression: "x^2",
+    domain: [1],
+  },
+  {
+    id: "subsets",
+    description: "Each additional input doubles the work.",
+    label: "O(2ⁿ)",
+    equation: "y = 2^x",
+    color: "#ef9da9",
+    expression: "2^x",
+    domain: [1],
+  },
+  {
+    id: "permutations",
+    description: "Work grows as the product of the integers from 1 to x. The curve uses the gamma extension between integer inputs.",
+    label: "O(n!)",
+    equation: String.raw`y = \Gamma(x+1)`,
+    color: "#c74383",
+    expression: "gamma(x + 1)",
+    domain: [1],
+  },
+];
+
+export const BigONotation: Story = {
+  args: { values: growthValues },
 };

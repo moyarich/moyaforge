@@ -6,7 +6,7 @@ import { clampSidebar } from "./graphViewport.js";
 import type { GraphValue, SidebarTooltipRenderer, GraphActionContext } from "./graphTypes.js";
 import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
 
-/** Display, tooltip, action and resize options for the expression sidebar. */
+/** Display, tooltip, action and resize options for the graph sidebar. */
 export type GraphSidebarConfig = {
   /** Custom header; false hides it. */
   header?: ReactNode | ((graph: CartesianGraphContextValue) => ReactNode);
@@ -20,7 +20,7 @@ export type GraphSidebarConfig = {
   tooltipFields?: readonly GraphTextField[] | false;
   /** Replace the default sidebar tooltip with custom React content. */
   renderTooltip?: SidebarTooltipRenderer;
-  /** Limit sidebar rows to these expression IDs; other expressions remain plotted. */
+  /** Limit sidebar rows to these item IDs; other elements remain plotted. */
   ids?: readonly string[];
   /** Show the curve color indicator. @default true */
   showColor?: boolean;
@@ -69,16 +69,16 @@ function SidebarItem({ value, config, visible, onToggle, onHoverCurve, onSelectC
   const [tooltipTheme, setTooltipTheme] = useState<CSSProperties>({});
   const openTooltip = (element: HTMLButtonElement) => {
     const computed = getComputedStyle(element);
-    const tokens = ["--_cg-tooltip-background", "--_cg-tooltip-foreground", "--_cg-tooltip-border", "--_cg-tooltip-radius", "--_cg-tooltip-shadow", "--_cg-muted-foreground", "--_cg-tooltip-z-index"];
+    const tokens = ["--_mf-cartesian-graph-tooltip-background", "--_mf-cartesian-graph-tooltip-foreground", "--_mf-cartesian-graph-tooltip-border", "--_mf-cartesian-graph-tooltip-radius", "--_mf-cartesian-graph-tooltip-shadow", "--_mf-cartesian-graph-muted-foreground", "--_mf-cartesian-graph-tooltip-z-index"];
     setTooltipTheme(Object.fromEntries(tokens.map(token => [token, computed.getPropertyValue(token)])) as CSSProperties);
     setAnchor(element.getBoundingClientRect());
   };
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
   const fields = config.fields ?? defaultSidebarFields;
   const tooltipFields = config.tooltipFields ?? defaultTooltipFields;
-  const enabled = tooltipFields !== false && (!!config.renderTooltip || tooltipFields.some(field => field !== "description" && field !== "domain" || field === "description" && !!value.description || field === "domain" && !!value.domain));
+  const enabled = tooltipFields !== false && (!!config.renderTooltip || tooltipFields.some(field => field === "label" || field === "equation" && !!(value.equation ?? value.expression) || field === "description" && !!value.description || field === "domain" && !!value.domain));
   const actions = config.actions ?? (config.showVisibility === false ? [] : ["visibility"] as const);
-  return <div className="cartesian-graph-expression" data-hidden={!visible} data-selected={selected} style={{ "--_cg-curve-color": value.color } as React.CSSProperties} onMouseEnter={() => onHoverCurve(visible ? value.id : null)} onMouseLeave={() => onHoverCurve(null)}>
+  return <div className={`cartesian-graph-expression${selected ? " cartesian-graph-expression-selected" : ""}${!visible ? " cartesian-graph-expression-hidden" : ""}`} data-hidden={!visible} data-selected={selected} style={{ "--_mf-cartesian-graph-curve-color": value.color } as React.CSSProperties} onMouseEnter={() => onHoverCurve(visible ? value.id : null)} onMouseLeave={() => onHoverCurve(null)}>
     {config.showColor !== false && <span className="cartesian-graph-dot" style={{ background: value.color, opacity: visible ? 1 : 0.25 }} />}
     <button type="button" className="cartesian-graph-button cartesian-graph-fields cartesian-graph-tooltip-trigger"
       aria-label={`Select ${value.label}`}
@@ -110,7 +110,7 @@ export function GraphSidebarRow({ id, config }: { id: string; config?: GraphSide
   const inherited = useContext(SidebarConfigContext);
   const resolved = { ...inherited, ...config };
   const graph = useCartesianGraph();
-  const value = graph.compiledValues.find(value => value.id === id);
+  const value = graph.sidebarValues.find(value => value.id === id);
   if (!value) return null;
   const visible = !graph.hiddenIds.includes(id);
   const selected = graph.selectedId === id;
@@ -118,16 +118,17 @@ export function GraphSidebarRow({ id, config }: { id: string; config?: GraphSide
     debugKeepTooltips={graph.debugKeepTooltips} onHoverCurve={graph.setHovered}
     onToggle={() => graph.setVisible(id,!visible)} onSelectCurve={() => graph.setSelected(id,!selected)}
     onSetVisible={next => graph.setVisible(id,next)} onSetSelected={next => graph.setSelected(id,next)}
-    onRemove={() => graph.remove(id)} canRemove={graph.canResetValues} graphActions={graph} />;
+    onRemove={() => graph.remove(id)} canRemove={graph.canResetValues && graph.values.some(value => value.id === id)} graphActions={graph} />;
 }
 
 /** Standalone sidebar presentation using the shared graph context. */
 export function GraphSidebar({ id, config = {}, children }: { id?: string; config?: GraphSidebarConfig; children?: ReactNode }) {
   const graph = useCartesianGraph();
-  const values = graph.compiledValues.filter(value => !config.ids || config.ids.includes(value.id));
+  const values = graph.sidebarValues.filter(value => !config.ids || config.ids.includes(value.id));
+  const hasNative = values.some(value => !graph.compiledValues.some(expression => expression.id === value.id));
   const count = values.filter(value => !graph.hiddenIds.includes(value.id)).length;
-  return <SidebarConfigContext.Provider value={config}><aside id={id} className="cartesian-graph-sidebar" aria-label="Graph expressions">
-    {config.header !== false && <div className="cartesian-graph-sidebar-header">{config.header === undefined ? <><FunctionSquare size={15} aria-hidden /><span>Expressions</span><small aria-label={`${count} of ${values.length} visible`}>{count}/{values.length}</small></> : typeof config.header === "function" ? config.header(graph) : config.header}</div>}
+  return <SidebarConfigContext.Provider value={config}><aside id={id} className="cartesian-graph-sidebar" aria-label={hasNative ? "Graph elements" : "Graph expressions"}>
+    {config.header !== false && <div className="cartesian-graph-sidebar-header">{config.header === undefined ? <><FunctionSquare size={15} aria-hidden /><span>{hasNative ? "Elements" : "Expressions"}</span><small aria-label={`${count} of ${values.length} visible`}>{count}/{values.length}</small></> : typeof config.header === "function" ? config.header(graph) : config.header}</div>}
     <div className="cartesian-graph-sidebar-items">{children ?? values.map(value => config.renderRow ? <div key={value.id}>{config.renderRow(value,graph)}</div> : <GraphSidebarRow key={value.id} id={value.id} config={config} />)}</div>
     {config.footer !== undefined && <div className="cartesian-graph-sidebar-footer">{typeof config.footer === "function" ? config.footer(graph) : config.footer}</div>}
   </aside></SidebarConfigContext.Provider>;
@@ -149,7 +150,7 @@ export type GraphSidebarActionContext = GraphActionContext & {
   toggleVisibility: () => void;
   /** Toggle persistent selection without changing visibility. */
   toggleSelection: () => void;
-  /** True when onValuesChange is supplied. */
+  /** True for function values when onValuesChange is supplied. */
   canRemove: boolean;
   /**
    * Request deletion through onValuesChange. Returns true if a request was sent,
@@ -175,7 +176,7 @@ type ActionOption<T> = T | ((context: GraphSidebarActionContext) => T);
  * }
  */
 export type GraphSidebarAction = {
-  /** Unique action ID within the array. Also exposed as data-action-id for CSS. */
+  /** Unique action ID within the array. Also exposed as data-action-id for inspection. */
   id: string;
   /** Accessible button name and native hover title. May depend on row state. */
   label: ActionOption<string>;
@@ -215,14 +216,14 @@ export function GraphSidebarActions({ actions, context }: {
       seen.add(id);
       if (action === "visibility") {
         const Icon = context.visible ? Eye : EyeOff;
-        return <button key="visibility" type="button" className="cartesian-graph-button cartesian-graph-sidebar-action" data-action-id="visibility" aria-label={context.value.label} aria-pressed={context.visible} title={context.visible ? "Hide curve" : "Show curve"} onClick={context.toggleVisibility}><Icon size={16} strokeWidth={1.75} aria-hidden /></button>;
+        return <button key="visibility" type="button" className="cartesian-graph-button cartesian-graph-sidebar-action cartesian-graph-sidebar-visibility" data-action-id="visibility" aria-label={context.value.label} aria-pressed={context.visible} title={context.visible ? "Hide element" : "Show element"} onClick={context.toggleVisibility}><Icon size={16} strokeWidth={1.75} aria-hidden /></button>;
       }
       if (!resolve(action.visible, context, true)) return null;
       const label = resolve(action.label, context, "");
       const active = action.active === undefined ? undefined : resolve(action.active, context, false);
       const Icon = action.icon;
       return <button key={action.id} type="button"
-        className={["cartesian-graph-button cartesian-graph-sidebar-action", resolve(action.className, context, "")].filter(Boolean).join(" ")}
+        className={["cartesian-graph-button cartesian-graph-sidebar-action", action.id === "visibility" ? "cartesian-graph-sidebar-visibility" : "", resolve(action.className, context, "")].filter(Boolean).join(" ")}
         data-action-id={action.id}
         aria-label={label}
         title={label}

@@ -1,6 +1,9 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
-test("packaged CartesianGraph renders native geometry and zoom controls", async ({ page }) => {
+test("packaged CartesianGraph renders native geometry and zoom controls", async ({
+  page,
+}) => {
   await page.goto("/app/cartesian-graph");
   await expect(page.locator('[data-engine="jsxgraph"] svg')).toBeVisible();
   const viewport = page.locator('output[aria-label="Viewport"]');
@@ -10,3 +13,167 @@ test("packaged CartesianGraph renders native geometry and zoom controls", async 
   await page.getByRole("button", { name: "Reset view", exact: true }).click();
   await expect(viewport).toHaveText("[-5,5,5,-5]");
 });
+
+for (const sidebar of [true, false]) {
+  test(`CartesianGraph fills a centered flex container (sidebar: ${sidebar})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await page.goto(`/app/cartesian-graph${sidebar ? "" : "?no-sidebar"}`);
+
+    const stage = page.getByTestId("graph-stage");
+    const graph = stage.locator(".cartesian-graph");
+    const board = graph.locator('[data-engine="jsxgraph"]');
+    const svg = board.locator(":scope > svg");
+    await expect(svg).toBeVisible();
+
+    const expectBoardWidth = async () => {
+      await expect
+        .poll(async () => {
+          const boardWidth = await board.evaluate((node) => node.clientWidth);
+          const svgBox = await svg.boundingBox();
+          return Math.abs(boardWidth - svgBox!.width);
+        })
+        .toBeLessThan(2);
+    };
+
+    const expectLayout = async () => {
+      await expect
+        .poll(async () => {
+          const stageBox = await stage.boundingBox();
+          const graphBox = await graph.boundingBox();
+          return Math.abs(stageBox!.width - graphBox!.width);
+        })
+        .toBeLessThan(1);
+      await expectBoardWidth();
+    };
+
+    await expectLayout();
+    await page.setViewportSize({ width: 400, height: 800 });
+    await expectLayout();
+    if (sidebar) {
+      await expect(graph.getByRole("separator", { name: "Resize graph sidebar" })).toHaveAttribute(
+        "aria-orientation",
+        "horizontal",
+      );
+    }
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await expectLayout();
+    if (sidebar) {
+      await expect(graph.getByRole("separator", { name: "Resize graph sidebar" })).toHaveAttribute(
+        "aria-orientation",
+        "vertical",
+      );
+    }
+
+    await graph.getByRole("button", { name: "Fullscreen", exact: true }).click();
+    await expect
+      .poll(async () => {
+        const box = await graph.boundingBox();
+        return Math.abs(box!.width - 976);
+      })
+      .toBeLessThan(1);
+    await expectBoardWidth();
+    await graph
+      .getByRole("button", { name: "Exit fullscreen", exact: true })
+      .click();
+    await expectLayout();
+    await expect(page.locator('output[aria-label="Viewport"]')).toHaveText(
+      "[-5,5,5,-5]",
+    );
+  });
+}
+
+test("CartesianGraph downloads the rendered JSXGraph screenshot", async ({
+  page,
+}) => {
+  await page.goto("/app/cartesian-graph");
+  await expect(page.locator('[data-engine="jsxgraph"] > svg')).toBeVisible();
+  const screenshot = page.getByRole("button", { name: "Screenshot", exact: true });
+  await expect(screenshot).toBeEnabled();
+  const downloadPromise = page.waitForEvent("download");
+  await screenshot.click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("cartesian-graph.svg");
+  const svg = await readFile(await download.path(), "utf8");
+  expect(svg).toContain("<svg");
+  expect(svg).toContain("http://www.w3.org/2000/svg");
+  expect(svg).toContain("<path");
+  await expect(page.locator('[data-engine="jsxgraph"] > svg')).toBeVisible();
+});
+
+test("CartesianGraph renders and updates a native 3D surface", async ({
+  page,
+}) => {
+  await page.goto("/app/cartesian-graph?3d");
+  const projections = page.getByTestId("surface-projection");
+  const projection = projections.filter({ visible: true }).first();
+  await expect(projection).toBeVisible();
+  await expect(projection).toHaveAttribute("d", /[ML].+[ML]/i);
+  const original = await projection.getAttribute("d");
+  await page.getByRole("button", { name: "Change radius" }).click();
+  await expect(projection).not.toHaveAttribute("d", original!);
+  await expect(projection).toBeVisible();
+  const toggle = page.getByRole("button", { name: "Hyperboloid", exact: true });
+  await toggle.click();
+  await expect(projections.filter({ visible: true })).toHaveCount(0);
+  await toggle.click();
+  await expect(projection).toBeVisible();
+});
+
+test("native geometry opts into sidebar visibility and unregisters on unmount", async ({ page }) => {
+  await page.goto("/app/cartesian-graph?native-sidebar");
+  const sidebar = page.getByRole("complementary", { name: "Graph elements" });
+  const point = page.getByTestId("native-point");
+  const circle = page.getByTestId("native-circle");
+  const pointToggle = sidebar.getByRole("button", { name: "Point P", exact: true });
+  const circleToggle = sidebar.getByRole("button", { name: "Circle", exact: true });
+  await expect(pointToggle).toHaveAttribute("aria-pressed", "false");
+  await expect(point).toBeHidden();
+  await pointToggle.click();
+  await expect(point).toBeVisible();
+  await expect(circle).toBeVisible();
+  await circleToggle.click();
+  await expect(circle).toBeHidden();
+  await expect(page.getByLabel("Hidden IDs")).toHaveText('["circle"]');
+  await page.getByRole("button", { name: "Toggle circle mount" }).click();
+  await expect(circleToggle).toHaveCount(0);
+  await expect(circle).toHaveCount(0);
+  await expect(page.getByLabel("Hidden IDs")).toHaveText("[]");
+  await page.getByRole("button", { name: "Toggle circle mount" }).click();
+  await expect(circleToggle).toBeVisible();
+  await expect(circle).toBeVisible();
+});
+
+for (const side of ["left", "right"] as const) {
+  test(`toolbar resizes directly from the free edge (${side})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await page.goto(`/app/cartesian-graph?no-sidebar${side === "left" ? "&toolbar-left" : ""}`);
+    const toolbar = page.getByRole("group", { name: "Graph navigation" });
+    const edge = toolbar.getByRole("separator", { name: "Resize toolbar" });
+    await expect(edge).toBeVisible();
+    await expect(toolbar.getByRole("button", { name: "Resize toolbar" })).toHaveCount(0);
+
+    const original = (await toolbar.boundingBox())!;
+    const grip = (await edge.boundingBox())!;
+    const x = grip.x + grip.width / 2;
+    const y = grip.y + grip.height / 2;
+    const direction = side === "right" ? -1 : 1;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + direction * 80, y, { steps: 8 });
+    await page.mouse.up();
+
+    await expect.poll(async () => (await toolbar.boundingBox())!.width).toBeGreaterThan(original.width + 70);
+    const resized = (await toolbar.boundingBox())!;
+    const anchoredEdge = (box: typeof original) => side === "right" ? box.x + box.width : box.x;
+    expect(Math.abs(anchoredEdge(resized) - anchoredEdge(original))).toBeLessThan(2);
+
+    await edge.press(side === "right" ? "ArrowRight" : "ArrowLeft");
+    await expect.poll(async () => (await toolbar.boundingBox())!.width).toBeLessThan(resized.width);
+    await edge.dblclick();
+    await expect.poll(async () => Math.abs((await toolbar.boundingBox())!.width - original.width)).toBeLessThan(2);
+    await expect(toolbar.getByRole("button", { name: "Zoom in" })).toBeVisible();
+    await expect(toolbar.getByRole("button", { name: "Reset view" })).toBeVisible();
+  });
+}

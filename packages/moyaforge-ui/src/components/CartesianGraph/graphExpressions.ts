@@ -125,7 +125,7 @@ export function collectGraphMarkers(values: readonly CompiledGraphValue[], [l,t,
   return groupGraphMarkers(markers);
 }
 
-function createCurve(board: GraphBoard, value: CompiledGraphValue): JXG.Functiongraph {
+function createFunctionGraph({ board, value }: { board: GraphBoard; value: CompiledGraphValue }): JXG.Functiongraph {
   const endpoints = graphEndpoints(value);
   // The mathematical function may exclude a finite endpoint. Draw up to it;
   // native endpoint points indicate whether it is open or closed.
@@ -159,7 +159,7 @@ export function reconcileNativeExpressions(engine: GraphEngine, values: readonly
     for (const value of continuous) {
       let managed = curves.get(value.id);
       if (!managed) {
-        managed = { source: value, element: createCurve(board, value) };
+        managed = { source: value, element: createFunctionGraph({ board, value }) };
         curves.set(value.id, managed);
       }
       managed.element.setAttribute({
