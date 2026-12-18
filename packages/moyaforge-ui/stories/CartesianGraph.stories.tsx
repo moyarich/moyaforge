@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { CartesianGraph, GraphPoint, type GraphValue } from "../src/components/CartesianGraph/index.js";
+import { CartesianGraph, GraphElement, GraphPoint, type GraphValue } from "../src/components/CartesianGraph/index.js";
 
 const meta = {
   title: "Visualization/CartesianGraph",
@@ -39,6 +39,20 @@ export const NativeGeometry: Story = {
     onBoardReady: (board) => {
       board.create("circle", [[0, 0], 2], { strokeColor: "#2563eb" });
     },
+  },
+};
+
+export const NativeSidebar: Story = {
+  args: {
+    options: { boundingbox: [-5, 5, 5, -5], keepAspectRatio: true },
+    values: [{ id: "linear", label: "Line", expression: "x", color: "#2563eb" }],
+    children: <>
+      <GraphPoint defaultPosition={[2, 3]} attributes={{ name: "P" }}
+        sidebar={{ id: "point", label: "Point P", color: "#dc2626" }} />
+      <GraphElement
+        create={board => board.create("circle", [[0, 0], 2], { strokeColor: "#16a34a" })}
+        sidebar={{ id: "circle", label: "Circle", color: "#16a34a" }} />
+    </>,
   },
 };
 

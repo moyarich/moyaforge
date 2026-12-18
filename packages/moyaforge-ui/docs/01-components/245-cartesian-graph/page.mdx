@@ -5,7 +5,7 @@ description: Plot mathematical expressions and compose native JSXGraph geometry 
 
 # Cartesian graph
 
-CartesianGraph combines native JSXGraph geometry, navigation and rendering with a customizable React toolbar, expression sidebar and educational tooltips. Use JSXGraph's documented board options directly.
+CartesianGraph combines native JSXGraph geometry, navigation and rendering with a customizable React toolbar, graph sidebar and educational tooltips. Use JSXGraph's documented board options directly.
 
 ## Installation
 
@@ -30,6 +30,8 @@ import "katex/dist/katex.min.css";
 ## Native board
 
 Pass JSXGraph initialization options through `options`. Access the native board with `onBoardReady` or `useJSXGraphBoard()`, or create React-managed geometry with `GraphElement` and `GraphPoint`. This works for native 2D geometry and 3D views, without a separate graph engine.
+
+Supply `sidebar={{ id, label, color }}` on `GraphElement` or `GraphPoint` to add native geometry to the sidebar alongside function graphs. The native element stays responsible for drawing; the graph manages its visibility.
 
 Use `toolbar={false}` or `sidebar={false}` to hide the corresponding UI. See the [JSXGraph API](https://jsxgraph.uni-bayreuth.de/docs/) for native geometry, navigation and attributes.
 

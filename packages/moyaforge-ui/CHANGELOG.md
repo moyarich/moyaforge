@@ -13,6 +13,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Expose native board options, board access hooks, `GraphElement` and `GraphPoint`, with optional controlled viewport, visibility and selection state.
 - Distribute CartesianGraph through the npm component entry point and the editable `cartesian-graph` registry item, with individual live documentation examples, including a native 3D ruled surface and Big O growth comparison.
 
+- Allow native JSXGraph geometry, including points, circles and 3D surfaces, to opt into sidebar rows and controlled visibility through `GraphElement` or `GraphPoint` metadata.
+
 ### Changed
 
 - Resize the graph toolbar directly from its free border edge instead of a separate resize button; double-click the edge to fit the actions automatically.

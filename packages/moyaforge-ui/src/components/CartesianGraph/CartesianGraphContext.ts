@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 import type { GraphBoard } from "./CartesianGraphBoard.js";
-import type { GraphActionContext, GraphBounds, GraphValue, CompiledGraphValue } from "./graphTypes.js";
+import type { GraphActionContext, GraphBounds, GraphValue, CompiledGraphValue, GraphSidebarMetadata } from "./graphTypes.js";
 
 /** Shared state and operations for components inside a CartesianGraph. */
 export type CartesianGraphContextValue = GraphActionContext & {
@@ -9,6 +9,10 @@ export type CartesianGraphContextValue = GraphActionContext & {
   viewport: GraphBounds;
   values: readonly GraphValue[];
   compiledValues: readonly CompiledGraphValue[];
+  /** Compiled expressions followed by registered native sidebar metadata. */
+  sidebarValues: readonly GraphValue[];
+  /** Register an opt-in native element for the lifetime of its React owner. */
+  registerSidebarElement: (value: GraphSidebarMetadata) => () => void;
   inspectionReset: number;
   debugKeepTooltips: boolean;
   setHovered: (id: string | null) => void;

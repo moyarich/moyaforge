@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import type JXG from "jsxgraph";
+import type { GraphSidebarMetadata } from "./graphTypes.js";
 import { GraphElement } from "./GraphElement.js";
 
 export type GraphPointPosition = [x: number, y: number];
@@ -9,11 +10,13 @@ export type GraphPointProps = {
   defaultPosition?: GraphPointPosition;
   onPositionChange?: (position: GraphPointPosition) => void;
   attributes?: Partial<JXG.PointAttributes> & Record<string,unknown>;
+  /** Opt into the graph sidebar. */
+  sidebar?: GraphSidebarMetadata;
   onCreate?: (point: JXG.Point) => void | (() => void);
 };
 
 /** Point with optional React-controlled coordinates and native drag events. */
-export function GraphPoint({ position, defaultPosition = [0,0], onPositionChange, attributes, onCreate }: GraphPointProps) {
+export function GraphPoint({ position, defaultPosition = [0,0], onPositionChange, attributes, onCreate, sidebar }: GraphPointProps) {
   const initial = useRef(position ?? defaultPosition);
   const native = useRef<JXG.Point | null>(null);
   const latest = useRef(position);
@@ -28,7 +31,7 @@ export function GraphPoint({ position, defaultPosition = [0,0], onPositionChange
   };
   useLayoutEffect(reconcile);
   useLayoutEffect(() => () => cancelAnimationFrame(frame.current),[]);
-  return <GraphElement create={board => {
+  return <GraphElement sidebar={sidebar} create={board => {
       applied.current = attributes;
       return board.create("point",initial.current,attributes);
     }}

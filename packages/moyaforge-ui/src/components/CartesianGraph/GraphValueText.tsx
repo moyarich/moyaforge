@@ -20,6 +20,7 @@ export function GraphValueText({ value, fields }: {
       const upper = value.openEnd ? "<" : String.raw`\le`;
       latex = max === undefined ? `${min} ${lower} x` : `${min} ${lower} x ${upper} ${max}`;
     }
+    if (!latex) return null;
     return <span key={field} className={field === "equation" ? "cartesian-graph-equation" : "cartesian-graph-detail"} dangerouslySetInnerHTML={{ __html: katex.renderToString(latex, { throwOnError: false, trust: false, output: "htmlAndMathml" }) }} />;
   })}</>;
 }

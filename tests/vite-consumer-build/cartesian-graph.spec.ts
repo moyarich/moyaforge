@@ -106,13 +106,43 @@ test("CartesianGraph renders and updates a native 3D surface", async ({
   page,
 }) => {
   await page.goto("/app/cartesian-graph?3d");
-  const projection = page.getByTestId("surface-projection");
+  const projections = page.getByTestId("surface-projection");
+  const projection = projections.filter({ visible: true }).first();
   await expect(projection).toBeVisible();
-  await expect(projection).toHaveAttribute("d", /[ML]/i);
+  await expect(projection).toHaveAttribute("d", /[ML].+[ML]/i);
   const original = await projection.getAttribute("d");
   await page.getByRole("button", { name: "Change radius" }).click();
   await expect(projection).not.toHaveAttribute("d", original!);
   await expect(projection).toBeVisible();
+  const toggle = page.getByRole("button", { name: "Hyperboloid", exact: true });
+  await toggle.click();
+  await expect(projections.filter({ visible: true })).toHaveCount(0);
+  await toggle.click();
+  await expect(projection).toBeVisible();
+});
+
+test("native geometry opts into sidebar visibility and unregisters on unmount", async ({ page }) => {
+  await page.goto("/app/cartesian-graph?native-sidebar");
+  const sidebar = page.getByRole("complementary", { name: "Graph elements" });
+  const point = page.getByTestId("native-point");
+  const circle = page.getByTestId("native-circle");
+  const pointToggle = sidebar.getByRole("button", { name: "Point P", exact: true });
+  const circleToggle = sidebar.getByRole("button", { name: "Circle", exact: true });
+  await expect(pointToggle).toHaveAttribute("aria-pressed", "false");
+  await expect(point).toBeHidden();
+  await pointToggle.click();
+  await expect(point).toBeVisible();
+  await expect(circle).toBeVisible();
+  await circleToggle.click();
+  await expect(circle).toBeHidden();
+  await expect(page.getByLabel("Hidden IDs")).toHaveText('["circle"]');
+  await page.getByRole("button", { name: "Toggle circle mount" }).click();
+  await expect(circleToggle).toHaveCount(0);
+  await expect(circle).toHaveCount(0);
+  await expect(page.getByLabel("Hidden IDs")).toHaveText("[]");
+  await page.getByRole("button", { name: "Toggle circle mount" }).click();
+  await expect(circleToggle).toBeVisible();
+  await expect(circle).toBeVisible();
 });
 
 for (const side of ["left", "right"] as const) {

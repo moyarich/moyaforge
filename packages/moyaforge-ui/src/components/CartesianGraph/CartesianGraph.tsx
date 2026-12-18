@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState, useMemo, useCallback, type ReactNode, type CSSProperties, type Dispatch, type SetStateAction } from "react";
 import { compileGraphValue } from "./graphExpressions.js";
 import { defaultBounds, clampSidebar, isGraphBounds } from "./graphViewport.js";
-import type { GraphValue, GraphBounds, CurveTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphCompiler, GraphBoardOptions } from "./graphTypes.js";
+import type { GraphSidebarMetadata, GraphValue, GraphBounds, CurveTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphCompiler, GraphBoardOptions } from "./graphTypes.js";
 export { compileGraphValue } from "./graphExpressions.js";
-export type { GraphValue, CompiledGraphValue, CurveTooltipContext, CurveTooltipRenderer, SidebarTooltipContext, SidebarTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphCompiler, GraphBounds, GraphBoardOptions, GraphFunctionAttributes } from "./graphTypes.js";
+export type { GraphSidebarMetadata, GraphValue, CompiledGraphValue, CurveTooltipContext, CurveTooltipRenderer, SidebarTooltipContext, SidebarTooltipRenderer, GraphResetOptions, GraphActionContext, GraphInteractionConfig, GraphCompiler, GraphBounds, GraphBoardOptions, GraphFunctionAttributes } from "./graphTypes.js";
 import { CartesianGraphBoard } from "./CartesianGraphBoard.js";
 import { sameGraphBounds } from "./CartesianGraphBoard.js";
 import type { GraphBoard, GraphBoardReadyHandler } from "./CartesianGraphBoard.js";
@@ -75,10 +75,10 @@ export type CartesianGraphProps = {
   viewport?: GraphBounds;
   /** Requested viewport changes from native navigation, toolbar, context and reset. */
   onViewportChange?: (viewport: GraphBounds) => void;
-  /** Controlled hidden expression IDs. */
+  /** Controlled hidden function and native sidebar element IDs. */
   hiddenIds?: string[];
   onHiddenIdsChange?: (ids: string[]) => void;
-  /** Controlled selected expression ID; null clears selection. */
+  /** Controlled selected sidebar item ID; null clears selection. */
   selectedId?: string | null;
   onSelectedIdChange?: (id: string | null) => void;
   /** Sidebar configuration. Pass false to hide the entire sidebar. */
@@ -145,18 +145,36 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
   }, []);
   const originalValues = useRef(inputValues.slice());
   const values = useMemo(() => inputValues.map(compileValue), [inputValues, compileValue]);
+  const [nativeSidebarValues, setNativeSidebarValues] = useState<GraphSidebarMetadata[]>([]);
+  const registerSidebarElement = useCallback((value: GraphSidebarMetadata) => {
+    setNativeSidebarValues(previous => [...previous, value]);
+    return () => setNativeSidebarValues(previous => previous.filter(item => item !== value));
+  }, []);
+  const allSidebarValues = useMemo(() => {
+    const seen = new Set(values.map(value => value.id));
+    return [...values, ...nativeSidebarValues.filter(value => {
+      if (seen.has(value.id)) return false;
+      seen.add(value.id);
+      return true;
+    })];
+  }, [values, nativeSidebarValues]);
   const [view, setView] = useControllableGraphState<GraphBounds>(viewport === undefined ? undefined : isGraphBounds(viewport) ? viewport : defaultBounds, () => [...(isGraphBounds(bounds) ? bounds : defaultBounds)], onViewportChange, sameGraphBounds);
   const [hidden, setHidden] = useControllableGraphState<string[]>(hiddenIds, () => [], onHiddenIdsChange, (a,b) => a.length === b.length && a.every(id => b.includes(id)));
   const [selected, setSelected] = useControllableGraphState<string | null>(selectedId, () => null, onSelectedIdChange);
   const [hovered, setHovered] = useState<string | null>(null);
   const focused = [hovered, selected].find(id => id !== null && !hidden.includes(id) && values.some(value => value.id === id)) ?? null;
-  // Prune interaction state only after the controlled list actually changes.
+  // Initial controlled IDs may belong to native children that have not mounted yet.
+  // Prune only IDs that were previously registered and have since disappeared.
+  const knownIds = useRef(new Set<string>());
   useEffect(() => {
-    const ids = new Set(inputValues.map(value => value.id));
-    setHidden(previous => previous.every(id => ids.has(id)) ? previous : previous.filter(id => ids.has(id)));
-    setSelected(previous => previous !== null && !ids.has(previous) ? null : previous);
-    setHovered(previous => previous !== null && !ids.has(previous) ? null : previous);
-  }, [inputValues, setHidden, setSelected]);
+    const next = new Set(allSidebarValues.map(value => value.id));
+    const removed = new Set([...knownIds.current].filter(id => !next.has(id)));
+    knownIds.current = next;
+    if (!removed.size) return;
+    setHidden(previous => previous.filter(id => !removed.has(id)));
+    setSelected(previous => previous !== null && removed.has(previous) ? null : previous);
+    setHovered(previous => previous !== null && removed.has(previous) ? null : previous);
+  }, [allSidebarValues, setHidden, setSelected]);
   const removeValue = (id: string) => {
     if (!onValuesChange || !inputValues.some(value => value.id === id)) return false;
     onValuesChange(inputValues.filter(value => value.id !== id));
@@ -177,15 +195,15 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
   };
   const graphActions: GraphActionContext = { reset, canResetValues: !!onValuesChange };
   const setVisible = (id: string, visible: boolean) => {
-    if (!values.some(value => value.id === id)) return;
+    if (!allSidebarValues.some(value => value.id === id)) return;
     setHidden(previous => visible ? previous.filter(value => value !== id) : previous.includes(id) ? previous : [...previous, id]);
     if (!visible) setSelected(previous => previous === id ? null : previous);
   };
   const selectValue = (id: string, active: boolean) => {
-    if (interaction?.selection === false || !values.some(value => value.id === id)) return;
+    if (interaction?.selection === false || !allSidebarValues.some(value => value.id === id)) return;
     setSelected(previous => active && !hidden.includes(id) ? id : previous === id ? null : previous);
   };
-  const context: CartesianGraphContextValue = { ...graphActions, board, viewport: view, values: inputValues, compiledValues: values, inspectionReset, debugKeepTooltips, setHovered, hiddenIds: hidden, selectedId: selected, expanded, setViewport: next => { if (isGraphBounds(next)) setView([...next]); }, setExpanded, setVisible, setSelected: selectValue, remove: removeValue };
+  const context: CartesianGraphContextValue = { ...graphActions, board, viewport: view, values: inputValues, compiledValues: values, sidebarValues: allSidebarValues, registerSidebarElement, inspectionReset, debugKeepTooltips, setHovered, hiddenIds: hidden, selectedId: selected, expanded, setViewport: next => { if (isGraphBounds(next)) setView([...next]); }, setExpanded, setVisible, setSelected: selectValue, remove: removeValue };
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape" && container.current?.contains(document.activeElement)) { setExpanded(false); setSelected(null); setHovered(null); setInspectionReset(previous => previous + 1); } };
@@ -194,7 +212,7 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
   }, []);
 
   const sidebarConfig = sidebar === false ? {} : sidebar ?? {};
-  const sidebarValues = values.filter(value => !sidebarConfig.ids || sidebarConfig.ids.includes(value.id));
+  const sidebarValues = allSidebarValues.filter(value => !sidebarConfig.ids || sidebarConfig.ids.includes(value.id));
   const hasSidebar = sidebar !== false && (sidebarValues.length > 0 || !!renderSidebar);
   const resizable = hasSidebar && sidebarConfig.resizable !== false;
 

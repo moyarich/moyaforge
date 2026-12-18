@@ -1,28 +1,32 @@
 import type { ReactNode } from "react";
 import type JXG from "jsxgraph";
 
+/** Metadata for a native element that opts into the graph sidebar. IDs must be unique across the graph. */
+export type GraphSidebarMetadata = {
+  /** Stable unique identifier for visibility, selection, and actions. */
+  id: string;
+  /** Human-readable sidebar label. */
+  label: string;
+  /** CSS color for the sidebar indicator. */
+  color: string;
+  /** Optional explanation. */
+  description?: string;
+  /** Optional display-only LaTeX equation. */
+  equation?: string;
+};
+
 /**
  * A single mathematical expression and its display metadata.
  *
  * @example
  * { id: "square", label: "Quadratic", expression: "x^2", color: "#2563eb", domain: [1, 5] }
  */
-export type GraphValue = {
-  /** Stable unique identifier, used for visibility, selection and actions. */
-  id: string;
-  /** Human-readable name shown in the sidebar and default curve tooltip. */
-  label: string;
-  /** Optional LaTeX display equation. Does not define the numerical evaluator. */
-  equation?: string;
+export type GraphValue = GraphSidebarMetadata & {
   /**
    * Math.js expression in x. Accepts y= prefixes and inline domain predicates.
    * @example "y = x^2 {x >= 1}"
    */
   expression?: string;
-  /** CSS color for the curve, markers and sidebar indicator. */
-  color: string;
-  /** Optional explanation displayed when the description field is enabled. */
-  description?: string;
   /** Custom numerical evaluator. Return NaN for undefined points. */
   evaluate?: (x: number) => number;
   /**
@@ -90,7 +94,7 @@ export type GraphResetOptions = {
   view?: boolean;
   /** Restore initialValues or the first mounted list. Requires onValuesChange. */
   values?: boolean;
-  /** Show every expression. */
+  /** Show all managed graph elements. */
   visibility?: boolean;
   /** Clear persistent selection, hover and inspection tooltips. */
   selection?: boolean;
