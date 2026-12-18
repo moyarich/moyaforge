@@ -153,12 +153,12 @@ export function GraphInfoboxContent({
   return (
     <GraphInfobox color={hit.metadata.color}>
       {fields.length > 0 && (
-        <div className="jsxgraph-board-hit-details">
+        <div className="jsxgraph-board-infobox-details">
           <GraphValueText metadata={hit.metadata} fields={fields} />
         </div>
       )}
       {showCoordinates && (
-        <span className="jsxgraph-board-hit-coordinates">{`(${Number(hit.x.toPrecision(precision))}, ${Number(hit.y.toPrecision(precision))})`}</span>
+        <span className="jsxgraph-board-infobox-coordinates">{`(${Number(hit.x.toPrecision(precision))}, ${Number(hit.y.toPrecision(precision))})`}</span>
       )}
     </GraphInfobox>
   );
@@ -210,16 +210,16 @@ export function GraphBoardInfobox({
   useLayoutEffect(() => {
     const node = board.infobox.rendNode;
     const target = document.createElement("div");
-    target.className = "react-infobox-root";
+    target.className = "jsxgraph-board-infobox-root";
     setPortalHost(target);
     const highlight = board.highlightInfobox;
     const highlightCustom = board.highlightCustomInfobox;
     const detach = () => {
       if (target.parentNode !== node) return;
       target.remove();
-      node.classList.remove("jsxgraph-board-native-infobox");
+      node.classList.remove("jsxgraph-board-infobox-host");
       node.removeAttribute("role");
-      node.removeAttribute("data-curve-id");
+      node.removeAttribute("data-element-id");
       node.style.removeProperty("--_mf-jsxgraph-board-curve-color");
     };
     const update = (
@@ -232,18 +232,18 @@ export function GraphBoardInfobox({
       if (!metadata) nativePoint.current = { point: element, displaced: false };
       else if (nativePoint.current) nativePoint.current.displaced = true;
       const [, x, y] = element.coords.usrCoords;
-      node.classList.add("jsxgraph-board-native-infobox");
+      node.classList.add("jsxgraph-board-infobox-host");
       if (target.parentNode !== node) node.replaceChildren(target);
       if (metadata) {
         if (metadata.id !== undefined)
-          node.setAttribute("data-curve-id", metadata.id);
-        else node.removeAttribute("data-curve-id");
+          node.setAttribute("data-element-id", metadata.id);
+        else node.removeAttribute("data-element-id");
         node.style.setProperty(
           "--_mf-jsxgraph-board-curve-color",
           metadata.color,
         );
       } else {
-        node.removeAttribute("data-curve-id");
+        node.removeAttribute("data-element-id");
         node.style.removeProperty("--_mf-jsxgraph-board-curve-color");
       }
       publish({
@@ -335,7 +335,7 @@ export function GraphBoardInfobox({
       {context.text !== undefined ? (
         <span dangerouslySetInnerHTML={{ __html: context.text }} />
       ) : (
-        <span className="jsxgraph-board-hit-coordinates">
+        <span className="jsxgraph-board-infobox-coordinates">
           {context.coordinates}
         </span>
       )}

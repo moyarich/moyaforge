@@ -688,14 +688,14 @@ it("formats native infobox content in field order, escapes text and preserves co
         showCoordinates: false,
       }),
     ),
-  ).not.toContain("jsxgraph-board-hit-coordinates");
+  ).not.toContain("jsxgraph-board-infobox-coordinates");
 });
 
 it("renders the standalone infobox without a board or graph context", () => {
   const html = renderToStaticMarkup(
     createElement(GraphInfobox, { color: "#123456" }, "Standalone <content>"),
   );
-  expect(html).toContain("jsxgraph-board-hit-tooltip");
+  expect(html).toContain("jsxgraph-board-infobox");
   expect(html).toContain("#123456");
   expect(html).toContain("Standalone &lt;content&gt;");
 });

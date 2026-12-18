@@ -265,23 +265,23 @@ for (const custom of [false, true]) {
         box.y + (box.height * (5 - x)) / 10,
       );
       await expect(tooltip).toBeVisible();
-      await expect(tooltip).toHaveAttribute("data-curve-id", "linear");
+      await expect(tooltip).toHaveAttribute("data-element-id", "linear");
       if (custom) {
         await expect(tooltip).toContainText("Custom Linear");
         await expect(tooltip).toHaveClass(/JXGinfobox/);
         await expect(
           tooltip.locator(
-            ".react-infobox-root .jsxgraph-board-hit-tooltip-custom",
+            ".jsxgraph-board-infobox-root .jsxgraph-board-infobox-custom",
           ),
         ).toBeVisible();
         await expect(
-          board.locator(".jsxgraph-board-native-infobox"),
+          board.locator(".jsxgraph-board-infobox-host"),
         ).toHaveCount(1);
       } else {
         await expect(tooltip).toHaveClass(/JXGinfobox/);
         await expect(tooltip.locator(".katex")).toBeVisible();
         await expect(
-          tooltip.locator(".jsxgraph-board-hit-coordinates"),
+          tooltip.locator(".jsxgraph-board-infobox-coordinates"),
         ).toContainText("(");
       }
     }
@@ -435,7 +435,7 @@ test("managed infobox uses the existing glider and sample point and preserves co
   const tooltip = page.getByRole("tooltip");
   const native = board.locator(".JXGinfobox");
   await move(1, 1);
-  await expect(tooltip).toHaveAttribute("data-curve-id", "linear");
+  await expect(tooltip).toHaveAttribute("data-element-id", "linear");
   await expect(page.getByRole("complementary")).toHaveCount(0);
   await expect(board).toHaveAttribute("data-infobox-element-type", "glider");
   const glider = page.getByTestId("inspection-glider");
@@ -443,19 +443,19 @@ test("managed infobox uses the existing glider and sample point and preserves co
   // JSXGraph renders circular points as ellipses with a radius of size + 1.
   await expect(glider).toHaveAttribute("rx", "6");
   await move(-2, 1);
-  await expect(tooltip).toHaveAttribute("data-curve-id", "sample");
+  await expect(tooltip).toHaveAttribute("data-element-id", "sample");
   await expect(board).toHaveAttribute("data-infobox-element-type", "point");
   await page.getByTestId("consumer-native-point").hover();
   await expect(tooltip).toBeVisible();
   await expect(
-    tooltip.locator(".react-infobox-root .jsxgraph-board-hit-tooltip"),
+    tooltip.locator(".jsxgraph-board-infobox-root .jsxgraph-board-infobox"),
   ).toBeVisible();
   await expect(native).toBeVisible();
   await expect(native).toContainText(/\(2(?:\.0+)?,\s*3(?:\.0+)?\)/);
   await page.getByTestId("consumer-custom-point").hover();
   await expect(native).toContainText("Consumer infobox");
   await move(1, 1);
-  await expect(tooltip).toHaveAttribute("data-curve-id", "linear");
+  await expect(tooltip).toHaveAttribute("data-element-id", "linear");
   await expect(page.getByRole("complementary")).toHaveCount(0);
   await expect(board).toHaveAttribute("data-infobox-element-type", "glider");
 });
@@ -474,7 +474,7 @@ test("independent boards share their own native React infobox with element overr
   await page.getByTestId("point-b").hover();
   await expect(b.getByRole("tooltip")).toContainText("Board B: B");
   await expect(a.getByRole("tooltip")).toHaveCount(0);
-  await expect(b.locator(".react-infobox-root")).toHaveCount(1);
+  await expect(b.locator(".jsxgraph-board-infobox-root")).toHaveCount(1);
   await page.getByTestId("point-a").hover();
   await expect(a.getByRole("tooltip")).toContainText("Board A: A");
   await expect(b.getByRole("tooltip")).toHaveCount(0);

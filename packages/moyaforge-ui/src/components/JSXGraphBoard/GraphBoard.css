@@ -26,16 +26,6 @@
   display: block;
   overflow: hidden;
 }
-.jsxgraph-board-surface.jsxgraph-board-cursor-none,
-.jsxgraph-board-surface.jsxgraph-board-cursor-none svg {
-  cursor: none;
-}
-.jsxgraph-board-surface.jsxgraph-board-cursor-grabbing {
-  cursor: grabbing;
-}
-.jsxgraph-board-surface.jsxgraph-board-cursor-default {
-  cursor: default;
-}
 .jsxgraph-board-surface .JXGtext {
   position: absolute;
   margin: 0;
