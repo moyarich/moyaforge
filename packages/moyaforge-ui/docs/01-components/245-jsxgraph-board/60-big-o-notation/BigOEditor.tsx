@@ -2,16 +2,15 @@ import { PreviewCodeEditor } from "../../../../src/components/PreviewCodeEditor/
 import type { ComponentProps } from "react";
 import BigOPreview from "./BigOPreview.tsx";
 
-type Props = Pick<ComponentProps<typeof PreviewCodeEditor>, "title" | "files">;
+type Props = ComponentProps<typeof PreviewCodeEditor>;
 
-export default function BigOEditor({ title, files }: Props) {
+export default function BigOEditor(props: Props) {
   return (
     <PreviewCodeEditor
-      title={title}
-      files={files}
-      height={440}
-      showConsole
-      defaultOutputOpen={false}
+      {...props}
+      runSource={undefined}
+      direction={undefined}
+      renderOutput={undefined}
       renderPreview={(currentFiles, output) => (
         <BigOPreview
           output={output}

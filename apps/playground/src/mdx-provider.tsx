@@ -58,7 +58,7 @@ function MdxPreviewCodeEditor({
   ...props
 }: ComponentProps<typeof PreviewCodeEditor> & { preview?: string }) {
   if (preview === "big-o")
-    return <BigOEditor title={props.title} files={props.files} />;
+    return <BigOEditor {...props} />;
   return <PreviewCodeEditor {...props} />;
 }
 
