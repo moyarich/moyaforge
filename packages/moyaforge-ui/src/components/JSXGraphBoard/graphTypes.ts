@@ -112,3 +112,7 @@ export type GraphBoardOptions = Omit<
 
 /** Optional cleanup for native constructions with resources outside objectsList. */
 export const disposeElement = Symbol("disposeElement");
+
+/** Let a native construction supply display defaults and follow its React owner's metadata. */
+export const elementPresentation = Symbol("elementPresentation");
+export type ElementPresentation = GraphElementMetadata & GraphMathMetadata;

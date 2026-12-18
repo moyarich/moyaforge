@@ -22,14 +22,25 @@ npm install @moyarich/moyaforge-ui
 Import the component and its styles:
 
 ```tsx
-import { JSXGraphBoard } from "@moyarich/moyaforge-ui/components/JSXGraphBoard";
+import { GraphElement, JSXGraphBoard } from "@moyarich/moyaforge-ui/components/JSXGraphBoard";
 import "@moyarich/moyaforge-ui/components/JSXGraphBoard/styles.css";
 import "katex/dist/katex.min.css";
 ```
 
 ## Expressions and native geometry
 
-JSXGraphBoard registers `mfexpression` before `onBoardReady` runs. Call `board.create("mfexpression", [definition])` with a `GraphExpression` definition and a unique ID. The returned `JXG.Composition` groups the curve and visible points. Its inspection glider stays hidden until hover. Call `dispose()` to remove the construction, or mount it with `GraphElement` for automatic cleanup.
+JSXGraphBoard registers `mfexpression` before `onBoardReady` runs. A direct call such as `board.create("mfexpression", [{ expression: "x^2" }])` draws an inspectable function without adding a sidebar row. Use `dispose()` to remove it.
+
+To add a row, mount a `GraphElement` with `sidebar` metadata. Its ID controls visibility and selection. The row inherits the compiled equation and domain unless you override them. Unmounting the child removes its geometry and row.
+
+```tsx
+<JSXGraphBoard>
+  <GraphElement
+    sidebar={{ id: "square", label: "Square", color: "#2563eb" }}
+    create={(board) => board.create("mfexpression", [{ expression: "x^2" }])}
+  />
+</JSXGraphBoard>;
+```
 
 Use `onRemoveElement(id)` and `onResetElements()` to manage a collection of native elements and functions together. Set `resetOptions={{ elements: true }}` to restore the collection without resetting the viewport.
 

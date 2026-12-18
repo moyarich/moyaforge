@@ -29,7 +29,6 @@ import {
   GraphSidebar,
   type GraphSidebarConfig,
   type GraphSidebarMetadata,
-  type GraphSidebarItem,
 } from "./GraphSidebar.js";
 import {
   GraphDivider,
@@ -157,12 +156,11 @@ export function JSXGraphBoard({
       try {
         if (typeof cleanup === "function") cleanup();
       } finally {
-        setConstructions([]);
         setBoard(null);
       }
     };
   }, []);
-  const [constructions, setConstructions] = useState<GraphSidebarItem[]>([]);
+
   const [elementSidebarValues, setElementSidebarValues] = useState<
     GraphSidebarMetadata[]
   >([]);
@@ -174,17 +172,13 @@ export function JSXGraphBoard({
       );
   }, []);
   const allSidebarValues = useMemo(() => {
-    const rows = constructions;
-    const seen = new Set(rows.map((value) => value.id));
-    return [
-      ...rows,
-      ...elementSidebarValues.filter((value) => {
-        if (seen.has(value.id)) return false;
-        seen.add(value.id);
-        return true;
-      }),
-    ];
-  }, [constructions, elementSidebarValues]);
+    const seen = new Set<string>();
+    return elementSidebarValues.filter((item) => {
+      if (seen.has(item.id)) return false;
+      seen.add(item.id);
+      return true;
+    });
+  }, [elementSidebarValues]);
   const [view, setView] = useControllableGraphState<GraphBounds>(
     viewport === undefined
       ? undefined
@@ -212,7 +206,7 @@ export function JSXGraphBoard({
       (id) =>
         id !== null &&
         !hidden.includes(id) &&
-        constructions.some((value) => value.id === id),
+        allSidebarValues.some((value) => value.id === id),
     ) ?? null;
   // Initial controlled IDs may belong to native children that have not mounted yet.
   // Prune only IDs that were previously registered and have since disappeared.
@@ -395,8 +389,7 @@ export function JSXGraphBoard({
               onBoardReady={handleBoardReady}
               boardOptions={options}
               interaction={interaction}
-              onConstructionsChange={setConstructions}
-              constructions={constructions}
+
               hidden={hidden}
               focused={focused}
               view={view}

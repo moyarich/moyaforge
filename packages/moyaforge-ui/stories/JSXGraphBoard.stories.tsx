@@ -4,14 +4,22 @@ import {
   GraphElement,
   GraphInfobox,
   type GraphExpression,
-  type GraphBoard,
+  type GraphSidebarMetadata,
 } from "../src/components/JSXGraphBoard/index.js";
 
-function plot(definitions: readonly GraphExpression[], showEndpoints = true) {
-  return (board: GraphBoard) => {
-    for (const value of definitions)
-      board.create("mfexpression", [value], { showEndpoints });
-  };
+type Plot = GraphExpression & GraphSidebarMetadata;
+function plot(definitions: readonly Plot[], showEndpoints = true) {
+  return definitions.map(
+    ({ id, label, color, description, equation, ...geometry }) => (
+      <GraphElement
+        key={id}
+        sidebar={{ id, label, color, description, equation }}
+        create={(board) =>
+          board.create("mfexpression", [geometry], { showEndpoints })
+        }
+      />
+    ),
+  );
 }
 const meta = {
   title: "Visualization/JSXGraphBoard",
@@ -29,7 +37,7 @@ type Story = StoryObj<typeof meta>;
 export const Expressions: Story = {
   args: {
     options: { boundingbox: [-5, 10, 10, -5] },
-    onBoardReady: plot([
+    children: plot([
       { id: "linear", label: "Linear", expression: "x", color: "#2563eb" },
       {
         id: "square",
@@ -56,7 +64,7 @@ export const Arrowheads: Story = {
   args: {
     options: { boundingbox: [-4, 2, 4, -2] },
 
-    onBoardReady: plot(
+    children: plot(
       [
         {
           id: "sine",
@@ -147,11 +155,14 @@ export const CustomPointInfoboxes: Story = {
 export const NativeSidebar: Story = {
   args: {
     options: { boundingbox: [-5, 5, 5, -5], keepAspectRatio: true },
-    onBoardReady: plot([
-      { id: "linear", label: "Line", expression: "x", color: "#2563eb" },
-    ]),
     children: (
       <>
+        <GraphElement
+          sidebar={{ id: "linear", label: "Line", color: "#2563eb" }}
+          create={(board) =>
+            board.create("mfexpression", [{ expression: "x" }])
+          }
+        />
         <GraphElement
           create={(board) => board.create("point", [2, 3], { name: "P" })}
           sidebar={{ id: "point", label: "Point P", color: "#dc2626" }}
@@ -241,7 +252,7 @@ export const RuledSurface3D: Story = {
   },
 };
 
-const growthExpressions: readonly GraphExpression[] = [
+const growthExpressions: readonly Plot[] = [
   {
     id: "constant",
     description: "Work stays the same as input grows.",
@@ -309,5 +320,5 @@ const growthExpressions: readonly GraphExpression[] = [
 ];
 
 export const BigONotation: Story = {
-  args: { onBoardReady: plot(growthExpressions) },
+  args: { children: plot(growthExpressions) },
 };

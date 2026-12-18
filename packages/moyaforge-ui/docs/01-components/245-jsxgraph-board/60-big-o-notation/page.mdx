@@ -12,10 +12,12 @@ Compare representative growth functions as input size increases. Use the sidebar
 ```tsx filename="Example.tsx"
 import {
   JSXGraphBoard,
+  GraphElement,
   type GraphExpression,
+  type GraphSidebarMetadata,
 } from "../../../../src/components/JSXGraphBoard/index.js";
 
-const expressions: readonly GraphExpression[] = [
+const expressions: readonly (GraphExpression & GraphSidebarMetadata)[] = [
   {
     id: "constant",
     description: "Work stays the same as input grows.",
@@ -84,11 +86,17 @@ const expressions: readonly GraphExpression[] = [
 
 export default function Example() {
   return (
-    <JSXGraphBoard
-      onBoardReady={(board) => {
-        for (const value of expressions) board.create("mfexpression", [value]);
-      }}
-    />
+    <JSXGraphBoard>
+      {expressions.map(
+        ({ id, label, color, equation, description, ...geometry }) => (
+          <GraphElement
+            key={id}
+            sidebar={{ id, label, color, equation, description }}
+            create={(board) => board.create("mfexpression", [geometry])}
+          />
+        ),
+      )}
+    </JSXGraphBoard>
   );
 }
 ```

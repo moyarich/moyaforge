@@ -436,6 +436,7 @@ test("managed infobox uses the existing glider and sample point and preserves co
   const native = board.locator(".JXGinfobox");
   await move(1, 1);
   await expect(tooltip).toHaveAttribute("data-curve-id", "linear");
+  await expect(page.getByRole("complementary")).toHaveCount(0);
   await expect(board).toHaveAttribute("data-infobox-element-type", "glider");
   const glider = page.getByTestId("inspection-glider");
   await expect(glider).toHaveCSS("fill", "rgb(249, 115, 22)");
@@ -455,6 +456,7 @@ test("managed infobox uses the existing glider and sample point and preserves co
   await expect(native).toContainText("Consumer infobox");
   await move(1, 1);
   await expect(tooltip).toHaveAttribute("data-curve-id", "linear");
+  await expect(page.getByRole("complementary")).toHaveCount(0);
   await expect(board).toHaveAttribute("data-infobox-element-type", "glider");
 });
 

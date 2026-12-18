@@ -261,6 +261,7 @@ function ControlledExpressionsFixture() {
         {inputExpressions.map((definition) => (
           <GraphElement
             key={definition.id}
+            sidebar={definition}
             data={definition}
             create={(board, data) => board.create("mfexpression", [data])}
           />
@@ -315,12 +316,18 @@ const arrowExpressions = [
 function ArrowheadsFixture() {
   return (
     <JSXGraphBoard
-      onBoardReady={(board) => {
-        for (const value of arrowExpressions)
-          board.create("mfexpression", [value], { showEndpoints: false });
-      }}
       options={{ boundingbox: [-4, 2, 4, -2], axis: false, grid: false }}
-    />
+    >
+      {arrowExpressions.map((value) => (
+        <GraphElement
+          key={value.id}
+          sidebar={value}
+          create={(board) =>
+            board.create("mfexpression", [value], { showEndpoints: false })
+          }
+        />
+      ))}
+    </JSXGraphBoard>
   );
 }
 
@@ -341,7 +348,6 @@ function MixedInfoboxFixture() {
     <JSXGraphBoard
       // Playwright can jump between targets faster than JSXGraph's 40 Hz move limit.
       options={{ boundingbox: [-5, 5, 5, -5], maxFrameRate: 1000 }}
-      sidebar={false}
       onBoardReady={(board) => {
         for (const value of infoboxExpressions)
           board.create("mfexpression", [value], { showEndpoints: false });
@@ -484,8 +490,6 @@ export default function JSXGraphBoardFixture() {
               : undefined
           }
           onBoardReady={(board) => {
-            for (const value of expressions)
-              board.create("mfexpression", [value]);
             board.create("point", [2, 3], { name: "P" });
           }}
           sidebar={
@@ -507,7 +511,14 @@ export default function JSXGraphBoardFixture() {
               "reset",
             ],
           }}
-        />
+        >
+          <GraphElement
+            sidebar={{ id: "linear", label: "Linear", color: "#2563eb" }}
+            create={(board) =>
+              board.create("mfexpression", [{ expression: "x" }])
+            }
+          />
+        </JSXGraphBoard>
       </div>
       <output aria-label="Viewport">{JSON.stringify(viewport)}</output>
     </main>

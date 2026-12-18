@@ -761,6 +761,25 @@ describe("native mfexpression", () => {
     expression: "x",
     color: "#2563eb",
   };
+  it("keeps anonymous constructions independent without sidebar metadata", () => {
+    registerMFExpression();
+    const first = board.create("mfexpression", [{ expression: "x" }]);
+    const second = board.create("mfexpression", [
+      { expression: "x^2", domain: [0, 2] },
+    ]);
+    try {
+      expect(first.expression.id).not.toBe(second.expression.id);
+      expect(second.expression.evaluate(2)).toBe(4);
+      first.setAttribute({ visible: false });
+      expect(second.curve?.getAttribute("visible")).toBe(true);
+      first.dispose();
+      expect(second.points.map((point) => point.X())).toEqual([0, 2]);
+    } finally {
+      first.dispose();
+      second.dispose();
+    }
+  });
+
   it("groups endpoints and curve without exposing the inspection glider on show", () => {
     registerMFExpression();
     registerMFExpression();

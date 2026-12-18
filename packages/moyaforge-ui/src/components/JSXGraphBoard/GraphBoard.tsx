@@ -1,8 +1,9 @@
 import { connectGraphElements } from "./graphElements.js";
-import type { GraphSidebarItem } from "./GraphSidebar.js";
+
 import { readGraphBoardTheme, type GraphBoardTheme } from "./graphTheme.js";
 import {
   useEffect,
+  useReducer,
   useLayoutEffect,
   useId,
   useRef,
@@ -114,8 +115,7 @@ export function createGraphEngine(
   view: GraphBounds,
   theme: GraphBoardTheme,
   options?: GraphBoardOptions,
-
-  onConstructionsChange?: (values: GraphSidebarItem[]) => void,
+  invalidate?: () => void,
 ): GraphEngine {
   // Educational defaults are initial values only; explicit native options win.
   const {
@@ -167,7 +167,7 @@ export function createGraphEngine(
     attributes as Partial<JXG.BoardAttributes>,
   );
   boardCleanups.set(board, new Set());
-  return connectGraphElements(board, theme, onConstructionsChange);
+  return connectGraphElements(board, theme, invalidate);
 }
 
 /** Avoid feeding native floating-point roundoff back into the board on every update. */
@@ -221,8 +221,6 @@ type EngineOptions = {
   view: GraphBounds;
   setView: Dispatch<SetStateAction<GraphBounds>>;
 
-  onConstructionsChange: (values: GraphSidebarItem[]) => void;
-  hidden: readonly string[];
   focused: string | null;
   onBoardReady?: GraphBoardReadyHandler;
   boardOptions?: GraphBoardOptions;
@@ -234,6 +232,7 @@ export function useJSXGraphEngine(
   host: RefObject<HTMLDivElement | null>,
   options: EngineOptions,
 ) {
+  const [revision, invalidate] = useReducer((n: number) => n + 1, 0);
   const current = useRef(options);
   current.current = options;
   const [engine, setEngine] = useState<GraphEngine | null>(null);
@@ -291,7 +290,7 @@ export function useJSXGraphEngine(
           initial.view,
           refreshTheme(),
           initial.boardOptions,
-          initial.onConstructionsChange,
+          invalidate,
         );
         const board = owned.board;
         // Adopt the actual native viewport (including unit/origin, aspect ratio and limits).
@@ -363,7 +362,6 @@ export function useJSXGraphEngine(
   const {
     view,
 
-    hidden,
     focused,
     onBoardReady,
   } = options;
@@ -382,8 +380,8 @@ export function useJSXGraphEngine(
   }, [engine, view, options.controlledViewport, applyView]);
 
   useLayoutEffect(() => {
-    if (engine && theme) engine.update(theme, hidden, focused);
-  }, [engine, theme, hidden, focused]);
+    if (engine && theme) engine.update(theme, focused);
+  }, [engine, theme, focused]);
 
   useLayoutEffect(() => {
     if (!engine || !onBoardReady) return;
@@ -395,6 +393,7 @@ export function useJSXGraphEngine(
   }, [engine, onBoardReady]);
 
   return {
+    revision,
     size,
     board: engine?.board ?? null,
     engine,
@@ -403,8 +402,6 @@ export function useJSXGraphEngine(
 
 /** Native JSXGraph surface with an optional React tooltip renderer. */
 export function GraphBoardSurface({
-  onConstructionsChange,
-  constructions,
   hidden,
   focused,
   view,
@@ -419,8 +416,6 @@ export function GraphBoardSurface({
   inspectionReset,
   controlledViewport,
 }: {
-  constructions: readonly GraphSidebarItem[];
-  onConstructionsChange: (values: GraphSidebarItem[]) => void;
   hidden: readonly string[];
   focused: string | null;
   view: GraphBounds;
@@ -437,10 +432,7 @@ export function GraphBoardSurface({
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const host = useRef<HTMLDivElement>(null);
-  const { size, board, engine } = useJSXGraphEngine(host, {
-    onConstructionsChange,
-
-    hidden,
+  const { size, board, engine, revision } = useJSXGraphEngine(host, {
     focused,
     view,
     setView,
@@ -457,7 +449,6 @@ export function GraphBoardSurface({
   const hoverPolicy = {
     hidden,
     focused,
-    hasTargets: constructions.length > 0,
     hoverEnabled: interaction?.hover !== false,
     debugKeepTooltips,
   };
@@ -504,7 +495,7 @@ export function GraphBoardSurface({
         return;
       }
       if (typeof event.clientX !== "number") return;
-      if (!policy.current.hasTargets) {
+      if (!engine?.hasTargets()) {
         clearHover();
         return;
       }
@@ -547,7 +538,7 @@ export function GraphBoardSurface({
   // Re-evaluate the pointer after reconciliation or viewport changes, outside React render.
   useLayoutEffect(() => {
     if (hover.current) inspect();
-  }, [inspect, constructions, hidden, focused, view, w, h, interaction?.hover]);
+  }, [inspect, revision, hidden, focused, view, w, h, interaction?.hover]);
   useLayoutEffect(() => {
     hover.current = null;
     setNearest(undefined);
@@ -559,10 +550,7 @@ export function GraphBoardSurface({
 
   // Retention follows the existing native point; disposed or hidden geometry cannot be inspected.
   const liveHit = (candidate: GraphHit | undefined) =>
-    board &&
-    candidate &&
-    !hidden.includes(candidate.value.id) &&
-    constructions.includes(candidate.value)
+    board && candidate && !hidden.includes(candidate.value.id)
       ? readGraphHit(board, candidate)
       : undefined;
   const current = liveHit(nearest);

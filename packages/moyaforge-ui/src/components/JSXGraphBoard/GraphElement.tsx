@@ -1,4 +1,8 @@
-import { disposeElement } from "./graphTypes.js";
+import {
+  disposeElement,
+  elementPresentation,
+  type ElementPresentation,
+} from "./graphTypes.js";
 import { useLayoutEffect, useRef, useState } from "react";
 import type JXG from "jsxgraph";
 import {
@@ -17,7 +21,7 @@ import { registerGraphBoardCleanup, type GraphBoard } from "./GraphBoard.js";
 export type GraphElementProps<T, TData = undefined> = {
   /** Create the native object once per board/key lifetime. */
   create: (board: GraphBoard, data: TData) => T;
-  /** Control one native element or a nested array of elements, such as a chart, from a single sidebar row. */
+  /** Opt into a sidebar row for one construction or a nested array of elements. Omit to keep the geometry off the list. */
   sidebar?: GraphSidebarMetadata;
   /** Customize native point/glider infobox content; opt in with showInfobox. */
   renderInfobox?: GraphInfoboxRenderer<T>;
@@ -30,6 +34,9 @@ export type GraphElementProps<T, TData = undefined> = {
 } & (undefined extends TData ? unknown : { data: TData });
 
 type VisibilityElement = {
+  [elementPresentation]?: (
+    metadata?: ElementPresentation,
+  ) => ElementPresentation | undefined;
   setAttribute: (attributes: { visible: boolean }) => unknown;
   visProp?: { visible?: unknown };
   element2D?: VisibilityElement;
@@ -162,6 +169,7 @@ export function GraphElement<T, TData = undefined>({
       color === undefined
     )
       return;
+    const target = instance.current.targets[0];
     const entry = {
       id,
       label,
@@ -178,9 +186,14 @@ export function GraphElement<T, TData = undefined>({
             : ([min, max] as const),
       openStart,
       openEnd,
-      [sidebarData]: rowData,
     };
-    return registerSidebarElement(entry);
+    const resolved = target[elementPresentation]?.(entry) ?? entry;
+    const row = { ...resolved, [sidebarData]: rowData };
+    const unregister = registerSidebarElement(row);
+    return () => {
+      target[elementPresentation]?.();
+      unregister();
+    };
   }, [
     board,
     registerSidebarElement,

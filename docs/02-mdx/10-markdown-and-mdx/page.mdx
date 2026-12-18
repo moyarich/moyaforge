@@ -263,19 +263,22 @@ Use JSXGraphBoard as a regular React component in MDX; no special Markdown direc
 title: Function graphs
 ---
 
-import { JSXGraphBoard } from "@moyarich/moyaforge-ui/components/JSXGraphBoard";
+import { GraphElement, JSXGraphBoard } from "@moyarich/moyaforge-ui/components/JSXGraphBoard";
 import "@moyarich/moyaforge-ui/components/JSXGraphBoard/styles.css";
 import "katex/dist/katex.min.css";
 
 # Function graphs
 
-<JSXGraphBoard
-  options={{ boundingbox: [-5, 10, 10, -5] }}
-  onBoardReady={(board) => {
-    board.create("mfexpression", [{ id: "linear", label: "Linear", expression: "x", color: "#2563eb" }]);
-    board.create("mfexpression", [{ id: "square", label: "Quadratic", expression: "x^2", color: "#16a34a" }]);
-  }}
-/>
+<JSXGraphBoard options={{ boundingbox: [-5, 10, 10, -5] }}>
+  <GraphElement
+    sidebar={{ id: "linear", label: "Linear", color: "#2563eb" }}
+    create={(board) => board.create("mfexpression", [{ expression: "x" }])}
+  />
+  <GraphElement
+    sidebar={{ id: "square", label: "Quadratic", color: "#16a34a" }}
+    create={(board) => board.create("mfexpression", [{ expression: "x^2" }])}
+  />
+</JSXGraphBoard>
 ```
 
 Readers can pan, zoom, inspect coordinates and toggle expressions. Use standard JSXGraph board options for geometry and navigation, and the React props for educational presentation. See [JSXGraphBoard](/ui/components/jsxgraph-board) for native geometry, styling and controlled state examples.

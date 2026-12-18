@@ -2,7 +2,11 @@ import JXG from "jsxgraph";
 import type { GraphBoardTheme } from "./graphTheme.js";
 import type { GraphElementSource } from "./graphElements.js";
 import { readGraphHit, type GraphHit } from "./GraphBoardInfobox.js";
-import { disposeElement } from "./graphTypes.js";
+import {
+  disposeElement,
+  elementPresentation,
+  type ElementPresentation,
+} from "./graphTypes.js";
 import {
   inDomain,
   type Point,
@@ -37,6 +41,9 @@ export type MFExpression = JXG.Composition & {
   /** Release the construction and its viewport-dependent samples. Safe to call repeatedly. */
   dispose(): void;
   [disposeElement](): void;
+  [elementPresentation](
+    metadata?: ElementPresentation,
+  ): ElementPresentation | undefined;
 };
 
 declare module "jsxgraph" {
@@ -72,6 +79,7 @@ const defaults: Theme = {
 
 type Entry = {
   group: MFExpression;
+  presentation?: ElementPresentation;
   showEndpoints: boolean;
   visible: boolean;
   points: Set<JXG.Point>;
@@ -80,9 +88,9 @@ type State = {
   engine: ExpressionGeometry;
   entries: Map<string, Entry>;
   theme: Theme;
-  hidden: readonly string[];
+  nextId: number;
   focused: string | null;
-  notify?: (values: CompiledGraphExpression[]) => void;
+  invalidate?: () => void;
   viewport?: () => void;
 };
 const states = new WeakMap<JXG.Board, State>();
@@ -94,7 +102,7 @@ function stateFor(board: JXG.Board): State {
       engine: { board, curves: new Map(), points: new Map() },
       entries: new Map(),
       theme: defaults,
-      hidden: [],
+      nextId: 0,
       focused: null,
     };
     states.set(board, state);
@@ -102,12 +110,16 @@ function stateFor(board: JXG.Board): State {
   return state;
 }
 
-function refresh(state: State, membershipChanged = false) {
-  const { engine, entries, theme, focused } = state;
+function refresh(state: State, invalidateInspection = false) {
+  const { engine, entries, theme } = state;
   const { board, curves, points } = engine;
   const values = Array.from(entries.values(), ({ group }) => group.expression);
-  const hidden = [...state.hidden];
-  for (const [id, entry] of entries) if (!entry.visible) hidden.push(id);
+  const hidden: string[] = [];
+  let focused: string | null = null;
+  for (const [id, entry] of entries) {
+    if (!entry.visible) hidden.push(id);
+    if (entry.presentation?.id === state.focused) focused = id;
+  }
   syncExpressionCurves(engine, values, hidden, focused, theme);
   if (points.size || values.some((v) => v.integerOnly || v.domain)) {
     const suspended = "isSuspendedUpdate" in board && board.isSuspendedUpdate;
@@ -146,21 +158,22 @@ function refresh(state: State, membershipChanged = false) {
       entry.points.add(point);
     }
   }
-  if (membershipChanged) state.notify?.(values);
+  if (invalidateInspection) state.invalidate?.();
 }
 
 export function connectExpressions(
   board: JXG.Board,
   theme: Theme,
-  notify: NonNullable<State["notify"]>,
+  invalidate?: () => void,
 ): GraphElementSource {
   registerMFExpression();
   const state = stateFor(board);
   state.theme = theme;
-  state.notify = notify;
+  state.invalidate = invalidate;
   return {
-    update(theme, hidden, focused) {
-      Object.assign(state, { theme, hidden, focused });
+    hasTargets: () => state.entries.size > 0,
+    update(theme, focused) {
+      Object.assign(state, { theme, focused });
       if (state.entries.size) refresh(state);
     },
     inspect(hover, underMouse) {
@@ -169,13 +182,14 @@ export function connectExpressions(
         state.engine.curves,
         state.engine.points,
         hover,
-        state.hidden,
+        [],
         underMouse,
+        state.entries,
       );
     },
     dispose() {
       if (state.viewport) board.off("boundingbox", state.viewport);
-      state.notify = undefined;
+      state.invalidate = undefined;
       state.entries.clear();
       states.delete(board);
     },
@@ -191,18 +205,23 @@ function createMFExpression(
   if (
     parents.length !== 1 ||
     !definition ||
-    typeof definition.id !== "string" ||
+    (definition.id !== undefined && typeof definition.id !== "string") ||
     (typeof definition.expression !== "string" &&
       typeof definition.evaluate !== "function")
   )
     throw new TypeError(
-      "mfexpression expects one definition with an id and expression or evaluate",
+      "mfexpression expects one definition with expression or evaluate",
     );
   const state = stateFor(board);
+  let key = definition.id;
+  if (key === undefined) {
+    do {
+      key = "mfexpression-" + ++state.nextId;
+    } while (state.entries.has(key));
+  }
   const expression = {
-    groupLabel: "Expressions",
     ...(attributes.compileExpression ?? compileGraphExpression)(
-      definition,
+      { ...definition, id: key },
       board,
     ),
   };
@@ -221,13 +240,37 @@ function createMFExpression(
     inspectionGlider: { get: () => group.curve?.inspectionGlider },
     points: { get: () => [...entry.points] },
   });
+  const baseColor = expression.color;
+  group[elementPresentation] = (metadata) => {
+    if (state.entries.get(id) !== entry) return;
+    entry.presentation = metadata && {
+      ...metadata,
+      equation: metadata.equation ?? expression.equation,
+      description: metadata.description ?? expression.description,
+      domain: metadata.domain ?? expression.domain,
+      openStart: metadata.openStart ?? expression.openStart,
+      openEnd: metadata.openEnd ?? expression.openEnd,
+      groupLabel: metadata.groupLabel ?? "Expressions",
+    };
+    const color = metadata?.color ?? baseColor;
+    if (expression.color !== color) {
+      expression.color = color;
+      if (
+        !expression.integerOnly &&
+        expression.attributes?.strokeColor === undefined
+      )
+        group.curve?.setAttribute({ strokeColor: color });
+    }
+    refresh(state, true);
+    return entry.presentation;
+  };
   const set = group.setAttribute.bind(group);
   group.setAttribute = (options?: { visible?: boolean }) => {
     if (!options || state.entries.get(id) !== entry) return;
     const { visible, ...style } = options;
     if (visible !== undefined && entry.visible !== visible) {
       entry.visible = visible;
-      refresh(state);
+      refresh(state, true);
     }
     if (Object.keys(style).length) set(style);
   };
@@ -315,6 +358,7 @@ export function inspectGraph(
   hover: Point | null,
   hidden: readonly string[],
   underMouse?: ReadonlySet<unknown>,
+  entries?: ReadonlyMap<string, Entry>,
 ): GraphHit[] {
   if (!board || !hover) return [];
   const hits: GraphHit[] = [];
@@ -324,7 +368,11 @@ export function inspectGraph(
     kind: GraphHit["kind"],
   ) => {
     if (hidden.includes(value.id)) return;
-    const target = { value, point, kind };
+    const target = {
+      value: entries?.get(value.id)?.presentation ?? value,
+      point,
+      kind,
+    };
     const hit = readGraphHit(
       board,
       kind === "curve"
@@ -359,6 +407,7 @@ export function inspectGraph(
   for (const element of curves?.values() ?? []) {
     const { expressionSource: source, inspectionGlider } = element;
     if (
+      entries?.get(source.id)?.visible === false ||
       hidden.includes(source.id) ||
       !(underMouse
         ? underMouse.has(element)

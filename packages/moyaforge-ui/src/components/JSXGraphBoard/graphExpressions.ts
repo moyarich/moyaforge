@@ -18,12 +18,15 @@ export type GraphFunctionAttributes = Partial<JXG.FunctiongraphAttributes> &
   Pick<JXG.LineAttributes, "firstArrow" | "lastArrow">;
 
 /**
- * A single mathematical expression and its display metadata.
+ * A mathematical expression with optional native identity and infobox defaults.
+ * Use GraphElement’s sidebar prop to opt into the sidebar.
  *
  * @example
- * { id: "square", label: "Quadratic", expression: "x^2", color: "#2563eb", domain: [1, 5] }
+ * { expression: "x^2", domain: [1, 5] }
  */
-type GraphExpressionBase = GraphElementMetadata &
+type GraphExpressionBase = Partial<
+  Pick<GraphElementMetadata, "id" | "label" | "description" | "color">
+> &
   GraphMathMetadata & {
     /**
      * JessieCode expression in x. Accepts y= prefixes and inline domain predicates.
@@ -71,14 +74,15 @@ export type GraphExpression = GraphExpressionBase &
   );
 
 /** Normalized expression with a numerical evaluator and display equation. */
-export type CompiledGraphExpression = GraphExpression & {
-  /** Resolved LaTeX display equation. */
-  equation: string;
-  /** Evaluate the expression, including inline domain constraints. */
-  evaluate: (x: number) => number;
-  /** Optional unrestricted evaluator used to locate open endpoints. */
-  evaluateEndpoint?: (x: number) => number;
-};
+export type CompiledGraphExpression = GraphExpression &
+  GraphElementMetadata & {
+    /** Resolved LaTeX display equation. */
+    equation: string;
+    /** Evaluate the expression, including inline domain constraints. */
+    evaluate: (x: number) => number;
+    /** Optional unrestricted evaluator used to locate open endpoints. */
+    evaluateEndpoint?: (x: number) => number;
+  };
 
 /** Override the board-aware JessieCode compiler. */
 export type GraphExpressionCompiler = (
@@ -141,9 +145,15 @@ function numericEvaluator(
  * square.evaluate(3); // 9
  */
 export function compileGraphExpression(
-  definition: GraphExpression,
+  input: GraphExpression,
   board: Pick<GraphBoard, "jc">,
 ): CompiledGraphExpression {
+  const definition = {
+    ...input,
+    id: input.id ?? "function",
+    label: input.label ?? input.expression ?? "Function",
+    color: input.color ?? "#2563eb",
+  };
   if (definition.expression === undefined) {
     return {
       ...definition,

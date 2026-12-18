@@ -77,9 +77,10 @@ import {
   JSXGraphBoard,
   GraphElement,
   type GraphExpression,
+  type GraphSidebarMetadata,
 } from "../../../../src/components/JSXGraphBoard/index.js";
 
-const initial: GraphExpression[] = [
+const initial: (GraphExpression & GraphSidebarMetadata)[] = [
   { id: "line", label: "Line", expression: "x", color: "#2563eb" },
   { id: "square", label: "Square", expression: "x^2", color: "#16a34a" },
 ];
@@ -110,8 +111,11 @@ export default function Functions() {
       {items.map((item) => (
         <GraphElement
           key={item.id}
+          sidebar={item}
           data={item}
-          create={(board, data) => board.create("mfexpression", [data])}
+          create={(board, data) =>
+            board.create("mfexpression", [{ expression: data.expression }])
+          }
         />
       ))}
     </JSXGraphBoard>
