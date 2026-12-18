@@ -81,29 +81,36 @@ import {
   type GraphElementMetadata,
 } from "../../../../src/components/JSXGraphBoard/index.js";
 
-const totals: GraphElementMetadata = {
+const metadata: GraphElementMetadata = {
   id: "totals",
   label: "Monthly totals",
   color: "#0f766e",
   description: "Orders from January through June",
 };
 
-export default function ChartGroup() {
+function isSeries(data: unknown): data is number[] {
+  return Array.isArray(data) && data.every(Number.isFinite);
+}
+
+function MonthlyChart({ totals }: { totals: number[] }) {
   return (
     <JSXGraphBoard
       options={{ boundingbox: [-1, 9, 8, -1] }}
       sidebar={{
-        renderTooltip: ({ value, visible }) => (
+        renderTooltip: ({ value, visible, data }) => (
           <div>
             <strong>{value.label} · {visible ? "Shown" : "Hidden"}</strong>
             <div>{value.description}</div>
+            {isSeries(data) && (
+              <div>{data.reduce((sum, n) => sum + n, 0)} orders</div>
+            )}
           </div>
         ),
-        renderActions: ({ value, visible, toggleVisibility }, defaults) =>
-          value.id === totals.id ? (
+        renderActions: ({ value, data, visible, toggleVisibility }, defaults) =>
+          isSeries(data) ? (
             <input
               type="checkbox"
-              aria-label={`Show ${value.label}`}
+              aria-label={`Show ${value.label} (${data.length} months)`}
               checked={visible}
               onChange={toggleVisibility}
             />
@@ -111,11 +118,12 @@ export default function ChartGroup() {
       }}
     >
       <GraphElement
-        sidebar={totals}
-        create={(board) =>
-          board.create("chart", [2, 5, 4, 7, 6, 8], {
+        sidebar={metadata}
+        data={totals}
+        create={(board, values) =>
+          board.create("chart", values, {
             chartStyle: "bar,line",
-            strokeColor: totals.color,
+            strokeColor: metadata.color,
             fillColor: "#99f6e4",
             width: 0.65,
           })
@@ -124,11 +132,17 @@ export default function ChartGroup() {
     </JSXGraphBoard>
   );
 }
+
+export default function ChartGroup() {
+  return <MonthlyChart totals={[2, 5, 4, 7, 6, 8]} />;
+}
 ```
 
 ::::
 
 `GraphElementMetadata` supplies the ID, label, color and optional description. For a shape with a formula, `GraphMathMetadata` adds an optional LaTeX `equation`. The existing `GraphSidebarMetadata` type combines both. Only expressions need a function or evaluator.
+
+Data stays separate from the label and color. The sidebar can contain different data types, so `renderTooltip` and `renderActions` receive `data` as `unknown`. Check the shape before using it. Expressions and native elements without a `data` prop supply `undefined`.
 
 Use `renderTooltip` for descriptive React content. The sidebar handles positioning, keyboard focus and Escape. Put interactive controls in `renderActions`, which renders outside the row’s selection button. Return its second argument to keep the configured buttons for a row, or return `null` to hide them.
 

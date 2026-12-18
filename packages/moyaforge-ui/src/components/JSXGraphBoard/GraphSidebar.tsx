@@ -3,6 +3,7 @@ import {
   useContext,
   useId,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type ReactNode,
   type ComponentType,
@@ -10,6 +11,8 @@ import {
 } from "react";
 import {
   useGraphContext,
+  sidebarData,
+  createSidebarData,
   resolveActionOption,
   type JSXGraphBoardContextValue,
 } from "./GraphContext.js";
@@ -33,6 +36,8 @@ export type GraphSidebarItem = GraphSidebarMetadata &
 
 /** Sidebar item and current visibility passed to a sidebar tooltip. */
 export type SidebarTooltipContext = {
+  /** The current GraphElement data. Narrow before use because rows can have different types. */
+  data?: unknown;
   /** Item represented by the sidebar row. */
   value: GraphSidebarItem;
   /** Whether the item is visible. */
@@ -107,6 +112,8 @@ const defaultTooltipFields = [
   "domain",
 ] as const;
 
+const emptyData = createSidebarData(undefined);
+
 function SidebarItem({
   value,
   config,
@@ -122,7 +129,9 @@ function SidebarItem({
   selected,
   debugKeepTooltips,
 }: {
-  value: GraphSidebarItem;
+  value: GraphSidebarItem & {
+    [sidebarData]?: ReturnType<typeof createSidebarData>;
+  };
   config: GraphSidebarConfig;
   visible: boolean;
   debugKeepTooltips?: boolean;
@@ -136,6 +145,12 @@ function SidebarItem({
   graphActions: GraphActionContext;
   selected: boolean;
 }) {
+  const source = value[sidebarData] ?? emptyData;
+  const data = useSyncExternalStore(
+    source.subscribe,
+    source.getSnapshot,
+    source.getSnapshot,
+  );
   const tooltipId = useId();
   const [tooltipTheme, setTooltipTheme] = useState<CSSProperties>({});
   const openTooltip = (element: HTMLButtonElement) => {
@@ -174,6 +189,7 @@ function SidebarItem({
     (config.showVisibility === false ? [] : (["visibility"] as const));
   const actionContext: GraphSidebarActionContext = {
     ...graphActions,
+    data,
     value,
     visible,
     selected,
@@ -255,7 +271,7 @@ function SidebarItem({
             }}
           >
             {config.renderTooltip ? (
-              config.renderTooltip({ value, visible })
+              config.renderTooltip({ value, visible, data })
             ) : (
               <GraphValueText value={value} fields={tooltipFields} />
             )}
@@ -375,6 +391,8 @@ export function GraphSidebar({
 
 /** Row-specific and graph-wide operations available to sidebar actions. */
 export type GraphSidebarActionContext = GraphActionContext & {
+  /** The current GraphElement data, or undefined for expressions and elements without data. */
+  data?: unknown;
   /** Item represented by this row. */
   value: GraphSidebarItem;
   /** Whether this item is currently visible. */

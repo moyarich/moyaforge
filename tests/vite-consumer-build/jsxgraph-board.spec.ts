@@ -290,6 +290,29 @@ for (const custom of [false, true]) {
   });
 }
 
+test("GraphElement shares live data with sidebar renderers without replacing geometry", async ({
+  page,
+}) => {
+  await page.goto("/app/jsxgraph-board?controlled-native-point");
+  const row = page.getByRole("button", { name: "Select Position" });
+  const actions = page.getByLabel("Action data");
+  const point = page.getByTestId("controlled-native-point");
+  await expect(point).toBeVisible();
+  const original = await point.elementHandle();
+  await row.focus();
+  await expect(page.getByRole("tooltip")).toHaveText("Point [1,2]");
+  await expect(actions).toHaveText("[1,2]");
+  // Keep the tooltip open while the parent supplies new data.
+  await page
+    .getByRole("button", { name: "Move point" })
+    .evaluate((button: HTMLButtonElement) => button.click());
+  await expect(page.getByRole("tooltip")).toHaveText("Point [-2,-1]");
+  await expect(actions).toHaveText("[-2,-1]");
+  expect(
+    await point.evaluate((node, previous) => node === previous, original),
+  ).toBe(true);
+});
+
 test("GraphElement synchronizes a controlled native point in both directions", async ({
   page,
 }) => {

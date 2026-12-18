@@ -179,14 +179,26 @@ function ControlledNativePointFixture() {
   const [position, setPosition] = useState([1, 2]);
   return (
     <main>
-      <JSXGraphBoard options={{ boundingbox: [-5, 5, 5, -5] }} sidebar={false}>
+      <JSXGraphBoard
+        options={{ boundingbox: [-5, 5, 5, -5] }}
+        sidebar={{
+          renderTooltip: ({ data }) => (
+            <strong>Point {JSON.stringify(data)}</strong>
+          ),
+          renderActions: ({ data }) => (
+            <output aria-label="Action data">{JSON.stringify(data)}</output>
+          ),
+        }}
+      >
         <GraphElement
-          create={(board) =>
-            board.create("point", position, { name: "P", fixed: false })
+          sidebar={{ id: "position", label: "Position", color: "#2563eb" }}
+          data={position}
+          create={(board, coordinates) =>
+            board.create("point", coordinates, { name: "P", fixed: false })
           }
-          update={(point) => {
-            if (point.X() !== position[0] || point.Y() !== position[1])
-              point.moveTo(position, 0);
+          update={(point, board, coordinates) => {
+            if (point.X() !== coordinates[0] || point.Y() !== coordinates[1])
+              point.moveTo(coordinates, 0);
           }}
           onCreate={(point) => {
             point.rendNode.setAttribute(

@@ -30,12 +30,13 @@ export default function Example() {
         sidebar={false}
       >
         <GraphElement
-          create={(board) =>
-            board.create("point", position, { name: "P", fixed: false })
+          data={position}
+          create={(board, coords) =>
+            board.create("point", coords, { name: "P", fixed: false })
           }
-          update={(point) => {
-            if (point.X() !== position[0] || point.Y() !== position[1]) {
-              point.moveTo(position, 0);
+          update={(point, _board, coords) => {
+            if (point.X() !== coords[0] || point.Y() !== coords[1]) {
+              point.moveTo(coords, 0);
             }
           }}
           onCreate={(point) => {
@@ -58,6 +59,8 @@ export default function Example() {
 
 ::::
 
-`create` runs once per native object lifetime. `update` synchronizes React state with the native object, and `onCreate` subscribes to native events with an optional cleanup.
+`GraphElement` infers the coordinate tuple from `data={position}`. It passes the initial value to `create(board, data)` and the latest value to `update(element, board, data)` after each render. The coordinate check avoids moving the point again when a drag already put it in the right place.
+
+Changing `data` preserves the native object. Use `update` to apply changes or change the React `key` when the geometry needs to be rebuilt. Register native listeners in `onCreate` and return a cleanup function.
 
 Use `hiddenIds` and `onHiddenIdsChange` to control expression visibility, and `selectedId` and `onSelectedIdChange` to control selection. For expression removal or restoration, supply `onExpressionsChange` and update the supplied `expressions`.

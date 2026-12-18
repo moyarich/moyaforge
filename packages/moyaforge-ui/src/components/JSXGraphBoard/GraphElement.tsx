@@ -1,6 +1,10 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type JXG from "jsxgraph";
-import { useGraphContext } from "./GraphContext.js";
+import {
+  createSidebarData,
+  sidebarData,
+  useGraphContext,
+} from "./GraphContext.js";
 import {
   registerElementInfobox,
   type GraphInfoboxRenderer,
@@ -9,9 +13,9 @@ import type { GraphSidebarMetadata } from "./GraphSidebar.js";
 import { registerGraphBoardCleanup, type GraphBoard } from "./GraphBoard.js";
 
 /** React lifetime for native JSXGraph geometry. Change the React key to reconstruct it. */
-export type GraphElementProps<T> = {
+export type GraphElementProps<T, TData = undefined> = {
   /** Create the native object once per board/key lifetime. */
-  create: (board: GraphBoard) => T;
+  create: (board: GraphBoard, data: TData) => T;
   /** Control one native element or a nested array of elements, such as a chart, from a single sidebar row. */
   sidebar?: GraphSidebarMetadata;
   /** Customize native point/glider infobox content; opt in with showInfobox. */
@@ -19,8 +23,10 @@ export type GraphElementProps<T> = {
   /** Subscribe to native events; return a cleanup function to unsubscribe. */
   onCreate?: (element: T, board: GraphBoard) => void | (() => void);
   /** Synchronize React props or state with the existing native object after each render. */
-  update?: (element: T, board: GraphBoard) => void;
-};
+  update?: (element: T, board: GraphBoard, data: TData) => void;
+  /** Application data shared with create, update and this element’s sidebar renderers. */
+  data?: TData;
+} & (undefined extends TData ? unknown : { data: TData });
 
 type VisibilityElement = {
   setAttribute: (attributes: { visible: boolean }) => unknown;
@@ -50,18 +56,22 @@ function visibilityTargets(element: unknown): VisibilityElement[] {
  *   create={(board) => board.create("point", [2, 3], { name: "A", showInfobox: true })}
  * />
  */
-export function GraphElement<T>({
+export function GraphElement<T, TData = undefined>({
+  data: inputData,
   create,
   onCreate,
   update,
   sidebar,
   renderInfobox,
-}: GraphElementProps<T>) {
+}: GraphElementProps<T, TData>) {
+  // The props require data whenever TData excludes undefined.
+  const data = inputData as TData;
   const { board, hiddenIds, registerSidebarElement } = useGraphContext();
   const { id, label, color, description, equation } = sidebar ?? {};
   const sidebarVisible = id === undefined || !hiddenIds.includes(id);
-  const latest = useRef({ create, onCreate, update, renderInfobox });
-  latest.current = { create, onCreate, update, renderInfobox };
+  const [rowData] = useState(() => createSidebarData(data));
+  const latest = useRef({ create, onCreate, update, renderInfobox, data });
+  latest.current = { create, onCreate, update, renderInfobox, data };
   const instance = useRef<{
     element: T;
     board: GraphBoard;
@@ -79,7 +89,7 @@ export function GraphElement<T>({
     let objects: JXG.GeometryElement[] = [];
     let cleanup: void | (() => void);
     try {
-      const element = latest.current.create(board);
+      const element = latest.current.create(board, latest.current.data);
       objects = owned();
       cleanup = latest.current.onCreate?.(element, board);
       instance.current = {
@@ -115,7 +125,8 @@ export function GraphElement<T>({
   }, [board, !!renderInfobox]);
   useLayoutEffect(() => {
     const current = instance.current;
-    if (current) latest.current.update?.(current.element, current.board);
+    if (current) latest.current.update?.(current.element, current.board, data);
+    rowData.set(data);
   });
   useLayoutEffect(() => {
     if (
@@ -126,8 +137,25 @@ export function GraphElement<T>({
       color === undefined
     )
       return;
-    return registerSidebarElement({ id, label, color, description, equation });
-  }, [board, registerSidebarElement, id, label, color, description, equation]);
+    const entry = {
+      id,
+      label,
+      color,
+      description,
+      equation,
+      [sidebarData]: rowData,
+    };
+    return registerSidebarElement(entry);
+  }, [
+    board,
+    registerSidebarElement,
+    rowData,
+    id,
+    label,
+    color,
+    description,
+    equation,
+  ]);
 
   useLayoutEffect(() => {
     if (id === undefined || !instance.current) return;
