@@ -13,17 +13,25 @@ Compare representative growth functions as input size increases. Use the sidebar
 import {
   JSXGraphBoard,
   GraphElement,
+  GraphInfobox,
   type GraphExpression,
   type GraphElementMetadata,
 } from "../../../../src/components/JSXGraphBoard/index.js";
 
+interface ComplexityMetadata extends GraphElementMetadata {
+  complexity: string;
+  examples: string[];
+}
+
 const expressions: readonly {
-  metadata: GraphElementMetadata;
+  metadata: ComplexityMetadata;
   geometry: GraphExpression;
 }[] = [
   {
     metadata: {
       id: "constant",
+      complexity: "Constant",
+      examples: ["Array indexing"],
       description: "Work stays the same as input grows.",
       label: "O(1)",
       equation: "y = 1",
@@ -34,6 +42,8 @@ const expressions: readonly {
   {
     metadata: {
       id: "binary",
+      complexity: "Logarithmic",
+      examples: ["Binary search"],
       description: "Doubling the input adds one unit of work.",
       label: "O(log n)",
       equation: String.raw`y = \log_2(x)`,
@@ -44,6 +54,8 @@ const expressions: readonly {
   {
     metadata: {
       id: "linear",
+      complexity: "Linear",
+      examples: ["Linear search", "Array traversal"],
       description: "Doubling the input doubles the work.",
       label: "O(n)",
       equation: "y = x",
@@ -54,6 +66,8 @@ const expressions: readonly {
   {
     metadata: {
       id: "n-log-n",
+      complexity: "Linearithmic",
+      examples: ["Merge sort"],
       description: "Work grows slightly faster than linear.",
       label: "O(n log n)",
       equation: String.raw`y = x\log_2(x)`,
@@ -64,6 +78,8 @@ const expressions: readonly {
   {
     metadata: {
       id: "square",
+      complexity: "Quadratic",
+      examples: ["Pairwise comparisons"],
       description: "Doubling the input quadruples the work.",
       label: "O(n²)",
       equation: "y = x^2",
@@ -74,6 +90,8 @@ const expressions: readonly {
   {
     metadata: {
       id: "subsets",
+      complexity: "Exponential",
+      examples: ["Enumerating subsets"],
       description: "Each additional input doubles the work.",
       label: "O(2ⁿ)",
       equation: "y = 2^x",
@@ -84,6 +102,8 @@ const expressions: readonly {
   {
     metadata: {
       id: "permutations",
+      complexity: "Factorial",
+      examples: ["Enumerating permutations"],
       description:
         "Work grows as the product of the integers from 1 to x. The curve uses the gamma extension between integer inputs.",
       label: "O(n!)",
@@ -103,6 +123,13 @@ export default function Example() {
           sidebar
           metadata={metadata}
           create={(board) => board.create("mfexpression", [geometry])}
+          renderInfobox={({ metadata, x, y }) => (
+            <GraphInfobox color={metadata?.color}>
+              <strong>{metadata?.label}: {metadata?.complexity}</strong>
+              <span>{metadata?.examples.join(", ")}</span>
+              <span>({x.toFixed(2)}, {y.toFixed(2)})</span>
+            </GraphInfobox>
+          )}
         />
       ))}
     </JSXGraphBoard>
@@ -111,5 +138,7 @@ export default function Example() {
 ```
 
 ::::
+
+`ComplexityMetadata` extends the default metadata type. Each curve carries its own typed complexity name and algorithm examples, which the infobox reads directly.
 
 The functions represent growth rates, not exact execution times or measured operation counts. Input sizes are positive integers; the factorial curve uses the gamma function as a continuous extension between integer inputs.

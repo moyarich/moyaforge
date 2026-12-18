@@ -66,10 +66,18 @@ export default function Example() {
         create={(board) =>
           board.create("point", [-1, 2], { name: "B", showInfobox: true })
         }
-        metadata={{ id: "destination", label: "Destination", color: "#86efac" }}
+        metadata={{
+          id: "destination",
+          label: "Destination",
+          color: "#86efac",
+          category: "Geometry",
+          explanation: "Intersection point",
+        }}
         renderInfobox={({ element, metadata }) => (
           <GraphInfobox color={metadata?.color}>
-            {metadata?.label} {element.name}
+            <strong>{metadata?.label} {element.name}</strong>
+            <span>{metadata?.category}</span>
+            <span>{metadata?.explanation}</span>
           </GraphInfobox>
         )}
       />
@@ -80,7 +88,7 @@ export default function Example() {
 
 ::::
 
-The `GraphElement` renderer takes precedence over the board renderer. It receives the `element` returned by `create`, the latest `data` prop, and the native `anchor` point or glider at `(x, y)`. TypeScript infers both the element and data types. Updating `data` also updates an open infobox.
+The `GraphElement` renderer takes precedence over the board renderer. It receives the `element` returned by `create`, the latest `data` prop, and the native `anchor` point or glider at `(x, y)`. TypeScript infers the element, data and metadata types. Add custom fields directly to metadata, as shown by `category` and `explanation` above. No wrapper or cast is needed. Updating `data` also updates an open infobox.
 
 At board level, `element` is the native point or glider. The board handles different kinds of elements, so narrow `data` from `unknown` before reading it. Geometry created directly with `board.create()` has no React owner and supplies `undefined` for `data`. Use `metadata` for display fields such as `label`, `color`, `equation` and `domain`. The point above has metadata without a sidebar row.
 
