@@ -4,7 +4,7 @@ import JXG from "jsxgraph";
 import { compileGraphValue } from "../../src/components/CartesianGraph/graphExpressions.js";
 import { inDomain, graphEndpoints } from "../../src/components/CartesianGraph/graphExpressions.js";
 import { clampSidebar } from "../../src/components/CartesianGraph/graphViewport.js";
-import { nearestGraphHit } from "../../src/components/CartesianGraph/GraphCurveTooltip.js";
+import { graphInfoboxHtml, nearestGraphHit } from "../../src/components/CartesianGraph/GraphCurveTooltip.js";
 import type { GraphEngine } from "../../src/components/CartesianGraph/CartesianGraphBoard.js";
 
 // The native no-renderer board exercises JessieCode without a DOM or a mocked evaluator.
@@ -134,4 +134,18 @@ it("anchors large integer sample ranges independently of pan position", () => {
   const first = sample(0), second = sample(1);
   expect(first.length).toBeLessThanOrEqual(2000);
   expect(second.every(x=>first.includes(x) || x>5000)).toBe(true);
+});
+
+
+it("formats native infobox content in field order, escapes text and preserves coordinate precision", () => {
+  const value = { ...curve, label: "<img src=x onerror=alert(1)>", description: "A & B" };
+  const hit = {value,x:1.234567,y:2.345678,sx:100,sy:200,distance:0};
+  const html = graphInfoboxHtml(hit, ["description", "label", "equation", "domain"], true, 3);
+  expect(html).toContain("A &amp; B");
+  expect(html).toContain("&lt;img src=x onerror=alert(1)&gt;");
+  expect(html).not.toContain("<img");
+  expect(html.indexOf("A &amp; B")).toBeLessThan(html.indexOf("&lt;img"));
+  expect(html).toContain('class="katex"');
+  expect(html).toContain("(1.23, 2.35)");
+  expect(graphInfoboxHtml(hit, [], false)).not.toContain("cartesian-graph-hit-coordinates");
 });

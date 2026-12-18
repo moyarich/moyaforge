@@ -108,6 +108,10 @@ export default function CartesianGraphFixture() {
           viewport={viewport}
           onViewportChange={setViewport}
           values={values}
+          curveTooltipFields={["label", "equation"]}
+          renderCurveTooltip={new URLSearchParams(window.location.search).has("custom-tooltip")
+            ? ({ value }) => <strong>Custom {value.label}</strong>
+            : undefined}
           onBoardReady={(board) => {
             board.create("point", [2, 3], { name: "P" });
           }}

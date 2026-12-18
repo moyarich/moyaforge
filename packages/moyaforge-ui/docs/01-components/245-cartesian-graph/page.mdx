@@ -48,6 +48,8 @@ The graph fills its parent by default, including inside flex and grid layouts. S
 | `--mf-cartesian-graph-curve-width` | Default managed curve width. |
 | `--mf-cartesian-graph-button-size` | Graph control size. |
 
+By default curve inspection uses JSXGraph’s native `board.updateInfobox()` and `highlightInfobox()` API, with a color-matched HTML infobox at the projected point on the curve. Configure native placement with `options.infobox`. The custom React renderer remains available for arbitrary React content.
+
 Use `curveTooltipFields={false}` to disable the curve tooltip, or `renderCurveTooltip` for custom React content. Use `sidebar.tooltipFields` and `sidebar.renderTooltip` for the sidebar.
 
 Native board options are initialization options. After the board is ready, use its own methods and attributes for runtime changes. No separate native mode or geometry-specific wrapper API is required.

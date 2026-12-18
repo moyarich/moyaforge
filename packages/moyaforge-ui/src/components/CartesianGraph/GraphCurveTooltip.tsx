@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { CurveTooltipRenderer, CompiledGraphValue } from "./graphTypes.js";
 import type { GraphTextField } from "./GraphValueText.js";
-import { GraphValueText } from "./GraphValueText.js";
+import { GraphValueText, graphValueTextHtml } from "./GraphValueText.js";
 import JXG from "jsxgraph";
 import { inDomain, type Point } from "./graphExpressions.js";
 import type { GraphBoard, GraphEngine } from "./CartesianGraphBoard.js";
@@ -18,7 +18,7 @@ export function GraphCurveTooltip({ hit, width, height, fields, showCoordinates,
   coordinatePrecision?: number;
   renderTooltip?: CurveTooltipRenderer;
 }) {
-  const precision = Number.isFinite(coordinatePrecision) ? Math.max(1, Math.min(15, Math.trunc(coordinatePrecision))) : 5;
+  const coordinates = formatGraphCoordinates(hit, coordinatePrecision);
   const tooltip = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState({width: 120, height: 28});
   const displayFields = fields === false ? [] : fields ?? ["label"] as const;
@@ -54,10 +54,22 @@ export function GraphCurveTooltip({ hit, width, height, fields, showCoordinates,
     } as CSSProperties}>
       {renderTooltip ? custom : <>
       {showDetails && <div className="cartesian-graph-hit-details"><GraphValueText value={hit.value} fields={displayFields} /></div>}
-      {showCoordinates && <span className="cartesian-graph-hit-coordinates">({Number(hit.x.toPrecision(precision))}, {Number(hit.y.toPrecision(precision))})</span>}
+      {showCoordinates && <span className="cartesian-graph-hit-coordinates">{coordinates}</span>}
       </>}
     </div>
   </>;
+}
+
+function formatGraphCoordinates(hit: Hit, coordinatePrecision = 5) {
+  const precision = Number.isFinite(coordinatePrecision) ? Math.max(1, Math.min(15, Math.trunc(coordinatePrecision))) : 5;
+  return `(${Number(hit.x.toPrecision(precision))}, ${Number(hit.y.toPrecision(precision))})`;
+}
+
+/** Content only: JSXGraph owns the infobox element, visibility and positioning. */
+export function graphInfoboxHtml(hit: Hit, fields: readonly GraphTextField[] = ["label"], showCoordinates = true, coordinatePrecision?: number) {
+  const details = fields.length ? `<div class="cartesian-graph-hit-details">${graphValueTextHtml(hit.value, fields)}</div>` : "";
+  const coordinates = showCoordinates ? `<span class="cartesian-graph-hit-coordinates">${formatGraphCoordinates(hit, coordinatePrecision)}</span>` : "";
+  return `<div class="cartesian-graph-hit-tooltip cartesian-graph-native-tooltip">${details}${coordinates}</div>`;
 }
 
 // Native geometry utility is available at runtime but absent from the upstream declarations.
@@ -98,3 +110,4 @@ export function nearestGraphHit(hits: readonly GraphHit[], focused: string | nul
   return hits.reduce<GraphHit | undefined>((best, hit) =>
     !best || hit.distance < best.distance || (hit.distance === best.distance && hit.value.id === focused) ? hit : best, undefined);
 }
+

@@ -177,3 +177,29 @@ for (const side of ["left", "right"] as const) {
     await expect(toolbar.getByRole("button", { name: "Reset view" })).toBeVisible();
   });
 }
+
+for (const custom of [false, true]) {
+  test(`CartesianGraph inspects arbitrary curve positions (${custom ? "custom React" : "native infobox"})`, async ({ page }) => {
+    await page.goto(`/app/cartesian-graph?no-sidebar${custom ? "&custom-tooltip" : ""}`);
+    const board = page.locator('[data-engine="jsxgraph"]');
+    await expect(board.locator(":scope > svg")).toBeVisible();
+    const box = (await board.boundingBox())!;
+    const tooltip = page.getByRole("tooltip");
+    for (const x of [-2, 1.5]) {
+      // The fixture's bounding box is [-5, 5, 5, -5], and its curve is y=x.
+      await page.mouse.move(box.x + box.width * (x + 5) / 10, box.y + box.height * (5 - x) / 10);
+      await expect(tooltip).toBeVisible();
+      await expect(tooltip).toHaveAttribute("data-curve-id", "linear");
+      if (custom) {
+        await expect(tooltip).toContainText("Custom Linear");
+        await expect(board.locator(".cartesian-graph-native-infobox")).toHaveCount(0);
+      } else {
+        await expect(tooltip).toHaveClass(/JXGinfobox/);
+        await expect(tooltip.locator(".katex")).toBeVisible();
+        await expect(tooltip.locator(".cartesian-graph-hit-coordinates")).toContainText("(");
+      }
+    }
+    await page.locator('output[aria-label="Viewport"]').hover();
+    await expect(tooltip).toHaveCount(0);
+  });
+}

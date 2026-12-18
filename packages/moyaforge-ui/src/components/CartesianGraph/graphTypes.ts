@@ -133,6 +133,8 @@ export type GraphCompiler = (value: GraphValue, board: JXG.Board) => CompiledGra
 
 /** Direct native board options, with documented runtime forms missing from upstream types. */
 export type GraphBoardOptions = Omit<Partial<JXG.BoardAttributes>, "axis" | "grid" | "zoom"> & {
+  /** Native infobox text options (omitted by BoardAttributes in JSXGraph). */
+  infobox?: Partial<JXG.InfoboxOptions> & { distanceX?: number; distanceY?: number };
   /** Registered native JSXGraph theme name (missing from upstream declarations). */
   theme?: string;
   /** Native pinch controls supported by JSXGraph but missing from its declarations. */
@@ -141,3 +143,4 @@ export type GraphBoardOptions = Omit<Partial<JXG.BoardAttributes>, "axis" | "gri
   grid?: JXG.BoardAttributes["grid"] | JXG.GridAttributes | Record<string, unknown>;
 };
 export type GraphFunctionAttributes = Partial<JXG.FunctiongraphAttributes>;
+

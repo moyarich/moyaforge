@@ -3,7 +3,7 @@ import JXG from "jsxgraph";
 import type { CompiledGraphValue, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphTextField } from "./GraphValueText.js";
 import { reconcileNativeExpressions, reconcileNativeMarkers, type NativeMarker } from "./graphExpressions.js";
-import { GraphCurveTooltip, inspectGraph, nearestGraphHit } from "./GraphCurveTooltip.js";
+import { GraphCurveTooltip, graphInfoboxHtml, inspectGraph, nearestGraphHit, type GraphHit } from "./GraphCurveTooltip.js";
 import { isGraphBounds } from "./graphViewport.js";
 
 /** Resolved public CSS theme tokens passed to the native JSXGraph elements. */
@@ -114,18 +114,19 @@ export function createGraphEngine(host: HTMLDivElement, view: GraphBounds, theme
     renderer: "svg", axis: true, keepAspectRatio: false,
     showNavigation: false, showCopyright: false, showInfobox: false,
     showFullscreen: false, showScreenshot: false,
-    boundingbox: [...view],
+    boundingbox: [...view] as GraphBounds,
     pan: { enabled: true, needShift: false, needTwoFingers: false },
     zoom: { enabled: true, wheel: true, needShift: false, factorX: 1.25, factorY: 1.25 },
     defaultAxes: { x: axisAttributes(theme), y: axisAttributes(theme) },
     grid: gridAttributes(theme),
     ...native,
+    infobox: { anchorX: "middle", anchorY: "bottom", distanceX: 0, distanceY: 12, ...native.infobox },
     ...(options?.axis !== undefined || options?.defaultAxes !== undefined || options?.theme !== undefined
       ? { defaultAxes: options?.defaultAxes ?? {} } : {}),
     ...(options?.theme !== undefined && options.grid === undefined ? {grid: true} : {}),
     // Without an explicit native resize policy, preserve the viewport during React layout changes.
     resize: options?.resize ?? { enabled: false, throttle: 0 },
-    ...(controlledViewport ? { boundingbox: [...view] } : {}),
+    ...(controlledViewport ? { boundingbox: [...view] as GraphBounds } : {}),
   };
   const board = JXG.JSXGraph.initBoard(host, attributes as Partial<JXG.BoardAttributes>);
   return { board, curves: new Map(), markers: new Map() };
@@ -313,7 +314,89 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
   return { size, board: engine?.board ?? null, curves: engine?.curves, markers: engine?.markers };
 }
 
-/** Native JSXGraph surface with a React educational tooltip layer. */
+/** A single native inspection point follows the coordinates already projected by JSXGraph. */
+function NativeCurveInfobox({ board, hit, showPoint, fields, showCoordinates, precision, autoPlacement }: {
+  board: GraphBoard;
+  hit: GraphHit;
+  showPoint: boolean;
+  fields?: readonly GraphTextField[];
+  showCoordinates: boolean;
+  precision?: number;
+  autoPlacement: boolean;
+}) {
+  const point = useRef<(JXG.Point & { prepareUpdate(): void; updateRenderer(): void }) | null>(null);
+  useLayoutEffect(() => {
+    const marker = board.create("point", [0, 0], {
+      name: "", withLabel: false, fixed: true, highlight: false, visible: false,
+      showInfobox: true, snapToGrid: false, snapToPoints: false, layer: 11,
+      tabindex: -1,
+    } as JXG.PointAttributes) as NonNullable<typeof point.current>;
+    point.current = marker;
+    const node = board.infobox.rendNode;
+    node.classList.add("cartesian-graph-native-infobox");
+    node.setAttribute("role", "tooltip");
+    const cleanup = () => {
+      if (point.current !== marker) return;
+      point.current = null;
+      board.displayInfobox(false);
+      node.classList.remove("cartesian-graph-native-infobox");
+      node.removeAttribute("role");
+      node.removeAttribute("data-curve-id");
+      node.removeAttribute("data-anchor-x");
+      node.removeAttribute("data-anchor-y");
+      if (autoPlacement) board.infobox.setAttribute({ anchorX: "middle", anchorY: "bottom", distanceY: 12 } as JXG.TextAttributes);
+      node.style.removeProperty("--_mf-cartesian-graph-curve-color");
+      board.removeObject(marker);
+    };
+    const unregister = registerGraphBoardCleanup(board, cleanup);
+    return () => { unregister(); cleanup(); };
+  }, [board, autoPlacement]);
+
+  useLayoutEffect(() => {
+    const marker = point.current;
+    if (!marker) return;
+    const node = board.infobox.rendNode;
+    const style = getComputedStyle(node);
+    const size = Number.parseFloat(style.getPropertyValue("--mf-cartesian-graph-coordinate-size")) || 9;
+    const ring = style.getPropertyValue("--mf-cartesian-graph-coordinate-ring").trim()
+      || style.getPropertyValue("--_mf-cartesian-graph-background").trim() || "#fff";
+    marker.setPositionDirectly(JXG.COORDS_BY_USER, [hit.x, hit.y]);
+    marker.setAttribute({ visible: showPoint, size: size / 2, strokeWidth: 2, strokeColor: ring, fillColor: hit.value.color });
+    marker.prepareUpdate();
+    marker.update();
+    marker.updateRenderer();
+    node.style.setProperty("--_mf-cartesian-graph-curve-color", hit.value.color);
+    node.setAttribute("data-curve-id", hit.value.id);
+
+    // Only customize the managed update; consumer-native point infobox handlers stay intact.
+    const html = graphInfoboxHtml(hit, fields, showCoordinates, precision);
+    const highlight = board.highlightInfobox;
+    board.highlightInfobox = (x, y, element) => element === marker
+      ? board.highlightCustomInfobox(html, marker)
+      : highlight.call(board, x, y, element);
+    try {
+      board.updateInfobox(marker);
+      if (autoPlacement) {
+        // Select native text anchors near board edges instead of positioning an overlay.
+        const half = node.offsetWidth / 2;
+        const anchorX = hit.sx < half ? "left" : hit.sx > board.canvasWidth - half ? "right" : "middle";
+        const anchorY = hit.sy < node.offsetHeight + 12 && hit.sy < board.canvasHeight / 2 ? "top" : "bottom";
+        if (node.dataset.anchorX !== anchorX || node.dataset.anchorY !== anchorY) {
+          node.dataset.anchorX = anchorX;
+          node.dataset.anchorY = anchorY;
+          board.infobox.setAttribute({ anchorX, anchorY, distanceY: anchorY === "top" ? -12 : 12 } as JXG.TextAttributes);
+          board.updateInfobox(marker);
+        }
+      }
+      // JSXGraph skips infobox size measurement by default; centered rich text needs it.
+      (board.infobox as JXG.Text & { updateSize(): void }).updateSize();
+    }
+    finally { board.highlightInfobox = highlight; }
+  }, [board, hit, showPoint, fields, showCoordinates, precision, autoPlacement]);
+  return null;
+}
+
+/** Native JSXGraph surface with an optional React tooltip renderer. */
 export function CartesianGraphBoard({ values, hidden, focused, view, setView, showCoordinates, showEndpoints, tooltipFields, renderTooltip, debugKeepTooltips, interaction, onBoardReady, boardOptions, inspectionReset, controlledViewport }: {
   values: readonly CompiledGraphValue[];
   hidden: readonly string[];
@@ -372,6 +455,8 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, sh
   const saved = savedCoords && retained ? { ...retained,sx:savedCoords[1],sy:savedCoords[2] } : undefined;
   const hit = dragging || interaction?.hover === false ? undefined : nearest ?? (saved && saved.sx >= 0 && saved.sx <= w && saved.sy >= 0 && saved.sy <= h ? saved : undefined);
   const hasMarker = !!hit && !!markers && [...markers.values()].some(native => native.markers.some(marker => marker.value.id === hit.value.id && marker.x === hit.x && marker.y === hit.y));
+  const nativeTooltip = !!board && !renderTooltip && board.infobox.rendNode instanceof HTMLElement;
+  const tooltipEnabled = tooltipFields !== false && (showCoordinates || (tooltipFields ?? ["label"]).length > 0);
   const cursor = dragging ? "grabbing" : nearest && tooltipFields !== false && (showCoordinates || renderTooltip || tooltipFields === undefined || tooltipFields?.length) ? "none" : boardOptions?.pan?.enabled === false ? "default" : "grab";
   return <div className="cartesian-graph-board-wrap"
     onPointerDownCapture={event => {
@@ -382,6 +467,8 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, sh
     onPointerUpCapture={event => { pointers.current.delete(event.pointerId); if (!pointers.current.size) { setDragging(false); inspectPointer(event); } }}
     onPointerLeave={() => setHover(null)}>
     <div id={`cartesian-graph-board-${id}`} ref={host} className={`cartesian-graph-board cartesian-graph-cursor-${cursor}`} data-engine="jsxgraph" data-cursor={cursor} />
-    {hit && <GraphCurveTooltip hit={hit} coordinatePrecision={interaction?.coordinatePrecision} showPoint={!hasMarker} width={w} height={h} fields={tooltipFields} renderTooltip={renderTooltip} showCoordinates={showCoordinates} />}
+    {hit && nativeTooltip && tooltipEnabled && board && <NativeCurveInfobox board={board} hit={hit} showPoint={!hasMarker} fields={tooltipFields} showCoordinates={showCoordinates} precision={interaction?.coordinatePrecision} autoPlacement={boardOptions?.infobox === undefined} />}
+    {hit && !nativeTooltip && <GraphCurveTooltip hit={hit} coordinatePrecision={interaction?.coordinatePrecision} showPoint={!hasMarker} width={w} height={h} fields={tooltipFields} renderTooltip={renderTooltip} showCoordinates={showCoordinates} />}
   </div>;
 }
+

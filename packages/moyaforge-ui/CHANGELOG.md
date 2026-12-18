@@ -6,6 +6,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+- Use JSXGraph’s native infobox and inspection point for default CartesianGraph curve tooltips, while preserving custom React tooltip renderers.
+
 ### Added
 
 - Add `CartesianGraph`, a reusable JSXGraph-powered React component for function plots, native geometry, restricted domains, open and closed endpoints, and discrete samples.

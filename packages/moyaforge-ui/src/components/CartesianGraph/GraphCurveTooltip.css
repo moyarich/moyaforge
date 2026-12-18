@@ -19,3 +19,10 @@
 .cartesian-graph-hit-tooltip.cartesian-graph-hit-tooltip-custom { background:var(--_mf-cartesian-graph-tooltip-background); color:var(--_mf-cartesian-graph-tooltip-foreground); border:1px solid var(--_mf-cartesian-graph-tooltip-border); border-radius:var(--_mf-cartesian-graph-tooltip-radius); padding:8px 12px; font-weight:400; align-items:stretch; overflow-wrap:anywhere; }
 .cartesian-graph-hit-tooltip.cartesian-graph-hit-tooltip-custom::after { border-right:1px solid var(--_mf-cartesian-graph-tooltip-border); border-bottom:1px solid var(--_mf-cartesian-graph-tooltip-border); }
 .cartesian-graph-hit-tooltip.cartesian-graph-hit-tooltip-custom.cartesian-graph-hit-tooltip-below::after { border-right:0; border-bottom:0; border-top:1px solid var(--_mf-cartesian-graph-tooltip-border); border-left:1px solid var(--_mf-cartesian-graph-tooltip-border); }
+
+/* JSXGraph positions the outer infobox. Reuse the visual treatment, not the React overlay geometry. */
+.cartesian-graph-board .cartesian-graph-native-infobox { pointer-events:none; z-index:7 !important; }
+.cartesian-graph-native-infobox .cartesian-graph-native-tooltip { position:relative; transform:none; max-width:none; }
+.cartesian-graph-native-infobox[data-anchor-y="top"] .cartesian-graph-native-tooltip::after { top:-4px; bottom:auto; }
+.cartesian-graph-native-infobox[data-anchor-x="left"] .cartesian-graph-native-tooltip::after { left:4px; }
+.cartesian-graph-native-infobox[data-anchor-x="right"] .cartesian-graph-native-tooltip::after { left:auto; right:4px; }
