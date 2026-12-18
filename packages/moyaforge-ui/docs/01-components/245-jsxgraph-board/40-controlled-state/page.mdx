@@ -80,9 +80,9 @@ import {
   type GraphElementMetadata,
 } from "../../../../src/components/JSXGraphBoard/index.js";
 
-const initial: (GraphExpression & GraphElementMetadata)[] = [
-  { id: "line", label: "Line", expression: "x", color: "#2563eb" },
-  { id: "square", label: "Square", expression: "x^2", color: "#16a34a" },
+const initial: {metadata:GraphElementMetadata;geometry:GraphExpression}[] = [
+  {metadata:{ id:"line",label:"Line",color:"#2563eb" }, geometry:{ expression:"x" }},
+  {metadata:{ id:"square",label:"Square",color:"#16a34a" }, geometry:{ expression:"x^2" }},
 ];
 
 export default function Functions() {
@@ -90,7 +90,7 @@ export default function Functions() {
   return (
     <JSXGraphBoard
       onRemoveElement={(id) =>
-        setItems((current) => current.filter((item) => item.id !== id))
+        setItems((current) => current.filter((item) => item.metadata.id !== id))
       }
       onResetElements={() => setItems(initial)}
       resetOptions={{ elements: true }}
@@ -110,12 +110,12 @@ export default function Functions() {
     >
       {items.map((item) => (
         <GraphElement
-          key={item.id}
+          key={item.metadata.id}
           sidebar
-          metadata={item}
-          data={item}
+          metadata={item.metadata}
+          data={item.geometry}
           create={(board, data) =>
-            board.create("mfexpression", [{ expression: data.expression }])
+            board.create("mfexpression", [data])
           }
         />
       ))}

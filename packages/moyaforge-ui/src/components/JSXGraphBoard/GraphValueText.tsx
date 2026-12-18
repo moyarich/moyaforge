@@ -5,7 +5,10 @@ import type { GraphElementMetadata } from "./graphTypes.js";
 /** Display fields available to sidebar rows and tooltips, in consumer-defined order. */
 export type GraphTextField = "label" | "equation" | "description" | "domain";
 
-function graphTextField(metadata: GraphElementMetadata, field: GraphTextField) {
+function graphTextField(
+  metadata: Omit<GraphElementMetadata, "id">,
+  field: GraphTextField,
+) {
   if (field === "label")
     return { className: "jsxgraph-board-label", text: metadata.label };
   if (field === "description")
@@ -42,7 +45,7 @@ export function GraphValueText({
   metadata,
   fields,
 }: {
-  metadata: GraphElementMetadata;
+  metadata: Omit<GraphElementMetadata, "id">;
   fields: readonly GraphTextField[];
 }) {
   return (

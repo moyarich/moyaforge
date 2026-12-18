@@ -31,7 +31,7 @@ import "katex/dist/katex.min.css";
 
 JSXGraphBoard registers `mfexpression` before `onBoardReady` runs. A direct call such as `board.create("mfexpression", [{ expression: "x^2" }])` draws an inspectable function without adding a sidebar row. Use `dispose()` to remove it.
 
-Pass `metadata` to `GraphElement` to supply labels, colors and math notation to infoboxes. Add the `sidebar` flag to show the same metadata in a row. Its ID controls visibility and selection. The row inherits the compiled equation and domain unless you override them. Unmounting the child removes its geometry and row.
+Pass `metadata` to `GraphElement` to supply labels, colors and math notation to infoboxes. Add the `sidebar` flag to show the same metadata in a row. Its ID controls visibility and selection. The row inherits the domain and a display equation derived from the formula. Override either in `metadata` without changing the plotted function. Neither `GraphExpression` nor `CompiledGraphExpression` carries display fields or an ID. Unmounting the child removes its geometry and row.
 
 ```tsx
 <JSXGraphBoard>

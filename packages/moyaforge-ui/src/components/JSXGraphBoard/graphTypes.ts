@@ -17,9 +17,13 @@ export type GraphElementMetadata = GraphMathMetadata & {
 };
 
 /** Optional mathematical notation for any element, including native lines and circles. */
-export type GraphMathMetadata = {
+export type GraphMathMetadata = GraphDomain & {
   /** Display-only LaTeX. This does not create geometry or change the evaluator. */
   equation?: string;
+};
+
+/** Input interval shared by geometry and its optional display metadata. */
+export type GraphDomain = {
   /** Optional [minimum, maximum] interval. Omit the maximum for an unbounded upper end. */
   domain?: readonly [number, number?];
   /** Exclude the lower endpoint. @default false */

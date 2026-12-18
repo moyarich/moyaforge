@@ -59,7 +59,9 @@ export default function Example() {
 
 ## Expression configuration
 
-Set `id`, `label` and `color` in the `metadata` prop of `GraphElement`. Omitting `sidebar` leaves the function off the list and keeps hover inspection available. Supply a JessieCode `expression` or a numerical `evaluate(x)` callback. Use `equation` for optional LaTeX presentation.
+Pass a `GraphExpression` to `board.create("mfexpression", [geometry])`. Supply a JessieCode `expression` or a numerical `evaluate(x)` callback. Keep the domain and native styling attributes on the geometry.
+
+Set `id`, `label` and `color` in `GraphElement`’s `metadata`. Add `description` for extra tooltip text or `equation` to override the generated LaTeX. Omitting `sidebar` keeps hover inspection available without a row.
 
 | Option                 | Purpose                                                                                        |
 | ---------------------- | ---------------------------------------------------------------------------------------------- |
@@ -69,7 +71,6 @@ Set `id`, `label` and `color` in the `metadata` prop of `GraphElement`. Omitting
 | `attributes`           | Native JSXGraph functiongraph attributes, or native point attributes when `integerOnly: true`. |
 | `endpointAttributes` | Set the stroke and fill of finite endpoints independently of the curve. |
 | `gliderAttributes` | Style the point that follows the pointer along a continuous curve. |
-| `description`          | Additional information for the expression tooltip.                                             |
 
 Hover over the quadratic curve to see its orange glider. Its appearance is independent of the curve and endpoints.
 

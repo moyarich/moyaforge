@@ -264,12 +264,12 @@ function ControlledExpressionsFixture() {
           ],
         }}
       >
-        {inputExpressions.map((definition) => (
+        {inputExpressions.map(({ expression, ...metadata }) => (
           <GraphElement
-            key={definition.id}
+            key={metadata.id}
             sidebar
-            metadata={definition}
-            data={definition}
+            metadata={metadata}
+            data={{ expression }}
             create={(board, data) => board.create("mfexpression", [data])}
           />
         ))}
@@ -327,13 +327,13 @@ function ArrowheadsFixture() {
     <JSXGraphBoard
       options={{ boundingbox: [-4, 2, 4, -2], axis: false, grid: false }}
     >
-      {arrowExpressions.map((value) => (
+      {arrowExpressions.map(({ id, label, color, ...geometry }) => (
         <GraphElement
-          key={value.id}
+          key={id}
           sidebar
-          metadata={value}
+          metadata={{ id, label, color }}
           create={(board) =>
-            board.create("mfexpression", [value], { showEndpoints: false })
+            board.create("mfexpression", [geometry], { showEndpoints: false })
           }
         />
       ))}
@@ -359,8 +359,6 @@ function MixedInfoboxFixture() {
       // Playwright can jump between targets faster than JSXGraph's 40 Hz move limit.
       options={{ boundingbox: [-5, 5, 5, -5], maxFrameRate: 1000 }}
       onBoardReady={(board) => {
-        for (const value of infoboxExpressions)
-          board.create("mfexpression", [value], { showEndpoints: false });
         const update = board.updateInfobox;
         board.updateInfobox = (element) => {
           if (element.getAttribute("showInfobox") === true) {
@@ -375,6 +373,15 @@ function MixedInfoboxFixture() {
         };
       }}
     >
+      {infoboxExpressions.map(({ id, label, color, ...geometry }) => (
+        <GraphElement
+          key={id}
+          metadata={{ id, label, color }}
+          create={(board) =>
+            board.create("mfexpression", [geometry], { showEndpoints: false })
+          }
+        />
+      ))}
       <GraphElement
         create={(board) =>
           board.create("point", [2, 3], { name: "P", showInfobox: true })

@@ -1,3 +1,4 @@
+import { parse } from "mathjs";
 import JXG from "jsxgraph";
 import type { GraphBoardTheme } from "./graphTheme.js";
 import type { GraphElementSource } from "./graphElements.js";
@@ -14,6 +15,9 @@ import {
 } from "./graphExpressions.js";
 import {
   compileGraphExpression,
+  expressionGeometry,
+  defaultExpressionColor,
+  splitExpression,
   syncExpressionCurves,
   syncExpressionPoints,
   type CompiledGraphExpression,
@@ -77,18 +81,46 @@ const defaults: Theme = {
   endpointBackground: "#fff",
 };
 
+/** Math.js is used for display only; JessieCode is the numerical source of truth. */
+function formatEquation(source: string, predicate?: string) {
+  try {
+    return (
+      "y = " +
+      parse(source).toTex() +
+      (predicate ? " \\quad " + parse(predicate).toTex() : "")
+    );
+  } catch {
+    return "y = " + source + (predicate ? " \\quad " + predicate : "");
+  }
+}
+
+function expressionDisplay(source: CompiledGraphExpression) {
+  const { expression, domain, openStart, openEnd } = source;
+  const { term, predicate } = splitExpression(expression ?? "");
+  const stroke = source.attributes?.strokeColor;
+  return {
+    label: expression ?? "Function",
+    color: typeof stroke === "string" ? stroke : defaultExpressionColor,
+    equation: term ? formatEquation(term, predicate) : "",
+    domain,
+    openStart,
+    openEnd,
+  };
+}
+
 type Entry = {
   group: MFExpression;
   presentation?: GraphElementMetadata;
+  defaults: ReturnType<typeof expressionDisplay>;
   showEndpoints: boolean;
   visible: boolean;
   points: Set<JXG.Point>;
 };
 type State = {
   engine: ExpressionGeometry;
-  entries: Map<string, Entry>;
+  entries: Map<CompiledGraphExpression, Entry>;
   theme: Theme;
-  nextId: number;
+
   focused: string | null;
   invalidate?: () => void;
   viewport?: () => void;
@@ -102,7 +134,7 @@ function stateFor(board: JXG.Board): State {
       engine: { board, curves: new Map(), points: new Map() },
       entries: new Map(),
       theme: defaults,
-      nextId: 0,
+
       focused: null,
     };
     states.set(board, state);
@@ -113,14 +145,16 @@ function stateFor(board: JXG.Board): State {
 function refresh(state: State, invalidateInspection = false) {
   const { engine, entries, theme } = state;
   const { board, curves, points } = engine;
-  const values = Array.from(entries.values(), ({ group }) => group.expression);
-  const hidden: string[] = [];
-  let focused: string | null = null;
-  for (const [id, entry] of entries) {
-    if (!entry.visible) hidden.push(id);
-    if (entry.presentation?.id === state.focused) focused = id;
+  const values = [...entries.keys()];
+  const colorFor = (source: CompiledGraphExpression) =>
+    entries.get(source)?.presentation?.color ?? defaultExpressionColor;
+  const hidden: CompiledGraphExpression[] = [];
+  let focused: CompiledGraphExpression | null = null;
+  for (const [source, entry] of entries) {
+    if (!entry.visible) hidden.push(source);
+    if (entry.presentation?.id === state.focused) focused = source;
   }
-  syncExpressionCurves(engine, values, hidden, focused, theme);
+  syncExpressionCurves(engine, values, hidden, focused, theme, colorFor);
   if (points.size || values.some((v) => v.integerOnly || v.domain)) {
     const suspended = "isSuspendedUpdate" in board && board.isSuspendedUpdate;
     if (!suspended) board.suspendUpdate();
@@ -134,15 +168,16 @@ function refresh(state: State, invalidateInspection = false) {
         board.getBoundingBox(),
         true,
         theme,
-        (id) => entries.get(id)?.showEndpoints !== false,
+        (source) => entries.get(source)?.showEndpoints !== false,
+        colorFor,
       );
     } finally {
       if (!suspended) board.unsuspendUpdate();
     }
   }
   // Composition.remove only detaches a member. JSXGraph owns geometry deletion above.
-  for (const [id, entry] of entries) {
-    const curve = curves.get(id);
+  for (const [source, entry] of entries) {
+    const curve = curves.get(source);
     if (curve && !entry.group.curve) entry.group.add("curve", curve);
     for (const point of entry.points) {
       if (board.objects[point.id] !== point) {
@@ -152,7 +187,7 @@ function refresh(state: State, invalidateInspection = false) {
     }
   }
   for (const { point, definition } of points.values()) {
-    const entry = entries.get(definition.expression.id)!;
+    const entry = entries.get(definition.expression)!;
     if (!entry.points.has(point)) {
       entry.group.add("point_" + point.id, point);
       entry.points.add(point);
@@ -205,7 +240,6 @@ function createMFExpression(
   if (
     parents.length !== 1 ||
     !definition ||
-    (definition.id !== undefined && typeof definition.id !== "string") ||
     (typeof definition.expression !== "string" &&
       typeof definition.evaluate !== "function")
   )
@@ -213,24 +247,23 @@ function createMFExpression(
       "mfexpression expects one definition with expression or evaluate",
     );
   const state = stateFor(board);
-  let key = definition.id;
-  if (key === undefined) {
-    do {
-      key = "mfexpression-" + ++state.nextId;
-    } while (state.entries.has(key));
-  }
-  const expression = {
-    ...(attributes.compileExpression ?? compileGraphExpression)(
-      { ...definition, id: key },
-      board,
-    ),
-  };
-  const { id } = expression;
-  if (state.entries.has(id))
-    throw new Error("Duplicate mfexpression id: " + id);
+  // Each creation owns a distinct geometry object even when a compiler caches results.
+  const custom = attributes.compileExpression?.(
+    expressionGeometry(definition),
+    board,
+  );
+  const expression: CompiledGraphExpression = custom
+    ? {
+        ...expressionGeometry(custom),
+        evaluate: custom.evaluate,
+        evaluateEndpoint: custom.evaluateEndpoint,
+      }
+    : compileGraphExpression(definition, board);
+  const defaults = expressionDisplay(expression);
   const group = new JXG.Composition({}) as MFExpression;
   const entry: Entry = {
     group,
+    defaults,
     visible: attributes.visible !== false,
     showEndpoints: attributes.showEndpoints !== false,
     points: new Set(),
@@ -240,33 +273,24 @@ function createMFExpression(
     inspectionGlider: { get: () => group.curve?.inspectionGlider },
     points: { get: () => [...entry.points] },
   });
-  const baseColor = expression.color;
+
   group[elementPresentation] = (metadata) => {
-    if (state.entries.get(id) !== entry) return;
+    if (state.entries.get(expression) !== entry) return;
     entry.presentation = metadata && {
       ...metadata,
-      equation: metadata.equation ?? expression.equation,
-      description: metadata.description ?? expression.description,
+      equation: metadata.equation ?? defaults.equation,
+
       domain: metadata.domain ?? expression.domain,
       openStart: metadata.openStart ?? expression.openStart,
       openEnd: metadata.openEnd ?? expression.openEnd,
       groupLabel: metadata.groupLabel ?? "Expressions",
     };
-    const color = metadata?.color ?? baseColor;
-    if (expression.color !== color) {
-      expression.color = color;
-      if (
-        !expression.integerOnly &&
-        expression.attributes?.strokeColor === undefined
-      )
-        group.curve?.setAttribute({ strokeColor: color });
-    }
     refresh(state, true);
     return entry.presentation;
   };
   const set = group.setAttribute.bind(group);
   group.setAttribute = (options?: { visible?: boolean }) => {
-    if (!options || state.entries.get(id) !== entry) return;
+    if (!options || state.entries.get(expression) !== entry) return;
     const { visible, ...style } = options;
     if (visible !== undefined && entry.visible !== visible) {
       entry.visible = visible;
@@ -275,8 +299,8 @@ function createMFExpression(
     if (Object.keys(style).length) set(style);
   };
   group.dispose = () => {
-    if (state.entries.get(id) !== entry) return;
-    state.entries.delete(id);
+    if (state.entries.get(expression) !== entry) return;
+    state.entries.delete(expression);
     if (
       state.viewport &&
       ![...state.entries.values()].some(
@@ -298,7 +322,7 @@ function createMFExpression(
     return true;
   };
   group[disposeElement] = group.dispose;
-  state.entries.set(id, entry);
+  state.entries.set(expression, entry);
   if (expression.integerOnly && !state.viewport) {
     state.viewport = () => refresh(state);
     board.on("boundingbox", state.viewport);
@@ -324,6 +348,7 @@ function showInspectionGlider(
   board: JXG.Board,
   point: JXG.Point,
   value: CompiledGraphExpression,
+  color: string,
 ) {
   const style = getComputedStyle(board.infobox.rendNode);
   const size =
@@ -340,7 +365,7 @@ function showInspectionGlider(
     size: size / 2,
     strokeWidth: 2,
     strokeColor: ring,
-    fillColor: value.color,
+    fillColor: color,
     ...(!value.integerOnly && value.gliderAttributes),
   });
 }
@@ -356,9 +381,9 @@ export function inspectGraph(
   curves: ExpressionGeometry["curves"] | undefined,
   points: ExpressionGeometry["points"] | undefined,
   hover: Point | null,
-  hidden: readonly string[],
+  hidden: readonly CompiledGraphExpression[],
   underMouse?: ReadonlySet<unknown>,
-  entries?: ReadonlyMap<string, Entry>,
+  entries?: ReadonlyMap<CompiledGraphExpression, Entry>,
 ): GraphHit[] {
   if (!board || !hover) return [];
   const hits: GraphHit[] = [];
@@ -367,10 +392,12 @@ export function inspectGraph(
     point: JXG.Point,
     kind: GraphHit["kind"],
   ) => {
-    if (hidden.includes(value.id)) return;
+    if (hidden.includes(value)) return;
+    const entry = entries?.get(value);
     const target = {
-      owner: entries?.get(value.id)?.group,
-      metadata: entries?.get(value.id)?.presentation ?? value,
+      owner: entry?.group,
+      metadata:
+        entry?.presentation ?? entry?.defaults ?? expressionDisplay(value),
       point,
       kind,
     };
@@ -381,9 +408,9 @@ export function inspectGraph(
             ...target,
             valid: () =>
               inDomain(value, point.X()) &&
-              curves?.get(value.id)?.getAttribute("visible") !== false,
+              curves?.get(value)?.getAttribute("visible") !== false,
             activate: () => {
-              showInspectionGlider(board, point, value);
+              showInspectionGlider(board, point, value, target.metadata.color);
             },
             deactivate: () =>
               point.setAttribute({ showInfobox: false, visible: false }),
@@ -408,8 +435,8 @@ export function inspectGraph(
   for (const element of curves?.values() ?? []) {
     const { expressionSource: source, inspectionGlider } = element;
     if (
-      entries?.get(source.id)?.visible === false ||
-      hidden.includes(source.id) ||
+      entries?.get(source)?.visible === false ||
+      hidden.includes(source) ||
       !(underMouse
         ? underMouse.has(element)
         : element.hasPoint(hover.x, hover.y))

@@ -52,10 +52,7 @@ const pointTheme = {
   endpointBackground: "#fff",
 };
 const curve = compile({
-  id: "linear",
-  label: "Linear",
   expression: "x",
-  color: "#123456",
   domain: [1, 5],
   openEnd: true,
 });
@@ -63,14 +60,11 @@ const curve = compile({
 describe("graph utilities", () => {
   it("compiles expressions and domain predicates", () => {
     const value = compile({
-      id: "square",
-      label: "Square",
       expression: "y = x^2 {x >= 1}",
-      color: "#123456",
     });
     expect(value.evaluate(3)).toBe(9);
     expect(value.evaluate(0)).toBeNaN();
-    expect(value.equation).toContain("y =");
+    expect(value).not.toHaveProperty("equation");
   });
 
   it("honors open and closed domain boundaries", () => {
@@ -81,9 +75,6 @@ describe("graph utilities", () => {
 
   it("evaluates native JessieCode expressions and rejects malformed input", () => {
     const value = compile({
-      id: "native",
-      label: "Native",
-      color: "#123456",
       expression: "sin(x) + log2(x)",
     });
     expect(value.evaluate(2)).toBeCloseTo(Math.sin(2) + 1);
@@ -93,9 +84,6 @@ describe("graph utilities", () => {
 
   it("evaluates non-interval predicates using JessieCode", () => {
     const value = compile({
-      id: "predicate",
-      label: "Predicate",
-      color: "#123456",
       expression: "x^2 {x < -1 || x > 1}",
     });
     expect(value.evaluate(-2)).toBe(4);
@@ -114,9 +102,6 @@ describe("graph utilities", () => {
       points: new Map(),
     };
     const value = compile({
-      id: "dependent",
-      label: "Dependent",
-      color: "#123456",
       expression: "X(P) * x",
       domain: [1, 4],
       openEnd: true,
@@ -127,7 +112,7 @@ describe("graph utilities", () => {
         selectedCurveWidth: 3,
         dimmedOpacity: 0.5,
       });
-      const curve = engine.curves.get(value.id)!;
+      const curve = engine.curves.get(value)!;
       expect(curve.Y(2, false)).toBe(4);
       expect(curve.Y(4, false)).toBe(8);
       point.setPosition(JXG.COORDS_BY_USER, [3, 3]);
@@ -151,32 +136,29 @@ describe("graph utilities", () => {
     };
     const theme = { curveWidth: 2, selectedCurveWidth: 4, dimmedOpacity: 0.3 };
     const other = compile({
-      id: "other",
-      label: "Other",
-      color: "#abcdef",
       expression: "-x",
       attributes: { strokeWidth: 7, layer: 6 },
     });
-    const draw = (focus: string | null, hidden: string[] = []) =>
+    const draw = (focus: typeof curve | null, hidden: (typeof curve)[] = []) =>
       syncExpressionCurves(engine, [curve, other], hidden, focus, theme);
     try {
       draw(null);
-      const line = engine.curves.get(curve.id)!;
-      const custom = engine.curves.get(other.id)!;
+      const line = engine.curves.get(curve)!;
+      const custom = engine.curves.get(other)!;
       const update = vi.spyOn(board, "fullUpdate");
       const style = vi.spyOn(line, "setAttribute");
-      draw(null, ["unrelated"]);
+      draw(null, [compile({ expression: "0" })]);
       expect(update).not.toHaveBeenCalled();
       expect(style).not.toHaveBeenCalled();
-      draw(other.id);
+      draw(other);
       expect(line.getAttribute("strokeOpacity")).toBe(0.3);
       expect(custom.getAttribute("strokeWidth")).toBe(7);
       expect(custom.getAttribute("layer")).toBe(6);
-      draw(other.id, [other.id]);
+      draw(other, [other]);
       expect(line.getAttribute("strokeOpacity")).toBe(1);
-      draw(curve.id);
+      draw(curve);
       expect(line.getAttribute("strokeWidth")).toBe(4);
-      expect(engine.curves.get(curve.id)).toBe(line);
+      expect(engine.curves.get(curve)).toBe(line);
     } finally {
       vi.restoreAllMocks();
       syncExpressionCurves(engine, [], [], null, theme);
@@ -191,24 +173,21 @@ describe("graph utilities", () => {
     };
     const theme = { curveWidth: 2, selectedCurveWidth: 3, dimmedOpacity: 0.5 };
     const value = compile({
-      id: "arrows",
-      label: "Sine with arrows",
       expression: "sin(x)",
-      color: "#2563eb",
       domain: [-3, 3],
       attributes: { firstArrow: true, lastArrow: { type: 7, size: 6 } },
     });
     try {
       syncExpressionCurves(engine, [value], [], null, theme);
-      const element = engine.curves.get(value.id)!;
+      const element = engine.curves.get(value)!;
       expect(element.getAttribute("firstArrow")).toBe(true);
       expect(element.getAttribute("lastArrow")).toMatchObject({
         type: 7,
         size: 6,
       });
-      syncExpressionCurves(engine, [value], [value.id], null, theme);
+      syncExpressionCurves(engine, [value], [value], null, theme);
       expect(element.getAttribute("visible")).toBe(false);
-      expect(engine.curves.get(value.id)).toBe(element);
+      expect(engine.curves.get(value)).toBe(element);
       expect(board.objects[element.inspectionGlider.id]).toBe(
         element.inspectionGlider,
       );
@@ -231,7 +210,7 @@ it("chooses the nearest native hit, preferring selection at ties", () => {
   const point = board.create("point", [3, 3], { withLabel: false });
   try {
     const first: GraphHit = {
-      metadata: curve,
+      metadata: { id: "linear", label: "Linear", color: "#123456" },
       point,
       kind: "point",
       x: 3,
@@ -242,7 +221,7 @@ it("chooses the nearest native hit, preferring selection at ties", () => {
     };
     const second = {
       ...first,
-      metadata: { ...curve, id: "second" },
+      metadata: { ...first.metadata, id: "second" },
       distance: 4,
     };
     expect(nearestGraphHit([first, second], null)).toBe(first);
@@ -261,16 +240,10 @@ it("returns the actual native glider and point as infobox anchors", () => {
     points: new Map(),
   };
   const value = compile({
-    id: "inspect",
-    label: "Line",
     expression: "x",
-    color: "#2563eb",
   });
   const sample = compile({
-    id: "sample",
-    label: "Sample",
     expression: "1",
-    color: "#9333ea",
     integerOnly: true,
     domain: [-2, -2],
   });
@@ -288,7 +261,7 @@ it("returns the actual native glider and point as infobox anchors", () => {
       true,
       pointTheme,
     );
-    const glider = engine.curves.get(value.id)!.inspectionGlider;
+    const glider = engine.curves.get(value)!.inspectionGlider;
     const [, sx, sy] = new JXG.Coords(JXG.COORDS_BY_USER, [2, 2], board, false)
       .scrCoords;
     const curveHit = nearestGraphHit(
@@ -322,9 +295,6 @@ it("returns the actual native glider and point as infobox anchors", () => {
 
 it("renders finite endpoints of strict and inclusive inline restrictions", () => {
   const value = compile({
-    id: "interval",
-    label: "Interval",
-    color: "#2563eb",
     expression: "y = x^2 {1 < x <= 3}",
   });
   expect(value.evaluate(1)).toBeNaN();
@@ -370,9 +340,6 @@ it("renders finite endpoints of strict and inclusive inline restrictions", () =>
 
 it("keeps a finite upper endpoint without inventing a lower endpoint", () => {
   const value = compile({
-    id: "upper",
-    label: "Upper",
-    color: "#2563eb",
     expression: "y = x {x < 2}",
   });
   expect(getExpressionEndpoints(value)).toEqual([{ x: 2, open: true }]);
@@ -380,9 +347,6 @@ it("keeps a finite upper endpoint without inventing a lower endpoint", () => {
 
 it("uses callback evaluations for explicit open endpoints", () => {
   const value = compile({
-    id: "callback",
-    label: "Callback",
-    color: "#2563eb",
     evaluate: (x) => x * 2,
     domain: [1, 4],
     openEnd: true,
@@ -438,10 +402,7 @@ describe("graph points", () => {
         pointTheme,
       );
     const line = compile({
-      id: "styled",
-      label: "Styled",
       expression: "x",
-      color: "#2563eb",
       domain: [1, 5],
       openEnd: true,
       attributes: { strokeColor: "#ff0000", fillColor: "#00ff00" },
@@ -450,7 +411,7 @@ describe("graph points", () => {
     try {
       draw([line]);
       const [closed, open] = [...points.values()];
-      expect(closed.point.getAttribute("fillColor")).toBe(line.color);
+      expect(closed.point.getAttribute("fillColor")).toBe("#2563eb");
       expect(open.point.getAttribute("fillColor")).toBe(
         pointTheme.endpointBackground,
       );
@@ -479,24 +440,15 @@ describe("graph points", () => {
       withLabel: false,
     });
     const first = compile({
-      id: "a",
-      label: "A",
-      color: "#2563eb",
       expression: "x",
       domain: [1],
     });
     const second = compile({
-      id: "b",
-      label: "B",
-      color: "#16a34a",
       expression: "X(Q)*x",
       domain: [1, 3],
       openStart: true,
     });
     const discrete = compile({
-      id: "d",
-      label: "D",
-      color: "#9333ea",
       expression: "X(Q)*x",
       domain: [1, 2],
       integerOnly: true,
@@ -504,7 +456,7 @@ describe("graph points", () => {
     const points: ExpressionGeometry["points"] = new Map();
     const coords = () =>
       [...points.values()].map(({ point, definition }) => [
-        definition.expression.id,
+        definition.expression,
         point.X(),
         point.Y(),
       ]);
@@ -520,21 +472,21 @@ describe("graph points", () => {
         pointTheme,
       );
       expect(coords()).toEqual([
-        ["a", 1, 1],
-        ["b", 1, 1],
-        ["b", 3, 3],
-        ["d", 1, 1],
-        ["d", 2, 2],
+        [first, 1, 1],
+        [second, 1, 1],
+        [second, 3, 3],
+        [discrete, 1, 1],
+        [discrete, 2, 2],
       ]);
       const instances = [...points.values()].map(({ point }) => point);
       parent.setPosition(JXG.COORDS_BY_USER, [2, 2]);
       board.update();
       expect(coords()).toEqual([
-        ["a", 1, 1],
-        ["b", 1, 2],
-        ["b", 3, 6],
-        ["d", 1, 2],
-        ["d", 2, 4],
+        [first, 1, 1],
+        [second, 1, 2],
+        [second, 3, 6],
+        [discrete, 1, 2],
+        [discrete, 2, 4],
       ]);
       expect(
         [...points.values()].every(({ point }, i) => point === instances[i]),
@@ -543,16 +495,16 @@ describe("graph points", () => {
         board,
         points,
         [first, second, discrete],
-        ["b"],
+        [second],
         null,
         [0, 10, 5, 0],
         true,
         pointTheme,
       );
       expect(coords()).toEqual([
-        ["a", 1, 1],
-        ["d", 1, 2],
-        ["d", 2, 4],
+        [first, 1, 1],
+        [discrete, 1, 2],
+        [discrete, 2, 4],
       ]);
       syncExpressionPoints(
         board,
@@ -565,8 +517,8 @@ describe("graph points", () => {
         pointTheme,
       );
       expect(coords()).toEqual([
-        ["d", 1, 2],
-        ["d", 2, 4],
+        [discrete, 1, 2],
+        [discrete, 2, 4],
       ]);
     } finally {
       syncExpressionPoints(
@@ -585,10 +537,7 @@ describe("graph points", () => {
 
   it("applies native point attributes to integer samples while retaining managed visibility", () => {
     const value = compile({
-      id: "styled",
-      label: "Styled points",
       expression: "x^2",
-      color: "#2563eb",
       domain: [1, 2],
       integerOnly: true,
       attributes: {
@@ -623,7 +572,7 @@ describe("graph points", () => {
         board,
         points,
         [value],
-        ["styled"],
+        [value],
         null,
         [0, 10, 5, 0],
         true,
@@ -646,9 +595,6 @@ describe("graph points", () => {
 
   it("collects included integer inputs even when endpoint points are disabled", () => {
     const discrete = compile({
-      id: "d",
-      label: "Discrete",
-      color: "#ba487f",
       evaluate: (x) => x * x,
       domain: [1, 3],
       integerOnly: true,
@@ -664,9 +610,6 @@ describe("graph points", () => {
 
 it("plots the factorial gamma extension continuously without standalone integer points", () => {
   const factorial = compile({
-    id: "permutations",
-    label: "Factorial",
-    color: "#c74383",
     expression: "import('math').gamma(x + 1)",
     domain: [1],
   });
@@ -694,9 +637,6 @@ it("retains finite endpoints outside the viewport for native clipping", () => {
 
 it("anchors large integer sample ranges independently of pan position", () => {
   const value = compile({
-    id: "d",
-    label: "D",
-    color: "#123456",
     expression: "0",
     integerOnly: true,
   });
@@ -712,7 +652,9 @@ it("anchors large integer sample ranges independently of pan position", () => {
 
 it("formats native infobox content in field order, escapes text and preserves coordinate precision", () => {
   const value = {
-    ...curve,
+    color: "#123456",
+    equation: "y=x",
+    domain: curve.domain,
     label: "<img src=x onerror=alert(1)>",
     description: "A & B",
   };
@@ -760,10 +702,7 @@ it("renders the standalone infobox without a board or graph context", () => {
 
 describe("native mfexpression", () => {
   const value = {
-    id: "native",
-    label: "Linear",
     expression: "x",
-    color: "#2563eb",
   };
   it("keeps anonymous constructions independent without sidebar metadata", () => {
     registerMFExpression();
@@ -772,7 +711,8 @@ describe("native mfexpression", () => {
       { expression: "x^2", domain: [0, 2] },
     ]);
     try {
-      expect(first.expression.id).not.toBe(second.expression.id);
+      expect(first.expression).not.toBe(second.expression);
+      expect(first.expression).not.toHaveProperty("id");
       expect(second.expression.evaluate(2)).toBe(4);
       first.setAttribute({ visible: false });
       expect(second.curve?.getAttribute("visible")).toBe(true);
@@ -794,7 +734,7 @@ describe("native mfexpression", () => {
     expect(group).toBeInstanceOf(JXG.Composition);
     expect(group.points.map((p) => p.X())).toEqual([1, 3]);
     expect(group.inspectionGlider?.elType).toBe("glider");
-    expect(() => board.create("mfexpression", [value])).toThrow(/Duplicate/);
+
     group.setAttribute({ visible: false });
     expect(group.curve?.getAttribute("visible")).toBe(false);
     group.setAttribute({ visible: true });
@@ -815,7 +755,7 @@ describe("native mfexpression", () => {
         { visible: false, showEndpoints: false, compileExpression: compiler },
       );
       expect(compiler).toHaveBeenCalledWith(
-        expect.objectContaining({ id: value.id }),
+        { expression: "x", domain: [0, 1] },
         board,
       );
       expect(group.curve?.getAttribute("visible")).toBe(false);
@@ -831,7 +771,7 @@ describe("native mfexpression", () => {
     registerMFExpression();
     const before = Object.keys(board.objects);
     const group = board.create("mfexpression", [
-      { ...value, id: "integer", integerOnly: true },
+      { ...value, integerOnly: true },
     ]);
     expect(group.points.length).toBeGreaterThan(1);
     // The low-level NoRenderer constructor skips initBoard viewport limits.

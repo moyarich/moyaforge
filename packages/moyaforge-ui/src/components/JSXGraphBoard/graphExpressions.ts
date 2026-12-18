@@ -1,15 +1,11 @@
 import type JXG from "jsxgraph";
-import { parse } from "mathjs"; // Display-only LaTeX formatting.
-import type {
-  GraphBounds,
-  GraphElementMetadata,
-  GraphMathMetadata,
-} from "./graphTypes.js";
+
+import type { GraphBounds, GraphDomain } from "./graphTypes.js";
 import type { GraphBoard } from "./GraphBoard.js";
 import type { GraphBoardTheme } from "./graphTheme.js";
 export type ExpressionGeometry = {
   board: GraphBoard;
-  curves: Map<string, ExpressionCurve>;
+  curves: Map<CompiledGraphExpression, ExpressionCurve>;
   points: Map<string, ExpressionPointInstance>;
 };
 
@@ -18,24 +14,19 @@ export type GraphFunctionAttributes = Partial<JXG.FunctiongraphAttributes> &
   Pick<JXG.LineAttributes, "firstArrow" | "lastArrow">;
 
 /**
- * A mathematical expression with optional native identity and infobox defaults.
- * Use GraphElement’s sidebar prop to opt into the sidebar.
- *
+ * Mathematical input for one construction. Pass display fields to GraphElement.metadata.
  * @example
  * { expression: "x^2", domain: [1, 5] }
  */
-type GraphExpressionBase = Partial<
-  Pick<GraphElementMetadata, "id" | "label" | "description" | "color">
-> &
-  GraphMathMetadata & {
-    /**
-     * JessieCode expression in x. Accepts y= prefixes and inline domain predicates.
-     * @example "y = x^2 {x >= 1}"
-     */
-    expression?: string;
-    /** Custom numerical evaluator. Return NaN for undefined points. */
-    evaluate?: (x: number) => number;
-  };
+type GraphExpressionBase = GraphDomain & {
+  /**
+   * JessieCode expression in x. Accepts y= prefixes and inline domain predicates.
+   * @example "y = x^2 {x >= 1}"
+   */
+  expression?: string;
+  /** Custom numerical evaluator. Return NaN for undefined points. */
+  evaluate?: (x: number) => number;
+};
 
 type PointStyle = Pick<
   JXG.PointAttributes,
@@ -73,35 +64,19 @@ export type GraphExpression = GraphExpressionBase &
       }
   );
 
-/** Normalized expression with a numerical evaluator and display equation. */
-export type CompiledGraphExpression = GraphExpression &
-  GraphElementMetadata & {
-    /** Resolved LaTeX display equation. */
-    equation: string;
-    /** Evaluate the expression, including inline domain constraints. */
-    evaluate: (x: number) => number;
-    /** Optional unrestricted evaluator used to locate open endpoints. */
-    evaluateEndpoint?: (x: number) => number;
-  };
+/** Geometry with a normalized numerical evaluator. */
+export type CompiledGraphExpression = GraphExpression & {
+  /** Evaluate the expression, including inline domain constraints. */
+  evaluate: (x: number) => number;
+  /** Optional unrestricted evaluator used to locate open endpoints. */
+  evaluateEndpoint?: (x: number) => number;
+};
 
 /** Override the board-aware JessieCode compiler. */
 export type GraphExpressionCompiler = (
   value: GraphExpression,
   board: JXG.Board,
 ) => CompiledGraphExpression;
-
-/** Math.js is used for display only; JessieCode is the numerical source of truth. */
-function formatEquation(source: string, predicate?: string) {
-  try {
-    return (
-      "y = " +
-      parse(source).toTex() +
-      (predicate ? " \\quad " + parse(predicate).toTex() : "")
-    );
-  } catch {
-    return "y = " + source + (predicate ? " \\quad " + predicate : "");
-  }
-}
 
 type GraphEvaluator = ((x: number) => unknown) & {
   deps?: Record<string, unknown>;
@@ -132,6 +107,35 @@ function numericEvaluator(
   );
 }
 
+/** Parse a JessieCode term and its optional inline domain restriction. */
+export function splitExpression(input: string) {
+  const source = input.trim().replace(/^y\s*=\s*/, "");
+  const match = source.match(/^(.*?)\s*\{\s*(.*?)\s*\}$/);
+  const term = match ? match[1] : source;
+  const predicate = match?.[2];
+
+  return { term, predicate };
+}
+
+// Structural typing permits extra properties on input variables. Keep only
+// construction fields when crossing the native JSXGraph / compiler boundary.
+const geometryFields = new Set([
+  "expression",
+  "evaluate",
+  "domain",
+  "openStart",
+  "openEnd",
+  "integerOnly",
+  "attributes",
+  "endpointAttributes",
+  "gliderAttributes",
+]);
+export function expressionGeometry(input: GraphExpression): GraphExpression {
+  return Object.fromEntries(
+    Object.entries(input).filter(([key]) => geometryFields.has(key)),
+  ) as GraphExpression;
+}
+
 /**
  * Compile an expression with the board’s JessieCode interpreter or wrap a custom evaluator.
  * @param definition - Expression, styling and optional domain restrictions.
@@ -139,7 +143,7 @@ function numericEvaluator(
  * @returns A compiled expression whose evaluator returns `NaN` on evaluation errors.
  * @example
  * const square = compileGraphExpression(
- *   { id: "sq", label: "Square", expression: "x^2 {x > 0}", color: "#2563eb" },
+ *   { expression: "x^2 {x > 0}" },
  *   board,
  * );
  * square.evaluate(3); // 9
@@ -148,25 +152,16 @@ export function compileGraphExpression(
   input: GraphExpression,
   board: Pick<GraphBoard, "jc">,
 ): CompiledGraphExpression {
-  const definition = {
-    ...input,
-    id: input.id ?? "function",
-    label: input.label ?? input.expression ?? "Function",
-    color: input.color ?? "#2563eb",
-  };
+  const definition = expressionGeometry(input);
   if (definition.expression === undefined) {
     return {
       ...definition,
-      equation: definition.equation ?? "",
+
       evaluate: numericEvaluator(definition.evaluate ?? invalidEvaluation),
     };
   }
 
-  const source = definition.expression.trim().replace(/^y\s*=\s*/, "");
-  const match = source.match(/^(.*?)\s*\{\s*(.*?)\s*\}$/);
-  const term = match ? match[1] : source;
-  const predicate = match?.[2];
-  const equation = definition.equation ?? formatEquation(term, predicate);
+  const { term, predicate } = splitExpression(definition.expression);
   try {
     const evaluate = board.jc.snippet(term, true, "x") as GraphEvaluator;
     const inferred = predicate ? inferGraphDomain(predicate) : {};
@@ -189,14 +184,13 @@ export function compileGraphExpression(
     return {
       ...inferred,
       ...definition,
-      equation,
       evaluateEndpoint,
       evaluate: allowed
         ? numericEvaluator(evaluate, allowed, constraint)
         : evaluateEndpoint,
     };
   } catch {
-    return { ...definition, equation, evaluate: invalidEvaluation };
+    return { ...definition, evaluate: invalidEvaluation };
   }
 }
 
@@ -304,7 +298,8 @@ export function getExpressionPoints(
   expressions: readonly CompiledGraphExpression[],
   [l, , r]: GraphBounds,
   showEndpoints: boolean,
-  includeEndpoints: (id: string) => boolean = () => true,
+  includeEndpoints: (expression: CompiledGraphExpression) => boolean = () =>
+    true,
 ) {
   const points: ExpressionPoint[] = [];
   for (const expression of expressions) {
@@ -318,7 +313,7 @@ export function getExpressionPoints(
         if (inDomain(expression, x))
           points.push({ x, open: false, kind: "discrete", expression });
       }
-    } else if (showEndpoints && includeEndpoints(expression.id)) {
+    } else if (showEndpoints && includeEndpoints(expression)) {
       for (const point of getExpressionEndpoints(expression))
         points.push({ ...point, kind: "endpoint", expression });
     }
@@ -367,7 +362,6 @@ function createExpressionCurve(
     withLabel: false,
     fixed: true,
     highlight: false,
-    strokeColor: expression.color,
     doAdvancedPlot: true,
     ...expression.attributes,
     ...appearance,
@@ -405,37 +399,37 @@ function createExpressionCurve(
  * Use {@link syncExpressionPoints} for endpoints and integer samples.
  * @param engine - Owns the native board and the mutable curve map.
  * @param expressions - Complete compiled list, including hidden expressions. Omitted curves are removed.
- * @param hidden - IDs to hide without deleting their curves.
- * @param focused - ID to emphasize, or `null` to clear focus.
+ * @param hidden - Expressions to hide without deleting their curves.
+ * @param focused - Expression to emphasize, or `null` to clear focus.
  * @param theme - Default stroke widths and opacity for unfocused curves.
  */
 export function syncExpressionCurves(
   engine: ExpressionGeometry,
   expressions: readonly CompiledGraphExpression[],
-  hidden: readonly string[],
-  focused: string | null,
+  hidden: readonly CompiledGraphExpression[],
+  focused: CompiledGraphExpression | null,
   theme: Pick<
     GraphBoardTheme,
     "selectedCurveWidth" | "curveWidth" | "dimmedOpacity"
   >,
+  colorFor: (expression: CompiledGraphExpression) => string = () =>
+    defaultExpressionColor,
 ) {
   const { board, curves } = engine;
-  const hiddenIds = new Set(hidden);
-  const desired = new Map(
-    expressions.map((expression) => [expression.id, expression]),
-  );
+  const hiddenSet = new Set(hidden);
+  const desired = new Set(expressions);
   const activeFocus =
-    focused !== null && desired.has(focused) && !hiddenIds.has(focused);
+    focused !== null && desired.has(focused) && !hiddenSet.has(focused);
   const removed = [...curves.values()].filter(
-    ({ expressionSource }) =>
-      desired.get(expressionSource.id) !== expressionSource,
+    (curve) => !desired.has(curve.expressionSource),
   );
   // Only focus, theme and visibility can change while the compiled source is stable.
   const changes = [];
   for (const expression of expressions) {
     if (expression.integerOnly) continue;
-    const selected = expression.id === focused;
+    const selected = expression === focused;
     const appearance = {
+      strokeColor: expression.attributes?.strokeColor ?? colorFor(expression),
       strokeWidth:
         expression.attributes?.strokeWidth ??
         (selected ? theme.selectedCurveWidth : theme.curveWidth),
@@ -443,9 +437,9 @@ export function syncExpressionCurves(
         expression.attributes?.strokeOpacity ??
         (activeFocus && !selected ? theme.dimmedOpacity : 1),
       layer: expression.attributes?.layer ?? (selected ? 8 : 5),
-      visible: !hiddenIds.has(expression.id),
+      visible: !hiddenSet.has(expression),
     };
-    const curve = curves.get(expression.id);
+    const curve = curves.get(expression);
     if (
       curve?.expressionSource === expression &&
       Object.entries(appearance).every(
@@ -461,15 +455,15 @@ export function syncExpressionCurves(
   if (!suspended) board.suspendUpdate();
   try {
     for (const curve of removed) {
-      curves.delete(curve.expressionSource.id);
+      curves.delete(curve.expressionSource);
       board.removeObject(curve);
     }
     for (const { expression, appearance } of changes) {
-      const curve = curves.get(expression.id);
+      const curve = curves.get(expression);
       if (curve) curve.setAttribute(appearance);
       else
         curves.set(
-          expression.id,
+          expression,
           createExpressionCurve(board, expression, appearance),
         );
     }
@@ -484,14 +478,27 @@ export type ExpressionPointInstance = {
   appearance: string;
 };
 
+// Sample keys stay stable across pans and independent of sidebar IDs.
+const pointOwners = new WeakMap<CompiledGraphExpression, number>();
+let nextOwner = 0;
+function pointOwner(expression: CompiledGraphExpression) {
+  let key = pointOwners.get(expression);
+  if (key === undefined) {
+    key = ++nextOwner;
+    pointOwners.set(expression, key);
+  }
+  return key;
+}
+export const defaultExpressionColor = "#2563eb";
+
 /**
  * Create, update or remove native points for {@link getExpressionPoints}.
  * Call inside a board update batch. JSXGraph recalculates heights as dependencies change.
  * @param board - Native board that owns the points.
  * @param owned - Persistent point map updated in place.
  * @param expressions - Complete compiled list, including integer-only expressions.
- * @param hidden - IDs whose points should be removed.
- * @param focused - ID to emphasize, or `null` for normal styling.
+ * @param hidden - Expressions whose points should be removed.
+ * @param focused - Expression to emphasize, or `null` for normal styling.
  * @param view - Current bounds in `[left, top, right, bottom]` order.
  * @param showEndpoints - Show finite curve boundaries independently of integer samples.
  * @param theme - Point sizes, open-ring styling and dimmed opacity.
@@ -500,8 +507,8 @@ export function syncExpressionPoints(
   board: GraphBoard,
   owned: Map<string, ExpressionPointInstance>,
   expressions: readonly CompiledGraphExpression[],
-  hidden: readonly string[],
-  focused: string | null,
+  hidden: readonly CompiledGraphExpression[],
+  focused: CompiledGraphExpression | null,
   view: GraphBounds,
   showEndpoints: boolean,
   theme: Pick<
@@ -512,10 +519,12 @@ export function syncExpressionPoints(
     | "endpointRingWidth"
     | "endpointBackground"
   >,
-  includeEndpoints?: (id: string) => boolean,
+  includeEndpoints?: (expression: CompiledGraphExpression) => boolean,
+  colorFor: (expression: CompiledGraphExpression) => string = () =>
+    defaultExpressionColor,
 ) {
   const active = expressions.filter(
-    (expression) => !hidden.includes(expression.id),
+    (expression) => !hidden.includes(expression),
   );
   const points = getExpressionPoints(
     active,
@@ -525,11 +534,15 @@ export function syncExpressionPoints(
   );
   const desired = new Map(
     points.map((definition) => [
-      JSON.stringify([definition.expression.id, definition.x, definition.open]),
+      JSON.stringify([
+        pointOwner(definition.expression),
+        definition.x,
+        definition.open,
+      ]),
       definition,
     ]),
   );
-  const focusVisible = active.some((expression) => expression.id === focused);
+  const focusVisible = active.some((expression) => expression === focused);
   // Independent points can coincide now and separate later. Only the open ring
   // needs to know whether a closed point occupies the same mathematical position.
   const closedAtX = new Map<number, ExpressionPoint[]>();
@@ -548,10 +561,11 @@ export function syncExpressionPoints(
   }
   for (const [key, definition] of desired) {
     const { x, open, expression, kind } = definition;
-    const selected = expression.id === focused;
+    const selected = expression === focused;
     const opacity = focusVisible && !selected ? theme.dimmedOpacity : 1;
     const size =
       (kind === "endpoint" ? theme.endpointSize : theme.discreteSize) / 2;
+    const color = colorFor(expression);
     const attributes = {
       name: "",
       withLabel: false,
@@ -559,8 +573,8 @@ export function syncExpressionPoints(
       highlight: false,
       face: "o",
       size,
-      strokeColor: expression.color,
-      fillColor: open ? theme.endpointBackground : expression.color,
+      strokeColor: color,
+      fillColor: open ? theme.endpointBackground : color,
       strokeWidth: open ? theme.endpointRingWidth : 0,
       strokeOpacity: opacity,
       fillOpacity: opacity,

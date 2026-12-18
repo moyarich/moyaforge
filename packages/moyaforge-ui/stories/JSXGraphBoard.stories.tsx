@@ -7,20 +7,18 @@ import {
   type GraphElementMetadata,
 } from "../src/components/JSXGraphBoard/index.js";
 
-type Plot = GraphExpression & GraphElementMetadata;
+type Plot = { metadata: GraphElementMetadata; geometry: GraphExpression };
 function plot(definitions: readonly Plot[], showEndpoints = true) {
-  return definitions.map(
-    ({ id, label, color, description, equation, ...geometry }) => (
-      <GraphElement
-        key={id}
-        sidebar
-        metadata={{ id, label, color, description, equation }}
-        create={(board) =>
-          board.create("mfexpression", [geometry], { showEndpoints })
-        }
-      />
-    ),
-  );
+  return definitions.map(({ metadata, geometry }) => (
+    <GraphElement
+      key={metadata.id}
+      sidebar
+      metadata={metadata}
+      create={(board) =>
+        board.create("mfexpression", [geometry], { showEndpoints })
+      }
+    />
+  ));
 }
 const meta = {
   title: "Visualization/JSXGraphBoard",
@@ -39,23 +37,22 @@ export const Expressions: Story = {
   args: {
     options: { boundingbox: [-5, 10, 10, -5] },
     children: plot([
-      { id: "linear", label: "Linear", expression: "x", color: "#2563eb" },
       {
-        id: "square",
-        label: "Quadratic",
-        expression: "x^2",
-        color: "#16a34a",
-        domain: [0, 3],
-        openEnd: true,
+        metadata: { id: "linear", label: "Linear", color: "#2563eb" },
+        geometry: { expression: "x" },
       },
       {
-        id: "samples",
-        label: "Integer samples",
-        expression: "x^2",
-        color: "#9333ea",
-        domain: [-3, -1],
-        integerOnly: true,
-        attributes: { face: "diamond", size: 5 },
+        metadata: { id: "square", label: "Quadratic", color: "#16a34a" },
+        geometry: { expression: "x^2", domain: [0, 3], openEnd: true },
+      },
+      {
+        metadata: { id: "samples", label: "Integer samples", color: "#9333ea" },
+        geometry: {
+          expression: "x^2",
+          domain: [-3, -1],
+          integerOnly: true,
+          attributes: { face: "diamond", size: 5 },
+        },
       },
     ]),
   },
@@ -68,15 +65,15 @@ export const Arrowheads: Story = {
     children: plot(
       [
         {
-          id: "sine",
-          label: "Sine with arrows",
-          expression: "sin(x)",
-          color: "#2563eb",
-          domain: [-3, 3],
-          attributes: {
-            strokeWidth: 2,
-            firstArrow: true,
-            lastArrow: { type: 7, size: 6 },
+          metadata: { id: "sine", label: "Sine with arrows", color: "#2563eb" },
+          geometry: {
+            expression: "sin(x)",
+            domain: [-3, 3],
+            attributes: {
+              strokeWidth: 2,
+              firstArrow: true,
+              lastArrow: { type: 7, size: 6 },
+            },
           },
         },
       ],
@@ -259,68 +256,75 @@ export const RuledSurface3D: Story = {
 
 const growthExpressions: readonly Plot[] = [
   {
-    id: "constant",
-    description: "Work stays the same as input grows.",
-    label: "O(1)",
-    equation: "y = 1",
-    color: "#0089ef",
-    expression: "1",
-    domain: [1],
+    metadata: {
+      id: "constant",
+      description: "Work stays the same as input grows.",
+      label: "O(1)",
+      equation: "y = 1",
+      color: "#0089ef",
+    },
+    geometry: { expression: "1", domain: [1] },
   },
   {
-    id: "binary",
-    description: "Doubling the input adds one unit of work.",
-    label: "O(log n)",
-    equation: String.raw`y = \log_2(x)`,
-    color: "#08b653",
-    expression: "log2(x)",
-    domain: [1],
+    metadata: {
+      id: "binary",
+      description: "Doubling the input adds one unit of work.",
+      label: "O(log n)",
+      equation: String.raw`y = \log_2(x)`,
+      color: "#08b653",
+    },
+    geometry: { expression: "log2(x)", domain: [1] },
   },
   {
-    id: "linear",
-    description: "Doubling the input doubles the work.",
-    label: "O(n)",
-    equation: "y = x",
-    color: "#efc535",
-    expression: "x",
-    domain: [1],
+    metadata: {
+      id: "linear",
+      description: "Doubling the input doubles the work.",
+      label: "O(n)",
+      equation: "y = x",
+      color: "#efc535",
+    },
+    geometry: { expression: "x", domain: [1] },
   },
   {
-    id: "n-log-n",
-    description: "Work grows slightly faster than linear.",
-    label: "O(n log n)",
-    equation: String.raw`y = x\log_2(x)`,
-    color: "#f47721",
-    expression: "x * log2(x)",
-    domain: [1],
+    metadata: {
+      id: "n-log-n",
+      description: "Work grows slightly faster than linear.",
+      label: "O(n log n)",
+      equation: String.raw`y = x\log_2(x)`,
+      color: "#f47721",
+    },
+    geometry: { expression: "x * log2(x)", domain: [1] },
   },
   {
-    id: "square",
-    description: "Doubling the input quadruples the work.",
-    label: "O(n²)",
-    equation: "y = x^2",
-    color: "#af8bea",
-    expression: "x^2",
-    domain: [1],
+    metadata: {
+      id: "square",
+      description: "Doubling the input quadruples the work.",
+      label: "O(n²)",
+      equation: "y = x^2",
+      color: "#af8bea",
+    },
+    geometry: { expression: "x^2", domain: [1] },
   },
   {
-    id: "subsets",
-    description: "Each additional input doubles the work.",
-    label: "O(2ⁿ)",
-    equation: "y = 2^x",
-    color: "#ef9da9",
-    expression: "2^x",
-    domain: [1],
+    metadata: {
+      id: "subsets",
+      description: "Each additional input doubles the work.",
+      label: "O(2ⁿ)",
+      equation: "y = 2^x",
+      color: "#ef9da9",
+    },
+    geometry: { expression: "2^x", domain: [1] },
   },
   {
-    id: "permutations",
-    description:
-      "Work grows as the product of the integers from 1 to x. The curve uses the gamma extension between integer inputs.",
-    label: "O(n!)",
-    equation: String.raw`y = \Gamma(x+1)`,
-    color: "#c74383",
-    expression: "import('math').gamma(x + 1)",
-    domain: [1],
+    metadata: {
+      id: "permutations",
+      description:
+        "Work grows as the product of the integers from 1 to x. The curve uses the gamma extension between integer inputs.",
+      label: "O(n!)",
+      equation: String.raw`y = \Gamma(x+1)`,
+      color: "#c74383",
+    },
+    geometry: { expression: "import('math').gamma(x + 1)", domain: [1] },
   },
 ];
 

@@ -14,10 +14,13 @@ import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
 import type { GraphElementMetadata } from "./graphTypes.js";
 import { GraphInfobox } from "./GraphInfobox.js";
 
+/** Direct native constructions have display defaults but no application ID. */
+type InfoboxMetadata = Omit<GraphElementMetadata, "id"> & { id?: string };
+
 export type GraphHit = {
   /** Native construction owning the active anchor. */
   owner?: object;
-  metadata: GraphElementMetadata;
+  metadata: InfoboxMetadata;
   point: JXG.Point;
   kind: string;
   activate?: () => void;
@@ -92,7 +95,7 @@ export type GraphInfoboxContext<T = JXG.Point, TData = unknown> = {
   /** Vertical coordinate in board units. */
   y: number;
   /** Shared presentation for the inspected construction or GraphElement, even without a sidebar row. */
-  metadata?: GraphElementMetadata;
+  metadata?: InfoboxMetadata;
   /** Native infoboxText, when provided. */
   text?: string;
 };
@@ -232,7 +235,9 @@ export function GraphBoardInfobox({
       node.classList.add("jsxgraph-board-native-infobox");
       if (target.parentNode !== node) node.replaceChildren(target);
       if (metadata) {
-        node.setAttribute("data-curve-id", metadata.id);
+        if (metadata.id !== undefined)
+          node.setAttribute("data-curve-id", metadata.id);
+        else node.removeAttribute("data-curve-id");
         node.style.setProperty(
           "--_mf-jsxgraph-board-curve-color",
           metadata.color,
