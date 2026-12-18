@@ -95,7 +95,7 @@ export function inspectGraph(
           ).hasPoint(hover.x, hover.y))
     )
       continue;
-    add(marker.value, point, "marker");
+    add(marker.expression, point, "marker");
   }
   for (const element of curves?.values() ?? []) {
     const { expressionSource: source, inspection } = element;

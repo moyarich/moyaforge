@@ -7,7 +7,7 @@ export type GraphSidebarMetadata = {
   id: string;
   /** Human-readable sidebar label. */
   label: string;
-  /** CSS color for the sidebar indicator. */
+  /** Sidebar indicator color and default color for expression curves and markers. */
   color: string;
   /** Optional explanation. */
   description?: string;
@@ -56,6 +56,19 @@ export type GraphExpression = GraphExpressionBase &
         integerOnly?: false;
         /** Native functiongraph attributes applied after theme defaults. Visibility and domain remain managed by JSXGraphBoard. */
         attributes?: GraphFunctionAttributes;
+        /**
+         * Native point styling for both finite endpoints, independent of curve attributes.
+         * Omit `fillColor` to keep open endpoints hollow and closed endpoints solid.
+         * @example { strokeColor: "#1e3a8a", strokeWidth: 2 }
+         */
+        endpointAttributes?: Pick<
+          Partial<JXG.PointAttributes>,
+          | "strokeColor"
+          | "fillColor"
+          | "strokeWidth"
+          | "strokeOpacity"
+          | "fillOpacity"
+        >;
       }
   );
 

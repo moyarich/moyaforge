@@ -411,6 +411,55 @@ it("uses callback evaluations for explicit open endpoints", () => {
 });
 
 describe("graph markers", () => {
+  it("styles endpoints independently and preserves hollow open ends by default", () => {
+    const markers: GraphEngine["markers"] = new Map();
+    const draw = (expressions: Parameters<typeof syncExpressionMarkers>[2]) =>
+      syncExpressionMarkers(
+        board,
+        markers,
+        expressions,
+        [],
+        null,
+        [0, 10, 6, 0],
+        true,
+        markerTheme,
+      );
+    const line = compile({
+      id: "styled",
+      label: "Styled",
+      expression: "x",
+      color: "#2563eb",
+      domain: [1, 5],
+      openEnd: true,
+      attributes: { strokeColor: "#ff0000", fillColor: "#00ff00" },
+      endpointAttributes: { strokeColor: "#111111", strokeWidth: 3 },
+    });
+    try {
+      draw([line]);
+      const [closed, open] = [...markers.values()];
+      expect(closed.point.getAttribute("fillColor")).toBe(line.color);
+      expect(open.point.getAttribute("fillColor")).toBe(
+        markerTheme.endpointBackground,
+      );
+      for (const { point } of markers.values()) {
+        expect(point.getAttribute("strokeColor")).toBe("#111111");
+        expect(point.getAttribute("strokeWidth")).toBe(3);
+      }
+      draw([
+        {
+          ...line,
+          integerOnly: false,
+          attributes: undefined,
+          endpointAttributes: { fillColor: "#abcdef" },
+        },
+      ]);
+      for (const { point } of markers.values())
+        expect(point.getAttribute("fillColor")).toBe("#abcdef");
+    } finally {
+      draw([]);
+    }
+  });
+
   it("keeps coincident endpoints independent and updates dependent points without reconciliation", () => {
     const parent = board.create("point", [1, 2], {
       name: "Q",
@@ -442,7 +491,7 @@ describe("graph markers", () => {
     const markers: GraphEngine["markers"] = new Map();
     const coords = () =>
       [...markers.values()].map(({ point, marker }) => [
-        marker.value.id,
+        marker.expression.id,
         point.X(),
         point.Y(),
       ]);
