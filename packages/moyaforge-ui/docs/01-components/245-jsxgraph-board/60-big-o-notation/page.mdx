@@ -10,6 +10,7 @@ Compare representative growth functions as input size increases. Use the sidebar
 ::::preview-code[Complexity growth comparison]{preview="Example.tsx" replacements="portable"}
 
 ```tsx filename="Example.tsx"
+import "./Example.css";
 import {
   JSXGraphBoard,
   GraphElement,
@@ -116,12 +117,7 @@ const expressions: readonly {
 
 export default function Example() {
   return (
-    <JSXGraphBoard
-      style={{
-        "--mf-jsxgraph-board-infobox-z-index": 25,
-        "--mf-jsxgraph-board-infobox-mix-blend-mode": "multiply",
-      }}
-    >
+    <JSXGraphBoard className="big-o-board">
       {expressions.map(({ metadata, geometry }) => (
         <GraphElement
           key={metadata.id}
@@ -142,10 +138,17 @@ export default function Example() {
 }
 ```
 
+```css filename="Example.css"
+.big-o-board {
+  --mf-jsxgraph-board-infobox-z-index: 25;
+  --mf-jsxgraph-board-infobox-mix-blend-mode: multiply;
+}
+```
+
 ::::
 
 `ComplexityMetadata` extends the default metadata type. Each curve carries its own typed complexity name and algorithm examples, which the infobox reads directly.
 
-The example sets the public infobox z-index and mix-blend-mode CSS properties directly on the board so the customization applies only to this board.
+The example sets the public infobox z-index and mix-blend-mode CSS properties in `Example.css` so the customization applies only to this board.
 
 The functions represent growth rates, not exact execution times or measured operation counts. Input sizes are positive integers; the factorial curve uses the gamma function as a continuous extension between integer inputs.
