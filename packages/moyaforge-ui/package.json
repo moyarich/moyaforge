@@ -49,7 +49,8 @@
     "sucrase": "^3.35.1",
     "jsxgraph": "1.14.4",
     "katex": "^0.18.10",
-    "mathjs": "15.1.0"
+    "mathjs": "15.1.0",
+    "@moyarich/console": "^0.1.0"
   },
   "peerDependencies": {
     "react": ">=18",
@@ -79,7 +80,8 @@
     "jsxgraph": "1.14.4",
     "katex": "^0.18.10",
     "mathjs": "15.1.0",
-    "react-dom": ">=18"
+    "react-dom": ">=18",
+    "@moyarich/console": "^0.1.0"
   },
   "devDependencies": {
     "@storybook/react-vite": "^10.6.7",

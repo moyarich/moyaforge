@@ -8,6 +8,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Added
 
+- Integrate `@moyarich/console` into PreviewCodeEditor runtime output and opt-in live previews, with a scoped console passed to the live renderer.
+
 - Allow native circles, lines and curves to opt into hover inspection with `GraphElement inspect`, using JSXGraph gliders and the shared infobox renderer.
 - Make the Big O documentation example editable in Monaco, including its TSX and CSS source and live graph preview. Resolve local `@/components/*` imports through automatically discovered UI source modules in the playground, preserving custom metadata types without component-specific declaration stubs.
 

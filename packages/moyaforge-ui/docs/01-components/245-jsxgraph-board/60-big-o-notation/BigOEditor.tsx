@@ -10,8 +10,11 @@ export default function BigOEditor({ title, files }: Props) {
       title={title}
       files={files}
       height={440}
-      renderPreview={(currentFiles) => (
+      showConsole
+      defaultOutputOpen={false}
+      renderPreview={(currentFiles, output) => (
         <BigOPreview
+          output={output}
           source={currentFiles.find((file) => file.name === "Example.tsx")?.value ?? ""}
           styles={currentFiles.find((file) => file.name === "Example.css")?.value ?? ""}
         />

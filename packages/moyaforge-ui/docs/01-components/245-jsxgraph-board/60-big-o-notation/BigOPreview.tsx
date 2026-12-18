@@ -5,12 +5,14 @@ import * as Graph from "../../../../src/components/JSXGraphBoard/index.js";
 export interface BigOPreviewProps {
   source: string;
   styles: string;
+  output: globalThis.Console;
 }
 
 /** Demo renderer for PreviewCodeEditor; compilation stays with the host app. */
 export default function BigOPreview({
   source,
   styles,
+  output,
 }: BigOPreviewProps) {
   const result = React.useMemo(() => {
     try {
@@ -26,14 +28,14 @@ export default function BigOPreview({
         if (name === "@moyarich/moyaforge-ui") return Graph;
         throw new Error(`Unsupported preview import: ${name}`);
       };
-      new Function("React", "require", "exports", code)(React, load, exports);
+      new Function("React", "require", "exports", "console", code)(React, load, exports, output);
       if (typeof exports.default !== "function")
         throw new Error("Export a React component as the default export.");
       return { Component: exports.default };
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) };
     }
-  }, [source]);
+  }, [source, output]);
 
   return (
     <div className="mf-big-o-preview-stage">
