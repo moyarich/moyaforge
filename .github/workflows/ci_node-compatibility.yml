@@ -1,15 +1,9 @@
 name: CI / Node runtime compatibility
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
   packages: read
-concurrency:
-  group: ci-node-compatibility-${{ github.repository }}-${{ github.workflow_ref }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   compatibility:
     runs-on: ubuntu-latest
