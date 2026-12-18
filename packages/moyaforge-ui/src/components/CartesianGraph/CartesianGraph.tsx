@@ -133,31 +133,31 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const container = useRef<HTMLDivElement>(null);
   const [board, setBoard] = useState<GraphBoard | null>(null);
-  const nativeInitialBounds = useRef<GraphBounds | null>(null);
+  const initialBounds = useRef<GraphBounds | null>(null);
   const boardCallback = useRef(onBoardReady);
   boardCallback.current = onBoardReady;
   const handleBoardReady = useCallback<GraphBoardReadyHandler>(native => {
-    nativeInitialBounds.current = [...native.getBoundingBox()];
+    initialBounds.current = [...native.getBoundingBox()];
     setBoard(native);
     const cleanup = boardCallback.current?.(native);
     return () => { try { if (typeof cleanup === "function") cleanup(); } finally { setBoard(null); } };
   }, []);
   const originalValues = useRef(inputValues.slice());
   const values = useMemo(() => board ? inputValues.map(value => compileValue(value, board)) : [], [inputValues, compileValue, board]);
-  const [nativeSidebarValues, setNativeSidebarValues] = useState<GraphSidebarMetadata[]>([]);
+  const [elementSidebarValues, setElementSidebarValues] = useState<GraphSidebarMetadata[]>([]);
   const registerSidebarElement = useCallback((value: GraphSidebarMetadata) => {
-    setNativeSidebarValues(previous => [...previous, value]);
-    return () => setNativeSidebarValues(previous => previous.filter(item => item !== value));
+    setElementSidebarValues(previous => [...previous, value]);
+    return () => setElementSidebarValues(previous => previous.filter(item => item !== value));
   }, []);
   const allSidebarValues = useMemo(() => {
     const rows = board ? values : inputValues;
     const seen = new Set(rows.map(value => value.id));
-    return [...rows, ...nativeSidebarValues.filter(value => {
+    return [...rows, ...elementSidebarValues.filter(value => {
       if (seen.has(value.id)) return false;
       seen.add(value.id);
       return true;
     })];
-  }, [board, inputValues, values, nativeSidebarValues]);
+  }, [board, inputValues, values, elementSidebarValues]);
   const [view, setView] = useControllableGraphState<GraphBounds>(viewport === undefined ? undefined : isGraphBounds(viewport) ? viewport : defaultBounds, () => [...(isGraphBounds(bounds) ? bounds : defaultBounds)], onViewportChange, sameGraphBounds);
   const [hidden, setHidden] = useControllableGraphState<string[]>(hiddenIds, () => [], onHiddenIdsChange, (a,b) => a.length === b.length && a.every(id => b.includes(id)));
   const [selected, setSelected] = useControllableGraphState<string | null>(selectedId, () => null, onSelectedIdChange);
@@ -186,7 +186,7 @@ export function CartesianGraph({ children, toolbar = true, id: rootId, className
   const reset = (options: GraphResetOptions = {}) => {
     const all = Object.keys(options).length === 0;
     const enabled = (key: keyof GraphResetOptions) => all || options[key] === true;
-    if (enabled("view")) setView([...(nativeInitialBounds.current ? nativeInitialBounds.current : isGraphBounds(bounds) ? bounds : defaultBounds)]);
+    if (enabled("view")) setView([...(initialBounds.current ? initialBounds.current : isGraphBounds(bounds) ? bounds : defaultBounds)]);
     if (enabled("values") && onValuesChange) onValuesChange([...(initialValues ?? originalValues.current)]);
     if (enabled("visibility")) setHidden([]);
     if (enabled("selection")) { setSelected(null); setHovered(null); setInspectionReset(previous => previous + 1); }

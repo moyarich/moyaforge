@@ -16,11 +16,11 @@ export type GraphElementProps<T> = {
   update?: (element: T, board: GraphBoard) => void;
 };
 
-type NativeVisibilityElement = {
+type VisibilityElement = {
   setAttribute: (attributes: { visible: boolean }) => unknown;
   visProp?: { visible?: unknown };
-  element2D?: NativeVisibilityElement;
-  polyhedron?: NativeVisibilityElement | null;
+  element2D?: VisibilityElement;
+  polyhedron?: VisibilityElement | null;
 };
 
 export function GraphElement<T>({create,onCreate,update,sidebar}: GraphElementProps<T>) {
@@ -69,14 +69,14 @@ export function GraphElement<T>({create,onCreate,update,sidebar}: GraphElementPr
   });
   useLayoutEffect(() => {
     if (!board || !instance.current || id === undefined || label === undefined || color === undefined) return;
-    const element = instance.current.element as NativeVisibilityElement;
+    const element = instance.current.element as VisibilityElement;
     if (typeof element?.setAttribute !== "function") return;
     return registerSidebarElement({ id, label, color, description, equation });
   }, [board, registerSidebarElement, id, label, color, description, equation]);
 
   useLayoutEffect(() => {
     if (id === undefined || !instance.current) return;
-    const element = instance.current.element as NativeVisibilityElement;
+    const element = instance.current.element as VisibilityElement;
     if (typeof element?.setAttribute !== "function") return;
     // JSXGraph owns the actual visibility and rendering. A shaded 3D surface
     // uses a polyhedron rather than its intentionally hidden wireframe.

@@ -1,4 +1,4 @@
-import { collectGraphMarkers, reconcileNativeExpressions } from "../../src/components/CartesianGraph/graphExpressions.js";
+import { collectGraphMarkers, reconcileExpressions } from "../../src/components/CartesianGraph/graphExpressions.js";
 import { describe, expect, it } from "vitest";
 import JXG from "jsxgraph";
 import { compileGraphValue } from "../../src/components/CartesianGraph/graphExpressions.js";
@@ -6,7 +6,8 @@ import { inDomain, graphEndpoints } from "../../src/components/CartesianGraph/gr
 import { clampSidebar } from "../../src/components/CartesianGraph/graphViewport.js";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { GraphInfoboxContent, nearestGraphHit } from "../../src/components/CartesianGraph/GraphInfoboxContent.js";
+import { GraphInfoboxContent } from "../../src/components/CartesianGraph/GraphInfoboxContent.js";
+import { nearestGraphHit } from "../../src/components/CartesianGraph/GraphInfobox.js";
 import type { GraphEngine } from "../../src/components/CartesianGraph/GraphBoard.js";
 
 // The native no-renderer board exercises JessieCode without a DOM or a mocked evaluator.
@@ -50,7 +51,7 @@ describe("graph utilities", () => {
     const engine: GraphEngine = {board, curves: new Map(), markers: new Map()};
     const value = compile({id: "dependent", label: "Dependent", color: "#123456", expression: "X(P) * x", domain: [1, 4], openEnd: true});
     try {
-      reconcileNativeExpressions(engine, [value], [], null, {curveWidth: 2, selectedCurveWidth: 3, dimmedOpacity: 0.5});
+      reconcileExpressions(engine, [value], [], null, {curveWidth: 2, selectedCurveWidth: 3, dimmedOpacity: 0.5});
       const curve = engine.curves.get(value.id)!.element;
       expect(curve.Y(2, false)).toBe(4);
       expect(curve.Y(4, false)).toBe(8);
@@ -58,7 +59,7 @@ describe("graph utilities", () => {
       board.update();
       expect(curve.Y(2, false)).toBe(6);
     } finally {
-      reconcileNativeExpressions(engine, [], [], null, {curveWidth: 2, selectedCurveWidth: 3, dimmedOpacity: 0.5});
+      reconcileExpressions(engine, [], [], null, {curveWidth: 2, selectedCurveWidth: 3, dimmedOpacity: 0.5});
       board.removeObject(point);
     }
   });

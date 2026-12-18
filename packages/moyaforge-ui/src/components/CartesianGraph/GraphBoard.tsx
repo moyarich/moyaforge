@@ -1,10 +1,9 @@
-import { useEffect, useLayoutEffect, useId, useRef, useState, type ReactNode, type Dispatch, type RefObject, type SetStateAction } from "react";
+import { useEffect, useLayoutEffect, useId, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import JXG from "jsxgraph";
-import { createPortal } from "react-dom";
 import type { CompiledGraphValue, GraphBounds, CurveTooltipRenderer, GraphInteractionConfig, GraphBoardOptions } from "./graphTypes.js";
 import type { GraphTextField } from "./GraphValueText.js";
-import { reconcileNativeExpressions, reconcileNativeMarkers, type NativeMarker } from "./graphExpressions.js";
-import { GraphInfoboxContent, inspectGraph, nearestGraphHit, type GraphHit } from "./GraphInfoboxContent.js";
+import { reconcileExpressions, reconcileMarkers, type GraphMarkerInstance } from "./graphExpressions.js";
+import { GraphInfobox, inspectGraph, nearestGraphHit } from "./GraphInfobox.js";
 import { isGraphBounds } from "./graphViewport.js";
 
 /** Resolved public CSS theme tokens passed to the native JSXGraph elements. */
@@ -68,7 +67,7 @@ type ManagedCurve = { source: CompiledGraphValue; element: JXG.Functiongraph; in
 export type GraphEngine = {
   board: GraphBoard;
   curves: Map<string, ManagedCurve>;
-  markers: Map<string, NativeMarker>;
+  markers: Map<string, GraphMarkerInstance>;
 };
 
 function axisAttributes(theme: GraphBoardTheme) {
@@ -279,7 +278,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
 
   useLayoutEffect(() => {
     if (!engine || !theme) return;
-    reconcileNativeExpressions(engine,values,hidden,focused,theme);
+    reconcileExpressions(engine,values,hidden,focused,theme);
   }, [engine,values,hidden,focused,theme]);
 
   // Only integer samples require viewport-dependent membership. Native endpoints move with the board.
@@ -290,7 +289,7 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
     if (!markers.size && !values.some(value => value.integerOnly || (showEndpoints && value.domain))) return;
     board.suspendUpdate();
     try {
-      reconcileNativeMarkers(board,markers,values,hidden,focused,board.getBoundingBox(),showEndpoints,theme);
+      reconcileMarkers(board,markers,values,hidden,focused,board.getBoundingBox(),showEndpoints,theme);
     } finally {
       board.unsuspendUpdate();
     }
@@ -313,87 +312,6 @@ export function useJSXGraphEngine(host: RefObject<HTMLDivElement | null>, option
   }, [engine, onBoardReady]);
 
   return { size, board: engine?.board ?? null, curves: engine?.curves, markers: engine?.markers };
-}
-
-/** A single native inspection point follows the coordinates already projected by JSXGraph. */
-function NativeCurveInfobox({ board, hit, showPoint, fields, showCoordinates, precision, custom, isCustom }: {
-  board: GraphBoard;
-  hit?: GraphHit;
-  showPoint: boolean;
-  fields?: readonly GraphTextField[];
-  showCoordinates: boolean;
-  precision?: number;
-  custom?: ReactNode;
-  isCustom: boolean;
-}) {
-  const [portalHost, setPortalHost] = useState<HTMLDivElement | null>(null);
-  const point = useRef<(JXG.Point & { prepareUpdate(): void; updateRenderer(): void }) | null>(null);
-  useLayoutEffect(() => {
-    const marker = board.create("point", [0, 0], {
-      name: "", withLabel: false, fixed: true, highlight: false, visible: false,
-      showInfobox: true, snapToGrid: false, snapToPoints: false, layer: 11,
-      tabindex: -1,
-    } as JXG.PointAttributes) as NonNullable<typeof point.current>;
-    point.current = marker;
-    const target = document.createElement("div");
-    target.className = "react-infobox-root";
-    setPortalHost(target);
-    const node = board.infobox.rendNode;
-    const highlight = board.highlightInfobox;
-    const managedHighlight: typeof highlight = (x, y, element) => {
-      if (element === marker) return board;
-      node.classList.remove("cartesian-graph-native-infobox");
-      node.removeAttribute("role");
-      node.removeAttribute("data-curve-id");
-      target.remove();
-      return highlight.call(board, x, y, element);
-    };
-    board.highlightInfobox = managedHighlight;
-    const cleanup = () => {
-      if (point.current !== marker) return;
-      point.current = null;
-      target.remove();
-      if (board.highlightInfobox === managedHighlight) board.highlightInfobox = highlight;
-      board.displayInfobox(false);
-      node.classList.remove("cartesian-graph-native-infobox");
-      node.removeAttribute("role");
-      node.removeAttribute("data-curve-id");
-      node.style.removeProperty("--_mf-cartesian-graph-curve-color");
-      board.removeObject(marker);
-    };
-    const unregister = registerGraphBoardCleanup(board, cleanup);
-    return () => { unregister(); cleanup(); };
-  }, [board]);
-
-  useLayoutEffect(() => {
-    const marker = point.current;
-    if (!marker || !portalHost) return;
-    const node = board.infobox.rendNode;
-    if (!hit) {
-      marker.setAttribute({ visible: false });
-      if (portalHost.parentNode === node) board.displayInfobox(false);
-      return;
-    }
-    node.classList.add("cartesian-graph-native-infobox");
-    node.setAttribute("role", "tooltip");
-    if (portalHost.parentNode !== node) node.replaceChildren(portalHost);
-    const style = getComputedStyle(node);
-    const size = Number.parseFloat(style.getPropertyValue("--mf-cartesian-graph-coordinate-size")) || 9;
-    const ring = style.getPropertyValue("--mf-cartesian-graph-coordinate-ring").trim()
-      || style.getPropertyValue("--_mf-cartesian-graph-background").trim() || "#fff";
-    marker.setPositionDirectly(JXG.COORDS_BY_USER, [hit.x, hit.y]);
-    marker.setAttribute({ visible: showPoint, size: size / 2, strokeWidth: 2, strokeColor: ring, fillColor: hit.value.color });
-    marker.prepareUpdate();
-    marker.update();
-    marker.updateRenderer();
-    node.style.setProperty("--_mf-cartesian-graph-curve-color", hit.value.color);
-    node.setAttribute("data-curve-id", hit.value.id);
-
-    board.updateInfobox(marker);
-    board.displayInfobox(true);
-    (board.infobox as JXG.Text & { updateSize(): void }).updateSize();
-  }, [board, hit, showPoint, fields, showCoordinates, precision, custom, isCustom, portalHost]);
-  return portalHost ? createPortal(<GraphInfoboxContent hit={hit} fields={fields} showCoordinates={showCoordinates} coordinatePrecision={precision} custom={custom} isCustom={isCustom} />, portalHost) : null;
 }
 
 /** Native JSXGraph surface with an optional React tooltip renderer. */
@@ -467,6 +385,6 @@ export function CartesianGraphBoard({ values, hidden, focused, view, setView, sh
   const cursor = dragging ? "grabbing" : nearest && tooltipEnabled ? "none" : boardOptions?.pan?.enabled === false ? "default" : "grab";
   return <div className="cartesian-graph-board-wrap">
     <div id={`cartesian-graph-board-${id}`} ref={host} className={`cartesian-graph-board cartesian-graph-cursor-${cursor}`} data-engine="jsxgraph" data-cursor={cursor} />
-    {board && board.infobox.rendNode instanceof HTMLElement && <NativeCurveInfobox board={board} hit={tooltipEnabled ? hit : undefined} showPoint={!hasMarker} fields={tooltipFields === false ? undefined : tooltipFields} showCoordinates={showCoordinates} precision={interaction?.coordinatePrecision} custom={custom} isCustom={!!renderTooltip} />}
+    {board && board.infobox.rendNode instanceof HTMLElement && <GraphInfobox board={board} registerCleanup={registerGraphBoardCleanup} hit={tooltipEnabled ? hit : undefined} showPoint={!hasMarker} fields={tooltipFields === false ? undefined : tooltipFields} showCoordinates={showCoordinates} precision={interaction?.coordinatePrecision} custom={custom} isCustom={!!renderTooltip} />}
   </div>;
 }

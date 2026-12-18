@@ -12,10 +12,10 @@ function formatEquation(source: string, predicate?: string) {
   }
 }
 
-type NativeEvaluator = ((x: number) => unknown) & { deps?: Record<string, unknown> };
+type GraphEvaluator = ((x: number) => unknown) & { deps?: Record<string, unknown> };
 const invalidEvaluation = () => NaN;
 
-function numericEvaluator(evaluate: NativeEvaluator, predicate?: (x: number) => boolean, dependencies?: NativeEvaluator) {
+function numericEvaluator(evaluate: GraphEvaluator, predicate?: (x: number) => boolean, dependencies?: GraphEvaluator) {
   // Preserve native JessieCode dependencies so JSXGraph can update dependent curves.
   return Object.assign((x: number) => {
     try {
@@ -38,12 +38,12 @@ export function compileGraphValue(value: GraphValue, board: Pick<GraphBoard, "jc
   const predicate = match?.[2];
   const equation = value.equation ?? formatEquation(term, predicate);
   try {
-    const evaluate = board.jc.snippet(term, true, "x") as NativeEvaluator;
+    const evaluate = board.jc.snippet(term, true, "x") as GraphEvaluator;
     const inferred = predicate ? inferGraphDomain(predicate) : {};
     // A simple interval needs no second expression evaluator. For other predicates,
     // JessieCode supplies the condition (including native logical operators).
     const constraint = predicate && !inferred.domain
-      ? board.jc.snippet(predicate.replace(/\band\b/g, "&&"), true, "x") as NativeEvaluator
+      ? board.jc.snippet(predicate.replace(/\band\b/g, "&&"), true, "x") as GraphEvaluator
       : undefined;
     const allowed = inferred.domain
       ? (x: number) => inDomain(inferred, x)
@@ -161,7 +161,7 @@ function createFunctionGraph({ board, value }: { board: GraphBoard; value: Compi
       const result = endpoint ? (value.evaluateEndpoint ?? value.evaluate)(x) : value.evaluate(x);
       return Number.isFinite(result) ? result : NaN;
     } catch { return NaN; }
-  }, { deps: (value.evaluate as NativeEvaluator).deps });
+  }, { deps: (value.evaluate as GraphEvaluator).deps });
   // Undefined limits use the native curve's default visible plotting interval.
   const attributes = {
     name: "", withLabel: false, fixed: true, highlight: false,
@@ -171,7 +171,7 @@ function createFunctionGraph({ board, value }: { board: GraphBoard; value: Compi
 }
 
 /** Reconcile only owned elements. Native objects added by consumers are left intact. */
-export function reconcileNativeExpressions(engine: GraphEngine, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, theme: Pick<GraphBoardTheme, "selectedCurveWidth" | "curveWidth" | "dimmedOpacity">) {
+export function reconcileExpressions(engine: GraphEngine, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, theme: Pick<GraphBoardTheme, "selectedCurveWidth" | "curveWidth" | "dimmedOpacity">) {
   const { board, curves } = engine;
   const continuous = values.filter(value => !value.integerOnly);
   const desired = new Map(continuous.map(value => [value.id, value]));
@@ -210,10 +210,10 @@ export function reconcileNativeExpressions(engine: GraphEngine, values: readonly
   }
 }
 
-export type NativeMarker = { point: JXG.Point; markers: readonly GraphMarker[]; appearance: string };
+export type GraphMarkerInstance = { point: JXG.Point; markers: readonly GraphMarker[]; appearance: string };
 
 /** Own only expression markers. JSXGraph renders, clips and hit-tests each point. */
-export function reconcileNativeMarkers(board: GraphBoard, owned: Map<string, NativeMarker>, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, view: GraphBounds, showEndpoints: boolean, theme: GraphBoardTheme) {
+export function reconcileMarkers(board: GraphBoard, owned: Map<string, GraphMarkerInstance>, values: readonly CompiledGraphValue[], hidden: readonly string[], focused: string | null, view: GraphBounds, showEndpoints: boolean, theme: GraphBoardTheme) {
   const active = values.filter(value => !hidden.includes(value.id));
   const groups = collectGraphMarkers(active,view,showEndpoints);
   const desired = new Set<string>();
