@@ -1,4 +1,4 @@
-import type JXG from "jsxgraph";
+import JXG from "jsxgraph";
 import { parse } from "mathjs"; // Display-only LaTeX formatting.
 import type {
   GraphExpression,
@@ -214,13 +214,15 @@ export function collectGraphMarkers(
   return markers;
 }
 
-function createFunctionGraph({
-  board,
-  value,
-}: {
-  board: GraphBoard;
-  value: CompiledGraphExpression;
-}): JXG.Functiongraph {
+export type ExpressionCurve = JXG.Functiongraph & {
+  expressionSource: CompiledGraphExpression;
+  inspection: JXG.Point;
+};
+
+function createExpressionCurve(
+  board: GraphBoard,
+  value: CompiledGraphExpression,
+) {
   const [min, max] = value.domain ?? [];
   // JSXGraph owns interval clipping. For strict boundaries, use the unrestricted
   // evaluator at the exact endpoint and let the native point show inclusion.
@@ -251,7 +253,7 @@ function createFunctionGraph({
     ...value.attributes,
     visible: false,
   };
-  return board.create(
+  const element = board.create(
     "functiongraph",
     [
       evaluate,
@@ -260,6 +262,33 @@ function createFunctionGraph({
     ],
     attributes as JXG.FunctiongraphAttributes,
   );
+  // A glider is a native child of its slide object. Removing the curve removes both.
+  const inspection = board.create("glider", [0, 0, element], {
+    name: "",
+    visible: false,
+    fixed: true,
+    withLabel: false,
+    highlight: false,
+    showInfobox: false,
+    snapToGrid: false,
+    snapToPoints: false,
+    layer: 13,
+    tabindex: -1,
+  } as JXG.PointAttributes) as JXG.Point;
+  return Object.assign(element, { expressionSource: value, inspection });
+}
+
+const expressionFactory = (board: GraphBoard, [value]: unknown[]) =>
+  createExpressionCurve(board, value as CompiledGraphExpression);
+
+function addExpression(board: GraphBoard, value: CompiledGraphExpression) {
+  // The registry is shared across boards. Never replace or invoke a consumer's factory.
+  const name = "mfexpression";
+  const registered = JXG.elements[name];
+  if (!registered) JXG.registerElement(name, expressionFactory);
+  else if (registered !== expressionFactory)
+    return createExpressionCurve(board, value);
+  return board.create<ExpressionCurve>(name, [value]);
 }
 
 /** Reconcile only owned elements. Native objects added by consumers are left intact. */
@@ -279,9 +308,8 @@ export function reconcileExpressions(
   board.suspendUpdate();
   try {
     for (const [id, managed] of curves) {
-      if (desired.get(id) !== managed.source) {
-        board.removeObject(managed.inspection);
-        board.removeObject(managed.element);
+      if (desired.get(id) !== managed.expressionSource) {
+        board.removeObject(managed);
         curves.delete(id);
       }
     }
@@ -293,23 +321,10 @@ export function reconcileExpressions(
     for (const value of continuous) {
       let managed = curves.get(value.id);
       if (!managed) {
-        const element = createFunctionGraph({ board, value });
-        const inspection = board.create("glider", [0, 0, element], {
-          name: "",
-          visible: false,
-          fixed: true,
-          withLabel: false,
-          highlight: false,
-          showInfobox: false,
-          snapToGrid: false,
-          snapToPoints: false,
-          layer: 13,
-          tabindex: -1,
-        } as JXG.PointAttributes) as JXG.Point;
-        managed = { source: value, element, inspection };
+        managed = addExpression(board, value);
         curves.set(value.id, managed);
       }
-      managed.element.setAttribute({
+      managed.setAttribute({
         strokeColor: value.color,
         strokeWidth:
           value.id === focused ? theme.selectedCurveWidth : theme.curveWidth,

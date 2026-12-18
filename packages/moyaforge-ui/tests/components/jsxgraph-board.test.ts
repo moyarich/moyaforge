@@ -124,7 +124,7 @@ describe("graph utilities", () => {
         selectedCurveWidth: 3,
         dimmedOpacity: 0.5,
       });
-      const curve = engine.curves.get(value.id)!.element;
+      const curve = engine.curves.get(value.id)!;
       expect(curve.Y(2, false)).toBe(4);
       expect(curve.Y(4, false)).toBe(8);
       point.setPosition(JXG.COORDS_BY_USER, [3, 3]);
@@ -137,6 +137,29 @@ describe("graph utilities", () => {
         dimmedOpacity: 0.5,
       });
       board.removeObject(point);
+    }
+  });
+
+  it("leaves an existing consumer expression factory untouched", () => {
+    const original = JXG.elements.mfexpression;
+    const consumer = () => {
+      throw new Error("Consumer factory called for a managed curve");
+    };
+    JXG.registerElement("mfexpression", consumer);
+    const engine: GraphEngine = {
+      board,
+      curves: new Map(),
+      markers: new Map(),
+    };
+    const theme = { curveWidth: 2, selectedCurveWidth: 3, dimmedOpacity: 0.5 };
+    try {
+      reconcileExpressions(engine, [curve], [], null, theme);
+      expect(JXG.elements.mfexpression).toBe(consumer);
+      expect(engine.curves.get(curve.id)?.inspection.elType).toBe("glider");
+    } finally {
+      if (original) JXG.elements.mfexpression = original;
+      else delete JXG.elements.mfexpression;
+      reconcileExpressions(engine, [], [], null, theme);
     }
   });
 
@@ -157,7 +180,7 @@ describe("graph utilities", () => {
     });
     try {
       reconcileExpressions(engine, [value], [], null, theme);
-      const element = engine.curves.get(value.id)!.element;
+      const element = engine.curves.get(value.id)!;
       expect(element.getAttribute("firstArrow")).toBe(true);
       expect(element.getAttribute("lastArrow")).toMatchObject({
         type: 7,
@@ -165,6 +188,11 @@ describe("graph utilities", () => {
       });
       reconcileExpressions(engine, [value], [value.id], null, theme);
       expect(element.getAttribute("visible")).toBe(false);
+      expect(engine.curves.get(value.id)).toBe(element);
+      expect(board.objects[element.inspection.id]).toBe(element.inspection);
+      reconcileExpressions(engine, [], [], null, theme);
+      expect(board.objects[element.id]).toBeUndefined();
+      expect(board.objects[element.inspection.id]).toBeUndefined();
     } finally {
       reconcileExpressions(engine, [], [], null, theme);
     }

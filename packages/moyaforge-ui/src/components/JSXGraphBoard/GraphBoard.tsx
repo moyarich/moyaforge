@@ -21,6 +21,7 @@ import {
   reconcileExpressions,
   reconcileMarkers,
   type GraphMarkerInstance,
+  type ExpressionCurve,
 } from "./graphExpressions.js";
 import {
   GraphBoardInfobox,
@@ -121,14 +122,9 @@ export type GraphBoard = JXG.Board;
 /** Called when a board is ready. Optionally return a cleanup function for native objects/listeners. */
 export type GraphBoardReadyHandler = (board: GraphBoard) => void | (() => void);
 
-type ManagedCurve = {
-  source: CompiledGraphExpression;
-  element: JXG.Functiongraph;
-  inspection: JXG.Point;
-};
 export type GraphEngine = {
   board: GraphBoard;
-  curves: Map<string, ManagedCurve>;
+  curves: Map<string, ExpressionCurve>;
   markers: Map<string, GraphMarkerInstance>;
 };
 
@@ -582,18 +578,14 @@ export function GraphBoardSurface({
   const [nearest, setNearest] = useState<GraphHit | undefined>(undefined);
   const [retained, setRetained] = useState<GraphHit | undefined>(undefined);
   const [dragging, setDragging] = useState(false);
-  const policy = useRef({
-    hidden,
-    focused,
-    hoverEnabled: interaction?.hover !== false,
-    debugKeepTooltips,
-  });
-  policy.current = {
+  const hoverPolicy = {
     hidden,
     focused,
     hoverEnabled: interaction?.hover !== false,
     debugKeepTooltips,
   };
+  const policy = useRef(hoverPolicy);
+  policy.current = hoverPolicy;
   const inspect = useCallback(
     (underMouse?: ReadonlySet<unknown>) => {
       const current = policy.current;

@@ -264,7 +264,8 @@ function MixedInfoboxFixture() {
   return (
     <JSXGraphBoard
       expressions={infoboxExpressions}
-      options={{ boundingbox: [-5, 5, 5, -5] }}
+      // Playwright can jump between targets faster than JSXGraph's 40 Hz move limit.
+      options={{ boundingbox: [-5, 5, 5, -5], maxFrameRate: 1000 }}
       showEndpoints={false}
       sidebar={false}
       onBoardReady={(board) => {

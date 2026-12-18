@@ -92,7 +92,8 @@ export function inspectGraph(
       continue;
     add(marker.value, point, "marker");
   }
-  for (const { source, element, inspection } of curves?.values() ?? []) {
+  for (const element of curves?.values() ?? []) {
+    const { expressionSource: source, inspection } = element;
     if (
       hidden.includes(source.id) ||
       !(underMouse
