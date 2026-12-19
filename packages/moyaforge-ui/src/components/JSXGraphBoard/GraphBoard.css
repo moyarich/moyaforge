@@ -33,6 +33,6 @@
   white-space: nowrap;
 }
 
-.jsxgraph-board-surface[data-inspecting="true"] {
+.jsxgraph-board-surface.jsxgraph-board-surface-inspecting {
   cursor: pointer;
 }

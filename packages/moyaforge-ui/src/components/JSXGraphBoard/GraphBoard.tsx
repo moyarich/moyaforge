@@ -573,7 +573,7 @@ export function GraphBoardSurface({
       <div
         id={`jsxgraph-board-surface-${id}`}
         ref={host}
-        className="jsxgraph-board-surface"
+        className={`jsxgraph-board-surface${inspecting ? " jsxgraph-board-surface-inspecting" : ""}`}
         data-engine="jsxgraph"
         data-inspecting={inspecting ? "true" : undefined}
       />
