@@ -51,8 +51,10 @@ export type PreviewCodeProps = {
   output?: ReactNode;
   /** Label for the output panel and its toggle. */
   outputLabel?: string;
-  /** Initial visibility of the optional output panel. */
-  defaultOutputOpen?: boolean;
+  /** Visibility of the optional output panel, synchronized when changed. */
+  showOutput?: boolean;
+  /** Called when the user toggles output visibility. */
+  onOutputChange?: (visible: boolean) => void;
 };
 
 /* ---------- Default replacement ---------- */
@@ -87,7 +89,8 @@ export function PreviewCode({
   children,
   output,
   outputLabel,
-  defaultOutputOpen,
+  showOutput,
+  onOutputChange,
 }: PreviewCodeProps) {
   const [revision, setRevision] = useState(0);
   if (!files.length)
@@ -105,7 +108,8 @@ export function PreviewCode({
       title={title}
       source={primary}
       outputLabel={outputLabel}
-      defaultOutputOpen={defaultOutputOpen}
+      showOutput={showOutput}
+      onOutputChange={onOutputChange}
     >
       <PreviewHeader>
         <PreviewTitle>{title}</PreviewTitle>

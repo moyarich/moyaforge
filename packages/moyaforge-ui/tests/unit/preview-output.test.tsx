@@ -13,7 +13,7 @@ import { PreviewInteractive } from "../../src/components/PreviewInteractive/inde
 
 test("shared output has its own accessible toggle and stays mounted when collapsed", () => {
   const html = renderToStaticMarkup(
-    <Preview defaultView="code" outputLabel="Console" defaultOutputOpen={false}>
+    <Preview defaultView="code" outputLabel="Console" showOutput={false}>
       <PreviewHeader>
         <PreviewActions>
           <PreviewOutputToggle />
@@ -36,7 +36,7 @@ test("shorthand preview exposes optional output without source", () => {
   const html = renderToStaticMarkup(
     <Preview output="Diagnostics">Result</Preview>,
   );
-  expect(html).toContain("Hide Output");
+  expect(html).toContain("Show Output");
   expect(html).toContain("Diagnostics");
 });
 
@@ -47,7 +47,7 @@ test("code and interactive previews reuse output slots without an editor", () =>
       title="Code"
       files={[{ label: "a.js", code: "const a = 1" }]}
       output={output}
-      defaultOutputOpen={false}
+      showOutput={false}
     >
       Result
     </PreviewCode>,
@@ -56,7 +56,7 @@ test("code and interactive previews reuse output slots without an editor", () =>
       files={{ "a.js": "const a = 1" }}
       controls={<button>Control</button>}
       output={output}
-      defaultOutputOpen={false}
+      showOutput={false}
     >
       Result
     </PreviewInteractive>,

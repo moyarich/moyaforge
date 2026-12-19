@@ -81,8 +81,7 @@ test("live preview offers a collapsed configurable console without discarding it
 test("live preview includes the built-in scoped console by default", () => {
   const renderPreview = vi.fn(() => <div>Live</div>);
   const html = renderToStaticMarkup(
-    <PreviewCodeEditor title="Live" files={files} renderPreview={renderPreview}
-       />,
+    <PreviewCodeEditor title="Live" files={files} renderPreview={renderPreview} />,
   );
   expect(html).toContain("Show Console");
   expect(renderPreview).toHaveBeenCalledWith(files, expect.objectContaining({ log: expect.any(Function) }));
