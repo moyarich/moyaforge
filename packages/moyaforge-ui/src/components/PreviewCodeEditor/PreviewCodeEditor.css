@@ -29,7 +29,7 @@
 .mf-preview-code-editor-output {
   border-block-start: 0;
 }
-.mf-preview-code-editor-output > [role="status"] {
+.mf-preview-code-editor-output [role="status"] {
   margin: 0 0 0.625rem;
   font-size: 0.875rem;
 }
@@ -48,7 +48,7 @@
   --mf-preview-output-padding: 0;
   block-size: var(--mf-preview-code-editor-live-height, 32rem);
 }
-.mf-preview-code-editor-live > .mf-resizable-group-vertical {
+.mf-preview-code-editor-live > .mf-resizable-group {
   block-size: 100%;
 }
 .mf-preview-code-editor-dock {
@@ -85,4 +85,14 @@
 .mf-preview-code-editor-expanded > .mf-preview-code-editor-live {
   flex: 1;
   min-block-size: 0;
+}
+
+.mf-preview-code-editor-live .mf-resizable-panel > .mf-resizable-group {
+  block-size: 100%;
+}
+.mf-preview-code-editor-dock-shell {
+  min-inline-size: 0;
+}
+.mf-preview-code-editor-dock-bar {
+  flex-wrap: wrap;
 }
