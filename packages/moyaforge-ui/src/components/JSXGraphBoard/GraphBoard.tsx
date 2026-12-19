@@ -575,7 +575,6 @@ export function GraphBoardSurface({
         ref={host}
         className={`jsxgraph-board-surface${inspecting ? " jsxgraph-board-surface-inspecting" : ""}`}
         data-engine="jsxgraph"
-        data-inspecting={inspecting ? "true" : undefined}
       />
       {board && board.infobox.rendNode instanceof HTMLElement && (
         <GraphBoardInfobox
