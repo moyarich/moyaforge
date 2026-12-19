@@ -96,3 +96,12 @@
 .mf-preview-code-editor-dock-bar {
   flex-wrap: wrap;
 }
+
+/* The workspace toolbar supplies the title and clear command. Keep the
+   Console-owned action menu available for export and other addons. */
+.mf-preview-code-editor-console > .console-panel-header .console-heading {
+  display: none;
+}
+.mf-preview-code-editor-console > .console-panel-header .console-panel-header-main {
+  justify-content: flex-end;
+}
