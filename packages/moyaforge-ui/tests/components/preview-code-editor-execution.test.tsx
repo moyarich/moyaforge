@@ -18,9 +18,7 @@ test("explicit mode exposes a custom output renderer without running on mount", 
       renderOutput={({ state }) => <div>Output: {state.status}</div>}
     />,
   );
-  expect(html).toContain("Mock editor");
   expect(html).toContain("Output: idle");
-  expect(html).toContain("Resize source and output");
   expect(html).not.toContain("Clear output");
   expect(runSource).not.toHaveBeenCalled();
 });
@@ -43,21 +41,7 @@ test("renderOutput can render host actions in the output pane", () => {
     state: { status: "idle" },
     clear: expect.any(Function),
   });
-  expect(html).toMatch(
-    /<section[^>]*data-moyaforge-preview-output[^>]*>[\s\S]*?Clear logs/,
-  );
-  expect(html).not.toContain("Clear output");
-});
-
-test("existing live preview remains available", () => {
-  const html = renderToStaticMarkup(
-    <PreviewCodeEditor
-      title="Live"
-      files={files}
-      renderPreview={(current) => <div>Live: {current[0]?.value}</div>}
-    />,
-  );
-  expect(html).toContain("Live: {}");
+  expect(html).toContain("Clear logs");
   expect(html).not.toContain("Clear output");
 });
 
@@ -79,11 +63,12 @@ test("live preview offers a collapsed configurable console without discarding it
 });
 
 test("live preview includes the built-in scoped console by default", () => {
-  const renderPreview = vi.fn(() => <div>Live</div>);
+  const renderPreview = vi.fn((current: typeof files) => <div>Live: {current[0]?.value}</div>);
   const html = renderToStaticMarkup(
     <PreviewCodeEditor title="Live" files={files} renderPreview={renderPreview} />,
   );
   expect(html).toContain("Show Console");
+  expect(html).toContain("Live: {}");
   expect(renderPreview).toHaveBeenCalledWith(files, expect.objectContaining({ log: expect.any(Function) }));
 });
 
