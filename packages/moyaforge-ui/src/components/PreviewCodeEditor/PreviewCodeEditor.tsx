@@ -325,7 +325,7 @@ export function PreviewCodeEditor<T = unknown>({
                   )({ state: execution, clear })
                 ) : (
                   <>
-                    <Console messages={messages} addons={addons} onClear={clearMessages} showHeader={false} />
+                    <Console messages={messages} addons={addons} onClear={clearMessages} subtitle="" showClearButton={false} className="mf-preview-code-editor-console" />
                     {execution.status === "error" && (
                       <p role="alert">{String(execution.error)}</p>
                     )}
@@ -339,7 +339,7 @@ export function PreviewCodeEditor<T = unknown>({
           <div className="mf-preview-code-editor-workspace mf-preview-code-editor-live">
             <LiveWorkspace resetVersion={layoutReset} layout={layout} editor={editor} preview={renderPreview?.(currentFiles, outputConsole)} onClearOutput={renderOutput ? undefined : clearMessages}>
               {renderOutput ? (renderOutput as () => ReactNode)() :
-                <Console messages={messages} addons={addons} onClear={clearMessages} showHeader={false} />}
+                <Console messages={messages} addons={addons} onClear={clearMessages} subtitle="" showClearButton={false} className="mf-preview-code-editor-console" />}
             </LiveWorkspace>
           </div>
         </PreviewContent>
@@ -349,6 +349,7 @@ export function PreviewCodeEditor<T = unknown>({
 }
 
 /** Keep the editor, preview and output mounted when switching workspace layouts. */
+/** Workspace chrome belongs to moyaforge-ui; Console addons own output controls. */
 function LiveWorkspace({ layout, editor, preview, children, onClearOutput, initialDirection = "vertical", busy = false, resetVersion }: {
   layout: "editor" | "split" | "preview";
   editor: ReactNode;
