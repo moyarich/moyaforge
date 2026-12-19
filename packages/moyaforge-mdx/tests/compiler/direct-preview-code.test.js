@@ -19,7 +19,7 @@ test("direct mapping emits typed source files and arbitrary component props", as
     return { type, props };
   };
   const { default: Page } = await evaluate(
-    ':::preview-code[Greeting]{refresh defaultOutputOpen=false replacements="portable"}\n\nHello\n\n:::',
+    ':::preview-code[Greeting]{refresh showOutput=false replacements="portable"}\n\nHello\n\n:::',
     {
       ...options,
       jsx,
@@ -39,7 +39,7 @@ test("direct mapping emits typed source files and arbitrary component props", as
   ]);
   expect(captured.title).toBe("Greeting");
   expect(captured.refresh).toBe(true);
-  expect(captured.defaultOutputOpen).toBe(false);
+  expect(captured.showOutput).toBe(false);
   expect(captured.replacementPreset).toBe("portable");
   expect(captured).not.toHaveProperty("sourceFiles");
 });

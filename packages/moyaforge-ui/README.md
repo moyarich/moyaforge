@@ -58,6 +58,10 @@ export default function Example() {
 
 For editable source, use `npx @moyarich/moyaforge-cli@latest add jsxgraph-board`. See the [JSXGraphBoard guide](docs/01-components/245-jsxgraph-board/page.mdx) for native geometry, controlled state, toolbar and sidebar customization, and styling.
 
+## Upgrading to 0.3.0
+
+Replace `defaultOutputOpen` with `showOutput` in `Preview`, `PreviewCode`, `PreviewCodeEditor` and `PreviewInteractive`. Output is collapsed by default; pass `showOutput={true}` to open it. Subsequent prop changes synchronize visibility, and `onOutputChange` reports user toggles. Live `PreviewCodeEditor` renderers receive a scoped console as their second argument; custom output renderers remain supported.
+
 ## Upgrading to 0.2.0
 
 `PreviewCodeEditor` no longer renders a built-in Clear output button. For execution examples, provide your own clear control using the `clear` callback received by `renderOutput({ state, clear })`.

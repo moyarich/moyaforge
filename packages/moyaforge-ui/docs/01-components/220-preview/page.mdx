@@ -84,7 +84,7 @@ import {
   PreviewOutputToggle,
 } from "@moyarich/moyaforge-ui/components/Preview";
 
-<Preview title="Example" outputLabel="Console" defaultOutputOpen={false}>
+<Preview title="Example" outputLabel="Console" showOutput={true}>
   <PreviewHeader>
     <PreviewTitle>Example</PreviewTitle>
     <PreviewActions>
@@ -100,7 +100,7 @@ import {
 </Preview>;
 ```
 
-For shorthand composition, use `<Preview output={output} outputLabel="Console">…</Preview>`. The output remains mounted while hidden; toggling does not clear it. The application owns message capture and rendering. Neither Console nor Monaco is required.
+For shorthand composition, use `<Preview output={output} outputLabel="Console">…</Preview>`. Output is collapsed by default. Set `showOutput` to open it or synchronize visibility when the prop changes; `onOutputChange` reports user toggles. The output remains mounted while hidden; toggling does not clear it. The application owns message capture and rendering. Neither Console nor Monaco is required.
 
 ## Styling
 
