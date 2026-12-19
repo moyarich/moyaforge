@@ -51,12 +51,12 @@ test("nested and wildcard directives forward props", async () => {
 test("preview props are generic but compiler controls remain reserved", async () => {
   const output = String(
     await compile(
-      ':::preview-code[Example]{refresh defaultOutputOpen=false outputLabel="Console"}\n\n<p>Example</p>\n\n:::',
+      ':::preview-code[Example]{refresh showOutput=false outputLabel="Console"}\n\n<p>Example</p>\n\n:::',
       options,
     ),
   );
   expect(output).toContain("refresh: true");
-  expect(output).toContain("defaultOutputOpen: false");
+  expect(output).toContain("showOutput: false");
   expect(output).toContain('outputLabel: "Console"');
   expect(output).toContain("code:");
 });
