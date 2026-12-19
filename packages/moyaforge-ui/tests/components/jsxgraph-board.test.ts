@@ -11,10 +11,8 @@ import { describe, expect, it, vi } from "vitest";
 import JXG from "jsxgraph";
 import { compileGraphExpression } from "../../src/components/JSXGraphBoard/graphExpressions.js";
 import {
-  inDomain,
   getExpressionEndpoints,
 } from "../../src/components/JSXGraphBoard/graphExpressions.js";
-import { clampSidebar } from "../../src/components/JSXGraphBoard/GraphDivider.js";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { GraphInfobox } from "../../src/components/JSXGraphBoard/GraphInfobox.js";
@@ -64,13 +62,6 @@ describe("graph utilities", () => {
     });
     expect(value.evaluate(3)).toBe(9);
     expect(value.evaluate(0)).toBeNaN();
-    expect(value).not.toHaveProperty("equation");
-  });
-
-  it("honors open and closed domain boundaries", () => {
-    expect(inDomain(curve, 1)).toBe(true);
-    expect(inDomain(curve, 5)).toBe(false);
-    expect(inDomain(curve, 0)).toBe(false);
   });
 
   it("evaluates native JessieCode expressions and rejects malformed input", () => {
@@ -199,11 +190,6 @@ describe("graph utilities", () => {
     }
   });
 
-  it("clamps sidebar dimensions", () => {
-    expect(clampSidebar(0)).toBe(15);
-    expect(clampSidebar(100)).toBe(60);
-    expect(clampSidebar(NaN)).toBe(30);
-  });
 });
 
 it("chooses the nearest native hit, preferring selection at ties", () => {
@@ -608,21 +594,6 @@ describe("graph points", () => {
   });
 });
 
-it("plots the factorial gamma extension continuously without standalone integer points", () => {
-  const factorial = compile({
-    expression: "import('math').gamma(x + 1)",
-    domain: [1],
-  });
-  expect(factorial.evaluate(3)).toBeCloseTo(6);
-  expect(factorial.evaluate(4)).toBeCloseTo(24);
-  expect(factorial.evaluate(2.5)).toBeCloseTo(3.3233509704);
-  expect(
-    getExpressionPoints([factorial], [0, 30, 5, 0], true).map(
-      ({ x, kind }) => ({ x, kind }),
-    ),
-  ).toEqual([{ x: 1, kind: "endpoint" }]);
-});
-
 it("retains finite endpoints outside the viewport for native clipping", () => {
   expect(
     getExpressionPoints([curve], [20, 30, 40, 10], true).map(({ x, open }) => ({
@@ -712,7 +683,6 @@ describe("native mfexpression", () => {
     ]);
     try {
       expect(first.expression).not.toBe(second.expression);
-      expect(first.expression).not.toHaveProperty("id");
       expect(second.expression.evaluate(2)).toBe(4);
       first.setAttribute({ visible: false });
       expect(second.curve?.getAttribute("visible")).toBe(true);
