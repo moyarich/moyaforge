@@ -19,6 +19,7 @@ import {
   type CodeRuntime,
   type ExecutionEvent,
 } from "../../runners/types.js";
+import { EditorContainer, EditorToolbar, EditorTools, EditorContent } from "../EditorContainer/index.js";
 import { usePreview } from "../Preview/PreviewContext.js";
 import { MonacoEditorPanel } from "../MonacoEditorPanel/index.js";
 import type {
@@ -397,12 +398,16 @@ function LiveWorkspace({ layout, editor, preview, children }: {
       <ResizableHandle aria-label="Resize console" hidden={!outputOpen || outputOnly} />
       <ResizablePanel defaultSize={25} minSize={10} hidden={!outputOpen}>
         <PreviewOutput className="mf-preview-code-editor-output mf-preview-code-editor-dock">
-          <div className="mf-preview-code-editor-dock-bar">
+          <EditorContainer className="mf-preview-code-editor-dock-shell">
+          <EditorToolbar className="mf-preview-code-editor-dock-bar">
             <span>{outputLabel}</span>
+            <EditorTools>
             <button type="button" className="mf-preview-action" aria-label={maximized ? "Restore output" : "Maximize output"} onClick={() => setMaximized(!maximized)}>{maximized ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
             <button type="button" className="mf-preview-action" aria-label="Close output" onClick={() => { setMaximized(false); setOutputOpen(false); }}><X size={15} /></button>
-          </div>
-          {children}
+            </EditorTools>
+          </EditorToolbar>
+          <EditorContent>{children}</EditorContent>
+          </EditorContainer>
         </PreviewOutput>
       </ResizablePanel>
     </ResizablePanelGroup>
