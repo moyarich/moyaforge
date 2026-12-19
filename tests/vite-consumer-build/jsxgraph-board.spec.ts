@@ -347,27 +347,16 @@ test("GraphElement synchronizes a controlled native point in both directions", a
     .toBeGreaterThan(0);
 });
 
-test("the same actions remove and restore native points on a mixed board", async ({
-  page,
-}) => {
-  await page.goto("/app/jsxgraph-board?controlled-expressions");
-  const sidebar = page.getByRole("complementary", { name: "Graph elements" });
-  const marker = sidebar.getByRole("button", { name: "Marker", exact: true });
-  await sidebar
-    .getByRole("button", { name: "Delete Marker", exact: true })
-    .click();
-  await expect(marker).toHaveCount(0);
-  await expect(page.getByLabel("Expression IDs")).toHaveText('["linear"]');
-  await page.getByRole("button", { name: "Reset graph", exact: true }).click();
-  await expect(marker).toBeVisible();
-});
-
 test("controlled expressions can be removed and restored independently of native elements", async ({
   page,
 }) => {
   await page.goto("/app/jsxgraph-board?controlled-expressions");
   const ids = page.getByLabel("Expression IDs");
   const sidebar = page.getByRole("complementary", { name: "Graph elements" });
+  await expect(ids).toHaveText('["linear"]');
+  const marker = sidebar.getByRole("button", { name: "Marker", exact: true });
+  await sidebar.getByRole("button", { name: "Delete Marker", exact: true }).click();
+  await expect(marker).toHaveCount(0);
   await expect(ids).toHaveText('["linear"]');
   await expect(
     sidebar.getByRole("button", { name: "Delete Segment", exact: true }),
@@ -384,6 +373,7 @@ test("controlled expressions can be removed and restored independently of native
   ).toBeVisible();
   await page.getByRole("button", { name: "Reset graph", exact: true }).click();
   await expect(ids).toHaveText('["linear","square"]');
+  await expect(marker).toBeVisible();
   await expect(
     sidebar.getByRole("button", { name: "Linear", exact: true }),
   ).toBeVisible();
