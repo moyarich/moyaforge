@@ -2,14 +2,12 @@ import "./PreviewCodeEditor.css";
 import { Console, useConsoleMessages } from "@moyarich/console";
 import "@moyarich/console/styles.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Play, RotateCcw } from "lucide-react";
+import { Play, RotateCcw, Columns2, PanelLeft, PanelRight, Maximize2, Minimize2, X } from "lucide-react";
 import {
   Preview,
   PreviewActions,
-  PreviewCodeToggle,
   PreviewContent,
   PreviewHeader,
-  PreviewSource,
   PreviewTitle,
   PreviewOutput,
   PreviewOutputToggle,
@@ -112,6 +110,8 @@ export function PreviewCodeEditor<T = unknown>({
   showOutput,
   onOutputChange,
 }: PreviewCodeEditorProps<T>) {
+  const [layout, setLayout] = useState<"editor" | "split" | "preview">("split");
+  const [expanded, setExpanded] = useState(false);
   const inheritedRuntimes = useRuntimeRegistry();
   const [activeFile, setActiveFile] = useState(
     () => files.find((file) => !file.readOnly)?.name ?? files[0]?.name,
@@ -234,6 +234,8 @@ export function PreviewCodeEditor<T = unknown>({
   return (
     <Preview
       title={title}
+      className={expanded ? "mf-preview-code-editor-expanded" : undefined}
+      onKeyDown={(event) => { if (event.key === "Escape") setExpanded(false); }}
       source={usageSource ?? currentFiles[0]?.value}
       outputLabel={outputLabel}
       showOutput={showOutput}
@@ -253,7 +255,14 @@ export function PreviewCodeEditor<T = unknown>({
       <PreviewHeader>
         <PreviewTitle>{title}</PreviewTitle>
         <PreviewActions>
-          {!explicit && <PreviewCodeToggle />}
+          {!explicit && (
+            <>
+              <button type="button" className="mf-preview-action" aria-label="Editor only" title="Editor only" aria-pressed={layout === "editor"} onClick={() => setLayout("editor")}><PanelLeft size={15} /></button>
+              <button type="button" className="mf-preview-action" aria-label="Split view" title="Split view" aria-pressed={layout === "split"} onClick={() => setLayout("split")}><Columns2 size={15} /></button>
+              <button type="button" className="mf-preview-action" aria-label="Preview only" title="Preview only" aria-pressed={layout === "preview"} onClick={() => setLayout("preview")}><PanelRight size={15} /></button>
+            </>
+          )}
+          <button type="button" className="mf-preview-action" aria-label={expanded ? "Restore workspace" : "Expand workspace"} onClick={() => setExpanded(!expanded)}>{expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
           <PreviewOutputToggle />
           {explicit && (
             <button
@@ -323,21 +332,13 @@ export function PreviewCodeEditor<T = unknown>({
         </PreviewContent>
       ) : (
         <PreviewContent asChild>
-          <div className="mf-preview-code-editor-stage">
-            {renderPreview?.(currentFiles, outputConsole)}
+          <div className="mf-preview-code-editor-workspace mf-preview-code-editor-live">
+            <LiveWorkspace layout={layout} editor={editor} preview={renderPreview?.(currentFiles, outputConsole)}>
+              {renderOutput ? (renderOutput as () => ReactNode)() :
+                <Console messages={messages} onClear={clearMessages} />}
+            </LiveWorkspace>
           </div>
         </PreviewContent>
-      )}
-      {!explicit && (
-        <PreviewSource asChild>
-          <div className="mf-preview-code-editor-source">{editor}</div>
-        </PreviewSource>
-      )}
-      {!explicit && (
-        <PreviewOutput>
-          {renderOutput ? (renderOutput as () => ReactNode)() :
-            <Console messages={messages} onClear={clearMessages} />}
-        </PreviewOutput>
       )}
     </Preview>
   );
@@ -365,6 +366,44 @@ function ExecutionWorkspace({
       />
       <ResizablePanel defaultSize={45} minSize={20} hidden={!outputOpen}>
         {children}
+      </ResizablePanel>
+    </ResizablePanelGroup>
+  );
+}
+
+/** Keep the editor, preview and output mounted when switching workspace layouts. */
+function LiveWorkspace({ layout, editor, preview, children }: {
+  layout: "editor" | "split" | "preview";
+  editor: ReactNode;
+  preview: ReactNode;
+  children: ReactNode;
+}) {
+  const { outputOpen, setOutputOpen, outputLabel } = usePreview();
+  const [maximized, setMaximized] = useState(false);
+  const outputOnly = outputOpen && maximized;
+  return (
+    <ResizablePanelGroup direction="vertical">
+      <ResizablePanel defaultSize={75} minSize={20} hidden={outputOnly}>
+        <ResizablePanelGroup direction="horizontal">
+          <ResizablePanel defaultSize={50} minSize={20} hidden={layout === "preview"}>
+            <div className="mf-preview-code-editor-source">{editor}</div>
+          </ResizablePanel>
+          <ResizableHandle aria-label="Resize editor and preview" hidden={layout !== "split"} />
+          <ResizablePanel defaultSize={50} minSize={20} hidden={layout === "editor"}>
+            <div className="mf-preview-code-editor-stage">{preview}</div>
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      </ResizablePanel>
+      <ResizableHandle aria-label="Resize console" hidden={!outputOpen || outputOnly} />
+      <ResizablePanel defaultSize={25} minSize={10} hidden={!outputOpen}>
+        <PreviewOutput className="mf-preview-code-editor-output mf-preview-code-editor-dock">
+          <div className="mf-preview-code-editor-dock-bar">
+            <span>{outputLabel}</span>
+            <button type="button" className="mf-preview-action" aria-label={maximized ? "Restore output" : "Maximize output"} onClick={() => setMaximized(!maximized)}>{maximized ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
+            <button type="button" className="mf-preview-action" aria-label="Close output" onClick={() => { setMaximized(false); setOutputOpen(false); }}><X size={15} /></button>
+          </div>
+          {children}
+        </PreviewOutput>
       </ResizablePanel>
     </ResizablePanelGroup>
   );
