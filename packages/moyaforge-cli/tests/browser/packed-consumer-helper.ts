@@ -227,7 +227,7 @@ export async function preparePackedConsumer(
       root,
     );
     await access(join(root, "node_modules/monaco-editor"));
-    await assert.rejects(access(join(root, "node_modules/@moyarich/console")));
+    await access(join(root, "node_modules/@moyarich/console"));
     const packedCli = join(
       root,
       "node_modules/@moyarich/moyaforge-cli/dist/bin/moyaforge.js",

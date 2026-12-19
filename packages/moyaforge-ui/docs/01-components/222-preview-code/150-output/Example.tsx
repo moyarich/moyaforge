@@ -7,7 +7,7 @@ export default function Example({ source }: { source: string }) {
       files={[{ label: "Example.tsx", code: source }]}
       output={<p role="status">Report generated successfully.</p>}
       outputLabel="Status"
-      defaultOutputOpen={false}
+      showOutput={false}
     >
       <p>Quarterly report</p>
     </PreviewCode>
