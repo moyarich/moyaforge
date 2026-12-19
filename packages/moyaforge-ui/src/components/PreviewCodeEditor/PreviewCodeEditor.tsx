@@ -2,7 +2,7 @@ import "./PreviewCodeEditor.css";
 import { Console, useConsoleMessages } from "@moyarich/console";
 import "@moyarich/console/styles.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Play, RotateCcw, Columns2, PanelLeft, PanelRight, Maximize2, Minimize2, X } from "lucide-react";
+import { Play, RotateCcw, Columns2, PanelLeft, PanelRight, Maximize2, Minimize2, X, Trash2 } from "lucide-react";
 import {
   Preview,
   PreviewActions,
@@ -334,9 +334,9 @@ export function PreviewCodeEditor<T = unknown>({
       ) : (
         <PreviewContent asChild>
           <div className="mf-preview-code-editor-workspace mf-preview-code-editor-live">
-            <LiveWorkspace layout={layout} editor={editor} preview={renderPreview?.(currentFiles, outputConsole)}>
+            <LiveWorkspace layout={layout} editor={editor} preview={renderPreview?.(currentFiles, outputConsole)} onClearOutput={renderOutput ? undefined : clearMessages}>
               {renderOutput ? (renderOutput as () => ReactNode)() :
-                <Console messages={messages} onClear={clearMessages} />}
+                <Console messages={messages} onClear={clearMessages} showHeader={false} />}
             </LiveWorkspace>
           </div>
         </PreviewContent>
@@ -373,11 +373,12 @@ function ExecutionWorkspace({
 }
 
 /** Keep the editor, preview and output mounted when switching workspace layouts. */
-function LiveWorkspace({ layout, editor, preview, children }: {
+function LiveWorkspace({ layout, editor, preview, children, onClearOutput }: {
   layout: "editor" | "split" | "preview";
   editor: ReactNode;
   preview: ReactNode;
   children: ReactNode;
+  onClearOutput?: () => void;
 }) {
   const { outputOpen, setOutputOpen, outputLabel } = usePreview();
   const [maximized, setMaximized] = useState(false);
@@ -402,6 +403,7 @@ function LiveWorkspace({ layout, editor, preview, children }: {
           <EditorToolbar className="mf-preview-code-editor-dock-bar">
             <span>{outputLabel}</span>
             <EditorTools>
+            {onClearOutput && <button type="button" className="mf-preview-action" aria-label="Clear console" title="Clear console" onClick={onClearOutput}><Trash2 size={15} aria-hidden="true" /></button>}
             <button type="button" className="mf-preview-action" aria-label={maximized ? "Restore output" : "Maximize output"} onClick={() => setMaximized(!maximized)}>{maximized ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
             <button type="button" className="mf-preview-action" aria-label="Close output" onClick={() => { setMaximized(false); setOutputOpen(false); }}><X size={15} /></button>
             </EditorTools>
