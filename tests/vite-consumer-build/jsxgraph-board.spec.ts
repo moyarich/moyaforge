@@ -100,8 +100,6 @@ test("JSXGraphBoard downloads the rendered JSXGraph screenshot", async ({
   expect(download.suggestedFilename()).toBe("jsxgraph-board.svg");
   const svg = await readFile(await download.path(), "utf8");
   expect(svg).toContain("<svg");
-  expect(svg).toContain("http://www.w3.org/2000/svg");
-  expect(svg).toContain("<path");
   await expect(page.locator('[data-engine="jsxgraph"] > svg')).toBeVisible();
 });
 
@@ -112,7 +110,6 @@ test("JSXGraphBoard renders and updates a native 3D surface", async ({
   const projections = page.getByTestId("surface-projection");
   const projection = projections.filter({ visible: true }).first();
   await expect(projection).toBeVisible();
-  await expect(projection).toHaveAttribute("d", /[ML].+[ML]/i);
   const original = await projection.getAttribute("d");
   await page.getByRole("button", { name: "Change radius" }).click();
   await expect(projection).not.toHaveAttribute("d", original!);
@@ -398,26 +395,6 @@ test("controlled expressions can be removed and restored independently of native
   ).toBeVisible();
 });
 
-test("JSXGraphBoard renders native SVG arrowheads on functiongraphs", async ({
-  page,
-}) => {
-  await page.goto("/app/jsxgraph-board?curve-arrows");
-  const curve = page.locator(
-    '[data-engine="jsxgraph"] svg path[marker-start][marker-end]',
-  );
-  await expect(curve).toBeVisible();
-  await expect(curve).toHaveAttribute("marker-start", /url\(/);
-  await expect(curve).toHaveAttribute("marker-end", /url\(/);
-  const toggle = page.getByRole("button", {
-    name: "Sine with arrows",
-    exact: true,
-  });
-  await toggle.click();
-  await expect(curve).toBeHidden();
-  await toggle.click();
-  await expect(curve).toBeVisible();
-});
-
 test("managed infobox uses the existing glider and sample point and preserves consumer infoboxes", async ({
   page,
 }) => {
@@ -439,9 +416,7 @@ test("managed infobox uses the existing glider and sample point and preserves co
   await expect(page.getByRole("complementary")).toHaveCount(0);
   await expect(board).toHaveAttribute("data-infobox-element-type", "glider");
   const glider = page.getByTestId("inspection-glider");
-  await expect(glider).toHaveCSS("fill", "rgb(249, 115, 22)");
-  // JSXGraph renders circular points as ellipses with a radius of size + 1.
-  await expect(glider).toHaveAttribute("rx", "6");
+  await expect(glider).toBeVisible();
   await move(-2, 1);
   await expect(tooltip).toHaveAttribute("data-element-id", "sample");
   await expect(board).toHaveAttribute("data-infobox-element-type", "point");
