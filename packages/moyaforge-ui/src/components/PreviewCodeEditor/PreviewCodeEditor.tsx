@@ -126,6 +126,19 @@ export function PreviewCodeEditor<T = unknown>({
     status: "idle",
   });
   const { messages, console: outputConsole, clear: clearMessages } = useConsoleMessages();
+  const [consoleLevel, setConsoleLevel] = useState<"all" | "warn" | "error">("all");
+  const warningCount = messages.filter((message) => message.method === "warn").length;
+  const errorCount = messages.filter((message) => message.method === "error").length;
+  const consoleControls = !renderOutput && (
+    <select aria-label="Console log level" title="Filter console messages" value={consoleLevel} onChange={(event) => {
+      const value = event.currentTarget.value;
+      if (value === "all" || value === "warn" || value === "error") setConsoleLevel(value);
+    }}>
+      <option value="all">All levels</option>
+      <option value="warn">Warnings ({warningCount})</option>
+      <option value="error">Errors ({errorCount})</option>
+    </select>
+  );
   const explicit = !renderPreview;
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
@@ -299,7 +312,7 @@ export function PreviewCodeEditor<T = unknown>({
       {explicit ? (
         <PreviewContent asChild>
           <div className="mf-preview-code-editor-workspace mf-preview-code-editor-live">
-            <LiveWorkspace resetVersion={layoutReset} layout="editor" editor={editor} preview={null} initialDirection={direction} onClearOutput={renderOutput ? undefined : clearMessages} busy={execution.status === "running"}>
+            <LiveWorkspace outputTools={consoleControls} resetVersion={layoutReset} layout="editor" editor={editor} preview={null} initialDirection={direction} onClearOutput={renderOutput ? undefined : clearMessages} busy={execution.status === "running"}>
                 <p role="status">
                   {execution.status === "running"
                     ? "Running…"
@@ -319,7 +332,7 @@ export function PreviewCodeEditor<T = unknown>({
                   )({ state: execution, clear })
                 ) : (
                   <>
-                    <Console messages={messages} onClear={clearMessages} showHeader={false} />
+                    <Console messages={messages} filter={(message) => consoleLevel === "all" || message.method === consoleLevel} onClear={clearMessages} showHeader={false} />
                     {execution.status === "error" && (
                       <p role="alert">{String(execution.error)}</p>
                     )}
@@ -331,9 +344,9 @@ export function PreviewCodeEditor<T = unknown>({
       ) : (
         <PreviewContent asChild>
           <div className="mf-preview-code-editor-workspace mf-preview-code-editor-live">
-            <LiveWorkspace resetVersion={layoutReset} layout={layout} editor={editor} preview={renderPreview?.(currentFiles, outputConsole)} onClearOutput={renderOutput ? undefined : clearMessages}>
+            <LiveWorkspace outputTools={consoleControls} resetVersion={layoutReset} layout={layout} editor={editor} preview={renderPreview?.(currentFiles, outputConsole)} onClearOutput={renderOutput ? undefined : clearMessages}>
               {renderOutput ? (renderOutput as () => ReactNode)() :
-                <Console messages={messages} onClear={clearMessages} showHeader={false} />}
+                <Console messages={messages} filter={(message) => consoleLevel === "all" || message.method === consoleLevel} onClear={clearMessages} showHeader={false} />}
             </LiveWorkspace>
           </div>
         </PreviewContent>
@@ -343,7 +356,7 @@ export function PreviewCodeEditor<T = unknown>({
 }
 
 /** Keep the editor, preview and output mounted when switching workspace layouts. */
-function LiveWorkspace({ layout, editor, preview, children, onClearOutput, initialDirection = "vertical", busy = false, resetVersion }: {
+function LiveWorkspace({ layout, editor, preview, children, onClearOutput, initialDirection = "vertical", busy = false, resetVersion, outputTools }: {
   layout: "editor" | "split" | "preview";
   editor: ReactNode;
   preview: ReactNode;
@@ -352,6 +365,7 @@ function LiveWorkspace({ layout, editor, preview, children, onClearOutput, initi
   initialDirection?: "horizontal" | "vertical";
   busy?: boolean;
   resetVersion: number;
+  outputTools?: ReactNode;
 }) {
   const { outputOpen, setOutputOpen, outputLabel } = usePreview();
   const [maximized, setMaximized] = useState(false);
@@ -388,6 +402,7 @@ function LiveWorkspace({ layout, editor, preview, children, onClearOutput, initi
           <EditorToolbar className="mf-preview-code-editor-dock-bar">
             <span>{outputLabel}</span>
             <EditorTools>
+            {outputTools}
             <button type="button" className="mf-preview-action" aria-label={dockDirection === "vertical" ? "Dock output right" : "Dock output bottom"} title={dockDirection === "vertical" ? "Dock output right" : "Dock output bottom"} onClick={() => setDockDirection(dockDirection === "vertical" ? "horizontal" : "vertical")}>{dockDirection === "vertical" ? <PanelRight size={15} aria-hidden="true" /> : <PanelBottom size={15} aria-hidden="true" />}</button>
             {onClearOutput && <button type="button" className="mf-preview-action" aria-label="Clear console" title="Clear console" onClick={onClearOutput}><Trash2 size={15} aria-hidden="true" /></button>}
             <button type="button" className="mf-preview-action" aria-label={maximized ? "Restore output" : "Maximize output"} title={maximized ? "Restore output" : "Maximize output"} onClick={() => setMaximized(!maximized)}>{maximized ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
