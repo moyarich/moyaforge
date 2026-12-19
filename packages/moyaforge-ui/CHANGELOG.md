@@ -6,6 +6,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Added
+
+- Add a Console-inspired `application` variant to Sidebar V2, with compact grouped navigation, section counts, nested outline indicators, and sticky styling for the existing Search control.
+
 ## [0.3.0] - 2026-12-18
 
 ### Added

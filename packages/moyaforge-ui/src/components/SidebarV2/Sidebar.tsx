@@ -8,14 +8,26 @@ import { SidebarHeader } from "./SidebarHeader.js";
 import { SidebarItem } from "./SidebarItem.js";
 import { SidebarSection } from "./SidebarSection.js";
 
-function SidebarRoot({ as = "nav", children, ...props }: PolymorphicProps) {
+/** Choose the standard or compact application navigation appearance. */
+export interface SidebarProps extends PolymorphicProps {
+  variant?: "default" | "application";
+}
+
+function SidebarRoot({
+  as = "nav",
+  variant = "default",
+  children,
+  ...props
+}: SidebarProps) {
   return createElement(
     as,
     {
       "data-moyaforge-sidebar": "",
       ...props,
+      "data-moyaforge-sidebar-variant": variant,
       className: [
         "mf-sidebar-v2",
+        variant === "application" ? "mf-sidebar-v2-application" : "",
         typeof props.className === "string" ? props.className : "",
       ]
         .filter(Boolean)
