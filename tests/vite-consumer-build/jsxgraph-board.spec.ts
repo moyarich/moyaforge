@@ -287,30 +287,7 @@ for (const custom of [false, true]) {
   });
 }
 
-test("GraphElement shares live data with sidebar renderers without replacing geometry", async ({
-  page,
-}) => {
-  await page.goto("/app/jsxgraph-board?controlled-native-point");
-  const row = page.getByRole("button", { name: "Select Position" });
-  const actions = page.getByLabel("Action data");
-  const point = page.getByTestId("controlled-native-point");
-  await expect(point).toBeVisible();
-  const original = await point.elementHandle();
-  await row.focus();
-  await expect(page.getByRole("tooltip")).toHaveText("Point [1,2]");
-  await expect(actions).toHaveText("[1,2]");
-  // Keep the tooltip open while the parent supplies new data.
-  await page
-    .getByRole("button", { name: "Move point" })
-    .evaluate((button: HTMLButtonElement) => button.click());
-  await expect(page.getByRole("tooltip")).toHaveText("Point [-2,-1]");
-  await expect(actions).toHaveText("[-2,-1]");
-  expect(
-    await point.evaluate((node, previous) => node === previous, original),
-  ).toBe(true);
-});
-
-test("GraphElement synchronizes a controlled native point in both directions", async ({
+test("GraphElement synchronizes controlled geometry and live sidebar data", async ({
   page,
 }) => {
   await page.goto("/app/jsxgraph-board?controlled-native-point");
@@ -320,7 +297,18 @@ test("GraphElement synchronizes a controlled native point in both directions", a
   await expect(point).toBeVisible();
   await expect(position).toHaveText("[1,2]");
   const initial = (await point.boundingBox())!;
-  await page.getByRole("button", { name: "Move point" }).click();
+  const original = await point.elementHandle();
+  const row = page.getByRole("button", { name: "Select Position" });
+  const actions = page.getByLabel("Action data");
+  await row.focus();
+  await expect(page.getByRole("tooltip")).toHaveText("Point [1,2]");
+  await expect(actions).toHaveText("[1,2]");
+  await page.getByRole("button", { name: "Move point" })
+    .evaluate((button: HTMLButtonElement) => button.click());
+  await expect(page.getByRole("tooltip")).toHaveText("Point [-2,-1]");
+  await expect(actions).toHaveText("[-2,-1]");
+  expect(await point.evaluate((node, previous) => node === previous, original)).toBe(true);
+  await row.press("Escape");
   await expect(position).toHaveText("[-2,-1]");
   await expect
     .poll(async () => (await point.boundingBox())!.x)
