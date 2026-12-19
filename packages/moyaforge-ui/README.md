@@ -34,23 +34,24 @@ For Markdown authoring and custom runtime registration, see the [PreviewCodeEdit
 JSXGraphBoard combines native JSXGraph rendering and geometry with a React toolbar, expression sidebar and educational tooltips. Configure the board with standard JSXGraph options and create native elements through `onBoardReady` or `useJSXGraphBoard()`.
 
 ```tsx
-import { JSXGraphBoard } from "@moyarich/moyaforge-ui/components/JSXGraphBoard";
+import {
+  GraphElement,
+  JSXGraphBoard,
+} from "@moyarich/moyaforge-ui/components/JSXGraphBoard";
 import "@moyarich/moyaforge-ui/components/JSXGraphBoard/styles.css";
 import "katex/dist/katex.min.css";
 
 export default function Example() {
   return (
-    <JSXGraphBoard
-      options={{ boundingbox: [-5, 10, 10, -5] }}
-      expressions={[
-        {
-          id: "square",
-          label: "Quadratic",
-          expression: "x^2",
-          color: "#2563eb",
-        },
-      ]}
-    />
+    <JSXGraphBoard options={{ boundingbox: [-5, 10, 10, -5] }}>
+      <GraphElement
+        sidebar
+        metadata={{ id: "square", label: "Quadratic", color: "#2563eb" }}
+        create={(board) =>
+          board.create("mfexpression", [{ expression: "x^2" }])
+        }
+      />
+    </JSXGraphBoard>
   );
 }
 ```

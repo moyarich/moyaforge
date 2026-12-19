@@ -12,11 +12,11 @@ const options = createMdxOptions({
   },
 });
 
-test("emits literal editable files and forwards presentation props", async () => {
+test("emits literal editable files", async () => {
   const result = String(
     await compile(
       [
-        ':::preview-code-editor[Programs]{direction="vertical"}',
+        ':::preview-code-editor[Programs]',
         "",
         '```js filename="search.js"',
         'console.log("hello");',
@@ -33,7 +33,6 @@ test("emits literal editable files and forwards presentation props", async () =>
   );
   expect(result).toContain("PreviewCodeEditor");
   expect(result).toContain('title: "Programs"');
-  expect(result).toContain('direction: "vertical"');
   expect(result).toContain("search.js");
   expect(result).toContain("example-2.py");
   expect(result).toContain("console.log");
@@ -49,4 +48,39 @@ test.each([
   await expect(
     compile(":::preview-code-editor[Invalid]\n\n" + body + "\n\n:::", options),
   ).rejects.toThrow(/preview-code-editor/);
+});
+
+test("normalizes React fence languages for Monaco", async () => {
+  const result = String(await compile([
+    "::::preview-code-editor[React]",
+    "",
+    '```tsx filename="Example.tsx"',
+    "export default () => <div />;",
+    "```",
+    "",
+    '```jsx filename="Other.jsx"',
+    "export default () => <div />;",
+    "```",
+    "",
+    "::::",
+  ].join("\n"), options));
+  expect(result).toMatch(/language["']?\]?\s*:\s*"typescript"/);
+  expect(result).toMatch(/language["']?\]?\s*:\s*"javascript"/);
+});
+
+test("forwards arbitrary declarative editor props without an allowlist", async () => {
+  const result = String(await compile([
+    ':::preview-code-editor[Example]{direction="vertical" showOutput=false height=440 futureProp="custom" options=\'json:{"minimap":{"enabled":false}}\'}',
+    "",
+    "```tsx",
+    "export default () => null;",
+    "```",
+    "",
+    ":::",
+  ].join("\n"), options));
+  expect(result).toContain('direction: "vertical"');
+  expect(result).toContain("showOutput: false");
+  expect(result).toContain("height: 440");
+  expect(result).toContain('futureProp: "custom"');
+  expect(result).toContain("minimap");
 });

@@ -20,12 +20,12 @@ export function GraphInfobox({
   return (
     <div
       {...props}
-      className={`jsxgraph-board-hit-tooltip jsxgraph-board-native-tooltip${custom ? " jsxgraph-board-hit-tooltip-custom" : ""}${className ? ` ${className}` : ""}`}
+      className={`jsxgraph-board-infobox jsxgraph-board-infobox-content${custom ? " jsxgraph-board-infobox-custom" : ""}${className ? ` ${className}` : ""}`}
       data-custom={custom}
       style={
         {
           ...style,
-          ...(color ? { "--_mf-jsxgraph-board-curve-color": color } : {}),
+          ...(color ? { "--_mf-jsxgraph-board-infobox-color": color } : {}),
         } as CSSProperties
       }
     >

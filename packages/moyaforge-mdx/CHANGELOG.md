@@ -6,6 +6,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Fixed
+
+- Normalize `tsx` and `ts` editable code fences to Monaco’s `typescript` language identifier, and `jsx` and `js` to `javascript`, while preserving source filenames.
+
 ## [0.1.3] - 2026-12-12
 
 ### Added

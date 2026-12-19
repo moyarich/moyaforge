@@ -10,15 +10,15 @@ Choose the built-in actions you need, add custom actions, and configure the side
 ::::preview-code[Custom controls]{preview="Example.tsx" replacements="portable"}
 
 ```tsx filename="Example.tsx"
-import { JSXGraphBoard } from "../../../../src/components/JSXGraphBoard/index.js";
+import {
+  GraphElement,
+  JSXGraphBoard,
+} from "../../../../src/components/JSXGraphBoard/index.js";
 import { RotateCcw } from "lucide-react";
 
 export default function Example() {
   return (
     <JSXGraphBoard
-      expressions={[
-        { id: "square", label: "Square", expression: "x^2", color: "#2563eb" },
-      ]}
       toolbar={{
         position: "top-right",
         defaultWidth: 220,
@@ -39,7 +39,15 @@ export default function Example() {
         fields: ["label", "equation"],
         actions: ["visibility"],
       }}
-    />
+    >
+      <GraphElement
+        sidebar
+        metadata={{ id: "square", label: "Square", color: "#2563eb" }}
+        create={(board) =>
+          board.create("mfexpression", [{ expression: "x^2" }])
+        }
+      />
+    </JSXGraphBoard>
   );
 }
 ```

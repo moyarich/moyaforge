@@ -30,12 +30,13 @@ export default function Example() {
         sidebar={false}
       >
         <GraphElement
-          create={(board) =>
-            board.create("point", position, { name: "P", fixed: false })
+          data={position}
+          create={(board, coords) =>
+            board.create("point", coords, { name: "P", fixed: false })
           }
-          update={(point) => {
-            if (point.X() !== position[0] || point.Y() !== position[1]) {
-              point.moveTo(position, 0);
+          update={(point, _board, coords) => {
+            if (point.X() !== coords[0] || point.Y() !== coords[1]) {
+              point.moveTo(coords, 0);
             }
           }}
           onCreate={(point) => {
@@ -58,6 +59,69 @@ export default function Example() {
 
 ::::
 
-`create` runs once per native object lifetime. `update` synchronizes React state with the native object, and `onCreate` subscribes to native events with an optional cleanup.
+`GraphElement` infers the coordinate tuple from `data={position}`. It passes the initial value to `create(board, data)` and the latest value to `update(element, board, data)` after each render. The coordinate check avoids moving the point again when a drag already put it in the right place.
 
-Use `hiddenIds` and `onHiddenIdsChange` to control expression visibility, and `selectedId` and `onSelectedIdChange` to control selection. For expression removal or restoration, supply `onExpressionsChange` and update the supplied `expressions`.
+Changing `data` preserves the native object. Use `update` to apply changes or change the React `key` when the geometry needs to be rebuilt. Register native listeners in `onCreate` and return a cleanup function.
+
+Use `hiddenIds` and `onHiddenIdsChange` to control expression visibility, and `selectedId` and `onSelectedIdChange` to control selection. For removal and restoration, mount a keyed `GraphElement` per definition. Update your list in `onRemoveElement(id)` and restore it in `onResetElements()`.
+
+## Removing and restoring functions
+
+Each keyed child owns one construction. Removing the child also removes its glider and points. Change the key when replacing a definition with a different function.
+
+::::preview-code[Remove and reset functions]{preview="Functions.tsx" replacements="portable"}
+
+```tsx filename="Functions.tsx"
+import { useState } from "react";
+import {
+  JSXGraphBoard,
+  GraphElement,
+  type GraphExpression,
+  type GraphElementMetadata,
+} from "../../../../src/components/JSXGraphBoard/index.js";
+
+const initial: {metadata:GraphElementMetadata;geometry:GraphExpression}[] = [
+  {metadata:{ id:"line",label:"Line",color:"#2563eb" }, geometry:{ expression:"x" }},
+  {metadata:{ id:"square",label:"Square",color:"#16a34a" }, geometry:{ expression:"x^2" }},
+];
+
+export default function Functions() {
+  const [items, setItems] = useState(initial);
+  return (
+    <JSXGraphBoard
+      onRemoveElement={(id) =>
+        setItems((current) => current.filter((item) => item.metadata.id !== id))
+      }
+      onResetElements={() => setItems(initial)}
+      resetOptions={{ elements: true }}
+      toolbar={{ actions: ["reset"] }}
+      sidebar={{
+        actions: [
+          "visibility",
+          {
+            id: "remove",
+            label: ({ metadata }) => `Remove ${metadata.label}`,
+            onClick: ({ remove }) => {
+              remove();
+            },
+          },
+        ],
+      }}
+    >
+      {items.map((item) => (
+        <GraphElement
+          key={item.metadata.id}
+          sidebar
+          metadata={item.metadata}
+          data={item.geometry}
+          create={(board, data) =>
+            board.create("mfexpression", [data])
+          }
+        />
+      ))}
+    </JSXGraphBoard>
+  );
+}
+```
+
+::::

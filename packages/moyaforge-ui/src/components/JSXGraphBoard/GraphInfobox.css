@@ -1,21 +1,21 @@
-.jsxgraph-board-hit-tooltip {
-  --_mf-jsxgraph-board-curve-tooltip-background: var(
-    --mf-jsxgraph-board-curve-tooltip-background,
+.jsxgraph-board-infobox {
+  --_mf-jsxgraph-board-infobox-background: var(
+    --mf-jsxgraph-board-infobox-background,
     var(
-      --_mf-jsxgraph-board-curve-color,
+      --_mf-jsxgraph-board-infobox-color,
       var(--_mf-jsxgraph-board-tooltip-background, #f4f4f5)
     )
   );
-  --_mf-jsxgraph-board-curve-tooltip-foreground: var(
-    --mf-jsxgraph-board-curve-tooltip-foreground,
+  --_mf-jsxgraph-board-infobox-foreground: var(
+    --mf-jsxgraph-board-infobox-foreground,
     #171717
   );
-  --_mf-jsxgraph-board-curve-tooltip-radius: var(
-    --mf-jsxgraph-board-curve-tooltip-radius,
+  --_mf-jsxgraph-board-infobox-radius: var(
+    --mf-jsxgraph-board-infobox-radius,
     9px
   );
 }
-.jsxgraph-board-hit-tooltip {
+.jsxgraph-board-infobox {
   position: relative;
   pointer-events: none;
   width: max-content;
@@ -24,16 +24,16 @@
   align-items: center;
   gap: 2px;
   padding: 5px 11px;
-  border-radius: var(--_mf-jsxgraph-board-curve-tooltip-radius);
-  background: var(--_mf-jsxgraph-board-curve-tooltip-background);
-  color: var(--_mf-jsxgraph-board-curve-tooltip-foreground);
+  border-radius: var(--_mf-jsxgraph-board-infobox-radius);
+  background: var(--_mf-jsxgraph-board-infobox-background);
+  color: var(--_mf-jsxgraph-board-infobox-foreground);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
   box-shadow: var(--_mf-jsxgraph-board-tooltip-shadow, 0 4px 12px #0002);
   font-variant-numeric: tabular-nums;
 }
-.jsxgraph-board-hit-tooltip::after {
+.jsxgraph-board-infobox::after {
   content: "";
   position: absolute;
   width: 8px;
@@ -43,25 +43,25 @@
   bottom: -4px;
   transform: rotate(45deg);
 }
-.jsxgraph-board-hit-coordinates {
+.jsxgraph-board-infobox-coordinates {
   white-space: nowrap;
   font-size: 11px;
   font-weight: 500;
 }
-.jsxgraph-board-hit-details {
+.jsxgraph-board-infobox-details {
   display: flex;
   flex-direction: column;
   gap: 2px;
   font-weight: 400;
 }
-.jsxgraph-board-hit-details .jsxgraph-board-label {
+.jsxgraph-board-infobox-details .jsxgraph-board-label {
   font-weight: 600;
   color: inherit;
 }
-.jsxgraph-board-hit-details .jsxgraph-board-detail {
+.jsxgraph-board-infobox-details .jsxgraph-board-detail {
   color: inherit;
 }
-.jsxgraph-board-hit-tooltip.jsxgraph-board-hit-tooltip-custom {
+.jsxgraph-board-infobox.jsxgraph-board-infobox-custom {
   background: var(--_mf-jsxgraph-board-tooltip-background, #f4f4f5);
   color: var(--_mf-jsxgraph-board-tooltip-foreground, #171717);
   border: 1px solid var(--_mf-jsxgraph-board-tooltip-border, #d4d4d8);
@@ -71,32 +71,36 @@
   align-items: stretch;
   overflow-wrap: anywhere;
 }
-.jsxgraph-board-hit-tooltip.jsxgraph-board-hit-tooltip-custom::after {
+.jsxgraph-board-infobox.jsxgraph-board-infobox-custom::after {
   border-right: 1px solid var(--_mf-jsxgraph-board-tooltip-border, #d4d4d8);
   border-bottom: 1px solid var(--_mf-jsxgraph-board-tooltip-border, #d4d4d8);
 }
 
 /* Blend the whole infobox once, including its arrow and custom content. */
-.jsxgraph-board-native-infobox,
-.jsxgraph-board-hit-tooltip:not(.jsxgraph-board-native-infobox *) {
-  --_mf-jsxgraph-board-tooltip-mix-blend-mode: var(
-    --mf-jsxgraph-board-tooltip-mix-blend-mode,
-    normal
+.jsxgraph-board-infobox-host,
+.jsxgraph-board-infobox:not(.jsxgraph-board-infobox-host *) {
+  --_mf-jsxgraph-board-infobox-mix-blend-mode: var(
+    --mf-jsxgraph-board-infobox-mix-blend-mode,
+    var(--mf-jsxgraph-board-tooltip-mix-blend-mode, normal)
   );
-  mix-blend-mode: var(--_mf-jsxgraph-board-tooltip-mix-blend-mode);
+  mix-blend-mode: var(--_mf-jsxgraph-board-infobox-mix-blend-mode);
 }
 
 /* JSXGraph owns the outer node's geometry; only React content paints a box. */
-.jsxgraph-board-surface .jsxgraph-board-native-infobox {
+.jsxgraph-board-surface .jsxgraph-board-infobox-host {
   pointer-events: none;
-  z-index: 7 !important;
+  --_mf-jsxgraph-board-infobox-z-index: var(
+    --mf-jsxgraph-board-infobox-z-index,
+    20
+  );
+  z-index: var(--_mf-jsxgraph-board-infobox-z-index) !important;
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
   padding: 0 !important;
   outline: none !important;
 }
-.jsxgraph-board-native-infobox::before,
-.jsxgraph-board-native-infobox::after {
+.jsxgraph-board-infobox-host::before,
+.jsxgraph-board-infobox-host::after {
   content: none !important;
 }

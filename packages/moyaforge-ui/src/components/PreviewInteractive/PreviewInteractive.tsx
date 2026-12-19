@@ -48,8 +48,10 @@ export interface PreviewInteractiveProps {
   output?: ReactNode;
   /** Label for the output panel and its toggle. */
   outputLabel?: string;
-  /** Initial visibility of the optional output panel. */
-  defaultOutputOpen?: boolean;
+  /** Visibility of the optional output panel, synchronized when changed. */
+  showOutput?: boolean;
+  /** Called when the user toggles output visibility. */
+  onOutputChange?: (visible: boolean) => void;
 }
 
 /**
@@ -76,7 +78,8 @@ export function PreviewInteractive({
   className,
   output,
   outputLabel,
-  defaultOutputOpen,
+  showOutput,
+  onOutputChange,
 }: PreviewInteractiveProps) {
   const orderedFiles = Object.entries(files).sort(
     ([left], [right]) =>
@@ -109,7 +112,8 @@ export function PreviewInteractive({
       className={["preview-interactive", className].filter(Boolean).join(" ")}
       title={title}
       outputLabel={outputLabel}
-      defaultOutputOpen={defaultOutputOpen}
+      showOutput={showOutput}
+      onOutputChange={onOutputChange}
     >
       <PreviewHeader className="preview-interactive-header">
         <div>

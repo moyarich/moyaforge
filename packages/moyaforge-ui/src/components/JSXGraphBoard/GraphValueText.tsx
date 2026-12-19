@@ -1,23 +1,26 @@
 import katex from "katex";
 import "katex/dist/katex.min.css";
-import type { GraphSidebarItem } from "./graphTypes.js";
+import type { GraphElementMetadata } from "./graphTypes.js";
 
 /** Display fields available to sidebar rows and tooltips, in consumer-defined order. */
 export type GraphTextField = "label" | "equation" | "description" | "domain";
 
-function graphTextField(value: GraphSidebarItem, field: GraphTextField) {
+function graphTextField(
+  metadata: Omit<GraphElementMetadata, "id">,
+  field: GraphTextField,
+) {
   if (field === "label")
-    return { className: "jsxgraph-board-label", text: value.label };
+    return { className: "jsxgraph-board-label", text: metadata.label };
   if (field === "description")
-    return value.description
-      ? { className: "jsxgraph-board-detail", text: value.description }
+    return metadata.description
+      ? { className: "jsxgraph-board-detail", text: metadata.description }
       : null;
-  let latex = value.equation ?? value.expression ?? "";
+  let latex = metadata.equation ?? "";
   if (field === "domain") {
-    if (!value.domain) return null;
-    const [min, max] = value.domain;
-    const lower = value.openStart ? "<" : String.raw`\le`;
-    const upper = value.openEnd ? "<" : String.raw`\le`;
+    if (!metadata.domain) return null;
+    const [min, max] = metadata.domain;
+    const lower = metadata.openStart ? "<" : String.raw`\le`;
+    const upper = metadata.openEnd ? "<" : String.raw`\le`;
     latex =
       max === undefined
         ? `${min} ${lower} x`
@@ -39,16 +42,16 @@ function graphTextField(value: GraphSidebarItem, field: GraphTextField) {
 }
 
 export function GraphValueText({
-  value,
+  metadata,
   fields,
 }: {
-  value: GraphSidebarItem;
+  metadata: Omit<GraphElementMetadata, "id">;
   fields: readonly GraphTextField[];
 }) {
   return (
     <>
       {fields.map((field) => {
-        const content = graphTextField(value, field);
+        const content = graphTextField(metadata, field);
         if (!content) return null;
         return content.html !== undefined ? (
           <span

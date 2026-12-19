@@ -5,88 +5,150 @@ description: Compare seven common algorithmic growth rates on an interactive JSX
 
 # Big O notation
 
-Compare representative growth functions as input size increases. Use the sidebar to show or hide individual curves, hover over a curve for coordinates, and zoom or pan to explore different input sizes.
+Select **Code** to edit the TSX or CSS, then **Preview** to see your changes. Compare representative growth functions as input size increases. Use the sidebar to show or hide individual curves, hover over a curve for coordinates, and zoom or pan to explore different input sizes.
 
-::::preview-code[Complexity growth comparison]{preview="Example.tsx" replacements="portable"}
+::::preview-code-editor[Complexity growth comparison]{preview="big-o" height=440}
 
 ```tsx filename="Example.tsx"
+import "./Example.css";
 import {
   JSXGraphBoard,
+  GraphElement,
+  GraphInfobox,
   type GraphExpression,
-} from "../../../../src/components/JSXGraphBoard/index.js";
+  type GraphElementMetadata,
+} from "@/components/JSXGraphBoard";
 
-const expressions: readonly GraphExpression[] = [
+interface ComplexityMetadata extends GraphElementMetadata {
+  complexity: string;
+  examples: string[];
+}
+
+const expressions: readonly {
+  metadata: ComplexityMetadata;
+  geometry: GraphExpression;
+}[] = [
   {
-    id: "constant",
-    description: "Work stays the same as input grows.",
-    label: "O(1)",
-    equation: "y = 1",
-    color: "#0089ef",
-    expression: "1",
-    domain: [1],
+    metadata: {
+      id: "constant",
+      complexity: "Constant",
+      examples: ["Array indexing"],
+      description: "Work stays the same as input grows.",
+      label: "O(1)",
+      equation: "y = 1",
+      color: "#0089ef",
+    },
+    geometry: { expression: "1", domain: [1] },
   },
   {
-    id: "binary",
-    description: "Doubling the input adds one unit of work.",
-    label: "O(log n)",
-    equation: String.raw`y = \log_2(x)`,
-    color: "#08b653",
-    expression: "log2(x)",
-    domain: [1],
+    metadata: {
+      id: "binary",
+      complexity: "Logarithmic",
+      examples: ["Binary search"],
+      description: "Doubling the input adds one unit of work.",
+      label: "O(log n)",
+      equation: String.raw`y = \log_2(x)`,
+      color: "#08b653",
+    },
+    geometry: { expression: "log2(x)", domain: [1] },
   },
   {
-    id: "linear",
-    description: "Doubling the input doubles the work.",
-    label: "O(n)",
-    equation: "y = x",
-    color: "#efc535",
-    expression: "x",
-    domain: [1],
+    metadata: {
+      id: "linear",
+      complexity: "Linear",
+      examples: ["Linear search", "Array traversal"],
+      description: "Doubling the input doubles the work.",
+      label: "O(n)",
+      equation: "y = x",
+      color: "#efc535",
+    },
+    geometry: { expression: "x", domain: [1] },
   },
   {
-    id: "n-log-n",
-    description: "Work grows slightly faster than linear.",
-    label: "O(n log n)",
-    equation: String.raw`y = x\log_2(x)`,
-    color: "#f47721",
-    expression: "x * log2(x)",
-    domain: [1],
+    metadata: {
+      id: "n-log-n",
+      complexity: "Linearithmic",
+      examples: ["Merge sort"],
+      description: "Work grows slightly faster than linear.",
+      label: "O(n log n)",
+      equation: String.raw`y = x\log_2(x)`,
+      color: "#f47721",
+    },
+    geometry: { expression: "x * log2(x)", domain: [1] },
   },
   {
-    id: "square",
-    description: "Doubling the input quadruples the work.",
-    label: "O(n²)",
-    equation: "y = x^2",
-    color: "#af8bea",
-    expression: "x^2",
-    domain: [1],
+    metadata: {
+      id: "square",
+      complexity: "Quadratic",
+      examples: ["Pairwise comparisons"],
+      description: "Doubling the input quadruples the work.",
+      label: "O(n²)",
+      equation: "y = x^2",
+      color: "#af8bea",
+    },
+    geometry: { expression: "x^2", domain: [1] },
   },
   {
-    id: "subsets",
-    description: "Each additional input doubles the work.",
-    label: "O(2ⁿ)",
-    equation: "y = 2^x",
-    color: "#ef9da9",
-    expression: "2^x",
-    domain: [1],
+    metadata: {
+      id: "subsets",
+      complexity: "Exponential",
+      examples: ["Enumerating subsets"],
+      description: "Each additional input doubles the work.",
+      label: "O(2ⁿ)",
+      equation: "y = 2^x",
+      color: "#ef9da9",
+    },
+    geometry: { expression: "2^x", domain: [1] },
   },
   {
-    id: "permutations",
-    description:
-      "Work grows as the product of the integers from 1 to x. The curve uses the gamma extension between integer inputs.",
-    label: "O(n!)",
-    equation: String.raw`y = \Gamma(x+1)`,
-    color: "#c74383",
-    expression: "import('math').gamma(x + 1)",
-    domain: [1],
+    metadata: {
+      id: "permutations",
+      complexity: "Factorial",
+      examples: ["Enumerating permutations"],
+      description:
+        "Work grows as the product of the integers from 1 to x. The curve uses the gamma extension between integer inputs.",
+      label: "O(n!)",
+      equation: String.raw`y = \Gamma(x+1)`,
+      color: "#c74383",
+    },
+    geometry: { expression: "import('math').gamma(x + 1)", domain: [1] },
   },
 ];
 
 export default function Example() {
-  return <JSXGraphBoard expressions={expressions} />;
+  return (
+    <JSXGraphBoard className="big-o-board">
+      {expressions.map(({ metadata, geometry }) => (
+        <GraphElement
+          key={metadata.id}
+          sidebar
+          metadata={metadata}
+          create={(board) => board.create("mfexpression", [geometry])}
+          renderInfobox={({ metadata, x, y }) => (
+            <GraphInfobox color={metadata?.color}>
+              <strong>{metadata?.label}: {metadata?.complexity}</strong>
+              <span>{metadata?.examples.join(", ")}</span>
+              <span>({x.toFixed(2)}, {y.toFixed(2)})</span>
+            </GraphInfobox>
+          )}
+        />
+      ))}
+    </JSXGraphBoard>
+  );
+}
+```
+
+```css filename="Example.css"
+.big-o-board {
+  --mf-jsxgraph-board-infobox-z-index: 25;
+  --mf-jsxgraph-board-infobox-mix-blend-mode: multiply;
 }
 ```
 
 ::::
+
+`ComplexityMetadata` extends the default metadata type. Each curve carries its own typed complexity name and algorithm examples, which the infobox reads directly.
+
+The example sets the public infobox z-index and mix-blend-mode CSS properties in `Example.css` so the customization applies only to this board.
 
 The functions represent growth rates, not exact execution times or measured operation counts. Input sizes are positive integers; the factorial curve uses the gamma function as a continuous extension between integer inputs.

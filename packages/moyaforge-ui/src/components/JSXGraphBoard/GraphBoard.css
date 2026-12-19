@@ -5,6 +5,7 @@
 }
 .jsxgraph-board-surface-wrap {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
 }
 .jsxgraph-board-surface {
@@ -25,19 +26,13 @@
   display: block;
   overflow: hidden;
 }
-.jsxgraph-board-surface.jsxgraph-board-cursor-none,
-.jsxgraph-board-surface.jsxgraph-board-cursor-none svg {
-  cursor: none;
-}
-.jsxgraph-board-surface.jsxgraph-board-cursor-grabbing {
-  cursor: grabbing;
-}
-.jsxgraph-board-surface.jsxgraph-board-cursor-default {
-  cursor: default;
-}
 .jsxgraph-board-surface .JXGtext {
   position: absolute;
   margin: 0;
   padding: 0;
   white-space: nowrap;
+}
+
+.jsxgraph-board-surface.jsxgraph-board-surface-inspecting {
+  cursor: pointer;
 }

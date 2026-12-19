@@ -23,7 +23,7 @@ export default function Example({
         </p>
       }
       outputLabel="Status"
-      defaultOutputOpen={false}
+      showOutput={false}
     >
       <div className="preview-action-example">
         <button

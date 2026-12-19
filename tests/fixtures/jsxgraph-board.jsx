@@ -3,7 +3,6 @@ import {
   JSXGraphBoard,
   GraphElement,
   GraphInfobox,
-  compileGraphExpression,
 } from "@moyarich/moyaforge-ui/components/JSXGraphBoard";
 import "@moyarich/moyaforge-ui/components/JSXGraphBoard/styles.css";
 import "katex/dist/katex.min.css";
@@ -27,7 +26,8 @@ function NativeSurfaceFixture() {
         toolbar={{ actions: ["fullscreen", "screenshot"] }}
       >
         <GraphElement
-          sidebar={{ id: "surface", label: "Hyperboloid", color: "#2563eb" }}
+          sidebar
+          metadata={{ id: "surface", label: "Hyperboloid", color: "#2563eb" }}
           create={(board) => {
             const view = board.create(
               "view3d",
@@ -98,17 +98,53 @@ function NativeSidebarFixture() {
   const [showCircle, setShowCircle] = useState(true);
   return (
     <main>
-      <JSXGraphBoard hiddenIds={hidden} onHiddenIdsChange={setHidden}>
+      <JSXGraphBoard
+        hiddenIds={hidden}
+        onHiddenIdsChange={setHidden}
+        sidebar={{
+          renderTooltip: ({ metadata, visible }) => (
+            <strong>
+              {metadata.label} · {visible ? "Shown" : "Hidden"}
+            </strong>
+          ),
+          renderActions: ({ metadata, visible, toggleVisibility }, defaults) =>
+            metadata.id === "series" ? (
+              <input
+                type="checkbox"
+                aria-label="Show monthly totals"
+                checked={visible}
+                onChange={toggleVisibility}
+              />
+            ) : (
+              defaults
+            ),
+        }}
+      >
         <GraphElement
           create={(board) => board.create("point", [2, 3], { name: "P" })}
-          sidebar={{ id: "point", label: "Point P", color: "#dc2626" }}
+          sidebar
+          metadata={{ id: "point", label: "Point P", color: "#dc2626" }}
           onCreate={(point) =>
             point.rendNode.setAttribute("data-testid", "native-point")
           }
         />
+        <GraphElement
+          sidebar
+          metadata={{ id: "series", label: "Monthly totals", color: "#0f766e" }}
+          create={(board) =>
+            board.create("chart", [2, 4, 3], { chartStyle: "bar,line" })
+          }
+          onCreate={([bars, line]) => {
+            bars.forEach((bar, i) =>
+              bar.rendNode.setAttribute("data-testid", "bar-" + i),
+            );
+            line.rendNode.setAttribute("data-testid", "series-line");
+          }}
+        />
         {showCircle && (
           <GraphElement
-            sidebar={{ id: "circle", label: "Circle", color: "#16a34a" }}
+            sidebar
+            metadata={{ id: "circle", label: "Circle", color: "#16a34a" }}
             create={(board) =>
               board.create("circle", [[0, 0], 2], { strokeColor: "#16a34a" })
             }
@@ -118,7 +154,12 @@ function NativeSidebarFixture() {
           />
         )}
         <GraphElement
-          sidebar={{ id: "segment", label: "Segment", color: "#9333ea" }}
+          sidebar
+          metadata={{
+            id: "segment",
+            label: "Segment",
+            color: "#9333ea",
+          }}
           create={(board) =>
             board.create(
               "segment",
@@ -146,14 +187,27 @@ function ControlledNativePointFixture() {
   const [position, setPosition] = useState([1, 2]);
   return (
     <main>
-      <JSXGraphBoard options={{ boundingbox: [-5, 5, 5, -5] }} sidebar={false}>
+      <JSXGraphBoard
+        options={{ boundingbox: [-5, 5, 5, -5] }}
+        sidebar={{
+          renderTooltip: ({ data }) => (
+            <strong>Point {JSON.stringify(data)}</strong>
+          ),
+          renderActions: ({ data }) => (
+            <output aria-label="Action data">{JSON.stringify(data)}</output>
+          ),
+        }}
+      >
         <GraphElement
-          create={(board) =>
-            board.create("point", position, { name: "P", fixed: false })
+          sidebar
+          metadata={{ id: "position", label: "Position", color: "#2563eb" }}
+          data={position}
+          create={(board, coordinates) =>
+            board.create("point", coordinates, { name: "P", fixed: false })
           }
-          update={(point) => {
-            if (point.X() !== position[0] || point.Y() !== position[1])
-              point.moveTo(position, 0);
+          update={(point, board, coordinates) => {
+            if (point.X() !== coordinates[0] || point.Y() !== coordinates[1])
+              point.moveTo(coordinates, 0);
           }}
           onCreate={(point) => {
             point.rendNode.setAttribute(
@@ -181,29 +235,59 @@ const initialExpressions = [
 
 function ControlledExpressionsFixture() {
   const [inputExpressions, setExpressions] = useState(expressions);
+  const [showPoint, setShowPoint] = useState(true);
   return (
     <main>
       <JSXGraphBoard
-        expressions={inputExpressions}
-        initialExpressions={initialExpressions}
-        onExpressionsChange={setExpressions}
-        compileExpression={compileGraphExpression}
-        resetOptions={{ expressions: true }}
+        onRemoveElement={(id) => {
+          if (id === "marker") setShowPoint(false);
+          else
+            setExpressions((current) =>
+              current.filter((item) => item.id !== id),
+            );
+        }}
+        onResetElements={() => {
+          setExpressions(initialExpressions);
+          setShowPoint(true);
+        }}
+        resetOptions={{ elements: true }}
         toolbar={{ actions: ["reset"] }}
         sidebar={{
           actions: [
             "visibility",
             {
               id: "delete",
-              label: ({ value }) => `Delete ${value.label}`,
+              label: ({ metadata }) => `Delete ${metadata.label}`,
               disabled: ({ canRemove }) => !canRemove,
               onClick: ({ remove }) => remove(),
             },
           ],
         }}
       >
+        {inputExpressions.map(({ expression, ...metadata }) => (
+          <GraphElement
+            key={metadata.id}
+            sidebar
+            metadata={metadata}
+            data={{ expression }}
+            create={(board, data) => board.create("mfexpression", [data])}
+          />
+        ))}
+        {showPoint && (
+          <GraphElement
+            sidebar
+            metadata={{ id: "marker", label: "Marker", color: "#ea580c" }}
+            create={(board) => board.create("point", [2, 3], { name: "M" })}
+          />
+        )}
         <GraphElement
-          sidebar={{ id: "segment", label: "Segment", color: "#9333ea" }}
+          sidebar
+          metadata={{
+            id: "segment",
+            label: "Segment",
+            color: "#9333ea",
+            removable: false,
+          }}
           create={(board) =>
             board.create(
               "segment",
@@ -241,15 +325,24 @@ const arrowExpressions = [
 function ArrowheadsFixture() {
   return (
     <JSXGraphBoard
-      expressions={arrowExpressions}
       options={{ boundingbox: [-4, 2, 4, -2], axis: false, grid: false }}
-      showEndpoints={false}
-    />
+    >
+      {arrowExpressions.map(({ id, label, color, ...geometry }) => (
+        <GraphElement
+          key={id}
+          sidebar
+          metadata={{ id, label, color }}
+          create={(board) =>
+            board.create("mfexpression", [geometry], { showEndpoints: false })
+          }
+        />
+      ))}
+    </JSXGraphBoard>
   );
 }
 
 const infoboxExpressions = [
-  ...expressions,
+  { ...expressions[0], gliderAttributes: { fillColor: "#f97316", size: 5 } },
   {
     id: "sample",
     label: "Sample",
@@ -263,15 +356,15 @@ const infoboxExpressions = [
 function MixedInfoboxFixture() {
   return (
     <JSXGraphBoard
-      expressions={infoboxExpressions}
-      options={{ boundingbox: [-5, 5, 5, -5] }}
-      showEndpoints={false}
-      sidebar={false}
+      // Playwright can jump between targets faster than JSXGraph's 40 Hz move limit.
+      options={{ boundingbox: [-5, 5, 5, -5], maxFrameRate: 1000 }}
       onBoardReady={(board) => {
         const update = board.updateInfobox;
         board.updateInfobox = (element) => {
           if (element.getAttribute("showInfobox") === true) {
             board.containerObj.dataset.infoboxElementType = element.elType;
+            if (element.elType === "glider")
+              element.rendNode.setAttribute("data-testid", "inspection-glider");
           }
           return update.call(board, element);
         };
@@ -280,6 +373,15 @@ function MixedInfoboxFixture() {
         };
       }}
     >
+      {infoboxExpressions.map(({ id, label, color, ...geometry }) => (
+        <GraphElement
+          key={id}
+          metadata={{ id, label, color }}
+          create={(board) =>
+            board.create("mfexpression", [geometry], { showEndpoints: false })
+          }
+        />
+      ))}
       <GraphElement
         create={(board) =>
           board.create("point", [2, 3], { name: "P", showInfobox: true })
@@ -302,6 +404,57 @@ function MixedInfoboxFixture() {
         }}
       />
     </JSXGraphBoard>
+  );
+}
+
+function InfoboxDataFixture() {
+  const [unit, setUnit] = useState("m");
+  const [showRow, setShowRow] = useState(false);
+  return (
+    <main>
+      <JSXGraphBoard
+        options={{ boundingbox: [-5, 5, 5, -5] }}
+        renderInfobox={({ element, metadata, data }) => (
+          <GraphInfobox>
+            {metadata.label} {element.name} in {data.unit}
+          </GraphInfobox>
+        )}
+      >
+        <GraphElement
+          sidebar={showRow}
+          metadata={{ id: "p", label: "Marker", color: "#2563eb" }}
+          data={{ unit }}
+          create={(board) =>
+            board.create("point", [-2, 2], { name: "P", showInfobox: true })
+          }
+          onCreate={(point) =>
+            point.rendNode.setAttribute("data-testid", "data-point")
+          }
+        />
+        <GraphElement
+          metadata={{
+            id: "line",
+            label: unit === "m" ? "Original" : "Updated",
+            color: "#16a34a",
+          }}
+          data={{ unit }}
+          create={(board) =>
+            board.create("mfexpression", [{ expression: "x", domain: [0, 3] }])
+          }
+          renderInfobox={({ element, anchor, data, metadata }) => (
+            <GraphInfobox>
+              {metadata.label} {element.expression.expression} in {data.unit}{" "}
+              via {anchor.elType} ({metadata.color}, {metadata.domain.join(",")}
+              )
+            </GraphInfobox>
+          )}
+        />
+      </JSXGraphBoard>
+      <button onClick={() => setShowRow((previous) => !previous)}>
+        Toggle marker row
+      </button>
+      <button onClick={() => setUnit("cm")}>Change units</button>
+    </main>
   );
 }
 
@@ -362,6 +515,8 @@ function MultipleInfoboxFixture() {
 export default function JSXGraphBoardFixture() {
   if (new URLSearchParams(window.location.search).has("multiple-infobox"))
     return <MultipleInfoboxFixture />;
+  if (new URLSearchParams(window.location.search).has("infobox-data"))
+    return <InfoboxDataFixture />;
   const [viewport, setViewport] = useState([-5, 5, 5, -5]);
   if (new URLSearchParams(window.location.search).has("mixed-infobox"))
     return <MixedInfoboxFixture />;
@@ -393,13 +548,13 @@ export default function JSXGraphBoardFixture() {
           options={{ boundingbox: [-5, 5, 5, -5], grid: false }}
           viewport={viewport}
           onViewportChange={setViewport}
-          expressions={expressions}
-          curveTooltipFields={["label", "equation"]}
+
+          tooltipFields={["label", "equation"]}
           renderInfobox={
             new URLSearchParams(window.location.search).has("custom-tooltip")
-              ? ({ value }) => (
+              ? ({ metadata }) => (
                   <GraphInfobox custom>
-                    <strong>Custom {value?.label}</strong>
+                    <strong>Custom {metadata?.label}</strong>
                   </GraphInfobox>
                 )
               : undefined
@@ -426,7 +581,15 @@ export default function JSXGraphBoardFixture() {
               "reset",
             ],
           }}
-        />
+        >
+          <GraphElement
+            sidebar
+            metadata={{ id: "linear", label: "Linear", color: "#2563eb" }}
+            create={(board) =>
+              board.create("mfexpression", [{ expression: "x" }])
+            }
+          />
+        </JSXGraphBoard>
       </div>
       <output aria-label="Viewport">{JSON.stringify(viewport)}</output>
     </main>

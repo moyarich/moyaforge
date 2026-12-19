@@ -13,16 +13,19 @@ Opt native JSXGraph elements into the sidebar with metadata. No mathematical exp
 import {
   JSXGraphBoard,
   GraphElement,
+  GraphInfobox,
 } from "../../../../src/components/JSXGraphBoard/index.js";
 
 export default function Example() {
   return (
     <JSXGraphBoard
       options={{ boundingbox: [-5, 5, 5, -5], keepAspectRatio: true }}
-      expressions={[
-        { id: "linear", label: "Line", expression: "x", color: "#2563eb" },
-      ]}
     >
+      <GraphElement
+        sidebar
+        metadata={{ id: "linear", label: "Line", color: "#2563eb" }}
+        create={(board) => board.create("mfexpression", [{ expression: "x" }])}
+      />
       <GraphElement
         create={(board) =>
           board.create("point", [2, 3], {
@@ -31,13 +34,22 @@ export default function Example() {
             fillColor: "#dc2626",
           })
         }
-        sidebar={{ id: "point", label: "Point P", color: "#dc2626" }}
+        sidebar
+        metadata={{ id: "point", label: "Point P", color: "#dc2626" }}
       />
       <GraphElement
+        inspect
         create={(board) =>
-          board.create("circle", [[0, 0], 2], { strokeColor: "#16a34a" })
+          board.create("circle", [[0, 0], 2], { strokeColor: "#16a34a", fixed: false })
         }
-        sidebar={{
+        renderInfobox={({ metadata, x, y }) => (
+          <GraphInfobox color={metadata?.color}>
+            <strong>{metadata?.label}</strong>
+            <span>({x.toFixed(2)}, {y.toFixed(2)})</span>
+          </GraphInfobox>
+        )}
+        sidebar
+        metadata={{
           id: "circle",
           label: "Circle",
           color: "#16a34a",
@@ -55,7 +67,8 @@ export default function Example() {
             { strokeColor: "#9333ea", fixed: true },
           )
         }
-        sidebar={{ id: "segment", label: "Segment", color: "#9333ea" }}
+        sidebar
+        metadata={{ id: "segment", label: "Segment", color: "#9333ea" }}
       />
     </JSXGraphBoard>
   );
@@ -64,6 +77,91 @@ export default function Example() {
 
 ::::
 
-Use a unique, stable sidebar ID across expressions and native elements. The optional `equation` and `description` are display metadata only. Visibility is managed through `hiddenIds`, `onHiddenIdsChange`, and the native element's `setAttribute`. Use React mounting and unmounting to add or remove native elements; expression deletion actions only operate on `expressions`. Selection of a native row does not apply function-specific curve styling or coordinate tooltips.
+Hover along the circle to inspect its coordinates. Drag the circle to reposition it; the fixed inspection glider is not draggable. The shared inspection mechanism respects sidebar visibility. JSXGraph constrains the glider to the circle.
 
-Custom sidebar implementations can use `graph.sidebarValues` for all registered items, while `graph.compiledExpressions` remains limited to function graphs.
+Use a unique, stable sidebar ID across expressions and native elements. The optional `equation` and `description` are display metadata only. Visibility is managed through `hiddenIds`, `onHiddenIdsChange`, and the native element's `setAttribute`. Use React mounting and unmounting to add or remove native elements. Removal actions call `onRemoveElement(id)` for any row unless its metadata sets `removable: false`. Selection of a native row does not apply function-specific curve styling or coordinate tooltips.
+
+Custom sidebars can read `graph.sidebarValues` for all registered items. Check `graph.canRemoveElement(id)` before calling `graph.remove(id)`. The owner handles the request by unmounting the corresponding child.
+
+Set `groupLabel` in sidebar metadata to name a collection. If all rows share a label the sidebar uses it as the heading. Mixed collections use “Elements”.
+
+## React tooltips and actions for a whole chart
+
+JSXGraph returns several objects for a chart with multiple styles. Return the chart directly from `create` to control its bars and line from one sidebar row. Hover over **Monthly totals** or focus it with Tab to see the React tooltip. Use the checkbox to hide or restore the whole series.
+
+::::preview-code[One row for a bar and line chart]{preview="ChartGroup.tsx" replacements="portable"}
+
+```tsx filename="ChartGroup.tsx"
+import {
+  GraphElement,
+  JSXGraphBoard,
+  type GraphElementMetadata,
+} from "../../../../src/components/JSXGraphBoard/index.js";
+
+const metadata: GraphElementMetadata = {
+  id: "totals",
+  label: "Monthly totals",
+  color: "#0f766e",
+  description: "Orders from January through June",
+};
+
+function isSeries(data: unknown): data is number[] {
+  return Array.isArray(data) && data.every(Number.isFinite);
+}
+
+function MonthlyChart({ totals }: { totals: number[] }) {
+  return (
+    <JSXGraphBoard
+      options={{ boundingbox: [-1, 9, 8, -1] }}
+      sidebar={{
+        renderTooltip: ({ metadata, visible, data }) => (
+          <div>
+            <strong>{metadata.label} · {visible ? "Shown" : "Hidden"}</strong>
+            <div>{metadata.description}</div>
+            {isSeries(data) && (
+              <div>{data.reduce((sum, n) => sum + n, 0)} orders</div>
+            )}
+          </div>
+        ),
+        renderActions: ({ metadata, data, visible, toggleVisibility }, defaults) =>
+          isSeries(data) ? (
+            <input
+              type="checkbox"
+              aria-label={`Show ${metadata.label} (${data.length} months)`}
+              checked={visible}
+              onChange={toggleVisibility}
+            />
+          ) : defaults,
+      }}
+    >
+      <GraphElement
+        sidebar
+        metadata={metadata}
+        data={totals}
+        create={(board, values) =>
+          board.create("chart", values, {
+            chartStyle: "bar,line",
+            strokeColor: metadata.color,
+            fillColor: "#99f6e4",
+            width: 0.65,
+          })
+        }
+      />
+    </JSXGraphBoard>
+  );
+}
+
+export default function ChartGroup() {
+  return <MonthlyChart totals={[2, 5, 4, 7, 6, 8]} />;
+}
+```
+
+::::
+
+Use `GraphElementMetadata` for both infoboxes and sidebar rows. It includes `id`, `label`, `color` and optional fields such as `description`, `equation` and `domain`. Pass it through `metadata` and add `sidebar` only when the element should appear in the list. Both `renderTooltip` and `renderActions` receive the same `metadata` as `renderInfobox`.
+
+Data stays separate from the label and color. The sidebar can contain different data types, so `renderTooltip` and `renderActions` receive `data` as `unknown`. Check the shape before using it. Expressions and native elements without a `data` prop supply `undefined`.
+
+Use `renderTooltip` for descriptive React content. The sidebar handles positioning, keyboard focus and Escape. Put interactive controls in `renderActions`, which renders outside the row’s selection button. Return its second argument to keep the configured buttons for a row, or return `null` to hide them.
+
+If you only need to change the icon or text inside a built-in button, use a custom entry in `actions` with a `render` callback.

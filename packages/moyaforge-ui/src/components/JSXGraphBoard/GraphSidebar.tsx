@@ -3,6 +3,7 @@ import {
   useContext,
   useId,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type ReactNode,
   type ComponentType,
@@ -10,16 +11,32 @@ import {
 } from "react";
 import {
   useGraphContext,
+  sidebarData,
+  createElementData,
+  resolveActionOption,
   type JSXGraphBoardContextValue,
 } from "./GraphContext.js";
 import { createPortal } from "react-dom";
 import { FunctionSquare, Eye, EyeOff } from "lucide-react";
-import type {
-  GraphSidebarItem,
-  SidebarTooltipRenderer,
-  GraphActionContext,
-} from "./graphTypes.js";
+import type { GraphElementMetadata, GraphActionContext } from "./graphTypes.js";
 import { GraphValueText, type GraphTextField } from "./GraphValueText.js";
+
+/** A sidebar entry can describe geometry or a group without requiring a function. */
+export type GraphSidebarItem = GraphElementMetadata;
+
+/** Sidebar item and current visibility passed to a sidebar tooltip. */
+export type SidebarTooltipContext = {
+  /** The current GraphElement data. Narrow before use because rows can have different types. */
+  data?: unknown;
+  /** Item represented by the sidebar row. */
+  metadata: GraphSidebarItem;
+  /** Whether the item is visible. */
+  visible: boolean;
+};
+/** Render custom sidebar tooltip content. */
+export type SidebarTooltipRenderer = (
+  context: SidebarTooltipContext,
+) => ReactNode;
 
 /** Display, tooltip, action and resize options for the graph sidebar. */
 export type GraphSidebarConfig = {
@@ -27,7 +44,7 @@ export type GraphSidebarConfig = {
   header?: ReactNode | ((graph: JSXGraphBoardContextValue) => ReactNode);
   /** Replace sidebar rows with custom content. */
   renderRow?: (
-    value: GraphSidebarItem,
+    metadata: GraphSidebarItem,
     graph: JSXGraphBoardContextValue,
   ) => ReactNode;
   /** Content rendered below the element list. */
@@ -57,6 +74,18 @@ export type GraphSidebarConfig = {
    * }]
    */
   actions?: readonly GraphSidebarActionEntry[];
+  /**
+   * Render complete React controls beside each row, outside the selection button.
+   * Include the second argument to keep configured actions, or return null to hide them.
+   * @example
+   * renderActions: ({ metadata, visible, toggleVisibility }) => (
+   *   <input type="checkbox" aria-label={metadata.label} checked={visible} onChange={toggleVisibility} />
+   * )
+   */
+  renderActions?: (
+    context: GraphSidebarActionContext,
+    defaultActions: ReactNode,
+  ) => ReactNode;
   /** Initial sidebar percentage of available space, clamped to 15–60. @default 30 */
   initialWidth?: number;
   /** Enable the keyboard- and pointer-operated resize divider. @default true */
@@ -73,13 +102,15 @@ const defaultTooltipFields = [
   "domain",
 ] as const;
 
+const emptyData = createElementData(undefined);
+
 function SidebarItem({
-  value,
+  metadata,
   config,
   visible,
   onToggle,
-  onHoverCurve,
-  onSelectCurve,
+  onHover,
+  onSelect,
   onSetVisible,
   onSetSelected,
   onRemove,
@@ -88,13 +119,15 @@ function SidebarItem({
   selected,
   debugKeepTooltips,
 }: {
-  value: GraphSidebarItem;
+  metadata: GraphSidebarItem & {
+    [sidebarData]?: ReturnType<typeof createElementData>;
+  };
   config: GraphSidebarConfig;
   visible: boolean;
   debugKeepTooltips?: boolean;
   onToggle: () => void;
-  onHoverCurve: (id: string | null) => void;
-  onSelectCurve: () => void;
+  onHover: (id: string | null) => void;
+  onSelect: () => void;
   onSetVisible: (visible: boolean) => void;
   onSetSelected: (selected: boolean) => void;
   onRemove: () => boolean;
@@ -102,6 +135,12 @@ function SidebarItem({
   graphActions: GraphActionContext;
   selected: boolean;
 }) {
+  const source = metadata[sidebarData] ?? emptyData;
+  const { data } = useSyncExternalStore(
+    source.subscribe,
+    source.getSnapshot,
+    source.getSnapshot,
+  );
   const tooltipId = useId();
   const [tooltipTheme, setTooltipTheme] = useState<CSSProperties>({});
   const openTooltip = (element: HTMLButtonElement) => {
@@ -131,40 +170,56 @@ function SidebarItem({
       tooltipFields.some(
         (field) =>
           field === "label" ||
-          (field === "equation" && !!(value.equation ?? value.expression)) ||
-          (field === "description" && !!value.description) ||
-          (field === "domain" && !!value.domain),
+          (field === "equation" && !!metadata.equation) ||
+          (field === "description" && !!metadata.description) ||
+          (field === "domain" && !!metadata.domain),
       ));
   const actions =
     config.actions ??
     (config.showVisibility === false ? [] : (["visibility"] as const));
+  const actionContext: GraphSidebarActionContext = {
+    ...graphActions,
+    data,
+    metadata,
+    visible,
+    selected,
+    setVisible: onSetVisible,
+    setSelected: onSetSelected,
+    toggleVisibility: onToggle,
+    toggleSelection: onSelect,
+    canRemove,
+    remove: onRemove,
+  };
+  const defaultActions = actions.length ? (
+    <GraphSidebarActions actions={actions} context={actionContext} />
+  ) : null;
   return (
     <div
-      className={`jsxgraph-board-expression${selected ? " jsxgraph-board-expression-selected" : ""}${!visible ? " jsxgraph-board-expression-hidden" : ""}`}
+      className={`jsxgraph-board-sidebar-item${selected ? " jsxgraph-board-sidebar-item-selected" : ""}${!visible ? " jsxgraph-board-sidebar-item-hidden" : ""}`}
       data-hidden={!visible}
       data-selected={selected}
       style={
         {
-          "--_mf-jsxgraph-board-curve-color": value.color,
+          "--_mf-jsxgraph-board-sidebar-item-accent": metadata.color,
         } as React.CSSProperties
       }
-      onMouseEnter={() => onHoverCurve(visible ? value.id : null)}
-      onMouseLeave={() => onHoverCurve(null)}
+      onMouseEnter={() => onHover(visible ? metadata.id : null)}
+      onMouseLeave={() => onHover(null)}
     >
       {config.showColor !== false && (
         <span
           className="jsxgraph-board-dot"
-          style={{ background: value.color, opacity: visible ? 1 : 0.25 }}
+          style={{ background: metadata.color, opacity: visible ? 1 : 0.25 }}
         />
       )}
       <button
         type="button"
         className="jsxgraph-board-button jsxgraph-board-fields jsxgraph-board-tooltip-trigger"
-        aria-label={`Select ${value.label}`}
+        aria-label={`Select ${metadata.label}`}
         aria-pressed={selected}
         aria-disabled={!visible}
         onClick={() => {
-          if (visible) onSelectCurve();
+          if (visible) onSelect();
         }}
         aria-describedby={anchor && enabled ? tooltipId : undefined}
         onMouseEnter={(event) => openTooltip(event.currentTarget)}
@@ -179,25 +234,11 @@ function SidebarItem({
           if (event.key === "Escape") setAnchor(null);
         }}
       >
-        <GraphValueText value={value} fields={fields} />
+        <GraphValueText metadata={metadata} fields={fields} />
       </button>
-      {actions.length > 0 && (
-        <GraphSidebarActions
-          actions={actions}
-          context={{
-            ...graphActions,
-            value,
-            visible,
-            selected,
-            setVisible: onSetVisible,
-            setSelected: onSetSelected,
-            toggleVisibility: onToggle,
-            toggleSelection: onSelectCurve,
-            canRemove,
-            remove: onRemove,
-          }}
-        />
-      )}
+      {config.renderActions
+        ? config.renderActions(actionContext, defaultActions)
+        : defaultActions}
       {anchor &&
         enabled &&
         createPortal(
@@ -220,9 +261,9 @@ function SidebarItem({
             }}
           >
             {config.renderTooltip ? (
-              config.renderTooltip({ value, visible })
+              config.renderTooltip({ metadata, visible, data })
             ) : (
-              <GraphValueText value={value} fields={tooltipFields} />
+              <GraphValueText metadata={metadata} fields={tooltipFields} />
             )}
           </div>,
           document.body,
@@ -242,28 +283,25 @@ export function GraphSidebarRow({
   const inherited = useContext(SidebarConfigContext);
   const resolved = { ...inherited, ...config };
   const graph = useGraphContext();
-  const value = graph.sidebarValues.find((value) => value.id === id);
-  if (!value) return null;
+  const metadata = graph.sidebarValues.find((metadata) => metadata.id === id);
+  if (!metadata) return null;
   const visible = !graph.hiddenIds.includes(id);
   const selected = graph.selectedId === id;
   return (
     <SidebarItem
       key={`${id}:${graph.inspectionReset}`}
-      value={value}
+      metadata={metadata}
       config={resolved}
       visible={visible}
       selected={selected}
       debugKeepTooltips={graph.debugKeepTooltips}
-      onHoverCurve={graph.setHovered}
+      onHover={graph.setHovered}
       onToggle={() => graph.setVisible(id, !visible)}
-      onSelectCurve={() => graph.setSelected(id, !selected)}
+      onSelect={() => graph.setSelected(id, !selected)}
       onSetVisible={(next) => graph.setVisible(id, next)}
       onSetSelected={(next) => graph.setSelected(id, next)}
       onRemove={() => graph.remove(id)}
-      canRemove={
-        graph.canResetExpressions &&
-        graph.expressions.some((value) => value.id === id)
-      }
+      canRemove={graph.canRemoveElement(id)}
       graphActions={graph}
     />
   );
@@ -281,30 +319,29 @@ export function GraphSidebar({
 }) {
   const graph = useGraphContext();
   const values = graph.sidebarValues.filter(
-    (value) => !config.ids || config.ids.includes(value.id),
+    (metadata) => !config.ids || config.ids.includes(metadata.id),
   );
-  const hasNative = values.some(
-    (value) =>
-      !graph.compiledExpressions.some(
-        (expression) => expression.id === value.id,
-      ),
-  );
+  const label = values[0]?.groupLabel;
+  const heading =
+    label && values.every((item) => item.groupLabel === label)
+      ? label
+      : "Elements";
   const count = values.filter(
-    (value) => !graph.hiddenIds.includes(value.id),
+    (metadata) => !graph.hiddenIds.includes(metadata.id),
   ).length;
   return (
     <SidebarConfigContext.Provider value={config}>
       <aside
         id={id}
         className="jsxgraph-board-sidebar"
-        aria-label={hasNative ? "Graph elements" : "Graph expressions"}
+        aria-label={"Graph " + heading.toLowerCase()}
       >
         {config.header !== false && (
           <div className="jsxgraph-board-sidebar-header">
             {config.header === undefined ? (
               <>
                 <FunctionSquare size={15} aria-hidden />
-                <span>{hasNative ? "Elements" : "Expressions"}</span>
+                <span>{heading}</span>
                 <small aria-label={`${count} of ${values.length} visible`}>
                   {count}/{values.length}
                 </small>
@@ -318,11 +355,15 @@ export function GraphSidebar({
         )}
         <div className="jsxgraph-board-sidebar-items">
           {children ??
-            values.map((value) =>
+            values.map((metadata) =>
               config.renderRow ? (
-                <div key={value.id}>{config.renderRow(value, graph)}</div>
+                <div key={metadata.id}>{config.renderRow(metadata, graph)}</div>
               ) : (
-                <GraphSidebarRow key={value.id} id={value.id} config={config} />
+                <GraphSidebarRow
+                  key={metadata.id}
+                  id={metadata.id}
+                  config={config}
+                />
               ),
             )}
         </div>
@@ -340,25 +381,27 @@ export function GraphSidebar({
 
 /** Row-specific and graph-wide operations available to sidebar actions. */
 export type GraphSidebarActionContext = GraphActionContext & {
+  /** The current GraphElement data, or undefined for elements without data. */
+  data?: unknown;
   /** Item represented by this row. */
-  value: GraphSidebarItem;
-  /** Whether this expression is currently plotted. */
+  metadata: GraphSidebarItem;
+  /** Whether this item is currently visible. */
   visible: boolean;
-  /** Whether this expression is persistently selected, independent of hover. */
+  /** Whether this item is persistently selected, independent of hover. */
   selected: boolean;
-  /** Show or hide this curve without deleting it. Hiding clears its selection. */
+  /** Show or hide this item without deleting it. Hiding clears its selection. */
   setVisible: (visible: boolean) => void;
-  /** Select or deselect this expression. Hidden expressions cannot be selected. */
+  /** Select or deselect this item. Hidden items cannot be selected. */
   setSelected: (selected: boolean) => void;
-  /** Toggle whether this expression is plotted. */
+  /** Toggle whether this item is visible. */
   toggleVisibility: () => void;
   /** Toggle persistent selection without changing visibility. */
   toggleSelection: () => void;
-  /** True for expressions when onExpressionsChange is supplied. */
+  /** True for a removable row when onRemoveElement is supplied. */
   canRemove: boolean;
   /**
-   * Request deletion through onExpressionsChange. Returns true if a request was sent,
-   * not necessarily accepted. Returns false for a read-only or missing expression.
+   * Request deletion through onRemoveElement. Returns true if a request was sent,
+   * not necessarily accepted. Returns false for a read-only or missing element.
    * @example onClick: ({ remove }) => { remove(); }
    */
   remove: () => boolean;
@@ -368,7 +411,7 @@ export type GraphSidebarActionContext = GraphActionContext & {
 type ActionOption<T> = T | ((context: GraphSidebarActionContext) => T);
 
 /**
- * Custom action rendered as a button in each expression row.
+ * Custom action rendered as a button in each sidebar row.
  *
  * @example
  * {
@@ -411,18 +454,6 @@ export type GraphSidebarAction = {
 export type GraphSidebarActionEntry =
   "default" | "visibility" | GraphSidebarAction;
 
-function resolve<T>(
-  option: ActionOption<T> | undefined,
-  context: GraphSidebarActionContext,
-  fallback: T,
-): T {
-  return option === undefined
-    ? fallback
-    : typeof option === "function"
-      ? (option as (context: GraphSidebarActionContext) => T)(context)
-      : option;
-}
-
 export function GraphSidebarActions({
   actions,
   context,
@@ -448,7 +479,7 @@ export function GraphSidebarActions({
               type="button"
               className="jsxgraph-board-button jsxgraph-board-sidebar-action jsxgraph-board-sidebar-visibility"
               data-action-id="visibility"
-              aria-label={context.value.label}
+              aria-label={context.metadata.label}
               aria-pressed={context.visible}
               title={context.visible ? "Hide element" : "Show element"}
               onClick={context.toggleVisibility}
@@ -457,12 +488,12 @@ export function GraphSidebarActions({
             </button>
           );
         }
-        if (!resolve(action.visible, context, true)) return null;
-        const label = resolve(action.label, context, "");
+        if (!resolveActionOption(action.visible, context, true)) return null;
+        const label = resolveActionOption(action.label, context, "");
         const active =
           action.active === undefined
             ? undefined
-            : resolve(action.active, context, false);
+            : resolveActionOption(action.active, context, false);
         const Icon = action.icon;
         return (
           <button
@@ -473,7 +504,7 @@ export function GraphSidebarActions({
               action.id === "visibility"
                 ? "jsxgraph-board-sidebar-visibility"
                 : "",
-              resolve(action.className, context, ""),
+              resolveActionOption(action.className, context, ""),
             ]
               .filter(Boolean)
               .join(" ")}
@@ -481,7 +512,7 @@ export function GraphSidebarActions({
             aria-label={label}
             title={label}
             aria-pressed={active}
-            disabled={resolve(action.disabled, context, false)}
+            disabled={resolveActionOption(action.disabled, context, false)}
             onClick={(event) => action.onClick(context, event)}
           >
             {action.render ? (

@@ -29,7 +29,8 @@ export default function Example() {
       toolbar={{ actions: ["fullscreen", "screenshot"] }}
     >
       <GraphElement
-        sidebar={{ id: "surface", label: "Hyperboloid", color: "#2563eb" }}
+        sidebar
+        metadata={{ id: "surface", label: "Hyperboloid", color: "#2563eb" }}
         create={(board) => {
           const view = board.create(
             "view3d",

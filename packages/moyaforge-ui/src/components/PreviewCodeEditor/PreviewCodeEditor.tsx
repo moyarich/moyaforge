@@ -1,4 +1,6 @@
 import "./PreviewCodeEditor.css";
+import { Console, useConsoleMessages } from "@moyarich/console";
+import "@moyarich/console/styles.css";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Play, RotateCcw } from "lucide-react";
 import {
@@ -57,7 +59,8 @@ interface PreviewCodeEditorBaseProps {
   runtimes?: readonly CodeRuntime[];
   onExecutionEvent?: (event: ExecutionEvent) => void;
   outputLabel?: string;
-  defaultOutputOpen?: boolean;
+  showOutput?: boolean;
+  onOutputChange?: (visible: boolean) => void;
   showBreadcrumbs?: boolean;
   renderBreadcrumbs?: (file: MonacoFile) => ReactNode;
 }
@@ -66,7 +69,7 @@ interface PreviewCodeEditorBaseProps {
 export type PreviewCodeEditorProps<T = unknown> = PreviewCodeEditorBaseProps &
   (
     | {
-        renderPreview: (files: readonly MonacoFile[]) => ReactNode;
+        renderPreview: (files: readonly MonacoFile[], console: globalThis.Console) => ReactNode;
         runSource?: never;
         renderOutput?: () => ReactNode;
         direction?: never;
@@ -105,8 +108,9 @@ export function PreviewCodeEditor<T = unknown>({
   tools,
   showBreadcrumbs = false,
   renderBreadcrumbs,
-  outputLabel = renderPreview ? "Output" : "Console",
-  defaultOutputOpen = true,
+  outputLabel = renderOutput && renderPreview ? "Output" : "Console",
+  showOutput,
+  onOutputChange,
 }: PreviewCodeEditorProps<T>) {
   const inheritedRuntimes = useRuntimeRegistry();
   const [activeFile, setActiveFile] = useState(
@@ -119,7 +123,7 @@ export function PreviewCodeEditor<T = unknown>({
   const [execution, setExecution] = useState<PreviewExecutionState<T>>({
     status: "idle",
   });
-  const [messages, setMessages] = useState<ExecutionEvent[]>([]);
+  const { messages, console: outputConsole, clear: clearMessages } = useConsoleMessages();
   const explicit = !renderPreview;
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
@@ -128,7 +132,7 @@ export function PreviewCodeEditor<T = unknown>({
     active.current?.abort();
     active.current = null;
     setExecution({ status: "idle" });
-    setMessages([]);
+    clearMessages();
   }
 
   function stop() {
@@ -143,7 +147,7 @@ export function PreviewCodeEditor<T = unknown>({
     const controller = new AbortController();
     active.current = controller;
     setExecution({ status: "running" });
-    setMessages([]);
+    clearMessages();
     try {
       let output: T;
       if (runSource) {
@@ -171,7 +175,7 @@ export function PreviewCodeEditor<T = unknown>({
           emit: (event) => {
             if (controller.signal.aborted || active.current !== controller)
               return;
-            setMessages((previous) => [...previous, event]);
+            outputConsole[event.method](...event.data);
             onExecutionEvent?.(event);
           },
         });
@@ -232,7 +236,8 @@ export function PreviewCodeEditor<T = unknown>({
       title={title}
       source={usageSource ?? currentFiles[0]?.value}
       outputLabel={outputLabel}
-      defaultOutputOpen={defaultOutputOpen}
+      showOutput={showOutput}
+      onOutputChange={onOutputChange}
       onKeyDownCapture={(event) => {
         if (
           explicit &&
@@ -249,7 +254,7 @@ export function PreviewCodeEditor<T = unknown>({
         <PreviewTitle>{title}</PreviewTitle>
         <PreviewActions>
           {!explicit && <PreviewCodeToggle />}
-          {(explicit || renderOutput) && <PreviewOutputToggle />}
+          <PreviewOutputToggle />
           {explicit && (
             <button
               type="button"
@@ -305,29 +310,12 @@ export function PreviewCodeEditor<T = unknown>({
                     ) => ReactNode
                   )({ state: execution, clear })
                 ) : (
-                  <div role="log" aria-label="Execution logs">
-                    {messages.map((message, index) => (
-                      <pre key={index}>
-                        {message.method}:{" "}
-                        {message.data
-                          .map((value) => {
-                            if (typeof value === "string") return value;
-                            try {
-                              return JSON.stringify(value) ?? String(value);
-                            } catch {
-                              return String(value);
-                            }
-                          })
-                          .join(" ")}
-                      </pre>
-                    ))}
+                  <>
+                    <Console messages={messages} onClear={clear} />
                     {execution.status === "error" && (
                       <p role="alert">{String(execution.error)}</p>
                     )}
-                    <button type="button" onClick={clear}>
-                      Clear logs
-                    </button>
-                  </div>
+                  </>
                 )}
               </PreviewOutput>
             </ExecutionWorkspace>
@@ -336,7 +324,7 @@ export function PreviewCodeEditor<T = unknown>({
       ) : (
         <PreviewContent asChild>
           <div className="mf-preview-code-editor-stage">
-            {renderPreview?.(currentFiles)}
+            {renderPreview?.(currentFiles, outputConsole)}
           </div>
         </PreviewContent>
       )}
@@ -345,8 +333,11 @@ export function PreviewCodeEditor<T = unknown>({
           <div className="mf-preview-code-editor-source">{editor}</div>
         </PreviewSource>
       )}
-      {!explicit && renderOutput && (
-        <PreviewOutput>{(renderOutput as () => ReactNode)()}</PreviewOutput>
+      {!explicit && (
+        <PreviewOutput>
+          {renderOutput ? (renderOutput as () => ReactNode)() :
+            <Console messages={messages} onClear={clearMessages} />}
+        </PreviewOutput>
       )}
     </Preview>
   );

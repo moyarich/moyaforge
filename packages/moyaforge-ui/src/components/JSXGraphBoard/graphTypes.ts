@@ -1,76 +1,35 @@
-import type { ReactNode } from "react";
 import type JXG from "jsxgraph";
 
-/** Display metadata shared by expressions and native sidebar elements. IDs must be unique across the graph. */
-export type GraphSidebarMetadata = {
+/** Shared identity and presentation for native geometry, charts and expressions. */
+export interface GraphElementMetadata extends GraphMathMetadata {
   /** Stable unique identifier for visibility, selection, and actions. */
   id: string;
-  /** Human-readable sidebar label. */
+  /** Human-readable name for the element. */
   label: string;
-  /** CSS color for the sidebar indicator. */
+  /** Sidebar indicator color and default color for expression curves and points. */
   color: string;
   /** Optional explanation. */
   description?: string;
-  /** Optional display-only LaTeX equation. */
+  /** Opt out of the board's removal action for a permanent row. */
+  removable?: boolean;
+  /** Heading used when all visible sidebar rows belong to this group. */
+  groupLabel?: string;
+}
+
+/** Optional mathematical notation for any element, including native lines and circles. */
+export type GraphMathMetadata = GraphDomain & {
+  /** Display-only LaTeX. This does not create geometry or change the evaluator. */
   equation?: string;
 };
 
-/**
- * A single mathematical expression and its display metadata.
- *
- * @example
- * { id: "square", label: "Quadratic", expression: "x^2", color: "#2563eb", domain: [1, 5] }
- */
-type GraphExpressionBase = GraphSidebarMetadata & {
-  /**
-   * JessieCode expression in x. Accepts y= prefixes and inline domain predicates.
-   * @example "y = x^2 {x >= 1}"
-   */
-  expression?: string;
-  /** Custom numerical evaluator. Return NaN for undefined points. */
-  evaluate?: (x: number) => number;
-  /**
-   * Domain as [minimum, maximum]. Omit the maximum for an unbounded upper end.
-   * Finite endpoints are closed unless openStart or openEnd is true.
-   * @example [1, 10]
-   * @example [1]
-   */
+/** Input interval shared by geometry and its optional display metadata. */
+export type GraphDomain = {
+  /** Optional [minimum, maximum] interval. Omit the maximum for an unbounded upper end. */
   domain?: readonly [number, number?];
-  /** Exclude the lower domain endpoint and render it as an open marker. @default false */
+  /** Exclude the lower endpoint. @default false */
   openStart?: boolean;
-  /** Exclude the upper domain endpoint and render it as an open marker. @default false */
+  /** Exclude the upper endpoint. @default false */
   openEnd?: boolean;
-};
-
-/** A continuous function graph or a collection of integer samples. */
-export type GraphExpression = GraphExpressionBase &
-  (
-    | {
-        /** Plot only integer inputs as JSXGraph points. */
-        integerOnly: true;
-        /** Native point attributes applied after theme defaults. Coordinates, fixed state, visibility and managed infobox remain controlled by JSXGraphBoard. */
-        attributes?: Partial<JXG.PointAttributes>;
-      }
-    | {
-        /** Plot a continuous JSXGraph function graph. @default false */
-        integerOnly?: false;
-        /** Native functiongraph attributes applied after theme defaults. Visibility and domain remain managed by JSXGraphBoard. */
-        attributes?: GraphFunctionAttributes;
-      }
-  );
-
-/** Display fields for a sidebar row, whether it represents an expression or native geometry. */
-export type GraphSidebarItem = GraphSidebarMetadata &
-  Pick<GraphExpression, "expression" | "domain" | "openStart" | "openEnd">;
-
-/** Normalized expression with a numerical evaluator and display equation. */
-export type CompiledGraphExpression = GraphExpression & {
-  /** Resolved LaTeX display equation. */
-  equation: string;
-  /** Evaluate the expression, including inline domain constraints. */
-  evaluate: (x: number) => number;
-  /** Optional unrestricted evaluator used to locate open endpoints. */
-  evaluateEndpoint?: (x: number) => number;
 };
 
 /** Cartesian viewport in [left, top, right, bottom] order. */
@@ -81,18 +40,6 @@ export type GraphBounds = [
   bottom: number,
 ];
 
-/** Sidebar item and current visibility passed to a sidebar tooltip. */
-export type SidebarTooltipContext = {
-  /** Item represented by the sidebar row. */
-  value: GraphSidebarItem;
-  /** Whether the item is visible. */
-  visible: boolean;
-};
-/** Render custom sidebar tooltip content. */
-export type SidebarTooltipRenderer = (
-  context: SidebarTooltipContext,
-) => ReactNode;
-
 /**
  * Reset categories. Omitted or empty options reset everything.
  * Otherwise only flags explicitly set to true are applied.
@@ -100,13 +47,13 @@ export type SidebarTooltipRenderer = (
  * @example
  * reset({ view: true })
  * @example
- * reset({ expressions: true, visibility: true })
+ * reset({ elements: true, visibility: true })
  */
 export type GraphResetOptions = {
   /** Restore the viewport to the native boundingbox option. */
   view?: boolean;
-  /** Restore initialExpressions or the first mounted list. Requires onExpressionsChange. */
-  expressions?: boolean;
+  /** Ask the owner to restore its initial constructions via onResetElements. */
+  elements?: boolean;
   /** Show all managed graph elements. */
   visibility?: boolean;
   /** Clear persistent selection, hover and inspection tooltips. */
@@ -119,12 +66,12 @@ export type GraphResetOptions = {
 
 /** Graph-wide operations shared by custom actions. */
 export type GraphActionContext = {
-  /** True when onExpressionsChange is supplied, enabling expression restoration. */
-  canResetExpressions: boolean;
+  /** True when onResetElements is supplied, enabling element restoration. */
+  canResetElements: boolean;
   /**
    * Reset graph state. Call reset() or reset({}) for a full reset.
    * Only true flags are applied when a nonempty options object is supplied.
-   * Expression restoration is skipped in read-only graphs.
+   * Element restoration is skipped in read-only graphs.
    * @example reset()
    * @example reset({ view: true, selection: true })
    */
@@ -140,12 +87,6 @@ export type GraphInteractionConfig = {
   /** Significant digits in coordinate labels (1–15). @default 5 */
   coordinatePrecision?: number;
 };
-
-/** Override the board-aware JessieCode compiler. */
-export type GraphExpressionCompiler = (
-  value: GraphExpression,
-  board: JXG.Board,
-) => CompiledGraphExpression;
 
 /** Direct native board options, with documented runtime forms missing from upstream types. */
 export type GraphBoardOptions = Omit<
@@ -163,6 +104,7 @@ export type GraphBoardOptions = Omit<
   zoom?:
     | boolean
     | (JXG.ZoomOptions & {
+        enabled?: boolean;
         pinch?: boolean;
         pinchHorizontal?: boolean;
         pinchVertical?: boolean;
@@ -171,6 +113,9 @@ export type GraphBoardOptions = Omit<
   grid?:
     JXG.BoardAttributes["grid"] | JXG.GridAttributes | Record<string, unknown>;
 };
-/** Curve arrows are supported by JSXGraph but omitted from its functiongraph declarations. */
-export type GraphFunctionAttributes = Partial<JXG.FunctiongraphAttributes> &
-  Pick<JXG.LineAttributes, "firstArrow" | "lastArrow">;
+
+/** Optional cleanup for native constructions with resources outside objectsList. */
+export const disposeElement = Symbol("disposeElement");
+
+/** Let a native construction supply display defaults and follow its React owner's metadata. */
+export const elementPresentation = Symbol("elementPresentation");

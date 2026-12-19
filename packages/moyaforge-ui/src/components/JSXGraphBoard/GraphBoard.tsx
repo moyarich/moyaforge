@@ -1,5 +1,9 @@
+import { connectGraphElements } from "./graphElements.js";
+
+import { readGraphBoardTheme, type GraphBoardTheme } from "./graphTheme.js";
 import {
   useEffect,
+  useReducer,
   useLayoutEffect,
   useId,
   useRef,
@@ -11,20 +15,13 @@ import {
 } from "react";
 import JXG from "jsxgraph";
 import type {
-  CompiledGraphExpression,
   GraphBounds,
   GraphInteractionConfig,
   GraphBoardOptions,
 } from "./graphTypes.js";
 import type { GraphTextField } from "./GraphValueText.js";
 import {
-  reconcileExpressions,
-  reconcileMarkers,
-  type GraphMarkerInstance,
-} from "./graphExpressions.js";
-import {
   GraphBoardInfobox,
-  inspectGraph,
   nearestGraphHit,
   readGraphHit,
   type GraphHit,
@@ -49,91 +46,15 @@ export function isGraphBounds(bounds: GraphBounds): boolean {
   );
 }
 
-/** Resolved public CSS theme tokens passed to the native JSXGraph elements. */
-export type GraphBoardTheme = {
-  axisColor: string;
-  gridColor: string;
-  tickColor: string;
-  axisOpacity: number;
-  gridOpacity: number;
-  tickOpacity: number;
-  axisDash: number;
-  gridWidth: number;
-  tickFontSize: number;
-  tickDistance: number;
-  curveWidth: number;
-  selectedCurveWidth: number;
-  dimmedOpacity: number;
-  endpointSize: number;
-  discreteSize: number;
-  endpointRingWidth: number;
-  endpointBackground: string;
-};
-
-export function readGraphBoardTheme(element: HTMLElement): GraphBoardTheme {
-  const style = getComputedStyle(element);
-  const token = (key: string, fallback: string) =>
-    style.getPropertyValue("--_mf-jsxgraph-board-" + key).trim() || fallback;
-  const number = (key: string, fallback: number, min = 0, max = 1000) => {
-    const value = Number.parseFloat(token(key, String(fallback)));
-    return Number.isFinite(value)
-      ? Math.min(max, Math.max(min, value))
-      : fallback;
-  };
-  // JSXGraph accepts a dash style index rather than a Canvas dash array.
-  const dash = token("axis-dash", "4 3");
-  const dashIndex = /^[0-6]$/.test(dash)
-    ? Number(dash)
-    : dash === "none"
-      ? 0
-      : 2;
-  return {
-    axisColor: token("axis-color", style.color),
-    gridColor: token("grid-color", style.color),
-    tickColor: token("tick-color", style.color),
-    axisOpacity: number("axis-opacity", 0.45, 0, 1),
-    gridOpacity: number("grid-opacity", 0.1, 0, 1),
-    tickOpacity: number("tick-opacity", 0.65, 0, 1),
-    axisDash: dashIndex,
-    gridWidth: number("grid-width", 1, 0.1),
-    tickFontSize: number(
-      "tick-font-size",
-      Number.parseFloat(token("tick-font", "11px system-ui")) || 11,
-      1,
-      64,
-    ),
-    tickDistance: 65 / number("grid-density", 1.35, 0.1, 5),
-    curveWidth: number("curve-width", 1.8, 0.1),
-    selectedCurveWidth: number("selected-curve-width", 3, 0.1),
-    dimmedOpacity: number("dimmed-opacity", 0.35, 0, 1),
-    endpointSize: number("endpoint-size", 8, 1),
-    discreteSize: number("discrete-size", 7, 1),
-    endpointRingWidth: number("open-ring-width", 1.5, 0.1),
-    endpointBackground: token(
-      "endpoint-background",
-      token("background", "#fff"),
-    ),
-  };
-}
-
 /** Native JSXGraph board. All native operations are available. */
 export type GraphBoard = JXG.Board;
 /** Called when a board is ready. Optionally return a cleanup function for native objects/listeners. */
 export type GraphBoardReadyHandler = (board: GraphBoard) => void | (() => void);
 
-type ManagedCurve = {
-  source: CompiledGraphExpression;
-  element: JXG.Functiongraph;
-  inspection: JXG.Point;
-};
-export type GraphEngine = {
-  board: GraphBoard;
-  curves: Map<string, ManagedCurve>;
-  markers: Map<string, GraphMarkerInstance>;
-};
+type GraphEngine = ReturnType<typeof connectGraphElements>;
 
 function axisAttributes(theme: GraphBoardTheme) {
-  const defaults = {
+  return {
     name: "",
     withLabel: false,
     visible: true,
@@ -169,11 +90,10 @@ function axisAttributes(theme: GraphBoardTheme) {
       },
     },
   };
-  return defaults;
 }
 
 function gridAttributes(theme: GraphBoardTheme) {
-  const defaults = {
+  return {
     visible: true,
     highlight: false,
     fixed: true,
@@ -187,7 +107,6 @@ function gridAttributes(theme: GraphBoardTheme) {
       drawZero: false,
     },
   };
-  return defaults;
 }
 
 /** Create a single native rendering surface; the React shell owns layout and actions. */
@@ -196,7 +115,7 @@ export function createGraphEngine(
   view: GraphBounds,
   theme: GraphBoardTheme,
   options?: GraphBoardOptions,
-  controlledViewport = false,
+  invalidate?: () => void,
 ): GraphEngine {
   // Educational defaults are initial values only; explicit native options win.
   const {
@@ -242,13 +161,13 @@ export function createGraphEngine(
       : {}),
     // Without an explicit native resize policy, preserve the viewport during React layout changes.
     resize: options?.resize ?? { enabled: false, throttle: 0 },
-    ...(controlledViewport ? { boundingbox: [...view] as GraphBounds } : {}),
   };
   const board = JXG.JSXGraph.initBoard(
     host,
     attributes as Partial<JXG.BoardAttributes>,
   );
-  return { board, curves: new Map(), markers: new Map() };
+  boardCleanups.set(board, new Set());
+  return connectGraphElements(board, theme, invalidate);
 }
 
 /** Avoid feeding native floating-point roundoff back into the board on every update. */
@@ -261,36 +180,38 @@ export function sameGraphBounds(a: GraphBounds, b: GraphBounds) {
 }
 
 const boardCleanups = new WeakMap<GraphBoard, Set<() => void>>();
-const disposedBoards = new WeakSet<GraphBoard>();
 
-/** Release child-owned geometry before JSXGraph destroys its renderer. */
+/**
+ * Schedule cleanup before JSXGraph frees the renderer.
+ * @returns An idempotent release function suitable for a React effect cleanup.
+ * Calling it early runs the cleanup immediately and removes it from the board queue.
+ */
 export function registerGraphBoardCleanup(
   board: GraphBoard,
   cleanup: () => void,
 ): () => void {
-  if (disposedBoards.has(board)) {
+  const cleanups = boardCleanups.get(board);
+  if (!cleanups) {
     cleanup();
     return () => {};
   }
-  let cleanups = boardCleanups.get(board);
-  if (!cleanups) {
-    cleanups = new Set();
-    boardCleanups.set(board, cleanups);
-  }
-  cleanups.add(cleanup);
-  return () => {
-    cleanups.delete(cleanup);
+  // Both React unmount and board disposal can release the same resource.
+  const release = () => {
+    if (cleanups.delete(release)) cleanup();
   };
+  cleanups.add(release);
+  return release;
 }
 
+/** Release registered resources in reverse order, then free the native board. Safe to call twice. */
 export function disposeGraphEngine(engine: GraphEngine) {
   const board = engine.board;
-  if (disposedBoards.has(board)) return;
-  disposedBoards.add(board);
   const cleanups = boardCleanups.get(board);
+  if (!cleanups) return;
   boardCleanups.delete(board);
+  engine.dispose();
   try {
-    for (const cleanup of [...(cleanups ?? [])].reverse()) cleanup();
+    for (const cleanup of [...cleanups].reverse()) cleanup();
   } finally {
     JXG.JSXGraph.freeBoard(board);
   }
@@ -299,13 +220,11 @@ export function disposeGraphEngine(engine: GraphEngine) {
 type EngineOptions = {
   view: GraphBounds;
   setView: Dispatch<SetStateAction<GraphBounds>>;
-  expressions: readonly CompiledGraphExpression[];
-  hidden: readonly string[];
+
   focused: string | null;
   onBoardReady?: GraphBoardReadyHandler;
   boardOptions?: GraphBoardOptions;
   controlledViewport?: boolean;
-  showEndpoints: boolean;
 };
 
 /** Own the native board lifetime, synchronize its viewport and reconcile managed graph objects. */
@@ -313,6 +232,7 @@ export function useJSXGraphEngine(
   host: RefObject<HTMLDivElement | null>,
   options: EngineOptions,
 ) {
+  const [revision, invalidate] = useReducer((n: number) => n + 1, 0);
   const current = useRef(options);
   current.current = options;
   const [engine, setEngine] = useState<GraphEngine | null>(null);
@@ -323,6 +243,17 @@ export function useJSXGraphEngine(
   const appliedView = useRef<{ board: GraphBoard; view: GraphBounds } | null>(
     null,
   );
+
+  const applyView = useCallback((board: GraphBoard, view: GraphBounds) => {
+    if (!isGraphBounds(view) || sameGraphBounds(board.getBoundingBox(), view))
+      return;
+    syncing.current = true;
+    try {
+      board.setBoundingBox(view, board.keepaspectratio, "update");
+    } finally {
+      syncing.current = false;
+    }
+  }, []);
 
   useLayoutEffect(() => {
     const element = host.current;
@@ -359,7 +290,7 @@ export function useJSXGraphEngine(
           initial.view,
           refreshTheme(),
           initial.boardOptions,
-          initial.controlledViewport,
+          invalidate,
         );
         const board = owned.board;
         // Adopt the actual native viewport (including unit/origin, aspect ratio and limits).
@@ -378,27 +309,12 @@ export function useJSXGraphEngine(
             }
             return;
           }
-          current.current.setView((previous) =>
-            sameGraphBounds(previous, next) ? previous : [...next],
-          );
+          current.current.setView(next);
           if (current.current.controlledViewport) {
             // Native navigation is optimistic. Reconcile with the latest accepted React prop before painting.
             cancelAnimationFrame(pendingFrame);
             pendingFrame = requestAnimationFrame(() => {
-              if (!owned) return;
-              syncing.current = true;
-              try {
-                if (
-                  !sameGraphBounds(board.getBoundingBox(), current.current.view)
-                )
-                  board.setBoundingBox(
-                    current.current.view,
-                    board.keepaspectratio,
-                    "update",
-                  );
-              } finally {
-                syncing.current = false;
-              }
+              if (owned) applyView(board, current.current.view);
             });
           }
         });
@@ -441,103 +357,56 @@ export function useJSXGraphEngine(
         setEngine(null);
       }
     };
-  }, [host]);
+  }, [host, applyView]);
 
-  const { view, expressions, hidden, focused, onBoardReady, showEndpoints } =
-    options;
+  const {
+    view,
+
+    focused,
+    onBoardReady,
+  } = options;
 
   useLayoutEffect(() => {
     if (!engine) return;
-    syncing.current = true;
-    try {
-      const board = engine.board;
-      const previous = appliedView.current;
-      appliedView.current = { board, view };
-      if (
-        previous?.board === board &&
-        previous.view === view &&
-        !options.controlledViewport
-      )
-        return;
-      if (isGraphBounds(view) && !sameGraphBounds(board.getBoundingBox(), view))
-        board.setBoundingBox(view, board.keepaspectratio, "update");
-    } finally {
-      syncing.current = false;
-    }
-  }, [engine, view, options.controlledViewport]);
-
-  useLayoutEffect(() => {
-    if (!engine || !theme) return;
-    reconcileExpressions(engine, expressions, hidden, focused, theme);
-  }, [engine, expressions, hidden, focused, theme]);
-
-  // Only integer samples require viewport-dependent membership. Native points update and clip themselves.
-  const markerView = expressions.some(
-    (value) => value.integerOnly && !hidden.includes(value.id),
-  )
-    ? view
-    : null;
-  useLayoutEffect(() => {
-    if (!engine || !theme) return;
-    const { board, markers } = engine;
+    const { board } = engine;
+    const previous = appliedView.current;
+    appliedView.current = { board, view };
     if (
-      !markers.size &&
-      !expressions.some(
-        (value) => value.integerOnly || (showEndpoints && value.domain),
-      )
+      options.controlledViewport ||
+      previous?.board !== board ||
+      previous.view !== view
     )
-      return;
-    board.suspendUpdate();
-    try {
-      reconcileMarkers(
-        board,
-        markers,
-        expressions,
-        hidden,
-        focused,
-        board.getBoundingBox(),
-        showEndpoints,
-        theme,
-      );
-    } finally {
-      board.unsuspendUpdate();
-    }
-  }, [engine, expressions, hidden, focused, markerView, theme, showEndpoints]);
+      applyView(board, view);
+  }, [engine, view, options.controlledViewport, applyView]);
+
+  useLayoutEffect(() => {
+    if (engine && theme) engine.update(theme, focused);
+  }, [engine, theme, focused]);
 
   useLayoutEffect(() => {
     if (!engine || !onBoardReady) return;
     const cleanup = onBoardReady(engine.board);
-    let active = true;
-    const release = () => {
-      if (!active) return;
-      active = false;
-      if (typeof cleanup === "function") cleanup();
-    };
+    if (typeof cleanup !== "function") return;
+    const release = registerGraphBoardCleanup(engine.board, cleanup);
     releaseConsumer.current = release;
-    return () => {
-      release();
-      if (releaseConsumer.current === release)
-        releaseConsumer.current = undefined;
-    };
+    return release;
   }, [engine, onBoardReady]);
 
   return {
+    revision,
     size,
     board: engine?.board ?? null,
-    curves: engine?.curves,
-    markers: engine?.markers,
+    engine,
   };
 }
 
 /** Native JSXGraph surface with an optional React tooltip renderer. */
 export function GraphBoardSurface({
-  expressions,
   hidden,
   focused,
   view,
   setView,
   showCoordinates,
-  showEndpoints,
   tooltipFields,
   renderInfobox,
   debugKeepTooltips,
@@ -547,13 +416,11 @@ export function GraphBoardSurface({
   inspectionReset,
   controlledViewport,
 }: {
-  expressions: readonly CompiledGraphExpression[];
   hidden: readonly string[];
   focused: string | null;
   view: GraphBounds;
   setView: React.Dispatch<React.SetStateAction<GraphBounds>>;
   showCoordinates: boolean;
-  showEndpoints: boolean;
   tooltipFields?: readonly GraphTextField[] | false;
   renderInfobox?: GraphInfoboxRenderer;
   debugKeepTooltips?: boolean;
@@ -565,16 +432,13 @@ export function GraphBoardSurface({
 }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const host = useRef<HTMLDivElement>(null);
-  const { size, board, curves, markers } = useJSXGraphEngine(host, {
-    expressions,
-    hidden,
+  const { size, board, engine, revision } = useJSXGraphEngine(host, {
     focused,
     view,
     setView,
     onBoardReady,
     boardOptions,
     controlledViewport,
-    showEndpoints,
   });
   const { w, h } = size;
   const hover = useRef<{ x: number; y: number } | null>(null);
@@ -582,36 +446,27 @@ export function GraphBoardSurface({
   const [nearest, setNearest] = useState<GraphHit | undefined>(undefined);
   const [retained, setRetained] = useState<GraphHit | undefined>(undefined);
   const [dragging, setDragging] = useState(false);
-  const policy = useRef({
-    hidden,
-    focused,
-    hoverEnabled: interaction?.hover !== false,
-    debugKeepTooltips,
-  });
-  policy.current = {
+  const hoverPolicy = {
     hidden,
     focused,
     hoverEnabled: interaction?.hover !== false,
     debugKeepTooltips,
   };
+  const policy = useRef(hoverPolicy);
+  policy.current = hoverPolicy;
   const inspect = useCallback(
     (underMouse?: ReadonlySet<unknown>) => {
       const current = policy.current;
       const hit = nearestGraphHit(
-        inspectGraph(
-          board,
-          curves,
-          markers,
-          current.hoverEnabled ? hover.current : null,
-          current.hidden,
-          underMouse,
-        ),
+        engine && current.hoverEnabled && hover.current
+          ? engine.inspect(hover.current, underMouse)
+          : [],
         current.focused,
       );
       setNearest(hit);
       if (current.debugKeepTooltips && hit) setRetained(hit);
     },
-    [board, curves, markers],
+    [board, engine],
   );
 
   useEffect(() => {
@@ -640,7 +495,7 @@ export function GraphBoardSurface({
         return;
       }
       if (typeof event.clientX !== "number") return;
-      if (!curves?.size && !markers?.size) {
+      if (!engine?.hasTargets()) {
         clearHover();
         return;
       }
@@ -677,27 +532,13 @@ export function GraphBoardSurface({
       board.off("up", clear);
       element?.removeEventListener("pointerleave", clear);
     };
-    const unregister = registerGraphBoardCleanup(board, cleanup);
-    return () => {
-      unregister();
-      cleanup();
-    };
-  }, [board, curves, markers, inspect]);
+    return registerGraphBoardCleanup(board, cleanup);
+  }, [board, engine, inspect]);
 
   // Re-evaluate the pointer after reconciliation or viewport changes, outside React render.
   useLayoutEffect(() => {
     if (hover.current) inspect();
-  }, [
-    inspect,
-    expressions,
-    hidden,
-    focused,
-    view,
-    w,
-    h,
-    showEndpoints,
-    interaction?.hover,
-  ]);
+  }, [inspect, revision, hidden, focused, view, w, h, interaction?.hover]);
   useLayoutEffect(() => {
     hover.current = null;
     setNearest(undefined);
@@ -711,9 +552,9 @@ export function GraphBoardSurface({
   const liveHit = (candidate: GraphHit | undefined) =>
     board &&
     candidate &&
-    !hidden.includes(candidate.value.id) &&
-    expressions.includes(candidate.value)
-      ? readGraphHit(board, candidate.value, candidate.point, candidate.kind)
+    (candidate.metadata.id === undefined ||
+      !hidden.includes(candidate.metadata.id))
+      ? readGraphHit(board, candidate)
       : undefined;
   const current = liveHit(nearest);
   const hit =
@@ -725,21 +566,15 @@ export function GraphBoardSurface({
     (!!renderInfobox ||
       showCoordinates ||
       (tooltipFields ?? ["label"]).length > 0);
-  const cursor = dragging
-    ? "grabbing"
-    : current && tooltipEnabled && !renderInfobox
-      ? "none"
-      : boardOptions?.pan?.enabled === false
-        ? "default"
-        : "grab";
+  // Native JSXGraph owns drag and pan cursors. Only inspection adds a cursor.
+  const inspecting = !dragging && !!current && tooltipEnabled;
   return (
     <div className="jsxgraph-board-surface-wrap">
       <div
         id={`jsxgraph-board-surface-${id}`}
         ref={host}
-        className={`jsxgraph-board-surface jsxgraph-board-cursor-${cursor}`}
+        className={`jsxgraph-board-surface${inspecting ? " jsxgraph-board-surface-inspecting" : ""}`}
         data-engine="jsxgraph"
-        data-cursor={cursor}
       />
       {board && board.infobox.rendNode instanceof HTMLElement && (
         <GraphBoardInfobox

@@ -1,6 +1,6 @@
 ---
 title: Points and infoboxes
-description: Create JSXGraph points and customize their infoboxes with React.
+description: Customize React infoboxes for native points, gliders and function curves.
 ---
 
 # Points and infoboxes
@@ -66,8 +66,19 @@ export default function Example() {
         create={(board) =>
           board.create("point", [-1, 2], { name: "B", showInfobox: true })
         }
-        renderInfobox={({ element }) => (
-          <GraphInfobox>Point {element.name}</GraphInfobox>
+        metadata={{
+          id: "destination",
+          label: "Destination",
+          color: "#86efac",
+          category: "Geometry",
+          explanation: "Intersection point",
+        }}
+        renderInfobox={({ element, metadata }) => (
+          <GraphInfobox color={metadata?.color}>
+            <strong>{metadata?.label} {element.name}</strong>
+            <span>{metadata?.category}</span>
+            <span>{metadata?.explanation}</span>
+          </GraphInfobox>
         )}
       />
     </JSXGraphBoard>
@@ -77,7 +88,132 @@ export default function Example() {
 
 ::::
 
-The element renderer takes precedence over the board-wide `renderInfobox`. Managed expressions use the same renderer and include their metadata as `value`. Native `board.updateInfobox(point)` and `board.displayInfobox(false)` continue to control the same infobox.
+The `GraphElement` renderer takes precedence over the board renderer. It receives the `element` returned by `create`, the latest `data` prop, and the native `anchor` point or glider at `(x, y)`. TypeScript infers the element, data and metadata types. Add custom fields directly to metadata, as shown by `category` and `explanation` above. No wrapper or cast is needed. Updating `data` also updates an open infobox.
+
+At board level, `element` is the native point or glider. The board handles different kinds of elements, so narrow `data` from `unknown` before reading it. Geometry created directly with `board.create()` has no React owner and supplies `undefined` for `data`. Use `metadata` for display fields such as `label`, `color`, `equation` and `domain`. The point above has metadata without a sidebar row.
+
+---
+
+## Custom infobox on a native curve
+
+Hover along either side of the parabola. The infobox shows the coordinates and slope at the nearest point on the curve. At x = −2 the slope is −4. At x = 2 it is 4.
+
+This example uses only JSXGraph’s native `functiongraph` and `glider` elements. The glider projects the pointer onto the curve. Calling `board.updateInfobox(glider)` passes its coordinates to the board’s React renderer.
+
+::::preview-code[Native curve with a custom infobox]{preview="NativeCurve.tsx" replacements="portable"}
+
+```tsx filename="NativeCurve.tsx"
+import {
+  GraphInfobox,
+  JSXGraphBoard,
+} from "../../../../src/components/JSXGraphBoard/index.js";
+
+export default function NativeCurve() {
+  return (
+    <JSXGraphBoard
+      options={{ boundingbox: [-4, 10, 4, -2] }}
+      renderInfobox={({ x, y }) => (
+        <GraphInfobox color="#1e40af" style={{ color: "white" }}>
+          <strong>y = x²</strong>
+          <span>({x.toFixed(2)}, {y.toFixed(2)})</span>
+          <span>Slope = {(2 * x).toFixed(2)}</span>
+        </GraphInfobox>
+      )}
+      onBoardReady={(board) => {
+        const curve = board.create("functiongraph", [(x: number) => x * x], {
+          strokeColor: "#2563eb",
+          strokeWidth: 2,
+          highlight: false,
+        });
+        const glider = board.create("glider", [0, 0, curve], {
+          name: "",
+          fixed: true,
+          visible: false,
+          showInfobox: true,
+          fillColor: "#2563eb",
+          strokeColor: "white",
+        });
+
+        const hide = () => {
+          if (!glider.getAttribute("visible")) return;
+          glider.setAttribute({ visible: false });
+          board.displayInfobox(false);
+        };
+        const move = (event: PointerEvent) => {
+          const [sx, sy] = board.getMousePosition(event);
+          if (event.buttons || !curve.hasPoint(sx, sy)) {
+            hide();
+            return;
+          }
+          if (!glider.getAttribute("visible")) {
+            glider.setAttribute({ visible: true });
+          }
+          glider.moveTo(board.getUsrCoordsOfMouse(event));
+          board.updateInfobox(glider);
+        };
+
+        board.on("move", move);
+        board.containerObj.addEventListener("pointerleave", hide);
+        return () => {
+          board.off("move", move);
+          board.containerObj.removeEventListener("pointerleave", hide);
+        };
+      }}
+    />
+  );
+}
+```
+
+::::
+
+### The same infobox with `mfexpression`
+
+`mfexpression` creates and moves the inspection glider for you. Here `element` is the whole construction. Its `inspectionGlider` supplies the coordinates on the curve, while the two endpoints use their own anchors. Hover over an endpoint to see the label change.
+
+::::preview-code[Expression with a custom infobox]{preview="ExpressionCurve.tsx" replacements="portable"}
+
+```tsx filename="ExpressionCurve.tsx"
+import {
+  GraphElement,
+  GraphInfobox,
+  JSXGraphBoard,
+} from "../../../../src/components/JSXGraphBoard/index.js";
+
+export default function ExpressionCurve() {
+  return (
+    <JSXGraphBoard options={{ boundingbox: [-4, 10, 4, -2] }}>
+      <GraphElement
+        metadata={{ id: "square", label: "y = x²", color: "#1e40af" }}
+        data={{
+          formula: "x^2",
+          slope: (x: number) => 2 * x,
+        }}
+        create={(board, data) =>
+          board.create("mfexpression", [
+            {
+              expression: data.formula,
+              domain: [-3, 3],
+              attributes: { strokeWidth: 2 },
+            },
+          ])
+        }
+        renderInfobox={({ element, anchor, metadata, data, x, y }) => (
+          <GraphInfobox color={metadata?.color} style={{ color: "white" }}>
+            <strong>
+              {metadata?.label}
+              {anchor !== element.inspectionGlider && " (endpoint)"}
+            </strong>
+            <span>({x.toFixed(2)}, {y.toFixed(2)})</span>
+            <span>Slope = {data.slope(x).toFixed(2)}</span>
+          </GraphInfobox>
+        )}
+      />
+    </JSXGraphBoard>
+  );
+}
+```
+
+::::
 
 ---
 
@@ -147,8 +283,8 @@ The pale green and purple infoboxes above use dark text. For a dark tooltip, set
 
 ```css
 .dark-tooltip {
-  --mf-jsxgraph-board-curve-tooltip-background: #172554;
-  --mf-jsxgraph-board-curve-tooltip-foreground: #ffffff;
+  --mf-jsxgraph-board-infobox-background: #172554;
+  --mf-jsxgraph-board-infobox-foreground: #ffffff;
   --mf-jsxgraph-board-tooltip-mix-blend-mode: normal;
 }
 ```

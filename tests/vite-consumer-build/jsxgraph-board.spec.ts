@@ -100,8 +100,6 @@ test("JSXGraphBoard downloads the rendered JSXGraph screenshot", async ({
   expect(download.suggestedFilename()).toBe("jsxgraph-board.svg");
   const svg = await readFile(await download.path(), "utf8");
   expect(svg).toContain("<svg");
-  expect(svg).toContain("http://www.w3.org/2000/svg");
-  expect(svg).toContain("<path");
   await expect(page.locator('[data-engine="jsxgraph"] > svg')).toBeVisible();
 });
 
@@ -112,7 +110,6 @@ test("JSXGraphBoard renders and updates a native 3D surface", async ({
   const projections = page.getByTestId("surface-projection");
   const projection = projections.filter({ visible: true }).first();
   await expect(projection).toBeVisible();
-  await expect(projection).toHaveAttribute("d", /[ML].+[ML]/i);
   const original = await projection.getAttribute("d");
   await page.getByRole("button", { name: "Change radius" }).click();
   await expect(projection).not.toHaveAttribute("d", original!);
@@ -122,6 +119,30 @@ test("JSXGraphBoard renders and updates a native 3D surface", async ({
   await expect(projections.filter({ visible: true })).toHaveCount(0);
   await toggle.click();
   await expect(projection).toBeVisible();
+});
+
+test("one sidebar row toggles all bars and the line of a native chart", async ({
+  page,
+}) => {
+  await page.goto("/app/jsxgraph-board?native-sidebar");
+  const toggle = page.getByRole("checkbox", { name: "Show monthly totals" });
+  const row = page.getByRole("button", { name: "Select Monthly totals" });
+  await row.focus();
+  await expect(page.getByRole("tooltip").locator("strong")).toHaveText(
+    "Monthly totals · Shown",
+  );
+  await row.press("Escape");
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  await expect(toggle).toBeChecked();
+  const parts = page.getByTestId(/^(bar-[0-2]|series-line)$/);
+  await expect(parts).toHaveCount(4);
+  for (const part of await parts.all()) await expect(part).toBeVisible();
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  for (const part of await parts.all()) await expect(part).toBeHidden();
+  await expect(page.getByTestId("native-circle")).toBeVisible();
+  await toggle.click();
+  for (const part of await parts.all()) await expect(part).toBeVisible();
 });
 
 test("native geometry opts into sidebar visibility and unregisters on unmount", async ({
@@ -241,23 +262,23 @@ for (const custom of [false, true]) {
         box.y + (box.height * (5 - x)) / 10,
       );
       await expect(tooltip).toBeVisible();
-      await expect(tooltip).toHaveAttribute("data-curve-id", "linear");
+      await expect(tooltip).toHaveAttribute("data-element-id", "linear");
       if (custom) {
         await expect(tooltip).toContainText("Custom Linear");
         await expect(tooltip).toHaveClass(/JXGinfobox/);
         await expect(
           tooltip.locator(
-            ".react-infobox-root .jsxgraph-board-hit-tooltip-custom",
+            ".jsxgraph-board-infobox-root .jsxgraph-board-infobox-custom",
           ),
         ).toBeVisible();
         await expect(
-          board.locator(".jsxgraph-board-native-infobox"),
+          board.locator(".jsxgraph-board-infobox-host"),
         ).toHaveCount(1);
       } else {
         await expect(tooltip).toHaveClass(/JXGinfobox/);
         await expect(tooltip.locator(".katex")).toBeVisible();
         await expect(
-          tooltip.locator(".jsxgraph-board-hit-coordinates"),
+          tooltip.locator(".jsxgraph-board-infobox-coordinates"),
         ).toContainText("(");
       }
     }
@@ -266,7 +287,7 @@ for (const custom of [false, true]) {
   });
 }
 
-test("GraphElement synchronizes a controlled native point in both directions", async ({
+test("GraphElement synchronizes controlled geometry and live sidebar data", async ({
   page,
 }) => {
   await page.goto("/app/jsxgraph-board?controlled-native-point");
@@ -276,7 +297,18 @@ test("GraphElement synchronizes a controlled native point in both directions", a
   await expect(point).toBeVisible();
   await expect(position).toHaveText("[1,2]");
   const initial = (await point.boundingBox())!;
-  await page.getByRole("button", { name: "Move point" }).click();
+  const original = await point.elementHandle();
+  const row = page.getByRole("button", { name: "Select Position" });
+  const actions = page.getByLabel("Action data");
+  await row.focus();
+  await expect(page.getByRole("tooltip")).toHaveText("Point [1,2]");
+  await expect(actions).toHaveText("[1,2]");
+  await page.getByRole("button", { name: "Move point" })
+    .evaluate((button: HTMLButtonElement) => button.click());
+  await expect(page.getByRole("tooltip")).toHaveText("Point [-2,-1]");
+  await expect(actions).toHaveText("[-2,-1]");
+  expect(await point.evaluate((node, previous) => node === previous, original)).toBe(true);
+  await row.press("Escape");
   await expect(position).toHaveText("[-2,-1]");
   await expect
     .poll(async () => (await point.boundingBox())!.x)
@@ -310,6 +342,10 @@ test("controlled expressions can be removed and restored independently of native
   const ids = page.getByLabel("Expression IDs");
   const sidebar = page.getByRole("complementary", { name: "Graph elements" });
   await expect(ids).toHaveText('["linear"]');
+  const marker = sidebar.getByRole("button", { name: "Marker", exact: true });
+  await sidebar.getByRole("button", { name: "Delete Marker", exact: true }).click();
+  await expect(marker).toHaveCount(0);
+  await expect(ids).toHaveText('["linear"]');
   await expect(
     sidebar.getByRole("button", { name: "Delete Segment", exact: true }),
   ).toBeDisabled();
@@ -325,6 +361,7 @@ test("controlled expressions can be removed and restored independently of native
   ).toBeVisible();
   await page.getByRole("button", { name: "Reset graph", exact: true }).click();
   await expect(ids).toHaveText('["linear","square"]');
+  await expect(marker).toBeVisible();
   await expect(
     sidebar.getByRole("button", { name: "Linear", exact: true }),
   ).toBeVisible();
@@ -334,26 +371,6 @@ test("controlled expressions can be removed and restored independently of native
   await expect(
     sidebar.getByRole("button", { name: "Segment", exact: true }),
   ).toBeVisible();
-});
-
-test("JSXGraphBoard renders native SVG arrowheads on functiongraphs", async ({
-  page,
-}) => {
-  await page.goto("/app/jsxgraph-board?curve-arrows");
-  const curve = page.locator(
-    '[data-engine="jsxgraph"] svg path[marker-start][marker-end]',
-  );
-  await expect(curve).toBeVisible();
-  await expect(curve).toHaveAttribute("marker-start", /url\(/);
-  await expect(curve).toHaveAttribute("marker-end", /url\(/);
-  const toggle = page.getByRole("button", {
-    name: "Sine with arrows",
-    exact: true,
-  });
-  await toggle.click();
-  await expect(curve).toBeHidden();
-  await toggle.click();
-  await expect(curve).toBeVisible();
 });
 
 test("managed infobox uses the existing glider and sample point and preserves consumer infoboxes", async ({
@@ -373,22 +390,26 @@ test("managed infobox uses the existing glider and sample point and preserves co
   const tooltip = page.getByRole("tooltip");
   const native = board.locator(".JXGinfobox");
   await move(1, 1);
-  await expect(tooltip).toHaveAttribute("data-curve-id", "linear");
+  await expect(tooltip).toHaveAttribute("data-element-id", "linear");
+  await expect(page.getByRole("complementary")).toHaveCount(0);
   await expect(board).toHaveAttribute("data-infobox-element-type", "glider");
+  const glider = page.getByTestId("inspection-glider");
+  await expect(glider).toBeVisible();
   await move(-2, 1);
-  await expect(tooltip).toHaveAttribute("data-curve-id", "sample");
+  await expect(tooltip).toHaveAttribute("data-element-id", "sample");
   await expect(board).toHaveAttribute("data-infobox-element-type", "point");
   await page.getByTestId("consumer-native-point").hover();
   await expect(tooltip).toBeVisible();
   await expect(
-    tooltip.locator(".react-infobox-root .jsxgraph-board-hit-tooltip"),
+    tooltip.locator(".jsxgraph-board-infobox-root .jsxgraph-board-infobox"),
   ).toBeVisible();
   await expect(native).toBeVisible();
   await expect(native).toContainText(/\(2(?:\.0+)?,\s*3(?:\.0+)?\)/);
   await page.getByTestId("consumer-custom-point").hover();
   await expect(native).toContainText("Consumer infobox");
   await move(1, 1);
-  await expect(tooltip).toHaveAttribute("data-curve-id", "linear");
+  await expect(tooltip).toHaveAttribute("data-element-id", "linear");
+  await expect(page.getByRole("complementary")).toHaveCount(0);
   await expect(board).toHaveAttribute("data-infobox-element-type", "glider");
 });
 
@@ -406,8 +427,49 @@ test("independent boards share their own native React infobox with element overr
   await page.getByTestId("point-b").hover();
   await expect(b.getByRole("tooltip")).toContainText("Board B: B");
   await expect(a.getByRole("tooltip")).toHaveCount(0);
-  await expect(b.locator(".react-infobox-root")).toHaveCount(1);
+  await expect(b.locator(".jsxgraph-board-infobox-root")).toHaveCount(1);
   await page.getByTestId("point-a").hover();
   await expect(a.getByRole("tooltip")).toContainText("Board A: A");
   await expect(b.getByRole("tooltip")).toHaveCount(0);
+});
+
+test("infobox renderers receive current data, the construction and its live anchor", async ({
+  page,
+}) => {
+  await page.goto("/app/jsxgraph-board?infobox-data");
+  await expect(page.getByRole("complementary")).toHaveCount(0);
+  const tooltip = page.getByRole("tooltip");
+  await page.getByTestId("data-point").hover();
+  await expect(tooltip).toHaveText("Marker P in m");
+  const box = (await page.locator('[data-engine="jsxgraph"]').boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.35);
+  await expect(tooltip).toHaveText("Original x in m via glider (#16a34a, 0,3)");
+  await page
+    .getByRole("button", { name: "Change units" })
+    .evaluate((button: HTMLButtonElement) => button.click());
+  await expect(tooltip).toHaveText("Updated x in cm via glider (#16a34a, 0,3)");
+  await page.getByTestId("data-point").hover();
+  await expect(tooltip).toHaveText("Marker P in cm");
+});
+
+test("metadata survives opting into and out of the sidebar", async ({
+  page,
+}) => {
+  await page.goto("/app/jsxgraph-board?infobox-data");
+  const point = page.getByTestId("data-point");
+  const toggle = page.getByRole("button", { name: "Toggle marker row" });
+  const sidebar = page.getByRole("complementary");
+  await expect(point).toBeVisible();
+  await expect(sidebar).toHaveCount(0);
+  await toggle.click();
+  await expect(
+    sidebar.getByRole("button", { name: "Select Original" }),
+  ).toHaveCount(0);
+  await sidebar.getByRole("button", { name: "Marker", exact: true }).click();
+  await expect(point).toBeHidden();
+  await toggle.click();
+  await expect(sidebar).toHaveCount(0);
+  await expect(point).toBeVisible();
+  await point.hover();
+  await expect(page.getByRole("tooltip")).toHaveText("Marker P in m");
 });

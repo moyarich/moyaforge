@@ -6,9 +6,14 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
-- Use JSXGraph’s native infobox and inspection point for default JSXGraphBoard curve tooltips, while preserving custom React tooltip renderers.
-
 ### Added
+
+- Default preview output to a collapsed console; use `showOutput` and `onOutputChange` for visibility instead of `defaultOutputOpen` or `showConsole`.
+
+- Integrate `@moyarich/console` into PreviewCodeEditor runtime output and live previews, with a scoped console passed to the live renderer.
+
+- Allow native circles, lines and curves to opt into hover inspection with `GraphElement inspect`, using JSXGraph gliders and the shared infobox renderer.
+- Make the Big O documentation example editable in Monaco, including its TSX and CSS source and live graph preview. Resolve local `@/components/*` imports through automatically discovered UI source modules in the playground, preserving custom metadata types without component-specific declaration stubs.
 
 - Add `JSXGraphBoard`, a reusable JSXGraph-powered React component for function plots, native geometry, restricted domains, open and closed endpoints, and discrete samples.
 - Provide a movable, resizable and collapsible graph toolbar, a configurable expression sidebar, and color-matched coordinate and KaTeX tooltips.
@@ -19,13 +24,16 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
+- Use JSXGraph’s native infobox and inspection point for default curve tooltips while preserving custom React infobox renderers.
+- Standardize infobox and sidebar-item CSS names, with public `--mf-jsxgraph-board-*` customization tokens resolved through private `--_mf-*` variables. Expose infobox z-index and mix-blend-mode customization.
+
 - Use a single `renderInfobox` callback for managed expressions and consumer-created native elements, replacing `renderCurveTooltip`. The board uses one React portal and JSXGraph's native infobox callbacks.
 
 - Rename the unreleased `CartesianGraph` component to `JSXGraphBoard`, including the npm entry point, `jsxgraph-board` registry item, context hook (`useGraphContext`), and styling namespace. Native `useJSXGraphBoard`, `GraphElement`, and `GraphInfobox` remain unchanged.
 
 - Accept native JSXGraph point attributes for integer-only JSXGraphBoard expressions, using the same `attributes` prop as continuous function graphs.
 
-- Rename the unreleased JSXGraphBoard expression API to `expressions`, `initialExpressions`, `onExpressionsChange`, `GraphExpression`, and `CompiledGraphExpression`; align the compiler, context and reset names. Use `GraphElement` for native geometry.
+- Replace the unreleased JSXGraphBoard `expressions` prop with `board.create("mfexpression", [definition])`. Pass `metadata={{ id, label, color }}` to `GraphElement` for infoboxes and add the `sidebar` flag for a row. Infobox, sidebar tooltip and action callbacks now receive `metadata` in place of `value`. Direct creation supports hover without adding a row. Use keyed `GraphElement` children with `onRemoveElement` and `onResetElements` for controlled lists. Pass `showEndpoints` and `compileExpression` in the construction attributes. Use `tooltipFields` for inspection and `resetOptions.elements` for collection resets.
 
 - Use `GraphElement` for all React-managed native geometry, including controlled points via `update` and native drag events.
 - JSXGraphBoard evaluates mathematical expressions using the native board's JessieCode interpreter. Math.js is retained only for automatic LaTeX presentation. Expression syntax now follows JessieCode; custom evaluators and explicit domain bounds remain supported.
@@ -33,6 +41,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Resize the graph toolbar directly from its free border edge instead of a separate resize button; double-click the edge to fit the actions automatically.
 
 ### Fixed
+
+- Stretch live PreviewCodeEditor content to the available width by default, with public CSS overrides for stage alignment, minimum height and padding.
+
+- Isolate graph surface stacking so infoboxes can appear above geometry without covering the toolbar.
 
 - Download a native JSXGraph SVG screenshot from the toolbar instead of opening a clipped renderer overlay.
 - Align JSXGraphBoard styling with MoyaForge CSS variable and class conventions.

@@ -1,8 +1,15 @@
 .mf-preview-code-editor-stage {
+  --_mf-preview-code-editor-stage-align: var(--mf-preview-code-editor-stage-align, center);
+  --_mf-preview-code-editor-stage-justify: var(--mf-preview-code-editor-stage-justify, stretch);
+  --_mf-preview-code-editor-stage-min-height: var(--mf-preview-code-editor-stage-min-height, 10rem);
+  --_mf-preview-code-editor-stage-padding: var(--mf-preview-code-editor-stage-padding, var(--mf-preview-padding, 1.5rem));
   display: grid;
-  place-items: center;
-  min-block-size: 10rem;
-  padding: var(--mf-preview-padding, 1.5rem);
+  align-items: var(--_mf-preview-code-editor-stage-align);
+  justify-items: var(--_mf-preview-code-editor-stage-justify);
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  min-block-size: var(--_mf-preview-code-editor-stage-min-height);
+  padding: var(--_mf-preview-code-editor-stage-padding);
 }
 
 .mf-preview-code-editor-source {

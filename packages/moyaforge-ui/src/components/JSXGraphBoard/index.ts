@@ -1,24 +1,32 @@
+export {
+  registerMFExpression,
+  type MFExpression,
+  type MFExpressionAttributes,
+} from "./mfexpression.js";
 export { JSXGraphBoard } from "./JSXGraphBoard.js";
 export type { JSXGraphBoardProps } from "./JSXGraphBoard.js";
 
 export { compileGraphExpression } from "./graphExpressions.js";
 export type {
-  GraphSidebarMetadata,
-  GraphSidebarItem,
   GraphExpression,
   CompiledGraphExpression,
-  SidebarTooltipContext,
-  SidebarTooltipRenderer,
+  GraphExpressionCompiler,
+  GraphFunctionAttributes,
+} from "./graphExpressions.js";
+export type {
+  GraphElementMetadata,
+  GraphMathMetadata,
   GraphResetOptions,
   GraphActionContext,
   GraphInteractionConfig,
-  GraphExpressionCompiler,
   GraphBounds,
   GraphBoardOptions,
-  GraphFunctionAttributes,
 } from "./graphTypes.js";
 export type { GraphBoard, GraphBoardReadyHandler } from "./GraphBoard.js";
 export type {
+  GraphSidebarItem,
+  SidebarTooltipContext,
+  SidebarTooltipRenderer,
   GraphSidebarAction,
   GraphSidebarActionEntry,
   GraphSidebarActionContext,

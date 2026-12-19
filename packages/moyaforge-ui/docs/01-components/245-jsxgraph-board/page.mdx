@@ -22,20 +22,36 @@ npm install @moyarich/moyaforge-ui
 Import the component and its styles:
 
 ```tsx
-import { JSXGraphBoard } from "@moyarich/moyaforge-ui/components/JSXGraphBoard";
+import { GraphElement, JSXGraphBoard } from "@moyarich/moyaforge-ui/components/JSXGraphBoard";
 import "@moyarich/moyaforge-ui/components/JSXGraphBoard/styles.css";
 import "katex/dist/katex.min.css";
 ```
 
 ## Expressions and native geometry
 
-Supply mathematical expressions through the `expressions` prop (`GraphExpression[]`). Use `GraphElement` for any other JSXGraph element, such as a point, segment, circle, or 3D surface. No element type discriminator is needed for expressions.
+JSXGraphBoard registers `mfexpression` before `onBoardReady` runs. A direct call such as `board.create("mfexpression", [{ expression: "x^2" }])` draws an inspectable function without adding a sidebar row. Use `dispose()` to remove it.
+
+Pass `metadata` to `GraphElement` to supply labels, colors and math notation to infoboxes. Add the `sidebar` flag to show the same metadata in a row. Its ID controls visibility and selection. The row inherits the domain and a display equation derived from the formula. Override either in `metadata` without changing the plotted function. Neither `GraphExpression` nor `CompiledGraphExpression` carries display fields or an ID. Unmounting the child removes its geometry and row.
+
+```tsx
+<JSXGraphBoard>
+  <GraphElement
+    sidebar
+    metadata={{ id: "square", label: "Square", color: "#2563eb" }}
+    create={(board) => board.create("mfexpression", [{ expression: "x^2" }])}
+  />
+</JSXGraphBoard>;
+```
+
+Use `onRemoveElement(id)` and `onResetElements()` to manage a collection of native elements and functions together. Set `resetOptions={{ elements: true }}` to restore the collection without resetting the viewport.
+
+For a standalone JSXGraph board, call `registerMFExpression()` once before creating expressions. The optional third argument to `board.create` accepts `visible`, `showEndpoints` and a custom `compileExpression` function.
 
 ## Native board
 
 Pass JSXGraph initialization options through `options`. Access the native board with `onBoardReady` or `useJSXGraphBoard()`, or create React-managed geometry with `GraphElement`. This works for native 2D geometry and 3D views, without a separate graph engine.
 
-Supply `sidebar={{ id, label, color }}` on `GraphElement` to add native geometry to the sidebar alongside function graphs. The native element stays responsible for drawing; the graph manages its visibility.
+On `GraphElement`, `metadata` describes the element and `sidebar` is a boolean that defaults to `false`. On `JSXGraphBoard`, `sidebar` configures the whole list, including its layout and actions.
 
 Use `toolbar={false}` or `sidebar={false}` to hide the corresponding UI. See the [JSXGraph API](https://jsxgraph.uni-bayreuth.de/docs/) for native geometry, navigation and attributes.
 
@@ -54,6 +70,6 @@ The graph fills its parent by default, including inside flex and grid layouts. S
 
 By default curve inspection uses JSXGraph’s native `board.updateInfobox()` and `highlightInfobox()` API, with a color-matched HTML infobox at the projected point on the curve. Configure native placement with `options.infobox`. The custom React renderer remains available for arbitrary React content.
 
-Use `curveTooltipFields={false}` to disable the curve tooltip, or `renderInfobox` for custom React content. Use `sidebar.tooltipFields` and `sidebar.renderTooltip` for the sidebar.
+Use `tooltipFields={false}` to disable the inspection tooltip, or `renderInfobox` for custom React content. Use `sidebar.tooltipFields` and `sidebar.renderTooltip` for the sidebar.
 
 Native board options are initialization options. After the board is ready, use its own methods and attributes for runtime changes. No separate native mode or geometry-specific wrapper API is required.
