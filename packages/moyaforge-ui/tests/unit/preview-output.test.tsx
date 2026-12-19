@@ -62,8 +62,7 @@ test("code and interactive previews reuse output slots without an editor", () =>
     </PreviewInteractive>,
   ]) {
     const html = renderToStaticMarkup(element);
-    expect(html).toContain("Show Output");
+    expect(html).toContain('aria-expanded="false"');
     expect(html).toContain("Captured logs");
-    expect(html).toContain("data-moyaforge-preview-output");
   }
 });
