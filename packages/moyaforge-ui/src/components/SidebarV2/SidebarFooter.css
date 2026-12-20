@@ -1,8 +1,0 @@
-.mf-sidebar-v2-footer {
-  margin-top: auto;
-  padding: var(--_mf-sidebar-footer-padding);
-  border-top: var(--_mf-sidebar-border-width) solid
-    var(--_mf-sidebar-border-color);
-  color: var(--_mf-sidebar-footer-color);
-  font-size: var(--_mf-sidebar-footer-font-size);
-}

@@ -1,7 +1,7 @@
 import "./PreviewSidebarGroup.css";
 import { useState, type MouseEvent, type ReactNode } from "react";
 import { buildDocumentationGroups } from "../../../../../packages/moyaforge-mdx/src/navigation/tree/index.js";
-import { SidebarV1 } from "../../../../../packages/moyaforge-ui/src/components/SidebarV1/index.js";
+import { Sidebar } from "../../../../../packages/moyaforge-ui/src/components/Sidebar/index.js";
 import type { FrontmatterDemo } from "../frontmatter-demo.js";
 
 /** Render the real sidebar from this example's isolated registry. */
@@ -32,19 +32,26 @@ export function PreviewSidebarGroup({
   }
 
   return (
-    <SidebarV1
+    <Sidebar
       className="mf-sidebar sidebar-frontmatter-result"
-      groups={groups}
-      outline={outline}
-      currentUrl={
-        controlledPath ??
-        (registry.byPath.has(currentPath)
-          ? currentPath
-          : (registry.routes.find(
-              (page) => page.file === "01-installation/page.md",
-            )?.path ?? "/docs"))
-      }
+      as="aside"
+      variant="documentation"
       onClickCapture={selectPage}
-    />
+    >
+      <Sidebar.ScrollArea>
+        <Sidebar.Navigation
+          groups={groups}
+          currentUrl={
+            controlledPath ??
+            (registry.byPath.has(currentPath)
+              ? currentPath
+              : (registry.routes.find(
+                  (page) => page.file === "01-installation/page.md",
+                )?.path ?? "/docs"))
+          }
+        />
+        {outline}
+      </Sidebar.ScrollArea>
+    </Sidebar>
   );
 }

@@ -1,0 +1,19 @@
+---
+title: Grouped sidebar navigation
+---
+
+# Default sidebar · Grouped sidebar navigation
+
+Compose `SidebarSection` and `SidebarGroup` to create Guide and Components groups.
+Nest `SidebarGroup` inside another group for Installation → Frameworks → Vite
+and Sidebar → Navigation → Nested groups. Each group has its own collapse state,
+item count, and disclosure icon. Selecting
+an item updates `active` locally without leaving this page.
+
+::::preview-code[Grouped sidebar navigation]{component="./GroupedSidebar.tsx"}
+
+::preview-code-sources{files="./GroupedSidebar.tsx" replacements="portable"}
+
+::::
+
+[Component documentation](/ui/components/sidebar)

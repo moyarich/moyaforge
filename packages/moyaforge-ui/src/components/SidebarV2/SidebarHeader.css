@@ -1,6 +1,0 @@
-.mf-sidebar-v2-header {
-  padding: var(--_mf-sidebar-header-padding);
-  border-bottom: var(--_mf-sidebar-border-width) solid
-    var(--_mf-sidebar-border-color);
-  font-weight: var(--_mf-sidebar-header-font-weight);
-}

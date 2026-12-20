@@ -184,7 +184,8 @@
 .jsxgraph-board-sidebar-item.jsxgraph-board-sidebar-item-selected {
   background: var(--_mf-jsxgraph-board-sidebar-item-selected);
   border-color: var(--_mf-jsxgraph-board-sidebar-item-selected-border);
-  box-shadow: inset var(--_mf-jsxgraph-board-sidebar-selection-width) 0 var(--_mf-jsxgraph-board-sidebar-item-color);
+  box-shadow: inset var(--_mf-jsxgraph-board-sidebar-selection-width) 0
+    var(--_mf-jsxgraph-board-sidebar-item-color);
 }
 .jsxgraph-board-sidebar-item.jsxgraph-board-sidebar-item-selected:hover {
   background: var(--_mf-jsxgraph-board-sidebar-item-selected-hover);
@@ -203,7 +204,9 @@
   border: 0;
   padding: var(--_mf-jsxgraph-board-sidebar-fields-padding);
 }
-.jsxgraph-board .jsxgraph-board-sidebar-item button.jsxgraph-board-fields:hover {
+.jsxgraph-board
+  .jsxgraph-board-sidebar-item
+  button.jsxgraph-board-fields:hover {
   background: transparent;
   color: inherit;
 }

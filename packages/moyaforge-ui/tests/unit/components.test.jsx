@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { DocsLayout } from "../../src/components/Layout/DocsLayout/index.ts";
-import { SidebarV2 } from "../../src/components/SidebarV2/index.ts";
+import { Sidebar } from "../../src/components/Sidebar/index.ts";
 import { DocOutline } from "../../src/components/DocOutline/index.ts";
 
 const render = (component) => renderToStaticMarkup(component);
@@ -31,13 +31,13 @@ describe("source-owned documentation UI", () => {
     expect(html).toContain("Article");
   });
 
-  test("DocsLayout supports an injected SidebarV2 instead of generated navigation", () => {
+  test("DocsLayout supports an injected Sidebar instead of generated navigation", () => {
     const html = render(
       h(
         DocsLayout,
         {
           pages: [{ url: "/generated", title: "Generated" }],
-          sidebar: h(SidebarV2, null, "Custom navigation"),
+          sidebar: h(Sidebar, null, "Custom navigation"),
           toc: false,
         },
         h("p", null, "Article"),

@@ -1,0 +1,397 @@
+.mf-sidebar {
+  --_mr-sidebar-color: var(
+    --mr-sidebar-color,
+    var(--mf-text, light-dark(#27272a, #e4e4e7))
+  );
+  --_mr-sidebar-background: var(
+    --mr-sidebar-background,
+    var(--mf-bg, light-dark(#ffffff, #18181b))
+  );
+  --_mr-sidebar-border-color: var(
+    --mr-sidebar-border-color,
+    light-dark(#e4e4e7, #3f3f46)
+  );
+  --_mr-sidebar-gap: var(--mr-sidebar-gap, 0.5rem);
+  --_mr-sidebar-padding: var(--mr-sidebar-padding, 0.625rem);
+  --_mr-sidebar-radius: var(--mr-sidebar-radius, 0.375rem);
+  --_mr-sidebar-muted-color: var(
+    --mr-sidebar-muted-color,
+    light-dark(#71717a, #a1a1aa)
+  );
+  --_mr-sidebar-hover-background: var(
+    --mr-sidebar-hover-background,
+    light-dark(#f4f4f5, #27272a)
+  );
+  --_mr-sidebar-active-background: var(
+    --mr-sidebar-active-background,
+    light-dark(#e4e4e7, #3f3f46)
+  );
+  --_mr-sidebar-focus-color: var(
+    --mr-sidebar-focus-color,
+    var(--mf-accent, #71717a)
+  );
+  --_mr-sidebar-width: var(--mr-sidebar-width, 100%);
+  --_mr-sidebar-min-width: var(--mr-sidebar-min-width, 0);
+  --_mr-sidebar-min-height: var(--mr-sidebar-min-height, 0);
+  --_mr-sidebar-height: var(--mr-sidebar-height, auto);
+  --_mr-sidebar-max-width: var(--mr-sidebar-max-width, none);
+  --_mr-sidebar-max-height: var(--mr-sidebar-max-height, none);
+  --_mr-sidebar-count-font-size: var(--mr-sidebar-count-font-size, 0.75rem);
+  --_mr-sidebar-content-padding: var(
+    --mr-sidebar-content-padding,
+    var(--_mr-sidebar-padding)
+  );
+  --_mr-sidebar-content-gap: var(
+    --mr-sidebar-content-gap,
+    var(--_mr-sidebar-gap)
+  );
+  --_mr-sidebar-header-padding: var(
+    --mr-sidebar-header-padding,
+    var(--_mr-sidebar-padding)
+  );
+  --_mr-sidebar-footer-padding: var(
+    --mr-sidebar-footer-padding,
+    var(--_mr-sidebar-padding)
+  );
+  --_mr-sidebar-footer-font-size: var(--mr-sidebar-footer-font-size, 0.8125rem);
+  --_mr-sidebar-header-font-weight: var(--mr-sidebar-header-font-weight, 600);
+  --_mr-sidebar-group-padding: var(--mr-sidebar-group-padding, 0.5rem 0.625rem);
+  --_mr-sidebar-group-gap: var(--mr-sidebar-group-gap, var(--_mr-sidebar-gap));
+  --_mr-sidebar-group-radius: var(
+    --mr-sidebar-group-radius,
+    var(--_mr-sidebar-radius)
+  );
+  --_mr-sidebar-group-font-size: var(--mr-sidebar-group-font-size, 0.8125rem);
+  --_mr-sidebar-group-font-weight: var(--mr-sidebar-group-font-weight, 600);
+  --_mr-sidebar-group-icon-size: var(--mr-sidebar-group-icon-size, 1rem);
+  --_mr-sidebar-children-gap: var(--mr-sidebar-children-gap, 0.125rem);
+  --_mr-sidebar-children-indent: var(--mr-sidebar-children-indent, 0.625rem);
+  --_mr-sidebar-children-padding: var(--mr-sidebar-children-padding, 0.5rem);
+  --_mr-sidebar-tree-border-width: var(--mr-sidebar-tree-border-width, 1px);
+  --_mr-sidebar-item-padding: var(--mr-sidebar-item-padding, 0.5rem 0.625rem);
+  --_mr-sidebar-item-gap: var(--mr-sidebar-item-gap, var(--_mr-sidebar-gap));
+  --_mr-sidebar-item-radius: var(
+    --mr-sidebar-item-radius,
+    var(--_mr-sidebar-radius)
+  );
+  --_mr-sidebar-item-font-size: var(--mr-sidebar-item-font-size, 0.875rem);
+  --_mr-sidebar-item-line-height: var(--mr-sidebar-item-line-height, 1.5);
+  --_mr-sidebar-item-active-font-weight: var(
+    --mr-sidebar-item-active-font-weight,
+    600
+  );
+  --_mr-sidebar-item-disabled-opacity: var(
+    --mr-sidebar-item-disabled-opacity,
+    0.5
+  );
+  --_mr-sidebar-item-icon-size: var(--mr-sidebar-item-icon-size, 1rem);
+  --_mr-sidebar-section-header-padding: var(
+    --mr-sidebar-section-header-padding,
+    0.5rem 0.625rem
+  );
+  --_mr-sidebar-section-header-gap: var(
+    --mr-sidebar-section-header-gap,
+    var(--_mr-sidebar-gap)
+  );
+  --_mr-sidebar-section-header-font-size: var(
+    --mr-sidebar-section-header-font-size,
+    0.75rem
+  );
+  --_mr-sidebar-section-header-line-height: var(
+    --mr-sidebar-section-header-line-height,
+    1.5
+  );
+  --_mr-sidebar-focus-width: var(--mr-sidebar-focus-width, 2px);
+  --_mr-sidebar-focus-offset: var(--mr-sidebar-focus-offset, -2px);
+  --_mr-sidebar-border-width: var(--mr-sidebar-border-width, 1px);
+  --_mr-sidebar-group-color: var(--mr-sidebar-group-color, currentColor);
+  --_mr-sidebar-item-color: var(--mr-sidebar-item-color, currentColor);
+  --_mr-sidebar-item-active-color: var(
+    --mr-sidebar-item-active-color,
+    var(--mr-sidebar-active-color, var(--_mr-sidebar-item-color))
+  );
+  --_mr-sidebar-section-header-color: var(
+    --mr-sidebar-section-header-color,
+    var(--_mr-sidebar-muted-color)
+  );
+  --_mr-sidebar-footer-color: var(
+    --mr-sidebar-footer-color,
+    var(--_mr-sidebar-muted-color)
+  );
+  --_mr-sidebar-count-color: var(
+    --mr-sidebar-count-color,
+    var(--_mr-sidebar-muted-color)
+  );
+  --_mr-sidebar-group-icon-color: var(
+    --mr-sidebar-group-icon-color,
+    currentColor
+  );
+  --_mr-sidebar-item-hover-color: var(
+    --mr-sidebar-item-hover-color,
+    var(--_mr-sidebar-item-color)
+  );
+  --_mr-sidebar-group-hover-color: var(
+    --mr-sidebar-group-hover-color,
+    var(--_mr-sidebar-group-color)
+  );
+  --_mr-sidebar-scrollbar-color: var(
+    --mr-sidebar-scrollbar-color,
+    var(--_mr-sidebar-border-color)
+  );
+
+  display: flex;
+  flex-direction: column;
+  min-width: var(--_mr-sidebar-min-width);
+  min-height: var(--_mr-sidebar-min-height);
+  width: var(--_mr-sidebar-width);
+  height: var(--_mr-sidebar-height);
+  max-width: var(--_mr-sidebar-max-width);
+  max-height: var(--_mr-sidebar-max-height);
+  color: var(--_mr-sidebar-color);
+  background: var(--_mr-sidebar-background);
+  font: inherit;
+  text-align: start;
+}
+
+.mf-sidebar-count {
+  margin-inline-start: auto;
+  color: var(--_mr-sidebar-count-color);
+  font-size: var(--_mr-sidebar-count-font-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.mf-sidebar-documentation {
+  --_mr-sidebar-background: var(
+    --mr-sidebar-background,
+    var(--mf-soft, light-dark(#f6f6f8, #222229))
+  );
+  --_mr-sidebar-border-color: var(
+    --mr-sidebar-border-color,
+    light-dark(#e9e9ed, #303039)
+  );
+  --_mr-sidebar-padding: var(--mr-sidebar-padding, 1rem);
+  --_mr-sidebar-focus-color: var(
+    --mr-sidebar-focus-color,
+    var(--mf-accent, #e35454)
+  );
+  --_mr-sidebar-active-background: var(
+    --mr-sidebar-active-background,
+    color-mix(in srgb, var(--_mr-sidebar-focus-color) 7%, transparent)
+  );
+  overflow: hidden;
+  padding-block-start: var(--_mr-sidebar-padding);
+}
+.mf-sidebar-panel > :not(.mf-sidebar-scroll, .mf-sidebar-content) {
+  flex-shrink: 0;
+  margin-inline: var(--_mr-sidebar-padding);
+}
+.mf-sidebar-panel nav a,
+.mf-sidebar-panel .mf-navigation-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mf-sidebar-wrap-navigation nav a,
+.mf-sidebar-wrap-navigation .mf-navigation-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mf-sidebar-panel
+  .mf-navigation-group:first-child
+  > .mf-navigation-group-title {
+  margin-top: 12px;
+}
+
+/* Console-inspired application navigation. Scoped to this variant only. */
+.mf-sidebar-application {
+  --_mr-sidebar-color: var(
+    --mr-sidebar-color,
+    var(--mr-sidebar-application-secondary, light-dark(#475467, #cbd5e1))
+  );
+  --_mr-sidebar-background: var(
+    --mr-sidebar-background,
+    var(--mr-sidebar-application-surface, light-dark(#ffffff, #18181b))
+  );
+  --_mr-sidebar-border-color: var(
+    --mr-sidebar-border-color,
+    var(--mr-sidebar-application-border, light-dark(#d7deea, #334155))
+  );
+  --_mr-sidebar-muted-color: var(
+    --mr-sidebar-muted-color,
+    var(--mr-sidebar-application-muted, light-dark(#667085, #a1aab9))
+  );
+  --_mr-sidebar-hover-background: var(
+    --mr-sidebar-hover-background,
+    var(--mr-sidebar-application-hover, light-dark(#f8fafc, #27272a))
+  );
+  --_mr-sidebar-active-background: var(
+    --mr-sidebar-active-background,
+    var(
+      --mr-sidebar-application-active-background,
+      light-dark(#eef2ff, #27264a)
+    )
+  );
+  --_mr-sidebar-focus-color: var(
+    --mr-sidebar-focus-color,
+    var(--mr-sidebar-application-accent, light-dark(#635bff, #a5b4fc))
+  );
+  --_mr-sidebar-title-color: var(
+    --mr-sidebar-title-color,
+    var(--mr-sidebar-application-text, light-dark(#172033, #e2e8f0))
+  );
+  --_mr-sidebar-item-active-color: var(
+    --mr-sidebar-item-active-color,
+    var(
+      --mr-sidebar-active-color,
+      var(--mr-sidebar-application-active-text, light-dark(#4f46e5, #c7d2fe))
+    )
+  );
+  --_mr-sidebar-height: var(--mr-sidebar-height, auto);
+  --_mr-sidebar-content-padding: var(
+    --mr-sidebar-content-padding,
+    var(--mr-sidebar-padding, 10px 10px 24px)
+  );
+  --_mr-sidebar-header-padding: var(
+    --mr-sidebar-header-padding,
+    var(--mr-sidebar-padding, 12px 16px)
+  );
+  --_mr-sidebar-footer-padding: var(
+    --mr-sidebar-footer-padding,
+    var(--mr-sidebar-padding, 12px 16px)
+  );
+  --_mr-sidebar-section-gap: var(--mr-sidebar-section-gap, 2px);
+  --_mr-sidebar-section-spacing: var(--mr-sidebar-section-spacing, 18px);
+  --_mr-sidebar-section-header-gap: var(
+    --mr-sidebar-section-header-gap,
+    var(--mr-sidebar-gap, 12px)
+  );
+  --_mr-sidebar-section-header-padding: var(
+    --mr-sidebar-section-header-padding,
+    8px 6px 10px
+  );
+  --_mr-sidebar-section-header-font-size: var(
+    --mr-sidebar-section-header-font-size,
+    0.82rem
+  );
+  --_mr-sidebar-section-header-color: var(
+    --mr-sidebar-section-header-color,
+    var(--_mr-sidebar-title-color)
+  );
+  --_mr-sidebar-section-title-font-weight: var(
+    --mr-sidebar-section-title-font-weight,
+    600
+  );
+  --_mr-sidebar-section-title-letter-spacing: var(
+    --mr-sidebar-section-title-letter-spacing,
+    -0.01em
+  );
+  --_mr-sidebar-section-count-size: var(--mr-sidebar-section-count-size, 30px);
+  --_mr-sidebar-section-count-radius: var(
+    --mr-sidebar-section-count-radius,
+    999px
+  );
+  --_mr-sidebar-section-count-font-weight: var(
+    --mr-sidebar-section-count-font-weight,
+    500
+  );
+  --_mr-sidebar-group-stack-gap: var(--mr-sidebar-group-stack-gap, 2px);
+  --_mr-sidebar-group-gap: var(
+    --mr-sidebar-group-gap,
+    var(--mr-sidebar-gap, 8px)
+  );
+  --_mr-sidebar-group-padding: var(--mr-sidebar-group-padding, 8px);
+  --_mr-sidebar-group-radius: var(
+    --mr-sidebar-group-radius,
+    var(--mr-sidebar-radius, 8px)
+  );
+  --_mr-sidebar-group-color: var(
+    --mr-sidebar-group-color,
+    var(--_mr-sidebar-color)
+  );
+  --_mr-sidebar-group-font-size: var(--mr-sidebar-group-font-size, 0.76rem);
+  --_mr-sidebar-group-font-weight: var(--mr-sidebar-group-font-weight, 500);
+  --_mr-sidebar-group-icon-size: var(--mr-sidebar-group-icon-size, 15px);
+  --_mr-sidebar-group-icon-color: var(
+    --mr-sidebar-group-icon-color,
+    var(--_mr-sidebar-muted-color)
+  );
+  --_mr-sidebar-group-icon-stroke-width: var(
+    --mr-sidebar-group-icon-stroke-width,
+    1.8
+  );
+  --_mr-sidebar-group-count-font-size: var(
+    --mr-sidebar-group-count-font-size,
+    0.66rem
+  );
+  --_mr-sidebar-group-count-font-weight: var(
+    --mr-sidebar-group-count-font-weight,
+    400
+  );
+  --_mr-sidebar-disclosure-size: var(--mr-sidebar-disclosure-size, 7px);
+  --_mr-sidebar-disclosure-margin: var(--mr-sidebar-disclosure-margin, 3px);
+  --_mr-sidebar-disclosure-border-width: var(
+    --mr-sidebar-disclosure-border-width,
+    1.5px
+  );
+  --_mr-sidebar-disclosure-transition-duration: var(
+    --mr-sidebar-disclosure-transition-duration,
+    140ms
+  );
+  --_mr-sidebar-children-indent: var(--mr-sidebar-children-indent, 12px);
+  --_mr-sidebar-children-padding: var(--mr-sidebar-children-padding, 8px);
+  --_mr-sidebar-item-padding: var(--mr-sidebar-item-padding, 7px 9px);
+  --_mr-sidebar-item-radius: var(
+    --mr-sidebar-item-radius,
+    var(--mr-sidebar-radius, 7px)
+  );
+  --_mr-sidebar-item-color: var(
+    --mr-sidebar-item-color,
+    var(--_mr-sidebar-muted-color)
+  );
+  --_mr-sidebar-item-font-size: var(--mr-sidebar-item-font-size, 0.76rem);
+  --_mr-sidebar-item-line-height: var(--mr-sidebar-item-line-height, 1.35);
+  --_mr-sidebar-item-active-font-weight: var(
+    --mr-sidebar-item-active-font-weight,
+    500
+  );
+  --_mr-sidebar-outline-item-padding-block: var(
+    --mr-sidebar-outline-item-padding-block,
+    5px
+  );
+  --_mr-sidebar-outline-item-font-size: var(
+    --mr-sidebar-outline-item-font-size,
+    0.72rem
+  );
+  --_mr-sidebar-selection-inset-block: var(
+    --mr-sidebar-selection-inset-block,
+    7px
+  );
+  --_mr-sidebar-selection-inset-inline-start: var(
+    --mr-sidebar-selection-inset-inline-start,
+    -9px
+  );
+  --_mr-sidebar-selection-width: var(
+    --mr-sidebar-selection-width,
+    var(--mr-sidebar-active-indicator-width, 2px)
+  );
+  --_mr-sidebar-selection-radius: var(--mr-sidebar-selection-radius, 999px);
+  --_mr-sidebar-search-radius: var(--mr-sidebar-search-radius, 9px);
+  --_mr-sidebar-search-padding: var(--mr-sidebar-search-padding, 0 10px);
+  --_mr-sidebar-search-gap: var(--mr-sidebar-search-gap, 9px);
+  --_mr-sidebar-search-min-height: var(--mr-sidebar-search-min-height, 38px);
+  --_mr-sidebar-search-margin-block-end: var(
+    --mr-sidebar-search-margin-block-end,
+    18px
+  );
+  --_mr-sidebar-search-font-size: var(--mr-sidebar-search-font-size, 0.78rem);
+  --_mr-sidebar-search-icon-size: var(--mr-sidebar-search-icon-size, 16px);
+  --_mr-sidebar-footer-font-size: var(--mr-sidebar-footer-font-size, 0.76rem);
+  --_mr-sidebar-item-hover-color: var(
+    --mr-sidebar-item-hover-color,
+    var(--_mr-sidebar-title-color)
+  );
+  --_mr-sidebar-group-hover-color: var(
+    --mr-sidebar-group-hover-color,
+    var(--_mr-sidebar-title-color)
+  );
+}

@@ -382,9 +382,9 @@ test("playground init uses consumer-owned content and registry-installed compone
       "src/components/ui/Layout/DocumentationSite/DocumentationSite.tsx",
     ),
   ).toContain("DocumentationSite");
-  expect(
-    await read(root, "src/components/ui/SidebarV1/SidebarV1.tsx"),
-  ).toContain("SidebarV1");
+  expect(await read(root, "src/components/ui/Sidebar/Sidebar.tsx")).toContain(
+    "Sidebar",
+  );
   expect(
     await read(root, "src/components/ui/CustomBlock/CustomBlock.tsx"),
   ).toContain("CustomBlock");

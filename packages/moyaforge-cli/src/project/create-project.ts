@@ -40,7 +40,7 @@ export async function createProject(options: InstallOptions): Promise<void> {
     registries,
     names: [
       "documentation-site",
-      "sidebar-v1",
+      "sidebar",
       "doc-outline",
       "custom-block",
       "card",

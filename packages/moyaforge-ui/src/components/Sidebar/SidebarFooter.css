@@ -1,0 +1,13 @@
+.mf-sidebar-footer {
+  margin-top: auto;
+  padding: var(--_mr-sidebar-footer-padding);
+  border-top: var(--_mr-sidebar-border-width) solid
+    var(--_mr-sidebar-border-color);
+  color: var(--_mr-sidebar-footer-color);
+  font-size: var(--_mr-sidebar-footer-font-size);
+}
+
+.mf-sidebar-documentation > .mf-sidebar-footer {
+  margin-block: auto var(--_mr-sidebar-padding);
+  padding-inline: 0;
+}

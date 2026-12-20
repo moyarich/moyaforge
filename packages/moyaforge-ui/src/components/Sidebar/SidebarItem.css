@@ -1,0 +1,56 @@
+.mf-sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: var(--_mr-sidebar-item-gap);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--_mr-sidebar-item-padding);
+  border: 0;
+  border-radius: var(--_mr-sidebar-item-radius);
+  background: transparent;
+  color: var(--_mr-sidebar-item-color);
+  font: inherit;
+  font-size: var(--_mr-sidebar-item-font-size);
+  line-height: var(--_mr-sidebar-item-line-height);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.mf-sidebar-item:hover {
+  background: var(--_mr-sidebar-hover-background);
+  color: var(--_mr-sidebar-item-hover-color);
+}
+.mf-sidebar-item.is-active {
+  background: var(--_mr-sidebar-active-background);
+  color: var(--_mr-sidebar-item-active-color);
+  font-weight: var(--_mr-sidebar-item-active-font-weight);
+}
+.mf-sidebar-item:focus-visible {
+  outline: var(--_mr-sidebar-focus-width) solid var(--_mr-sidebar-focus-color);
+  outline-offset: var(--_mr-sidebar-focus-offset);
+}
+.mf-sidebar-item:disabled {
+  opacity: var(--_mr-sidebar-item-disabled-opacity);
+  cursor: not-allowed;
+}
+.mf-sidebar-item > svg {
+  flex-shrink: 0;
+  width: var(--_mr-sidebar-item-icon-size);
+  height: var(--_mr-sidebar-item-icon-size);
+}
+
+.mf-sidebar-application .mf-sidebar-item {
+  position: relative;
+}
+
+.mf-sidebar-application .mf-sidebar-item.is-active::before {
+  position: absolute;
+  inset-block: var(--_mr-sidebar-selection-inset-block);
+  inset-inline-start: var(--_mr-sidebar-selection-inset-inline-start);
+  width: var(--_mr-sidebar-selection-width);
+  border-radius: var(--_mr-sidebar-selection-radius);
+  background: var(--_mr-sidebar-focus-color);
+  content: "";
+}

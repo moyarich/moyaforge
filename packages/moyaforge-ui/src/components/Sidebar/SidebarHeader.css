@@ -1,0 +1,16 @@
+.mf-sidebar-header {
+  padding: var(--_mr-sidebar-header-padding);
+  border-bottom: var(--_mr-sidebar-border-width) solid
+    var(--_mr-sidebar-border-color);
+  font-weight: var(--_mr-sidebar-header-font-weight);
+}
+
+.mf-sidebar-documentation > .mf-sidebar-header {
+  padding: 0 0 var(--_mr-sidebar-padding);
+  border-bottom: 0;
+  font-weight: inherit;
+}
+
+.mf-sidebar-application .mf-sidebar-header {
+  color: var(--_mr-sidebar-title-color);
+}

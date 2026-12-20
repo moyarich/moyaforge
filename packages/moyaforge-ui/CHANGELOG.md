@@ -6,13 +6,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
-### Added
-
-- Add a Console-inspired `application` variant to Sidebar V2, with compact grouped navigation, section counts, nested outline indicators, and sticky styling for the existing Search control.
-
 ### Changed
 
-- Resolve all sidebar styling through scoped public `--mf-*` overrides and private `--_mf-*` values, including Sidebar V1, both Sidebar V2 variants, documentation layouts and the graph sidebar. Add sizing and component-part theme tokens while retaining existing application color overrides.
+- **Breaking:** Consolidate Sidebar V1 and V2 into the single `sidebar` registry component with default, documentation and application variants, independently exported subcomponents, and `--mr-sidebar-*` theme tokens.
+- Add the Console-style application variant, with compact navigation, count badges, and an optional trailing group indicator; visual variants use class hooks and shared CSS variables.
+
+- Preserve private sizing and component-part tokens for the unified sidebar, documentation layouts and graph sidebar.
 
 ## [0.3.0] - 2026-12-18
 

@@ -21,16 +21,17 @@ describe("component style conventions", () => {
     expect(violations).toEqual([]);
   });
 
-  test("public/shared CSS variables use --mf-* and private variables use --_mf-*", () => {
+  test("sidebar CSS variables use --mr-* and other existing tokens retain their namespace", () => {
     const violations = stylesheets.flatMap((path) => {
       const css = readFileSync(resolve(root, path), "utf8");
+      // Sidebar uses MoyaRich tokens; other existing MoyaForge tokens are migrated separately.
       // Vendor-owned Shiki and Console inputs must remain compatible.
       const consoleExample = path.endsWith("/30-console-output/console.css");
       const names = css.match(/(?<![\w-])--_?[A-Za-z][\w-]*/g) ?? [];
       return names
         .filter(
           (name) =>
-            !/^--(?:_?mf-|shiki-|tw-)/.test(name) &&
+            !/^--(?:_?mf-(?!sidebar-)|_?mr-sidebar-|shiki-|tw-)/.test(name) &&
             !(
               consoleExample &&
               ["--console-min-height", "--console-mobile-min-height"].includes(
@@ -45,7 +46,7 @@ describe("component style conventions", () => {
 
   test("sidebar styles resolve public tokens through private aliases", () => {
     const sidebarStyles = stylesheets.filter((path) =>
-      /\/components\/(?:SidebarV[12]\/|JSXGraphBoard\/GraphSidebar\.css$)/.test(
+      /\/components\/(?:Sidebar\/|JSXGraphBoard\/GraphSidebar\.css$)/.test(
         path,
       ),
     );
@@ -56,17 +57,17 @@ describe("component style conventions", () => {
       return declarations
         .filter(
           (declaration) =>
-            !declaration.startsWith("--_mf-") &&
-            /var\(\s*--mf-(?:sidebar|jsxgraph-board)-/.test(declaration),
+            !/^--_(?:mf|mr)-/.test(declaration) &&
+            /var\(\s*--(?:mr-sidebar|mf-jsxgraph-board)-/.test(declaration),
         )
         .map((declaration) => path + ": " + declaration);
     });
     expect(violations).toEqual([]);
   });
 
-  test("both Sidebar V2 variants share the private sizing contract", () => {
+  test("all Sidebar variants share the private sizing contract", () => {
     const css = readFileSync(
-      resolve(root, "packages/moyaforge-ui/src/components/SidebarV2/Sidebar.css"),
+      resolve(root, "packages/moyaforge-ui/src/components/Sidebar/Sidebar.css"),
       "utf8",
     );
     for (const dimension of [
@@ -78,9 +79,9 @@ describe("component style conventions", () => {
       "max-height",
     ]) {
       expect(css).toContain(
-        `--_mf-sidebar-${dimension}: var(--mf-sidebar-${dimension},`,
+        `--_mr-sidebar-${dimension}: var(--mr-sidebar-${dimension},`,
       );
-      expect(css).toContain(`${dimension}: var(--_mf-sidebar-${dimension});`);
+      expect(css).toContain(`${dimension}: var(--_mr-sidebar-${dimension});`);
     }
   });
 });

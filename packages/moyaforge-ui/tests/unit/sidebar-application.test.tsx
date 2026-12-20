@@ -1,18 +1,15 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Search } from "../../src/components/Search/index.js";
-import {
-  Sidebar,
-  SidebarOutline,
-} from "../../src/components/SidebarV2/index.js";
+import { Sidebar, SidebarOutline } from "../../src/components/Sidebar/index.js";
 
 describe("Sidebar application variant", () => {
   it("opts in without changing the default class or forwarding variant", () => {
     const standard = renderToStaticMarkup(
       <Sidebar className="custom">Navigation</Sidebar>,
     );
-    expect(standard).toContain('class="mf-sidebar-v2 custom"');
-    expect(standard).not.toContain("mf-sidebar-v2-application");
+    expect(standard).toContain('class="mf-sidebar custom"');
+    expect(standard).not.toContain("mf-sidebar-application");
 
     const application = renderToStaticMarkup(
       <Sidebar variant="application" className="custom">
@@ -20,11 +17,9 @@ describe("Sidebar application variant", () => {
       </Sidebar>,
     );
     expect(application).toContain(
-      'class="mf-sidebar-v2 mf-sidebar-v2-application custom"',
+      'class="mf-sidebar mf-sidebar-application custom"',
     );
-    expect(application).toContain(
-      'data-moyaforge-sidebar-variant="application"',
-    );
+    expect(application).toContain('data-variant="application"');
     expect(application).not.toContain(' variant="application"');
   });
 
