@@ -13,12 +13,15 @@ export interface SidebarGroupProps extends ComponentPropsWithoutRef<"div"> {
   onToggle?: () => void;
   /** Optional icon before the label. */
   icon?: ReactNode;
+  /** Optional trailing disclosure icon. */
+  indicator?: ReactNode;
   /** Replace the default disclosure button; preserve accessible disclosure behavior. */
   renderTrigger?: (trigger: {
     label: ReactNode;
     count?: ReactNode;
     expanded: boolean;
     icon?: ReactNode;
+    indicator?: ReactNode;
     onToggle?: () => void;
   }) => ReactNode;
 }
@@ -30,11 +33,12 @@ export function SidebarGroup({
   expanded = true,
   onToggle,
   icon,
+  indicator,
   children,
   renderTrigger,
   ...props
 }: SidebarGroupProps) {
-  const trigger = { label, count, expanded, icon, onToggle };
+  const trigger = { label, count, expanded, icon, indicator, onToggle };
   return (
     <div
       data-moyaforge-sidebar-group=""
@@ -57,6 +61,9 @@ export function SidebarGroup({
           {count != null ? (
             <span className="mf-sidebar-count">{count}</span>
           ) : null}
+          {indicator != null && (
+            <span className="mf-sidebar-group-indicator">{indicator}</span>
+          )}
         </button>
       )}
       {expanded ? (

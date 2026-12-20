@@ -7,9 +7,34 @@
   gap: var(--_mr-sidebar-gap, var(--mr-sidebar-gap, 0.5rem));
   padding: 0.5rem 0.625rem;
   color: var(
-    --_mr-sidebar-muted-color,
-    var(--mr-sidebar-muted-color, light-dark(#71717a, #a1a1aa))
+    --_mr-sidebar-section-title-color,
+    var(
+      --mr-sidebar-section-title-color,
+      var(
+        --_mr-sidebar-muted-color,
+        var(--mr-sidebar-muted-color, light-dark(#71717a, #a1a1aa))
+      )
+    )
   );
-  font-size: 0.75rem;
+  font-size: var(
+    --_mr-sidebar-section-title-size,
+    var(--mr-sidebar-section-title-size, 0.75rem)
+  );
   line-height: 1.5;
+}
+
+.mf-sidebar-section + .mf-sidebar-section {
+  padding-block-start: var(
+    --_mr-sidebar-section-gap,
+    var(--mr-sidebar-section-gap, 0)
+  );
+  border-block-start: var(
+      --_mr-sidebar-section-border-width,
+      var(--mr-sidebar-section-border-width, 0)
+    )
+    solid
+    var(
+      --_mr-sidebar-border-color,
+      var(--mr-sidebar-border-color, light-dark(#e4e4e7, #3f3f46))
+    );
 }

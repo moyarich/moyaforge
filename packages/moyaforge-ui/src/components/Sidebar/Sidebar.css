@@ -43,7 +43,7 @@
   text-align: start;
 }
 
-.mf-sidebar[data-variant="documentation"] {
+.mf-sidebar-documentation {
   --_mr-sidebar-background: var(
     --mr-sidebar-background,
     var(--mf-soft, light-dark(#f6f6f8, #222229))
@@ -86,10 +86,97 @@
 }
 .mf-sidebar-count {
   margin-inline-start: auto;
+  background: var(
+    --_mr-sidebar-count-background,
+    var(--mr-sidebar-count-background, transparent)
+  );
   color: var(
-    --_mr-sidebar-muted-color,
-    var(--mr-sidebar-muted-color, light-dark(#71717a, #a1a1aa))
+    --_mr-sidebar-count-color,
+    var(
+      --mr-sidebar-count-color,
+      var(--_mr-sidebar-muted-color, light-dark(#71717a, #a1a1aa))
+    )
+  );
+  padding: var(--_mr-sidebar-count-padding, var(--mr-sidebar-count-padding, 0));
+  border-radius: var(
+    --_mr-sidebar-count-radius,
+    var(--mr-sidebar-count-radius, 0)
   );
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* Console-style application navigation. The host controls its dimensions. */
+.mf-sidebar-application {
+  --_mr-sidebar-color: var(--mr-sidebar-color, light-dark(#475467, #cbd5e1));
+  --_mr-sidebar-background: var(
+    --mr-sidebar-background,
+    light-dark(#fff, #171c26)
+  );
+  --_mr-sidebar-border-color: var(
+    --mr-sidebar-border-color,
+    light-dark(#d7deea, #344054)
+  );
+  --_mr-sidebar-muted-color: var(
+    --mr-sidebar-muted-color,
+    light-dark(#667085, #98a2b3)
+  );
+  --_mr-sidebar-hover-background: var(
+    --mr-sidebar-hover-background,
+    light-dark(#f8fafc, #232c3b)
+  );
+  --_mr-sidebar-active-background: var(
+    --mr-sidebar-active-background,
+    light-dark(#eef2ff, #302e59)
+  );
+  --_mr-sidebar-active-color: var(
+    --mr-sidebar-active-color,
+    light-dark(#4f46e5, #b3b1ff)
+  );
+  --_mr-sidebar-focus-color: var(
+    --mr-sidebar-focus-color,
+    light-dark(#635bff, #a5a0ff)
+  );
+  --_mr-sidebar-radius: var(--mr-sidebar-radius, 0.5rem);
+  --_mr-sidebar-item-color: var(
+    --mr-sidebar-item-color,
+    var(--_mr-sidebar-muted-color)
+  );
+  --_mr-sidebar-item-font-size: var(--mr-sidebar-item-font-size, 0.76rem);
+  --_mr-sidebar-item-font-weight: var(--mr-sidebar-item-font-weight, 500);
+  --_mr-sidebar-item-line-height: var(--mr-sidebar-item-line-height, 1.35);
+  --_mr-sidebar-item-padding: var(
+    --mr-sidebar-item-padding,
+    0.4375rem 0.5625rem
+  );
+  --_mr-sidebar-group-font-size: var(--mr-sidebar-group-font-size, 0.76rem);
+  --_mr-sidebar-group-font-weight: var(--mr-sidebar-group-font-weight, 500);
+  --_mr-sidebar-group-padding: var(--mr-sidebar-group-padding, 0.5rem);
+  --_mr-sidebar-section-gap: var(--mr-sidebar-section-gap, 1.125rem);
+  --_mr-sidebar-section-border-width: var(
+    --mr-sidebar-section-border-width,
+    1px
+  );
+  --_mr-sidebar-section-title-color: var(
+    --mr-sidebar-section-title-color,
+    light-dark(#172033, #e2e8f0)
+  );
+  --_mr-sidebar-section-title-size: var(
+    --mr-sidebar-section-title-size,
+    0.82rem
+  );
+  --_mr-sidebar-count-background: var(
+    --mr-sidebar-count-background,
+    var(--_mr-sidebar-active-background)
+  );
+  --_mr-sidebar-count-color: var(
+    --mr-sidebar-count-color,
+    var(--_mr-sidebar-active-color)
+  );
+  --_mr-sidebar-count-padding: var(--mr-sidebar-count-padding, 0.25rem 0.5rem);
+  --_mr-sidebar-count-radius: var(--mr-sidebar-count-radius, 999px);
+  --_mr-sidebar-active-indicator-width: var(
+    --mr-sidebar-active-indicator-width,
+    2px
+  );
 }

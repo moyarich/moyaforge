@@ -22,6 +22,7 @@ test("documentation variant composes independent header, navigation, outline and
     ),
   );
   expect(html).toContain('data-variant="documentation"');
+  expect(html).toContain("mf-sidebar-documentation");
   expect(html).toContain("mf-sidebar-wrap-navigation");
   expect(html).toContain("mf-sidebar-scroll");
   expect(html).toContain('aria-current="page"');
@@ -47,7 +48,7 @@ test("grouped navigation supports controlled selection independently of variant"
       ],
     },
   ];
-  for (const variant of ["default", "documentation"]) {
+  for (const variant of ["default", "documentation", "application"]) {
     const html = renderToStaticMarkup(
       h(
         Sidebar,
@@ -58,4 +59,41 @@ test("grouped navigation supports controlled selection independently of variant"
     expect(html).toContain('aria-current="page"');
     expect(html).toContain('aria-expanded="true"');
   }
+});
+
+test("application variant shares the compound components and selected item state", () => {
+  const html = renderToStaticMarkup(
+    h(
+      Sidebar,
+      { variant: "application", className: "workspace" },
+      h(
+        Sidebar.Content,
+        null,
+        h(
+          Sidebar.Section,
+          { title: "Packages", count: 2 },
+          h(
+            Sidebar.Group,
+            {
+              label: "Console",
+              expanded: true,
+              indicator: h("span", null, "Disclosure"),
+            },
+            h(
+              Sidebar.Item,
+              { active: true, className: "overview" },
+              "Overview",
+            ),
+            h(Sidebar.Item, { "aria-current": "false" }, "Settings"),
+          ),
+        ),
+      ),
+    ),
+  );
+  expect(html).toContain('class="mf-sidebar mf-sidebar-application workspace"');
+  expect(html).toContain('class="mf-sidebar-item is-active overview"');
+  expect(html).toContain('aria-current="page"');
+  expect(html).toContain('class="mf-sidebar-group-indicator"');
+  expect(html).toContain('class="mf-sidebar-count"');
+  expect(html.match(/is-active/g)).toHaveLength(1);
 });

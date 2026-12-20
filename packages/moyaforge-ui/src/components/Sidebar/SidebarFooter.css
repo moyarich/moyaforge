@@ -13,7 +13,7 @@
   font-size: 0.8125rem;
 }
 
-.mf-sidebar[data-variant="documentation"] > .mf-sidebar-footer {
+.mf-sidebar-documentation > .mf-sidebar-footer {
   margin-block: auto var(--_mr-sidebar-padding);
   padding-inline: 0;
 }

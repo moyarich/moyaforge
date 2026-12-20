@@ -11,7 +11,7 @@ import { SidebarNavigation } from "./SidebarNavigation.js";
 import { SidebarScrollArea } from "./SidebarScrollArea.js";
 import { SidebarOutline } from "./SidebarOutline.js";
 
-export type SidebarVariant = "default" | "documentation";
+export type SidebarVariant = "default" | "documentation" | "application";
 
 export interface SidebarProps extends PolymorphicProps {
   /** The visual style of the sidebar. */
@@ -35,7 +35,10 @@ function SidebarRoot({
       "data-variant": variant,
       className: [
         "mf-sidebar",
-        variant === "documentation" ? "mf-sidebar-panel" : "",
+        variant === "documentation"
+          ? "mf-sidebar-panel mf-sidebar-documentation"
+          : "",
+        variant === "application" ? "mf-sidebar-application" : "",
         wrapNavigation ? "mf-sidebar-wrap-navigation" : "",
         typeof props.className === "string" ? props.className : "",
       ]

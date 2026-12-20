@@ -39,7 +39,9 @@ Derive a private variable from the public input at the component root and use th
 
 Applications should override **only public** `--mf-*` properties. Private properties are implementation details and may change. The old unprefixed names such as `--demo-padding`, `--docs-sidebar-width` and `--wide-panel-width` have been renamed to `--mf-demo-padding`, `--mf-docs-sidebar-width` and `--mf-wide-panel-width`. Update consuming styles when migrating.
 
+The consolidated Sidebar uses MoyaRich-specific public `--mr-sidebar-*` and private `--_mr-sidebar-*` tokens. Existing unrelated `--mf-*` theme tokens remain supported until they are migrated separately. Do not introduce new sidebar variables under the old prefix.
+
 ## Safeguards
 
 The architecture test `tests/architecture/component-style-conventions.test.js` scans **all repository CSS files** and rejects data-attribute selectors and nonconforming custom property names.
-It exempts only third-party namespace inputs such as Shiki. UI render tests in `packages/moyaforge-ui/tests/unit/component-style-hooks.test.tsx` verify class names and conditional states.
+It recognizes the migrated sidebar namespace and existing MoyaForge tokens, and exempts third-party namespace inputs such as Shiki. UI render tests in `packages/moyaforge-ui/tests/unit/component-style-hooks.test.tsx` verify class names and conditional states.

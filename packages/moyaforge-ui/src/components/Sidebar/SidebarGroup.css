@@ -7,14 +7,23 @@
   gap: var(--_mr-sidebar-gap, var(--mr-sidebar-gap, 0.5rem));
   box-sizing: border-box;
   width: 100%;
-  padding: 0.5rem 0.625rem;
+  padding: var(
+    --_mr-sidebar-group-padding,
+    var(--mr-sidebar-group-padding, 0.5rem 0.625rem)
+  );
   border: 0;
   border-radius: var(--_mr-sidebar-radius, var(--mr-sidebar-radius, 0.375rem));
   color: inherit;
   background: transparent;
   font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size: var(
+    --_mr-sidebar-group-font-size,
+    var(--mr-sidebar-group-font-size, 0.8125rem)
+  );
+  font-weight: var(
+    --_mr-sidebar-group-font-weight,
+    var(--mr-sidebar-group-font-weight, 600)
+  );
   text-align: start;
   cursor: pointer;
 }
@@ -51,4 +60,33 @@
       --_mr-sidebar-border-color,
       var(--mr-sidebar-border-color, light-dark(#e4e4e7, #3f3f46))
     );
+}
+
+.mf-sidebar-group-indicator {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: auto;
+  color: var(
+    --_mr-sidebar-muted-color,
+    var(--mr-sidebar-muted-color, currentColor)
+  );
+}
+.mf-sidebar-group-indicator > svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
+}
+.mf-sidebar-count + .mf-sidebar-group-indicator {
+  margin-inline-start: 0;
+}
+
+/* Section counts can be badges; group counts remain compact metadata. */
+.mf-sidebar-group-trigger > .mf-sidebar-count {
+  background: var(--mr-sidebar-group-count-background, transparent);
+  color: var(
+    --mr-sidebar-group-count-color,
+    var(--_mr-sidebar-muted-color, currentColor)
+  );
+  padding: var(--mr-sidebar-group-count-padding, 0);
+  font-size: var(--mr-sidebar-group-count-font-size, 0.75rem);
 }

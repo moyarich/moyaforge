@@ -21,14 +21,18 @@ export function SidebarItem({
   as = "button",
   ...props
 }: SidebarItemProps) {
+  const ariaCurrent = props["aria-current"] ?? (active ? current : undefined);
+  const selected =
+    ariaCurrent != null && ariaCurrent !== false && ariaCurrent !== "false";
   return createElement(
     as,
     {
-      "aria-current": active ? current : undefined,
       ...(as === "button" ? { type: "button", onClick: onSelect } : {}),
       ...props,
+      "aria-current": ariaCurrent,
       className: [
         "mf-sidebar-item",
+        selected ? "is-active" : "",
         typeof props.className === "string" ? props.className : "",
       ]
         .filter(Boolean)

@@ -21,16 +21,17 @@ describe("component style conventions", () => {
     expect(violations).toEqual([]);
   });
 
-  test("public/shared CSS variables use --mf-* and private variables use --_mf-*", () => {
+  test("sidebar CSS variables use --mr-* and other existing tokens retain their namespace", () => {
     const violations = stylesheets.flatMap((path) => {
       const css = readFileSync(resolve(root, path), "utf8");
+      // Sidebar uses MoyaRich tokens; other existing MoyaForge tokens are migrated separately.
       // Vendor-owned Shiki and Console inputs must remain compatible.
       const consoleExample = path.endsWith("/30-console-output/console.css");
       const names = css.match(/(?<![\w-])--_?[A-Za-z][\w-]*/g) ?? [];
       return names
         .filter(
           (name) =>
-            !/^--(?:_?mf-|shiki-|tw-)/.test(name) &&
+            !/^--(?:_?mf-(?!sidebar-)|_?mr-sidebar-|shiki-|tw-)/.test(name) &&
             !(
               consoleExample &&
               ["--console-min-height", "--console-mobile-min-height"].includes(

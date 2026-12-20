@@ -1,0 +1,7 @@
+.application-sidebar-example {
+  --mr-sidebar-width: min(100%, 19rem);
+  height: 25rem;
+  border: 1px solid var(--mr-sidebar-border-color, light-dark(#d7deea, #344054));
+  border-radius: 0.75rem;
+  overflow: hidden;
+}

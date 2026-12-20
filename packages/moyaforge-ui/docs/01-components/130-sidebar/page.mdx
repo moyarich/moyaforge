@@ -1,6 +1,6 @@
 ---
 title: Sidebar
-description: A composable sidebar with default and documentation variants.
+description: A composable sidebar with default, documentation and application variants.
 ---
 
 # Sidebar
@@ -66,14 +66,34 @@ Use `groups` instead of `pages` for nested documentation navigation. Each group 
 
 `Sidebar.ScrollArea` scrolls independently with edge fades, leaving the header and footer visible. Set `wrapNavigation` to wrap long labels. Resizing belongs to [ResizablePanel](/ui/components/resizable-panels), not to a sidebar variant.
 
+## Application variant
+
+The application variant uses the Console playground's compact spacing, section separators, count badges, indented groups and highlighted selection. Compose the same sidebar slots; the host retains control of navigation and disclosure.
+
+```tsx
+<Sidebar variant="application" aria-label="Workspace">
+  <Sidebar.Header>Workspace</Sidebar.Header>
+  <Sidebar.Content>
+    <Sidebar.Section title="Packages" count={2}>
+      <Sidebar.Group label="Console" expanded={expanded} onToggle={toggle}>
+        <Sidebar.Item active>Overview</Sidebar.Item>
+        <Sidebar.Item>API reference</Sidebar.Item>
+      </Sidebar.Group>
+    </Sidebar.Section>
+  </Sidebar.Content>
+  <Sidebar.Footer>Package registry</Sidebar.Footer>
+</Sidebar>
+```
+
 ## Examples
 
 - [Sidebar with page links](/ui/components/sidebar/sidebar-with-page-links)
 - [Grouped sidebar navigation](/ui/components/sidebar/grouped-sidebar-navigation)
+- [Application sidebar](/ui/components/sidebar/application-sidebar)
 
 ## Styling
 
-Both variants use public `--mr-sidebar-*` variables; private implementation values begin with `--_mr-sidebar-*`.
+All variants use public `--mr-sidebar-*` variables; private implementation values begin with `--_mr-sidebar-*`.
 
 ```css
 .my-sidebar {
@@ -83,6 +103,8 @@ Both variants use public `--mr-sidebar-*` variables; private implementation valu
   --mr-sidebar-radius: 0.5rem;
   --mr-sidebar-background: light-dark(#fff, #18181b);
   --mr-sidebar-active-background: light-dark(#e4e4e7, #3f3f46);
+  --mr-sidebar-active-color: light-dark(#4f46e5, #b3b1ff);
+  --mr-sidebar-item-font-size: 0.8rem;
   --mr-sidebar-scrollbar: light-dark(#c4c4c4, #555555);
 }
 ```

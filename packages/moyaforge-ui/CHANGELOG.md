@@ -8,7 +8,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
-- **Breaking:** Consolidate Sidebar V1 and V2 into the single `sidebar` registry component with default and documentation variants, independently exported subcomponents, and `--mr-sidebar-*` theme tokens.
+- **Breaking:** Consolidate Sidebar V1 and V2 into the single `sidebar` registry component with default, documentation and application variants, independently exported subcomponents, and `--mr-sidebar-*` theme tokens.
+- Add the Console-style application variant, with compact navigation, count badges, and an optional trailing group indicator; visual variants use class hooks and shared CSS variables.
 
 ## [0.3.0] - 2026-12-18
 

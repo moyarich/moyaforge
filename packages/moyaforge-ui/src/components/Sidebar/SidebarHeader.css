@@ -8,7 +8,7 @@
   font-weight: 600;
 }
 
-.mf-sidebar[data-variant="documentation"] > .mf-sidebar-header {
+.mf-sidebar-documentation > .mf-sidebar-header {
   padding: 0 0 var(--_mr-sidebar-padding);
   border-bottom: 0;
   font-weight: inherit;
