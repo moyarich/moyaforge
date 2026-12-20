@@ -1,10 +1,11 @@
 .mf-sidebar-v2-outline {
   display: grid;
-  gap: 0.125rem;
+  gap: var(--_mf-sidebar-children-gap);
   min-width: 0;
 }
 .mf-sidebar-v2-outline-children {
-  margin-inline-start: 0.625rem;
-  padding-inline-start: 0.5rem;
-  border-inline-start: 1px solid var(--mf-sidebar-border-color);
+  margin-inline-start: var(--_mf-sidebar-children-indent);
+  padding-inline-start: var(--_mf-sidebar-children-padding);
+  border-inline-start: var(--_mf-sidebar-tree-border-width) solid
+    var(--_mf-sidebar-border-color);
 }

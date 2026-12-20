@@ -1,0 +1,36 @@
+---
+title: Application sidebar
+description: Compact application navigation with searchable groups and nested outlines.
+---
+
+# Application sidebar
+
+Use `variant="application"` on Sidebar V2 for compact navigation inspired by the Console playground. The same composable sections, groups, items and outlines work in both appearances.
+
+::::preview-code[Application sidebar]{component="./ApplicationSidebar.tsx"}
+
+::preview-code-sources{files="./ApplicationSidebar.tsx" replacements="portable"}
+
+::::
+
+The search input is the existing `Search` component. The application owns filtering, selected pages and disclosure state, so the sidebar can work with any router or search backend.
+
+## Styling
+
+The application variant uses light and dark theme defaults. It uses the same public `--mf-sidebar-*` properties as the default variant, resolved to private values locally. Override them on a sidebar or an ancestor:
+
+```css
+.my-sidebar {
+  --mf-sidebar-width: 17rem;
+  --mf-sidebar-section-spacing: 18px;
+  --mf-sidebar-search-min-height: 38px;
+  --mf-sidebar-selection-width: 2px;
+  --mf-sidebar-focus-color: #635bff;
+  --mf-sidebar-active-background: light-dark(#eef2ff, #27264a);
+  --mf-sidebar-item-active-color: light-dark(#4f46e5, #c7d2fe);
+}
+```
+
+The original `--mf-sidebar-application-*` color properties remain supported as fallbacks; the shared properties take precedence.
+
+[Component documentation](/ui/components/sidebar-v2)

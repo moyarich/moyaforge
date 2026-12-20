@@ -1,23 +1,54 @@
-:root {
-  --mf-sidebar-scrollbar: light-dark(#c4c4c4, #555555);
-  --mf-sidebar-scrollbar-hover: light-dark(#a3a3a3, #737373);
+.mf-sidebar-panel {
+  --_mf-sidebar-v1-width: var(--mf-sidebar-v1-width, auto);
+  --_mf-sidebar-v1-height: var(--mf-sidebar-v1-height, auto);
+  --_mf-sidebar-v1-min-width: var(--mf-sidebar-v1-min-width, 0);
+  --_mf-sidebar-v1-max-width: var(--mf-sidebar-v1-max-width, none);
+  --_mf-sidebar-v1-min-height: var(--mf-sidebar-v1-min-height, 0);
+  --_mf-sidebar-v1-max-height: var(--mf-sidebar-v1-max-height, none);
+  --_mf-sidebar-v1-panel-padding: var(--mf-sidebar-v1-panel-padding, 16px 0 0);
+  --_mf-sidebar-v1-slot-margin: var(--mf-sidebar-v1-slot-margin, 12px);
+  --_mf-sidebar-v1-footer-gap: var(--mf-sidebar-v1-footer-gap, 1rem);
+  --_mf-sidebar-v1-version-margin: var(--mf-sidebar-v1-version-margin, 8px);
+  --_mf-sidebar-v1-version-padding: var(--mf-sidebar-v1-version-padding, 12px);
+  --_mf-sidebar-v1-group-title-margin: var(
+    --mf-sidebar-v1-group-title-margin,
+    12px
+  );
+  --_mf-sidebar-v1-footer-margin: var(--mf-sidebar-v1-footer-margin, 12px);
 }
 
 .mf-sidebar.mf-sidebar-panel {
   display: flex;
   flex-direction: column;
-  min-height: 0;
-  min-width: 0;
+  min-width: var(--_mf-sidebar-v1-min-width);
+  max-width: var(--_mf-sidebar-v1-max-width);
+  /* The documentation shell owns the default desktop height. */
+  min-height: var(--_mf-sidebar-v1-min-height);
+  max-height: var(--_mf-sidebar-v1-max-height);
   overflow: hidden;
-  padding: 16px 0 0;
+  padding: var(--_mf-sidebar-v1-panel-padding);
+}
+.mf-sidebar-panel:where(:not(.mf-docs .mf-sidebar-panel)) {
+  width: var(--_mf-sidebar-v1-width);
+  height: var(--_mf-sidebar-v1-height);
 }
 .mf-sidebar-panel > :not(.mf-sidebar-scroll) {
   flex-shrink: 0;
-  margin-inline: 12px;
+  margin-inline: var(--_mf-sidebar-v1-slot-margin);
 }
 .mf-sidebar-scroll {
-  --_mf-sidebar-scrollbar: var(--mf-sidebar-scrollbar);
-  --_mf-sidebar-scrollbar-hover: var(--mf-sidebar-scrollbar-hover);
+  --_mf-sidebar-scrollbar: var(
+    --mf-sidebar-scrollbar,
+    light-dark(#c4c4c4, #555555)
+  );
+  --_mf-sidebar-scrollbar-hover: var(
+    --mf-sidebar-scrollbar-hover,
+    light-dark(#a3a3a3, #737373)
+  );
+  --_mf-sidebar-scrollbar-size: var(--mf-sidebar-scrollbar-size, 6px);
+  --_mf-sidebar-scrollbar-radius: var(--mf-sidebar-scrollbar-radius, 999px);
+  --_mf-sidebar-fade-size: var(--mf-sidebar-fade-size, 18px);
+  --_mf-sidebar-scroll-padding: var(--mf-sidebar-scroll-padding, 0 16px 12px);
   --_mf-sidebar-fade-top: 0px;
   --_mf-sidebar-fade-bottom: 0px;
   flex: 1;
@@ -35,13 +66,13 @@
   );
 }
 .mf-sidebar-fade-top {
-  --_mf-sidebar-fade-top: 18px;
+  --_mf-sidebar-fade-top: var(--_mf-sidebar-fade-size);
 }
 .mf-sidebar-fade-bottom {
-  --_mf-sidebar-fade-bottom: 18px;
+  --_mf-sidebar-fade-bottom: var(--_mf-sidebar-fade-size);
 }
 .mf-sidebar-scroll-content {
-  padding: 0 16px 12px;
+  padding: var(--_mf-sidebar-scroll-padding);
 }
 .mf-sidebar-panel nav a,
 .mf-sidebar-panel .mf-navigation-label {
@@ -55,7 +86,7 @@
   overflow-wrap: anywhere;
 }
 .mf-sidebar-panel .mf-sidebar-footer {
-  margin-top: 1rem;
+  margin-top: var(--_mf-sidebar-v1-footer-gap);
 }
 @media (max-width: 720px) {
   .mf-docs .mf-sidebar.mf-sidebar-panel {
@@ -71,28 +102,28 @@
   scrollbar-color: var(--_mf-sidebar-scrollbar-hover) transparent;
 }
 .mf-sidebar-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: var(--_mf-sidebar-scrollbar-size);
+  height: var(--_mf-sidebar-scrollbar-size);
 }
 .mf-sidebar-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 .mf-sidebar-scroll::-webkit-scrollbar-thumb {
   background: var(--_mf-sidebar-scrollbar);
-  border-radius: 999px;
+  border-radius: var(--_mf-sidebar-scrollbar-radius);
 }
 .mf-sidebar-scroll::-webkit-scrollbar-thumb:hover {
   background: var(--_mf-sidebar-scrollbar-hover);
 }
 .mf-sidebar-panel > .mf-version {
-  margin-bottom: 8px;
-  padding-bottom: 12px;
+  margin-bottom: var(--_mf-sidebar-v1-version-margin);
+  padding-bottom: var(--_mf-sidebar-v1-version-padding);
 }
 .mf-sidebar-panel
   .mf-navigation-group:first-child
   > .mf-navigation-group-title {
-  margin-top: 12px;
+  margin-top: var(--_mf-sidebar-v1-group-title-margin);
 }
 .mf-sidebar-panel > .mf-sidebar-footer {
-  margin-bottom: 12px;
+  margin-bottom: var(--_mf-sidebar-v1-footer-margin);
 }

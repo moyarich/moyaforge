@@ -72,17 +72,32 @@ import { Sidebar } from "@/components/ui/SidebarV2/Sidebar";
 ## Examples
 
 - [Grouped sidebar navigation](/ui/components/sidebar-v2/grouped-sidebar-navigation)
+- [Application sidebar](/ui/components/sidebar-v2/application-sidebar)
+
+## Application variant
+
+Pass `variant="application"` to the existing `Sidebar` component to use a compact Console-inspired appearance. Compose the same groups, sections and items, and optionally place the existing `Search` control inside `Sidebar.Content`. The default variant is unchanged.
 
 ## Styling
 
 Set `--mf-sidebar-background` and `--mf-sidebar-color` on the sidebar, and use `--mf-sidebar-padding` and `--mf-sidebar-gap` to adjust spacing.
 
-Styles load with the component imports. Public theme defaults are defined in
-`:root`; override `--mf-sidebar-*` variables on a sidebar or an ancestor.
-Variables beginning with `--_mf-*` are private implementation details.
+Styles load with the component imports. Both variants resolve public
+`--mf-sidebar-*` properties locally on the root sidebar, with variant-specific
+fallbacks. Set public properties on the sidebar or an ancestor. Variables
+beginning with `--_mf-*` are private implementation details.
+
+Use `--mf-sidebar-width`, `--mf-sidebar-min-width`, `--mf-sidebar-max-width`,
+`--mf-sidebar-height`, `--mf-sidebar-min-height`, and `--mf-sidebar-max-height`
+for sizing. More specific properties such as `--mf-sidebar-item-padding`,
+`--mf-sidebar-group-gap`, and `--mf-sidebar-header-padding` control individual
+parts.
 
 ```css
 .my-sidebar {
+  --mf-sidebar-width: 16rem;
+  --mf-sidebar-max-width: 100%;
+  --mf-sidebar-height: 100%;
   --mf-sidebar-padding: 0.75rem;
   --mf-sidebar-gap: 0.5rem;
   --mf-sidebar-radius: 0.5rem;
