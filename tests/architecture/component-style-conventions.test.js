@@ -43,4 +43,45 @@ describe("component style conventions", () => {
     });
     expect(violations).toEqual([]);
   });
+
+  test("sidebar styles resolve public tokens through private aliases", () => {
+    const sidebarStyles = stylesheets.filter((path) =>
+      /\/components\/(?:Sidebar\/|JSXGraphBoard\/GraphSidebar\.css$)/.test(
+        path,
+      ),
+    );
+    expect(sidebarStyles.length).toBeGreaterThan(0);
+    const violations = sidebarStyles.flatMap((path) => {
+      const css = readFileSync(resolve(root, path), "utf8");
+      const declarations = css.match(/(?:--[\w-]+|[a-z-]+):[^;{}]+;/g) ?? [];
+      return declarations
+        .filter(
+          (declaration) =>
+            !/^--_(?:mf|mr)-/.test(declaration) &&
+            /var\(\s*--(?:mr-sidebar|mf-jsxgraph-board)-/.test(declaration),
+        )
+        .map((declaration) => path + ": " + declaration);
+    });
+    expect(violations).toEqual([]);
+  });
+
+  test("all Sidebar variants share the private sizing contract", () => {
+    const css = readFileSync(
+      resolve(root, "packages/moyaforge-ui/src/components/Sidebar/Sidebar.css"),
+      "utf8",
+    );
+    for (const dimension of [
+      "width",
+      "min-width",
+      "max-width",
+      "height",
+      "min-height",
+      "max-height",
+    ]) {
+      expect(css).toContain(
+        `--_mr-sidebar-${dimension}: var(--mr-sidebar-${dimension},`,
+      );
+      expect(css).toContain(`${dimension}: var(--_mr-sidebar-${dimension});`);
+    }
+  });
 });

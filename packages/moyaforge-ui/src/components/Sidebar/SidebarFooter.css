@@ -1,16 +1,10 @@
 .mf-sidebar-footer {
   margin-top: auto;
-  padding: var(--_mr-sidebar-padding, var(--mr-sidebar-padding, 0.625rem));
-  border-top: 1px solid
-    var(
-      --_mr-sidebar-border-color,
-      var(--mr-sidebar-border-color, light-dark(#e4e4e7, #3f3f46))
-    );
-  color: var(
-    --_mr-sidebar-muted-color,
-    var(--mr-sidebar-muted-color, light-dark(#71717a, #a1a1aa))
-  );
-  font-size: 0.8125rem;
+  padding: var(--_mr-sidebar-footer-padding);
+  border-top: var(--_mr-sidebar-border-width) solid
+    var(--_mr-sidebar-border-color);
+  color: var(--_mr-sidebar-footer-color);
+  font-size: var(--_mr-sidebar-footer-font-size);
 }
 
 .mf-sidebar-documentation > .mf-sidebar-footer {

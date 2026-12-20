@@ -1,4 +1,80 @@
 .jsxgraph-board-sidebar {
+  --_mf-jsxgraph-board-sidebar-min-width: var(
+    --mf-jsxgraph-board-sidebar-min-width,
+    0
+  );
+  --_mf-jsxgraph-board-sidebar-min-height: var(
+    --mf-jsxgraph-board-sidebar-min-height,
+    0
+  );
+  --_mf-jsxgraph-board-sidebar-border-width: var(
+    --mf-jsxgraph-board-sidebar-border-width,
+    1px
+  );
+  --_mf-jsxgraph-board-sidebar-border-color: var(
+    --mf-jsxgraph-board-sidebar-border-color,
+    var(--_mf-jsxgraph-board-border)
+  );
+  --_mf-jsxgraph-board-sidebar-header-gap: var(
+    --mf-jsxgraph-board-sidebar-header-gap,
+    7px
+  );
+  --_mf-jsxgraph-board-sidebar-header-min-height: var(
+    --mf-jsxgraph-board-sidebar-header-min-height,
+    32px
+  );
+  --_mf-jsxgraph-board-sidebar-header-padding: var(
+    --mf-jsxgraph-board-sidebar-header-padding,
+    6px 10px
+  );
+  --_mf-jsxgraph-board-sidebar-header-font-size: var(
+    --mf-jsxgraph-board-sidebar-header-font-size,
+    11px
+  );
+  --_mf-jsxgraph-board-sidebar-header-font-weight: var(
+    --mf-jsxgraph-board-sidebar-header-font-weight,
+    600
+  );
+  --_mf-jsxgraph-board-sidebar-header-letter-spacing: var(
+    --mf-jsxgraph-board-sidebar-header-letter-spacing,
+    0.015em
+  );
+  --_mf-jsxgraph-board-sidebar-header-color: var(
+    --mf-jsxgraph-board-sidebar-header-color,
+    var(--_mf-jsxgraph-board-muted-foreground)
+  );
+  --_mf-jsxgraph-board-sidebar-items-padding: var(
+    --mf-jsxgraph-board-sidebar-items-padding,
+    4px
+  );
+  --_mf-jsxgraph-board-sidebar-item-gap: var(
+    --mf-jsxgraph-board-sidebar-item-gap,
+    8px
+  );
+  --_mf-jsxgraph-board-sidebar-item-min-height: var(
+    --mf-jsxgraph-board-sidebar-item-min-height,
+    34px
+  );
+  --_mf-jsxgraph-board-sidebar-item-padding: var(
+    --mf-jsxgraph-board-sidebar-item-padding,
+    4px 6px
+  );
+  --_mf-jsxgraph-board-sidebar-item-border-width: var(
+    --mf-jsxgraph-board-sidebar-item-border-width,
+    1px
+  );
+  --_mf-jsxgraph-board-sidebar-item-radius: var(
+    --mf-jsxgraph-board-sidebar-item-radius,
+    6px
+  );
+  --_mf-jsxgraph-board-sidebar-selection-width: var(
+    --mf-jsxgraph-board-sidebar-selection-width,
+    3px
+  );
+  --_mf-jsxgraph-board-sidebar-fields-padding: var(
+    --mf-jsxgraph-board-sidebar-fields-padding,
+    2px 0
+  );
   --_mf-jsxgraph-board-hidden-opacity: var(
     --mf-jsxgraph-board-hidden-opacity,
     0.5
@@ -9,24 +85,26 @@
   );
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  min-height: 0;
+  min-width: var(--_mf-jsxgraph-board-sidebar-min-width);
+  min-height: var(--_mf-jsxgraph-board-sidebar-min-height);
   overflow: hidden;
   background: var(--_mf-jsxgraph-board-sidebar-background);
-  border-inline-end: 1px solid var(--_mf-jsxgraph-board-border);
+  border-inline-end: var(--_mf-jsxgraph-board-sidebar-border-width) solid
+    var(--_mf-jsxgraph-board-sidebar-border-color);
 }
 .jsxgraph-board-sidebar-header {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--_mf-jsxgraph-board-sidebar-header-gap);
   flex: none;
-  min-height: 32px;
-  padding: 6px 10px;
-  border-bottom: 1px solid var(--_mf-jsxgraph-board-border);
-  color: var(--_mf-jsxgraph-board-muted-foreground);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.015em;
+  min-height: var(--_mf-jsxgraph-board-sidebar-header-min-height);
+  padding: var(--_mf-jsxgraph-board-sidebar-header-padding);
+  border-bottom: var(--_mf-jsxgraph-board-sidebar-border-width) solid
+    var(--_mf-jsxgraph-board-sidebar-border-color);
+  color: var(--_mf-jsxgraph-board-sidebar-header-color);
+  font-size: var(--_mf-jsxgraph-board-sidebar-header-font-size);
+  font-weight: var(--_mf-jsxgraph-board-sidebar-header-font-weight);
+  letter-spacing: var(--_mf-jsxgraph-board-sidebar-header-letter-spacing);
 }
 .jsxgraph-board-sidebar-header svg {
   flex: none;
@@ -38,7 +116,7 @@
   white-space: nowrap;
 }
 .jsxgraph-board-sidebar-header small {
-  font-size: 11px;
+  font-size: var(--_mf-jsxgraph-board-sidebar-header-font-size);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -46,7 +124,7 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 4px;
+  padding: var(--_mf-jsxgraph-board-sidebar-items-padding);
   scrollbar-width: thin;
 }
 .jsxgraph-board-sidebar-item {
@@ -91,11 +169,11 @@
   );
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  padding: 4px 6px;
-  border: 1px solid transparent;
-  border-radius: 6px;
+  gap: var(--_mf-jsxgraph-board-sidebar-item-gap);
+  min-height: var(--_mf-jsxgraph-board-sidebar-item-min-height);
+  padding: var(--_mf-jsxgraph-board-sidebar-item-padding);
+  border: var(--_mf-jsxgraph-board-sidebar-item-border-width) solid transparent;
+  border-radius: var(--_mf-jsxgraph-board-sidebar-item-radius);
   transition:
     background-color var(--_mf-jsxgraph-board-transition) ease,
     border-color var(--_mf-jsxgraph-board-transition) ease;
@@ -106,7 +184,8 @@
 .jsxgraph-board-sidebar-item.jsxgraph-board-sidebar-item-selected {
   background: var(--_mf-jsxgraph-board-sidebar-item-selected);
   border-color: var(--_mf-jsxgraph-board-sidebar-item-selected-border);
-  box-shadow: inset 3px 0 var(--_mf-jsxgraph-board-sidebar-item-color);
+  box-shadow: inset var(--_mf-jsxgraph-board-sidebar-selection-width) 0
+    var(--_mf-jsxgraph-board-sidebar-item-color);
 }
 .jsxgraph-board-sidebar-item.jsxgraph-board-sidebar-item-selected:hover {
   background: var(--_mf-jsxgraph-board-sidebar-item-selected-hover);
@@ -123,9 +202,11 @@
   color: inherit;
   background: transparent;
   border: 0;
-  padding: 2px 0;
+  padding: var(--_mf-jsxgraph-board-sidebar-fields-padding);
 }
-.jsxgraph-board .jsxgraph-board-sidebar-item button.jsxgraph-board-fields:hover {
+.jsxgraph-board
+  .jsxgraph-board-sidebar-item
+  button.jsxgraph-board-fields:hover {
   background: transparent;
   color: inherit;
 }

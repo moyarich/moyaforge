@@ -3,13 +3,38 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  gap: var(--_mr-sidebar-gap, var(--mr-sidebar-gap, 0.5rem));
-  padding: var(--_mr-sidebar-padding, var(--mr-sidebar-padding, 0.625rem));
+  gap: var(--_mr-sidebar-content-gap);
+  padding: var(--_mr-sidebar-content-padding);
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(
-      --_mr-sidebar-border-color,
-      var(--mr-sidebar-border-color, light-dark(#e4e4e7, #3f3f46))
-    )
-    transparent;
+  scrollbar-color: var(--_mr-sidebar-scrollbar-color) transparent;
+}
+
+.mf-sidebar-application .mf-sidebar-content {
+  display: block;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.mf-sidebar-application .mf-search-control {
+  --mf-search-color: var(--_mr-sidebar-title-color);
+  --mf-search-background: var(--_mr-sidebar-hover-background);
+  --mf-search-border-color: var(--_mr-sidebar-border-color);
+  --mf-search-border-radius: var(--_mr-sidebar-search-radius);
+  --mf-search-padding: var(--_mr-sidebar-search-padding);
+  --mf-search-gap: var(--_mr-sidebar-search-gap);
+  --mf-search-muted-color: var(--_mr-sidebar-muted-color);
+  --mf-search-focus-color: var(--_mr-sidebar-focus-color);
+
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  min-height: var(--_mr-sidebar-search-min-height);
+  margin-block-end: var(--_mr-sidebar-search-margin-block-end);
+  font-size: var(--_mr-sidebar-search-font-size);
+}
+
+.mf-sidebar-application .mf-search-control > svg {
+  width: var(--_mr-sidebar-search-icon-size);
+  height: var(--_mr-sidebar-search-icon-size);
 }

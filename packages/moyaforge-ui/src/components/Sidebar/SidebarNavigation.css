@@ -1,5 +1,5 @@
 .mf-navigation .mf-navigation-group-title {
-  font-size: var(--mr-sidebar-nav-title-font-size, 14px);
+  font-size: var(--_mr-sidebar-nav-title-font-size);
   margin: 24px 0 10px;
   text-transform: capitalize;
 }
@@ -8,10 +8,7 @@
 .mf-navigation a {
   display: block;
   text-decoration: none;
-  font-size: var(
-    --mr-sidebar-nav-font-size,
-    var(--_mr-sidebar-item-font-size, 14px)
-  );
+  font-size: var(--_mr-sidebar-nav-font-size, 14px);
   color: var(--_mr-sidebar-muted-color, light-dark(#73737c, #a4a4b1));
   padding: 5px 10px;
   margin: 2px -10px;
@@ -57,7 +54,7 @@
 .mf-navigation .mf-folder {
   display: block;
   padding: 5px 0;
-  font-size: var(--mr-sidebar-nav-font-size, 13px);
+  font-size: var(--_mr-sidebar-nav-font-size);
   color: var(--_mr-sidebar-muted-color, light-dark(#73737c, #a4a4b1));
   text-transform: capitalize;
 }
@@ -100,7 +97,13 @@
   justify-content: center;
 }
 
-.mf-navigation {
+.mf-navigation,
+.mf-sidebar-documentation {
+  --_mr-sidebar-nav-title-font-size: var(
+    --mr-sidebar-nav-title-font-size,
+    14px
+  );
+  --_mr-sidebar-nav-font-size: var(--_mr-sidebar-nav-font-size, 14px);
   --_mr-sidebar-navigation-icon-size: var(
     --mr-sidebar-navigation-icon-size,
     1rem

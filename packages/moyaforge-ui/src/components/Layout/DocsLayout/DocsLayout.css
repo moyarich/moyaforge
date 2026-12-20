@@ -29,13 +29,40 @@
 }
 
 .mf-docs-sidebar {
+  --_mf-docs-sidebar-top: var(--mf-docs-sidebar-top, 4rem);
+  --_mf-docs-sidebar-height: var(--mf-docs-sidebar-height, calc(100vh - 4rem));
+  --_mf-docs-sidebar-padding: var(--mf-docs-sidebar-padding, 1.5rem);
+  --_mf-docs-sidebar-border-width: var(--mf-docs-sidebar-border-width, 1px);
+  --_mf-docs-sidebar-border-color: var(
+    --mf-docs-sidebar-border-color,
+    var(--_mf-docs-border)
+  );
+  --_mf-docs-sidebar-item-padding: var(
+    --mf-docs-sidebar-item-padding,
+    0.45rem 0.55rem
+  );
+  --_mf-docs-sidebar-item-color: var(
+    --mf-docs-sidebar-item-color,
+    currentColor
+  );
+  --_mf-docs-sidebar-item-active-font-weight: var(
+    --mf-docs-sidebar-item-active-font-weight,
+    700
+  );
+  --_mf-docs-sidebar-mobile-height: var(--mf-docs-sidebar-mobile-height, auto);
+  --_mf-docs-sidebar-mobile-padding: var(
+    --mf-docs-sidebar-mobile-padding,
+    0.75rem 0
+  );
+  --_mf-docs-sidebar-mobile-gap: var(--mf-docs-sidebar-mobile-gap, 0.4rem);
   position: sticky;
-  top: 4rem;
+  top: var(--_mf-docs-sidebar-top);
   align-self: start;
-  height: calc(100vh - 4rem);
+  height: var(--_mf-docs-sidebar-height);
   overflow-y: auto;
-  padding: 1.5rem;
-  border-right: 1px solid var(--_mf-docs-border);
+  padding: var(--_mf-docs-sidebar-padding);
+  border-right: var(--_mf-docs-sidebar-border-width) solid
+    var(--_mf-docs-sidebar-border-color);
 }
 
 .mf-docs-sidebar ul {
@@ -45,13 +72,13 @@
 
 .mf-docs-sidebar a {
   display: block;
-  padding: 0.45rem 0.55rem;
+  padding: var(--_mf-docs-sidebar-item-padding);
   text-decoration: none;
-  color: inherit;
+  color: var(--_mf-docs-sidebar-item-color);
 }
 
 .mf-docs-sidebar a[aria-current="page"] {
-  font-weight: 700;
+  font-weight: var(--_mf-docs-sidebar-item-active-font-weight);
 }
 
 .mf-docs-article {
@@ -85,15 +112,16 @@
   }
   .mf-docs-sidebar {
     position: static;
-    height: auto;
-    padding: 0.75rem 0;
+    height: var(--_mf-docs-sidebar-mobile-height);
+    padding: var(--_mf-docs-sidebar-mobile-padding);
     border: 0;
-    border-bottom: 1px solid var(--_mf-docs-border);
+    border-bottom: var(--_mf-docs-sidebar-border-width) solid
+      var(--_mf-docs-sidebar-border-color);
   }
   .mf-docs-sidebar ul {
     display: flex;
     overflow-x: auto;
-    gap: 0.4rem;
+    gap: var(--_mf-docs-sidebar-mobile-gap);
   }
   .mf-docs-article {
     padding: 1.5rem 0 3rem;

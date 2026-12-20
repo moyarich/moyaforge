@@ -51,7 +51,13 @@ export function SidebarGroup({
         renderTrigger(trigger)
       ) : (
         <button
-          className="mf-sidebar-group-trigger"
+          className={[
+            "mf-sidebar-group-trigger",
+            expanded ? "is-expanded" : "",
+            indicator != null ? "has-indicator" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
           type="button"
           aria-expanded={expanded}
           onClick={onToggle}

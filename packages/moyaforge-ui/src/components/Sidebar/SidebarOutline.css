@@ -1,14 +1,16 @@
 .mf-sidebar-outline {
   display: grid;
-  gap: 0.125rem;
+  gap: var(--_mr-sidebar-children-gap);
   min-width: 0;
 }
 .mf-sidebar-outline-children {
-  margin-inline-start: 0.625rem;
-  padding-inline-start: 0.5rem;
-  border-inline-start: 1px solid
-    var(
-      --_mr-sidebar-border-color,
-      var(--mr-sidebar-border-color, light-dark(#e4e4e7, #3f3f46))
-    );
+  margin-inline-start: var(--_mr-sidebar-children-indent);
+  padding-inline-start: var(--_mr-sidebar-children-padding);
+  border-inline-start: var(--_mr-sidebar-tree-border-width) solid
+    var(--_mr-sidebar-border-color);
+}
+
+.mf-sidebar-application .mf-sidebar-outline .mf-sidebar-item {
+  padding-block: var(--_mr-sidebar-outline-item-padding-block);
+  font-size: var(--_mr-sidebar-outline-item-font-size);
 }

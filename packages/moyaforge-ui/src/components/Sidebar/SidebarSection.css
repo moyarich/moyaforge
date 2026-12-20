@@ -4,37 +4,41 @@
 .mf-sidebar-section-header {
   display: flex;
   align-items: center;
-  gap: var(--_mr-sidebar-gap, var(--mr-sidebar-gap, 0.5rem));
-  padding: 0.5rem 0.625rem;
-  color: var(
-    --_mr-sidebar-section-title-color,
-    var(
-      --mr-sidebar-section-title-color,
-      var(
-        --_mr-sidebar-muted-color,
-        var(--mr-sidebar-muted-color, light-dark(#71717a, #a1a1aa))
-      )
-    )
-  );
-  font-size: var(
-    --_mr-sidebar-section-title-size,
-    var(--mr-sidebar-section-title-size, 0.75rem)
-  );
-  line-height: 1.5;
+  gap: var(--_mr-sidebar-section-header-gap);
+  padding: var(--_mr-sidebar-section-header-padding);
+  color: var(--_mr-sidebar-section-header-color);
+  font-size: var(--_mr-sidebar-section-header-font-size);
+  line-height: var(--_mr-sidebar-section-header-line-height);
 }
 
-.mf-sidebar-section + .mf-sidebar-section {
-  padding-block-start: var(
-    --_mr-sidebar-section-gap,
-    var(--mr-sidebar-section-gap, 0)
-  );
-  border-block-start: var(
-      --_mr-sidebar-section-border-width,
-      var(--mr-sidebar-section-border-width, 0)
-    )
-    solid
-    var(
-      --_mr-sidebar-border-color,
-      var(--mr-sidebar-border-color, light-dark(#e4e4e7, #3f3f46))
-    );
+.mf-sidebar-application .mf-sidebar-section {
+  display: grid;
+  gap: var(--_mr-sidebar-section-gap);
+}
+
+.mf-sidebar-application .mf-sidebar-section + .mf-sidebar-section {
+  margin-block-start: var(--_mr-sidebar-section-spacing);
+  padding-block-start: var(--_mr-sidebar-section-spacing);
+  border-block-start: var(--_mr-sidebar-tree-border-width) solid
+    var(--_mr-sidebar-border-color);
+}
+
+.mf-sidebar-application .mf-sidebar-section-header {
+  justify-content: space-between;
+}
+
+.mf-sidebar-application .mf-sidebar-section-header strong {
+  font-weight: var(--_mr-sidebar-section-title-font-weight);
+  letter-spacing: var(--_mr-sidebar-section-title-letter-spacing);
+}
+
+.mf-sidebar-application .mf-sidebar-section-header .mf-sidebar-count {
+  display: grid;
+  min-width: var(--_mr-sidebar-section-count-size);
+  height: var(--_mr-sidebar-section-count-size);
+  place-items: center;
+  border-radius: var(--_mr-sidebar-section-count-radius);
+  background: var(--_mr-sidebar-active-background);
+  color: var(--_mr-sidebar-item-active-color);
+  font-weight: var(--_mr-sidebar-section-count-font-weight);
 }
