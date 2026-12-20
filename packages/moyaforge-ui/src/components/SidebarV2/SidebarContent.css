@@ -3,9 +3,9 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  gap: var(--mf-sidebar-gap);
-  padding: var(--mf-sidebar-padding);
+  gap: var(--_mf-sidebar-content-gap);
+  padding: var(--_mf-sidebar-content-padding);
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--mf-sidebar-border-color) transparent;
+  scrollbar-color: var(--_mf-sidebar-scrollbar-color) transparent;
 }

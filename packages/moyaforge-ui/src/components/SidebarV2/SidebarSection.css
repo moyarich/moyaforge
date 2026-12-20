@@ -4,9 +4,9 @@
 .mf-sidebar-v2-section-header {
   display: flex;
   align-items: center;
-  gap: var(--mf-sidebar-gap);
-  padding: 0.5rem 0.625rem;
-  color: var(--mf-sidebar-muted-color);
-  font-size: 0.75rem;
-  line-height: 1.5;
+  gap: var(--_mf-sidebar-section-header-gap);
+  padding: var(--_mf-sidebar-section-header-padding);
+  color: var(--_mf-sidebar-section-header-color);
+  font-size: var(--_mf-sidebar-section-header-font-size);
+  line-height: var(--_mf-sidebar-section-header-line-height);
 }
