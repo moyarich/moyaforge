@@ -29,7 +29,7 @@
 .mf-preview-code-editor-output {
   border-block-start: 0;
 }
-.mf-preview-code-editor-output > [role="status"] {
+.mf-preview-code-editor-output [role="status"] {
   margin: 0 0 0.625rem;
   font-size: 0.875rem;
 }
@@ -42,4 +42,66 @@
 .mf-preview-code-editor-workspace .mf-resizable-panel[hidden],
 .mf-preview-code-editor-workspace .mf-resizable-handle[hidden] {
   display: none;
+}
+
+.mf-preview-code-editor-live {
+  --mf-preview-output-padding: 0;
+  block-size: var(--mf-preview-code-editor-live-height, 32rem);
+}
+.mf-preview-code-editor-live > .mf-resizable-group {
+  block-size: 100%;
+}
+.mf-preview-code-editor-dock {
+  padding: 0;
+  min-block-size: 100%;
+}
+.mf-preview-code-editor-dock-shell {
+  --mf-editor-radius: 0;
+  --mf-editor-border: transparent;
+  --mf-editor-toolbar-border-color: var(--_mf-preview-border);
+  --mf-editor-toolbar-min-height: 2rem;
+  --mf-editor-action-border-color: transparent;
+  --mf-editor-action-padding: .25rem;
+}
+.mf-preview-code-editor-dock-bar {
+  align-items: center;
+  font-size: .75rem;
+}
+.mf-preview-code-editor-dock-bar > span {
+  text-transform: uppercase;
+}
+.mf-preview-action[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.mf-preview-code-editor-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: light-dark(#fff, #181818);
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.mf-preview-code-editor-expanded > .mf-preview-code-editor-live {
+  flex: 1;
+  min-block-size: 0;
+}
+
+.mf-preview-code-editor-live .mf-resizable-panel > .mf-resizable-group {
+  block-size: 100%;
+}
+.mf-preview-code-editor-dock-shell {
+  min-inline-size: 0;
+}
+.mf-preview-code-editor-dock-bar {
+  flex-wrap: wrap;
+}
+
+/* The workspace toolbar supplies the title and clear command. Keep the
+   Console-owned action menu available for export and other addons. */
+.mf-preview-code-editor-console > .console-panel-header .console-heading {
+  display: none;
+}
+.mf-preview-code-editor-console > .console-panel-header .console-panel-header-main {
+  justify-content: flex-end;
 }

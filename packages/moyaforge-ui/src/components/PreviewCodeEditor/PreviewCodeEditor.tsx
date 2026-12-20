@@ -1,15 +1,18 @@
 import "./PreviewCodeEditor.css";
 import { Console, useConsoleMessages } from "@moyarich/console";
 import "@moyarich/console/styles.css";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Play, RotateCcw } from "lucide-react";
+import { createConsoleFilteringAddon } from "@moyarich/console-addon-filtering";
+import { createConsoleSearchAddon } from "@moyarich/console-addon-search";
+import { createConsoleDataExportAddon } from "@moyarich/console-addon-data-export";
+import "@moyarich/console-addon-filtering/styles.css";
+import "@moyarich/console-addon-search/styles.css";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Play, RotateCcw, Columns2, PanelLeft, PanelRight, Maximize2, Minimize2, X, Trash2, PanelBottom, LayoutGrid } from "lucide-react";
 import {
   Preview,
   PreviewActions,
-  PreviewCodeToggle,
   PreviewContent,
   PreviewHeader,
-  PreviewSource,
   PreviewTitle,
   PreviewOutput,
   PreviewOutputToggle,
@@ -21,6 +24,7 @@ import {
   type CodeRuntime,
   type ExecutionEvent,
 } from "../../runners/types.js";
+import { EditorContainer, EditorToolbar, EditorTools, EditorContent } from "../EditorContainer/index.js";
 import { usePreview } from "../Preview/PreviewContext.js";
 import { MonacoEditorPanel } from "../MonacoEditorPanel/index.js";
 import type {
@@ -108,10 +112,13 @@ export function PreviewCodeEditor<T = unknown>({
   tools,
   showBreadcrumbs = false,
   renderBreadcrumbs,
-  outputLabel = renderOutput && renderPreview ? "Output" : "Console",
+  outputLabel = renderOutput ? "Output" : "Console",
   showOutput,
   onOutputChange,
 }: PreviewCodeEditorProps<T>) {
+  const [layout, setLayout] = useState<"editor" | "split" | "preview">("split");
+  const [expanded, setExpanded] = useState(false);
+  const [layoutReset, setLayoutReset] = useState(0);
   const inheritedRuntimes = useRuntimeRegistry();
   const [activeFile, setActiveFile] = useState(
     () => files.find((file) => !file.readOnly)?.name ?? files[0]?.name,
@@ -124,6 +131,7 @@ export function PreviewCodeEditor<T = unknown>({
     status: "idle",
   });
   const { messages, console: outputConsole, clear: clearMessages } = useConsoleMessages();
+  const [addons] = useState(() => [createConsoleFilteringAddon(), createConsoleSearchAddon(), createConsoleDataExportAddon()]);
   const explicit = !renderPreview;
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
@@ -218,7 +226,7 @@ export function PreviewCodeEditor<T = unknown>({
         if (explicit) clear();
       }}
       height={height}
-      options={{ fixedOverflowWidgets: true, ...options }}
+      options={{ fixedOverflowWidgets: true, automaticLayout: true, ...options }}
       showBreadcrumbs={showBreadcrumbs}
       renderBreadcrumbs={renderBreadcrumbs}
       tools={tools}
@@ -234,6 +242,8 @@ export function PreviewCodeEditor<T = unknown>({
   return (
     <Preview
       title={title}
+      className={expanded ? "mf-preview-code-editor-expanded" : undefined}
+      onKeyDown={(event) => { if (event.key === "Escape") setExpanded(false); }}
       source={usageSource ?? currentFiles[0]?.value}
       outputLabel={outputLabel}
       showOutput={showOutput}
@@ -253,7 +263,15 @@ export function PreviewCodeEditor<T = unknown>({
       <PreviewHeader>
         <PreviewTitle>{title}</PreviewTitle>
         <PreviewActions>
-          {!explicit && <PreviewCodeToggle />}
+          {!explicit && (
+            <>
+              <button type="button" className="mf-preview-action" aria-label="Editor only" title="Editor only" aria-pressed={layout === "editor"} onClick={() => setLayout("editor")}><PanelLeft size={15} /></button>
+              <button type="button" className="mf-preview-action" aria-label="Split view" title="Split view" aria-pressed={layout === "split"} onClick={() => setLayout("split")}><Columns2 size={15} /></button>
+              <button type="button" className="mf-preview-action" aria-label="Preview only" title="Preview only" aria-pressed={layout === "preview"} onClick={() => setLayout("preview")}><PanelRight size={15} /></button>
+            </>
+          )}
+          <button type="button" className="mf-preview-action" aria-label={expanded ? "Restore workspace" : "Expand workspace"} title={expanded ? "Restore workspace" : "Expand workspace"} onClick={() => setExpanded(!expanded)}>{expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
+          <button type="button" className="mf-preview-action" aria-label="Reset workspace layout" title="Reset workspace layout" onClick={() => { setLayout("split"); setExpanded(false); setLayoutReset((value) => value + 1); }}><LayoutGrid size={15} aria-hidden="true" /></button>
           <PreviewOutputToggle />
           {explicit && (
             <button
@@ -286,12 +304,8 @@ export function PreviewCodeEditor<T = unknown>({
       </PreviewHeader>
       {explicit ? (
         <PreviewContent asChild>
-          <div className="mf-preview-code-editor-workspace">
-            <ExecutionWorkspace direction={direction} editor={editor}>
-              <PreviewOutput
-                className="mf-preview-code-editor-output"
-                aria-busy={execution.status === "running"}
-              >
+          <div className="mf-preview-code-editor-workspace mf-preview-code-editor-live">
+            <LiveWorkspace resetVersion={layoutReset} layout="editor" editor={editor} preview={null} initialDirection={direction} onClearOutput={renderOutput ? undefined : clearMessages} busy={execution.status === "running"}>
                 <p role="status">
                   {execution.status === "running"
                     ? "Running…"
@@ -311,60 +325,85 @@ export function PreviewCodeEditor<T = unknown>({
                   )({ state: execution, clear })
                 ) : (
                   <>
-                    <Console messages={messages} onClear={clear} />
+                    <Console messages={messages} addons={addons} onClear={clearMessages} subtitle="" showClearButton={false} className="mf-preview-code-editor-console" />
                     {execution.status === "error" && (
                       <p role="alert">{String(execution.error)}</p>
                     )}
                   </>
                 )}
-              </PreviewOutput>
-            </ExecutionWorkspace>
+            </LiveWorkspace>
           </div>
         </PreviewContent>
       ) : (
         <PreviewContent asChild>
-          <div className="mf-preview-code-editor-stage">
-            {renderPreview?.(currentFiles, outputConsole)}
+          <div className="mf-preview-code-editor-workspace mf-preview-code-editor-live">
+            <LiveWorkspace resetVersion={layoutReset} layout={layout} editor={editor} preview={renderPreview?.(currentFiles, outputConsole)} onClearOutput={renderOutput ? undefined : clearMessages}>
+              {renderOutput ? (renderOutput as () => ReactNode)() :
+                <Console messages={messages} addons={addons} onClear={clearMessages} subtitle="" showClearButton={false} className="mf-preview-code-editor-console" />}
+            </LiveWorkspace>
           </div>
         </PreviewContent>
-      )}
-      {!explicit && (
-        <PreviewSource asChild>
-          <div className="mf-preview-code-editor-source">{editor}</div>
-        </PreviewSource>
-      )}
-      {!explicit && (
-        <PreviewOutput>
-          {renderOutput ? (renderOutput as () => ReactNode)() :
-            <Console messages={messages} onClear={clearMessages} />}
-        </PreviewOutput>
       )}
     </Preview>
   );
 }
 
-/** Keep both panes mounted while the output is collapsed. */
-function ExecutionWorkspace({
-  direction,
-  editor,
-  children,
-}: {
-  direction: "horizontal" | "vertical";
+/** Keep the editor, preview and output mounted when switching workspace layouts. */
+/** Workspace chrome belongs to moyaforge-ui; Console addons own output controls. */
+function LiveWorkspace({ layout, editor, preview, children, onClearOutput, initialDirection = "vertical", busy = false, resetVersion }: {
+  layout: "editor" | "split" | "preview";
   editor: ReactNode;
+  preview: ReactNode;
   children: ReactNode;
+  onClearOutput?: () => void;
+  initialDirection?: "horizontal" | "vertical";
+  busy?: boolean;
+  resetVersion: number;
 }) {
-  const { outputOpen } = usePreview();
+  const { outputOpen, setOutputOpen, outputLabel } = usePreview();
+  const [maximized, setMaximized] = useState(false);
+  const [dockDirection, setDockDirection] = useState(initialDirection);
+  useEffect(() => { if (!outputOpen) setMaximized(false); }, [outputOpen]);
+  const id = useId();
+  const [splitSizes, setSplitSizes] = useState<Record<string, number>>({});
+  const [dockSizes, setDockSizes] = useState<Record<"horizontal" | "vertical", Record<string, number>>>({ horizontal: {}, vertical: {} });
+  useEffect(() => {
+    if (!resetVersion) return;
+    setDockDirection(initialDirection);
+    setMaximized(false);
+    setSplitSizes({});
+    setDockSizes({ horizontal: {}, vertical: {} });
+  }, [resetVersion, initialDirection]);
+  const outputOnly = outputOpen && maximized;
   return (
-    <ResizablePanelGroup direction={direction}>
-      <ResizablePanel defaultSize={55} minSize={20}>
-        <div className="mf-preview-code-editor-source">{editor}</div>
+    <ResizablePanelGroup direction={dockDirection} sizes={dockSizes[dockDirection]} onLayoutChange={(sizes) => setDockSizes((current) => ({ ...current, [dockDirection]: sizes }))}>
+      <ResizablePanel id={`${id}-main`} defaultSize={75} minSize={20} hidden={outputOnly}>
+        <ResizablePanelGroup direction="horizontal" sizes={splitSizes} onLayoutChange={setSplitSizes}>
+          <ResizablePanel id={`${id}-editor`} defaultSize={50} minSize={20} hidden={layout === "preview"}>
+            <div className="mf-preview-code-editor-source">{editor}</div>
+          </ResizablePanel>
+          <ResizableHandle aria-label="Resize editor and preview" hidden={layout !== "split"} />
+          <ResizablePanel id={`${id}-preview`} defaultSize={50} minSize={20} hidden={layout === "editor"}>
+            <div className="mf-preview-code-editor-stage">{preview}</div>
+          </ResizablePanel>
+        </ResizablePanelGroup>
       </ResizablePanel>
-      <ResizableHandle
-        aria-label="Resize source and output"
-        hidden={!outputOpen}
-      />
-      <ResizablePanel defaultSize={45} minSize={20} hidden={!outputOpen}>
-        {children}
+      <ResizableHandle aria-label="Resize console" hidden={!outputOpen || outputOnly} />
+      <ResizablePanel id={`${id}-output`} defaultSize={25} minSize={10} hidden={!outputOpen}>
+        <PreviewOutput className="mf-preview-code-editor-output mf-preview-code-editor-dock" aria-busy={busy}>
+          <EditorContainer className="mf-preview-code-editor-dock-shell">
+          <EditorToolbar className="mf-preview-code-editor-dock-bar">
+            <span>{outputLabel}</span>
+            <EditorTools>
+            <button type="button" className="mf-preview-action" aria-label={dockDirection === "vertical" ? "Dock output right" : "Dock output bottom"} title={dockDirection === "vertical" ? "Dock output right" : "Dock output bottom"} onClick={() => setDockDirection(dockDirection === "vertical" ? "horizontal" : "vertical")}>{dockDirection === "vertical" ? <PanelRight size={15} aria-hidden="true" /> : <PanelBottom size={15} aria-hidden="true" />}</button>
+            {onClearOutput && <button type="button" className="mf-preview-action" aria-label="Clear console" title="Clear console" onClick={onClearOutput}><Trash2 size={15} aria-hidden="true" /></button>}
+            <button type="button" className="mf-preview-action" aria-label={maximized ? "Restore output" : "Maximize output"} title={maximized ? "Restore output" : "Maximize output"} onClick={() => setMaximized(!maximized)}>{maximized ? <Minimize2 size={15} /> : <Maximize2 size={15} />}</button>
+            <button type="button" className="mf-preview-action" aria-label="Close output" title="Close output" onClick={() => { setMaximized(false); setOutputOpen(false); }}><X size={15} /></button>
+            </EditorTools>
+          </EditorToolbar>
+          <EditorContent>{children}</EditorContent>
+          </EditorContainer>
+        </PreviewOutput>
       </ResizablePanel>
     </ResizablePanelGroup>
   );

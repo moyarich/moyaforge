@@ -29,6 +29,8 @@ function usePanels() {
 /** Layout orientation and optional callback for percentage sizes keyed by panel ID. */
 export interface ResizablePanelGroupProps extends HTMLAttributes<HTMLDivElement> {
   direction?: "horizontal" | "vertical";
+  /** Controlled percentage sizes keyed by panel ID. */
+  sizes?: Record<string, number>;
   /** Receives updated sizes by panel ID after resizing. */
   onLayoutChange?: (sizes: Record<string, number>) => void;
 }
@@ -36,6 +38,7 @@ export interface ResizablePanelGroupProps extends HTMLAttributes<HTMLDivElement>
 export function ResizablePanelGroup({
   direction = "horizontal",
   onLayoutChange,
+  sizes: controlledSizes,
   className,
   children,
   ...props
@@ -45,9 +48,9 @@ export function ResizablePanelGroup({
     <PanelContext.Provider
       value={{
         direction,
-        sizes,
+        sizes: controlledSizes ?? sizes,
         resize(next) {
-          setSizes(next);
+          if (controlledSizes === undefined) setSizes(next);
           onLayoutChange?.(next);
         },
       }}
