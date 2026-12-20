@@ -1,0 +1,92 @@
+---
+title: Sidebar
+description: A composable sidebar with default and documentation variants.
+---
+
+# Sidebar
+
+Compose the same sidebar with a visual variant and independent navigation, header, content and footer slots.
+
+## Installation
+
+<CodeGroup label="Install Sidebar">
+<CodeTab label="MoyaForge CLI">
+
+```sh
+npx @moyarich/moyaforge-cli@latest add sidebar
+```
+
+</CodeTab>
+<CodeTab label="shadcn">
+
+```sh
+npx shadcn@latest add moyarich/moyaforge/sidebar
+```
+
+</CodeTab>
+</CodeGroup>
+
+## Default variant
+
+```tsx
+import { Sidebar } from "@/components/ui/Sidebar";
+
+<Sidebar aria-label="Navigation">
+  <Sidebar.Header>Documentation</Sidebar.Header>
+  <Sidebar.Content>
+    <Sidebar.Section title="Components">
+      <Sidebar.Item active>Sidebar</Sidebar.Item>
+      <Sidebar.Item>Search</Sidebar.Item>
+    </Sidebar.Section>
+  </Sidebar.Content>
+  <Sidebar.Footer>Component registry</Sidebar.Footer>
+</Sidebar>;
+```
+
+Use `Sidebar.Group` for controlled disclosure with `expanded` and `onToggle`, and `Sidebar.Outline` for nested selection. Each subcomponent is also individually exported.
+
+## Documentation variant
+
+```tsx
+<Sidebar as="aside" variant="documentation" wrapNavigation>
+  <Sidebar.Header>Documentation</Sidebar.Header>
+  <Sidebar.ScrollArea>
+    <Sidebar.Navigation
+      pages={[
+        { url: "/ui", title: "Overview" },
+        { url: "/ui/components/sidebar", title: "Sidebar" },
+      ]}
+      currentUrl="/ui/components/sidebar"
+    />
+  </Sidebar.ScrollArea>
+</Sidebar>
+```
+
+Use `groups` instead of `pages` for nested documentation navigation. Each group accepts a source, label, nodes and optional controlled-route selection via `currentUrl`. Grouped navigation uses React Router when `currentUrl` is omitted.
+
+`Sidebar.ScrollArea` scrolls independently with edge fades, leaving the header and footer visible. Set `wrapNavigation` to wrap long labels. Resizing belongs to [ResizablePanel](/ui/components/resizable-panels), not to a sidebar variant.
+
+## Examples
+
+- [Sidebar with page links](/ui/components/sidebar/sidebar-with-page-links)
+- [Grouped sidebar navigation](/ui/components/sidebar/grouped-sidebar-navigation)
+
+## Styling
+
+Both variants use public `--mr-sidebar-*` variables; private implementation values begin with `--_mr-sidebar-*`.
+
+```css
+.my-sidebar {
+  --mr-sidebar-width: 16rem;
+  --mr-sidebar-padding: 0.75rem;
+  --mr-sidebar-gap: 0.5rem;
+  --mr-sidebar-radius: 0.5rem;
+  --mr-sidebar-background: light-dark(#fff, #18181b);
+  --mr-sidebar-active-background: light-dark(#e4e4e7, #3f3f46);
+  --mr-sidebar-scrollbar: light-dark(#c4c4c4, #555555);
+}
+```
+
+## Migration
+
+Replace the old versioned registry entries with `sidebar`. The former V2 uses the default variant. For V1, select `variant="documentation"`, compose `Sidebar.ScrollArea` and pass page or group data to `Sidebar.Navigation`; use explicit header, footer and outline children instead of root slot props.

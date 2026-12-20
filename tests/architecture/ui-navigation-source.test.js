@@ -5,8 +5,7 @@ const registry = JSON.parse(
 );
 test.each([
   ["navigation-tree", "NavigationTree"],
-  ["sidebar-v1", "SidebarV1"],
-  ["sidebar-v2", "SidebarV2"],
+  ["sidebar", "Sidebar"],
 ])(
   "%s includes its canonical source in private UI workspace",
   (name, folder) => {
@@ -20,7 +19,7 @@ test.each([
   },
 );
 
-test.each(["navigation-tree", "sidebar-v1", "sidebar-v2"])(
+test.each(["navigation-tree", "sidebar"])(
   "%s installs its own UI source without framework component files",
   (name) => {
     const item = registry.items.find((entry) => entry.name === name);
@@ -33,8 +32,8 @@ test.each(["navigation-tree", "sidebar-v1", "sidebar-v2"])(
   },
 );
 
-test("sidebar-v1 does not require the MDX runtime package", () => {
-  const item = registry.items.find((entry) => entry.name === "sidebar-v1");
+test("sidebar does not require the MDX runtime package", () => {
+  const item = registry.items.find((entry) => entry.name === "sidebar");
   expect(
     item.dependencies.some((entry) =>
       entry.startsWith("@moyarich/moyaforge-mdx@"),

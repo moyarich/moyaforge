@@ -1,0 +1,95 @@
+/* Public --mr-sidebar-* tokens override variant defaults on any ancestor. */
+.mf-sidebar {
+  --_mr-sidebar-color: var(
+    --mr-sidebar-color,
+    var(--mf-text, light-dark(#27272a, #e4e4e7))
+  );
+  --_mr-sidebar-background: var(
+    --mr-sidebar-background,
+    var(--mf-bg, light-dark(#fff, #18181b))
+  );
+  --_mr-sidebar-border-color: var(
+    --mr-sidebar-border-color,
+    light-dark(#e4e4e7, #3f3f46)
+  );
+  --_mr-sidebar-gap: var(--mr-sidebar-gap, 0.5rem);
+  --_mr-sidebar-padding: var(--mr-sidebar-padding, 0.625rem);
+  --_mr-sidebar-radius: var(--mr-sidebar-radius, 0.375rem);
+  --_mr-sidebar-muted-color: var(
+    --mr-sidebar-muted-color,
+    light-dark(#71717a, #a1a1aa)
+  );
+  --_mr-sidebar-hover-background: var(
+    --mr-sidebar-hover-background,
+    light-dark(#f4f4f5, #27272a)
+  );
+  --_mr-sidebar-active-background: var(
+    --mr-sidebar-active-background,
+    light-dark(#e4e4e7, #3f3f46)
+  );
+  --_mr-sidebar-focus-color: var(
+    --mr-sidebar-focus-color,
+    var(--mf-accent, #71717a)
+  );
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  width: var(--mr-sidebar-width, 100%);
+  color: var(--_mr-sidebar-color);
+  background: var(--_mr-sidebar-background);
+  font: inherit;
+  text-align: start;
+}
+
+.mf-sidebar[data-variant="documentation"] {
+  --_mr-sidebar-background: var(
+    --mr-sidebar-background,
+    var(--mf-soft, light-dark(#f6f6f8, #222229))
+  );
+  --_mr-sidebar-border-color: var(
+    --mr-sidebar-border-color,
+    light-dark(#e9e9ed, #303039)
+  );
+  --_mr-sidebar-padding: var(--mr-sidebar-padding, 1rem);
+  --_mr-sidebar-focus-color: var(
+    --mr-sidebar-focus-color,
+    var(--mf-accent, #e35454)
+  );
+  --_mr-sidebar-active-background: var(
+    --mr-sidebar-active-background,
+    color-mix(in srgb, var(--_mr-sidebar-focus-color) 7%, transparent)
+  );
+  overflow: hidden;
+  padding-block-start: var(--_mr-sidebar-padding);
+}
+.mf-sidebar-panel > :not(.mf-sidebar-scroll, .mf-sidebar-content) {
+  flex-shrink: 0;
+  margin-inline: var(--_mr-sidebar-padding);
+}
+.mf-sidebar-panel nav a,
+.mf-sidebar-panel .mf-navigation-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mf-sidebar-wrap-navigation nav a,
+.mf-sidebar-wrap-navigation .mf-navigation-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.mf-sidebar-panel
+  .mf-navigation-group:first-child
+  > .mf-navigation-group-title {
+  margin-top: 12px;
+}
+.mf-sidebar-count {
+  margin-inline-start: auto;
+  color: var(
+    --_mr-sidebar-muted-color,
+    var(--mr-sidebar-muted-color, light-dark(#71717a, #a1a1aa))
+  );
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}

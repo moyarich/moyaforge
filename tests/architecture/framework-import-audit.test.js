@@ -8,8 +8,7 @@ const src = resolve(root, "packages/moyaforge/src");
 const entrypoints = ["index.ts", "registry-routes.tsx", "headless.ts"];
 const groups = [
   "NavigationTree",
-  "SidebarV1",
-  "SidebarV2",
+  "Sidebar",
   "Page",
   "Layout/DocsLayout",
   "Layout/DocumentationSite",

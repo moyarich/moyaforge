@@ -425,7 +425,8 @@
         "@types/is-hotkey@^0.1.10",
         "is-hotkey@^0.2.1",
         "lucide-react@^1.56.0",
-        "react@>=18"
+        "react@>=18",
+        "react-router-dom@^7.18.4"
       ],
       "files": [
         {
@@ -459,6 +460,21 @@
           "target": "~/src/components/ui/Layout/DocumentationSite/use-mobile-navigation.ts"
         },
         {
+          "path": "packages/moyaforge-ui/src/components/Page/Page.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Page/Page.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Page/Page.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Page/Page.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Page/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Page/index.ts"
+        },
+        {
           "path": "packages/moyaforge-ui/src/components/ResizablePanel/ResizablePanel.css",
           "type": "registry:file",
           "target": "~/src/components/ui/ResizablePanel/ResizablePanel.css"
@@ -489,14 +505,114 @@
           "target": "~/src/components/ui/Search/DocumentationSearch.tsx"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV1/SidebarScrollArea.tsx",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/Sidebar.css",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV1/SidebarScrollArea.tsx"
+          "target": "~/src/components/ui/Sidebar/Sidebar.css"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV1/SidebarV1.css",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/Sidebar.tsx",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV1/SidebarV1.css"
+          "target": "~/src/components/ui/Sidebar/Sidebar.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarContent.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarContent.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarContent.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarContent.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarFooter.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarFooter.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarFooter.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarFooter.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarGroup.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarGroup.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarGroup.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarGroup.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarHeader.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarHeader.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarHeader.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarHeader.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarItem.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarItem.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarItem.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarItem.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarNavigation.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarNavigation.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarNavigation.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarNavigation.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarOutline.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarOutline.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarOutline.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarOutline.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarScrollArea.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarScrollArea.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarScrollArea.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarScrollArea.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarSection.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarSection.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarSection.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarSection.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/types.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/types.ts"
         }
       ]
     },
@@ -2232,54 +2348,15 @@
       ]
     },
     {
-      "name": "sidebar-v1",
+      "name": "sidebar",
       "type": "registry:component",
-      "title": "Sidebar V1",
-      "description": "Editable MoyaForge sidebar-v1 source. Components import their own CSS.",
+      "title": "Sidebar",
+      "description": "Editable MoyaForge sidebar source. Components import their own CSS.",
       "dependencies": [
         "lucide-react@^1.56.0",
         "react@>=18",
         "react-router-dom@^7.18.4"
       ],
-      "files": [
-        {
-          "path": "packages/moyaforge-ui/src/components/SidebarV1/Navigation.tsx",
-          "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV1/Navigation.tsx"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/SidebarV1/SidebarScrollArea.tsx",
-          "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV1/SidebarScrollArea.tsx"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/SidebarV1/SidebarV1.css",
-          "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV1/SidebarV1.css"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/SidebarV1/SidebarV1.tsx",
-          "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV1/SidebarV1.tsx"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/SidebarV1/index.ts",
-          "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV1/index.ts"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/SidebarV1/types.ts",
-          "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV1/types.ts"
-        }
-      ]
-    },
-    {
-      "name": "sidebar-v2",
-      "type": "registry:component",
-      "title": "Sidebar V2",
-      "description": "Editable MoyaForge sidebar-v2 source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/Page/Page.css",
@@ -2297,89 +2374,114 @@
           "target": "~/src/components/ui/Page/index.ts"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV2/Sidebar.css",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/Sidebar.css",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV2/Sidebar.css"
+          "target": "~/src/components/ui/Sidebar/Sidebar.css"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV2/Sidebar.tsx",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/Sidebar.tsx",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV2/Sidebar.tsx"
+          "target": "~/src/components/ui/Sidebar/Sidebar.tsx"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV2/SidebarContent.css",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarContent.css",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV2/SidebarContent.css"
+          "target": "~/src/components/ui/Sidebar/SidebarContent.css"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV2/SidebarContent.tsx",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarContent.tsx",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV2/SidebarContent.tsx"
+          "target": "~/src/components/ui/Sidebar/SidebarContent.tsx"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV2/SidebarFooter.css",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarFooter.css",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV2/SidebarFooter.css"
+          "target": "~/src/components/ui/Sidebar/SidebarFooter.css"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV2/SidebarFooter.tsx",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarFooter.tsx",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV2/SidebarFooter.tsx"
+          "target": "~/src/components/ui/Sidebar/SidebarFooter.tsx"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV2/SidebarGroup.css",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarGroup.css",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV2/SidebarGroup.css"
+          "target": "~/src/components/ui/Sidebar/SidebarGroup.css"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV2/SidebarGroup.tsx",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarGroup.tsx",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV2/SidebarGroup.tsx"
+          "target": "~/src/components/ui/Sidebar/SidebarGroup.tsx"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV2/SidebarHeader.css",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarHeader.css",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV2/SidebarHeader.css"
+          "target": "~/src/components/ui/Sidebar/SidebarHeader.css"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV2/SidebarHeader.tsx",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarHeader.tsx",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV2/SidebarHeader.tsx"
+          "target": "~/src/components/ui/Sidebar/SidebarHeader.tsx"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV2/SidebarItem.css",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarItem.css",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV2/SidebarItem.css"
+          "target": "~/src/components/ui/Sidebar/SidebarItem.css"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV2/SidebarItem.tsx",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarItem.tsx",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV2/SidebarItem.tsx"
+          "target": "~/src/components/ui/Sidebar/SidebarItem.tsx"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV2/SidebarOutline.css",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarNavigation.css",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV2/SidebarOutline.css"
+          "target": "~/src/components/ui/Sidebar/SidebarNavigation.css"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV2/SidebarOutline.tsx",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarNavigation.tsx",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV2/SidebarOutline.tsx"
+          "target": "~/src/components/ui/Sidebar/SidebarNavigation.tsx"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV2/SidebarSection.css",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarOutline.css",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV2/SidebarSection.css"
+          "target": "~/src/components/ui/Sidebar/SidebarOutline.css"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV2/SidebarSection.tsx",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarOutline.tsx",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV2/SidebarSection.tsx"
+          "target": "~/src/components/ui/Sidebar/SidebarOutline.tsx"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/SidebarV2/index.ts",
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarScrollArea.css",
           "type": "registry:file",
-          "target": "~/src/components/ui/SidebarV2/index.ts"
+          "target": "~/src/components/ui/Sidebar/SidebarScrollArea.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarScrollArea.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarScrollArea.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarSection.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarSection.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarSection.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/SidebarSection.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Sidebar/types.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Sidebar/types.ts"
         }
       ]
     },

@@ -6,7 +6,7 @@ import {
   ResizableHandle,
 } from "../../ResizablePanel/index.js";
 import { DocumentationSearch } from "../../Search/DocumentationSearch.js";
-import { SidebarScrollArea } from "../../SidebarV1/SidebarScrollArea.js";
+import { Sidebar } from "../../Sidebar/index.js";
 import { useId, useState, type ReactNode } from "react";
 import type {
   DocumentationSitePage,
@@ -93,13 +93,18 @@ export function DocumentationSite({
     sidebar !== undefined ? (
       sidebar
     ) : (
-      <aside className="mf-sidebar mf-sidebar-panel">
-        {sidebarHeader ?? (
-          <div className="mf-version">
-            {sidebarLabel ?? "Documentation"} <span>{sidebarVersion}</span>
-          </div>
-        )}
-        <SidebarScrollArea>
+      <Sidebar as="aside" variant="documentation">
+        {sidebarHeader !== undefined ? (
+          sidebarHeader
+        ) : sidebarLabel != null || sidebarVersion != null ? (
+          <Sidebar.Header>
+            <div className="mf-version">
+              {sidebarLabel}
+              {sidebarVersion != null && <span>{sidebarVersion}</span>}
+            </div>
+          </Sidebar.Header>
+        ) : null}
+        <Sidebar.ScrollArea>
           <nav aria-label="Documentation navigation">
             <ul>
               {visiblePages.map((page) => (
@@ -107,11 +112,11 @@ export function DocumentationSite({
               ))}
             </ul>
           </nav>
-        </SidebarScrollArea>
+        </Sidebar.ScrollArea>
         {sidebarFooter != null && (
-          <div className="mf-sidebar-footer">{sidebarFooter}</div>
+          <Sidebar.Footer>{sidebarFooter}</Sidebar.Footer>
         )}
-      </aside>
+      </Sidebar>
     );
   return (
     <div className={`mf-docs${dark ? " mf-docs-dark" : ""}`}>

@@ -6,6 +6,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Changed
+
+- Scaffold the consolidated `sidebar` registry component with the documentation variant.
+
 ## [0.3.2] - 2026-12-18
 
 ### Changed

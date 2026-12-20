@@ -6,6 +6,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** Consolidate Sidebar V1 and V2 into the single `sidebar` registry component with default and documentation variants, independently exported subcomponents, and `--mr-sidebar-*` theme tokens.
+
 ## [0.3.0] - 2026-12-18
 
 ### Added

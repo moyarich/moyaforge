@@ -1,0 +1,15 @@
+.mf-sidebar-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: var(--_mr-sidebar-gap, var(--mr-sidebar-gap, 0.5rem));
+  padding: var(--_mr-sidebar-padding, var(--mr-sidebar-padding, 0.625rem));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(
+      --_mr-sidebar-border-color,
+      var(--mr-sidebar-border-color, light-dark(#e4e4e7, #3f3f46))
+    )
+    transparent;
+}

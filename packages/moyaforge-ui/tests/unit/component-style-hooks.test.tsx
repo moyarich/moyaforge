@@ -13,7 +13,7 @@ import { NavigationTree } from "../../src/components/NavigationTree/NavigationTr
 import { Page } from "../../src/components/Page/Page.tsx";
 import { DocumentationSearch } from "../../src/components/Search/DocumentationSearch.tsx";
 import { Search } from "../../src/components/Search/Search.tsx";
-import { Sidebar } from "../../src/components/SidebarV2/Sidebar.tsx";
+import { Sidebar } from "../../src/components/Sidebar/Sidebar.tsx";
 import { Source } from "../../src/components/Source/Source.tsx";
 import { TableOfContents } from "../../src/components/TableOfContents/TableOfContents.tsx";
 import { VersionPicker } from "../../src/components/VersionPicker/VersionPicker.tsx";
@@ -128,7 +128,7 @@ describe("class-based component styling hooks", () => {
       expect(wide).toContain(name);
 
     const sidebar = render(h(Sidebar, { className: "my-sidebar" }, "Sidebar"));
-    expect(sidebar).toContain('class="mf-sidebar-v2 my-sidebar"');
+    expect(sidebar).toContain('class="mf-sidebar my-sidebar"');
     expect(sidebar).toContain('data-moyaforge-sidebar=""');
     const layout = render(h(DocsLayout, { pages: [], children: "Text" }));
     expect(layout).toContain("mf-docs-layout");

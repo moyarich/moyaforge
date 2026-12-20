@@ -5,7 +5,7 @@ import { buildDocumentationGroups } from "@moyarich/moyaforge-mdx/navigation";
 import { getTableOfContents } from "@moyarich/moyaforge-mdx/toc";
 import { routes, headings } from "virtual:moyaforge-mdx/metadata";
 import { DocumentationSite } from "@/ui/Layout/DocumentationSite/index.js";
-import { SidebarV1, Navigation } from "@/ui/SidebarV1/index.js";
+import { Sidebar } from "@/ui/Sidebar/index.js";
 import { DocOutline, DocOutlineShell } from "@/ui/DocOutline/index.js";
 import registry from "../registry.config.js";
 import { SearchAdapter } from "./SearchAdapter.js";
@@ -27,7 +27,7 @@ export function PlaygroundShell({
       currentPath={page?.path}
       onNavigate={navigate}
       onSearch={SearchAdapter}
-      sidebar={<SidebarV1><Navigation groups={groups} /></SidebarV1>}
+      sidebar={<Sidebar as="aside" variant="documentation"><Sidebar.ScrollArea><Sidebar.Navigation groups={groups} /></Sidebar.ScrollArea></Sidebar>}
       outline={page && toc && toc.options.placement !== "none" ? (
         <DocOutlineShell>
           <DocOutline

@@ -37,13 +37,15 @@ import {
   SidebarHeader,
   SidebarItem,
   SidebarSection,
-} from "../../../packages/moyaforge-ui/src/components/SidebarV2/index.ts";
+  SidebarNavigation,
+  SidebarScrollArea,
+  SidebarOutline,
+} from "../../../packages/moyaforge-ui/src/components/Sidebar/index.ts";
 import { Source } from "../../../packages/moyaforge-ui/src/components/Source/index.ts";
 import { TableOfContents } from "../../../packages/moyaforge-ui/src/components/TableOfContents/index.ts";
 import { EmptyState } from "../../../packages/moyaforge-ui/src/components/EmptyState/index.ts";
 import { EditPageLink } from "../../../packages/moyaforge-ui/src/components/EditPageLink/index.ts";
 import { DocOutline } from "../../../packages/moyaforge-ui/src/components/DocOutline/index.ts";
-import { SidebarV1 } from "../../../packages/moyaforge-ui/src/components/SidebarV1/index.ts";
 import { DocsLayout } from "../../../packages/moyaforge-ui/src/components/Layout/DocsLayout/DocsLayout.tsx";
 import { DocumentationSite } from "../../../packages/moyaforge-ui/src/components/Layout/DocumentationSite/DocumentationSite.tsx";
 import { DocsShellFocused } from "../../../packages/moyaforge-ui/src/components/DocsShellFocused/index.ts";
@@ -57,8 +59,7 @@ function MdxPreviewCodeEditor({
   preview,
   ...props
 }: ComponentProps<typeof PreviewCodeEditor> & { preview?: string }) {
-  if (preview === "big-o")
-    return <BigOEditor {...props} />;
+  if (preview === "big-o") return <BigOEditor {...props} />;
   return <PreviewCodeEditor {...props} />;
 }
 
@@ -85,12 +86,14 @@ const components = {
   SidebarHeader,
   SidebarItem,
   SidebarSection,
+  SidebarNavigation,
+  SidebarScrollArea,
+  SidebarOutline,
   Source,
   TableOfContents,
   EditPageLink,
   EmptyState,
   DocOutline,
-  SidebarV1,
   DocsLayout,
   DocumentationSite,
   DocsShellFocused,

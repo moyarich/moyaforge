@@ -1,0 +1,14 @@
+.mf-sidebar-outline {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.mf-sidebar-outline-children {
+  margin-inline-start: 0.625rem;
+  padding-inline-start: 0.5rem;
+  border-inline-start: 1px solid
+    var(
+      --_mr-sidebar-border-color,
+      var(--mr-sidebar-border-color, light-dark(#e4e4e7, #3f3f46))
+    );
+}

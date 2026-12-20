@@ -1,0 +1,49 @@
+:root {
+  --mr-sidebar-scrollbar: light-dark(#c4c4c4, #555555);
+  --mr-sidebar-scrollbar-hover: light-dark(#a3a3a3, #737373);
+}
+.mf-sidebar-scroll {
+  --_mr-sidebar-scrollbar: var(--mr-sidebar-scrollbar);
+  --_mr-sidebar-scrollbar-hover: var(--mr-sidebar-scrollbar-hover);
+  --_mr-sidebar-fade-top: 0px;
+  --_mr-sidebar-fade-bottom: 0px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--_mr-sidebar-scrollbar) transparent;
+  overscroll-behavior: contain;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--_mr-sidebar-fade-top),
+    #000 calc(100% - var(--_mr-sidebar-fade-bottom)),
+    transparent
+  );
+}
+.mf-sidebar-fade-top {
+  --_mr-sidebar-fade-top: 18px;
+}
+.mf-sidebar-fade-bottom {
+  --_mr-sidebar-fade-bottom: 18px;
+}
+.mf-sidebar-scroll-content {
+  padding: 0 var(--_mr-sidebar-padding, var(--mr-sidebar-padding, 1rem)) 12px;
+}
+.mf-sidebar-scroll:hover {
+  scrollbar-color: var(--_mr-sidebar-scrollbar-hover) transparent;
+}
+.mf-sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.mf-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.mf-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: var(--_mr-sidebar-scrollbar);
+  border-radius: 999px;
+}
+.mf-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--_mr-sidebar-scrollbar-hover);
+}

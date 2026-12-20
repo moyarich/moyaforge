@@ -1,10 +1,7 @@
 import { useEffect, useMemo, type PropsWithChildren } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { DocumentationSite } from "../../../../../packages/moyaforge-ui/src/components/Layout/DocumentationSite/DocumentationSite.tsx";
-import {
-  SidebarV1,
-  Navigation,
-} from "../../../../../packages/moyaforge-ui/src/components/SidebarV1/index.ts";
+import { Sidebar } from "../../../../../packages/moyaforge-ui/src/components/Sidebar/index.ts";
 import {
   DocOutlineShell,
   DocOutline,
@@ -60,9 +57,14 @@ export function PlaygroundShell({
       repository="https://github.com/moyarich/moyaforge"
       onSearch={findMatchingPages}
       sidebar={
-        <SidebarV1 header={<PlaygroundVersionPicker />}>
-          <Navigation groups={groups} />
-        </SidebarV1>
+        <Sidebar as="aside" variant="documentation">
+          <Sidebar.Header>
+            <PlaygroundVersionPicker />
+          </Sidebar.Header>
+          <Sidebar.ScrollArea>
+            <Sidebar.Navigation groups={groups} />
+          </Sidebar.ScrollArea>
+        </Sidebar>
       }
       outline={
         page && toc && toc.options.placement !== "none" ? (

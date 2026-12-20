@@ -1,0 +1,15 @@
+.mf-sidebar-section {
+  min-width: 0;
+}
+.mf-sidebar-section-header {
+  display: flex;
+  align-items: center;
+  gap: var(--_mr-sidebar-gap, var(--mr-sidebar-gap, 0.5rem));
+  padding: 0.5rem 0.625rem;
+  color: var(
+    --_mr-sidebar-muted-color,
+    var(--mr-sidebar-muted-color, light-dark(#71717a, #a1a1aa))
+  );
+  font-size: 0.75rem;
+  line-height: 1.5;
+}

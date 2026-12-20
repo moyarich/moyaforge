@@ -1,0 +1,15 @@
+.mf-sidebar-header {
+  padding: var(--_mr-sidebar-padding, var(--mr-sidebar-padding, 0.625rem));
+  border-bottom: 1px solid
+    var(
+      --_mr-sidebar-border-color,
+      var(--mr-sidebar-border-color, light-dark(#e4e4e7, #3f3f46))
+    );
+  font-weight: 600;
+}
+
+.mf-sidebar[data-variant="documentation"] > .mf-sidebar-header {
+  padding: 0 0 var(--_mr-sidebar-padding);
+  border-bottom: 0;
+  font-weight: inherit;
+}

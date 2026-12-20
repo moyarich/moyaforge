@@ -1,0 +1,19 @@
+.mf-sidebar-footer {
+  margin-top: auto;
+  padding: var(--_mr-sidebar-padding, var(--mr-sidebar-padding, 0.625rem));
+  border-top: 1px solid
+    var(
+      --_mr-sidebar-border-color,
+      var(--mr-sidebar-border-color, light-dark(#e4e4e7, #3f3f46))
+    );
+  color: var(
+    --_mr-sidebar-muted-color,
+    var(--mr-sidebar-muted-color, light-dark(#71717a, #a1a1aa))
+  );
+  font-size: 0.8125rem;
+}
+
+.mf-sidebar[data-variant="documentation"] > .mf-sidebar-footer {
+  margin-block: auto var(--_mr-sidebar-padding);
+  padding-inline: 0;
+}
