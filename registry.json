@@ -1579,7 +1579,10 @@
       "title": "Preview Code Editor",
       "description": "Editable MoyaForge preview-code-editor source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/console@^0.1.0",
+        "@moyarich/console@^0.2.0",
+        "@moyarich/console-addon-data-export@^0.2.0",
+        "@moyarich/console-addon-filtering@^0.2.0",
+        "@moyarich/console-addon-search@^0.2.0",
         "@moyarich/moyaforge-monaco@^0.1.1",
         "lucide-react@^1.56.0",
         "quickjs-emscripten@^0.31.0",
