@@ -190,6 +190,31 @@ test("native geometry opts into sidebar visibility and unregisters on unmount", 
   await expect(page.getByLabel("Hidden IDs")).toHaveText("[]");
 });
 
+test("toolbar grip and minimize/restore share a column", async ({ page }) => {
+  await page.goto("/app/jsxgraph-board?no-sidebar");
+  const toolbar = page.getByRole("group", { name: "Graph navigation" });
+  const grip = toolbar.getByRole("button", { name: "Move toolbar" });
+  const minimize = toolbar.getByRole("button", { name: "Minimize toolbar" });
+  const restore = toolbar.getByRole("button", { name: "Show toolbar" });
+
+  const expectStacked = async (toggle: typeof minimize) => {
+    await expect(grip).toBeVisible();
+    await expect(toggle).toBeVisible();
+    const gripBox = (await grip.boundingBox())!;
+    const toggleBox = (await toggle.boundingBox())!;
+    expect(Math.abs(gripBox.x - toggleBox.x)).toBeLessThan(1);
+    expect(toggleBox.y).toBeGreaterThanOrEqual(gripBox.y + gripBox.height);
+  };
+
+  await expectStacked(minimize);
+  await minimize.click();
+  await expectStacked(restore);
+  await expect(toolbar.getByRole("button", { name: "Zoom in" })).toHaveCount(0);
+  await restore.click();
+  await expectStacked(minimize);
+  await expect(toolbar.getByRole("button", { name: "Zoom in" })).toBeVisible();
+});
+
 for (const side of ["left", "right"] as const) {
   test(`toolbar resizes directly from the free edge (${side})`, async ({
     page,
@@ -271,9 +296,9 @@ for (const custom of [false, true]) {
             ".jsxgraph-board-infobox-root .jsxgraph-board-infobox-custom",
           ),
         ).toBeVisible();
-        await expect(
-          board.locator(".jsxgraph-board-infobox-host"),
-        ).toHaveCount(1);
+        await expect(board.locator(".jsxgraph-board-infobox-host")).toHaveCount(
+          1,
+        );
       } else {
         await expect(tooltip).toHaveClass(/JXGinfobox/);
         await expect(tooltip.locator(".katex")).toBeVisible();
@@ -303,11 +328,14 @@ test("GraphElement synchronizes controlled geometry and live sidebar data", asyn
   await row.focus();
   await expect(page.getByRole("tooltip")).toHaveText("Point [1,2]");
   await expect(actions).toHaveText("[1,2]");
-  await page.getByRole("button", { name: "Move point" })
+  await page
+    .getByRole("button", { name: "Move point" })
     .evaluate((button: HTMLButtonElement) => button.click());
   await expect(page.getByRole("tooltip")).toHaveText("Point [-2,-1]");
   await expect(actions).toHaveText("[-2,-1]");
-  expect(await point.evaluate((node, previous) => node === previous, original)).toBe(true);
+  expect(
+    await point.evaluate((node, previous) => node === previous, original),
+  ).toBe(true);
   await row.press("Escape");
   await expect(position).toHaveText("[-2,-1]");
   await expect
@@ -343,7 +371,9 @@ test("controlled expressions can be removed and restored independently of native
   const sidebar = page.getByRole("complementary", { name: "Graph elements" });
   await expect(ids).toHaveText('["linear"]');
   const marker = sidebar.getByRole("button", { name: "Marker", exact: true });
-  await sidebar.getByRole("button", { name: "Delete Marker", exact: true }).click();
+  await sidebar
+    .getByRole("button", { name: "Delete Marker", exact: true })
+    .click();
   await expect(marker).toHaveCount(0);
   await expect(ids).toHaveText('["linear"]');
   await expect(
