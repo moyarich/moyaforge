@@ -190,7 +190,9 @@ test("native geometry opts into sidebar visibility and unregisters on unmount", 
   await expect(page.getByLabel("Hidden IDs")).toHaveText("[]");
 });
 
-test("toolbar grip and minimize/restore share a column", async ({ page }) => {
+test("toolbar grip and minimize share a column, show is standalone", async ({
+  page,
+}) => {
   await page.goto("/app/jsxgraph-board?no-sidebar");
   const toolbar = page.getByRole("group", { name: "Graph navigation" });
   const grip = toolbar.getByRole("button", { name: "Move toolbar" });
@@ -207,11 +209,18 @@ test("toolbar grip and minimize/restore share a column", async ({ page }) => {
   };
 
   await expectStacked(minimize);
+  await expect(restore).toHaveCount(0);
   await minimize.click();
-  await expectStacked(restore);
+  await expect(restore).toBeVisible();
+  await expect(restore).toBeFocused();
+  await expect(grip).toHaveCount(0);
+  await expect(minimize).toHaveCount(0);
+  await expect(toolbar.getByRole("button")).toHaveCount(1);
   await expect(toolbar.getByRole("button", { name: "Zoom in" })).toHaveCount(0);
   await restore.click();
   await expectStacked(minimize);
+  await expect(minimize).toBeFocused();
+  await expect(restore).toHaveCount(0);
   await expect(toolbar.getByRole("button", { name: "Zoom in" })).toBeVisible();
 });
 

@@ -26,14 +26,17 @@ test("the grip and minimize button share one control column beside the actions",
   expect(column).toContain('aria-label="Move toolbar"');
   expect(column).toContain('aria-label="Minimize toolbar"');
   expect(html).toContain('aria-label="Zoom in"');
+  expect(html).not.toContain('aria-label="Show toolbar"');
   // Two action columns plus one fixed control column.
   expect(html).toContain("var(--_mf-jsxgraph-board-controls-button-size) * 3");
 });
 
-test("collapsed toolbar stacks the grip and restore button without actions", () => {
+test("collapsed toolbar displays only the show button", () => {
   const html = renderToolbar({ defaultCollapsed: true });
-  expect(html).toContain('class="jsxgraph-board-controls-column"');
-  expect(html).toContain('aria-label="Move toolbar"');
+  expect(html).not.toContain('class="jsxgraph-board-controls-column"');
+  expect(html).not.toContain('aria-label="Move toolbar"');
+  expect(html).not.toContain('aria-label="Minimize toolbar"');
+  expect(html).not.toContain('aria-label="Resize toolbar"');
   expect(html).toContain('aria-label="Show toolbar"');
   expect(html).not.toContain('class="jsxgraph-board-controls-actions"');
   expect(html).toContain("var(--_mf-jsxgraph-board-controls-button-size) * 1");

@@ -242,6 +242,8 @@ export function GraphToolbar({
   const [moved, setMoved] = useState<{ x: number; y: number } | null>(null);
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const pill = useRef<HTMLDivElement>(null);
+  const collapseToggle = useRef<HTMLButtonElement>(null);
+  const focusAfterToggle = useRef(false);
   const [width, setWidth] = useState(defaultWidth);
   const resizing = useRef<{
     x: number;
@@ -334,7 +336,7 @@ export function GraphToolbar({
   const actionColumns = minimized
     ? 0
     : Math.min(2, buttons.filter((item) => item.id !== "separator").length);
-  const controlColumns = Number(movable || collapsible);
+  const controlColumns = Number(minimized || movable || collapsible);
   const flexItems = controlColumns + Number(!minimized);
   // Reserve space for controls and at least two actions (when available).
   // Keep the minimum responsive to the graph's available width.
@@ -344,6 +346,17 @@ export function GraphToolbar({
     Math.max(0, flexItems - 1) +
     Math.max(0, actionColumns - 1);
   const minimumWidth = `min(calc(var(--_mf-jsxgraph-board-controls-button-size) * ${controlColumns + actionColumns} + ${extraWidth}px), calc(100% - 20px))`;
+
+  function toggleCollapsed() {
+    focusAfterToggle.current = true;
+    setCollapsed((current) => !current);
+  }
+
+  useLayoutEffect(() => {
+    if (!focusAfterToggle.current) return;
+    focusAfterToggle.current = false;
+    collapseToggle.current?.focus();
+  }, [minimized]);
 
   useLayoutEffect(() => {
     const node = pill.current;
@@ -477,7 +490,20 @@ export function GraphToolbar({
           aria-label={label}
         >
           {resizeFromLeft && resizeEdge}
-          {(movable || collapsible) && (
+          {minimized && (
+            <button
+              ref={collapseToggle}
+              type="button"
+              className="jsxgraph-board-button jsxgraph-board-controls-show"
+              aria-label="Show toolbar"
+              title="Show toolbar"
+              aria-expanded={false}
+              onClick={toggleCollapsed}
+            >
+              <Ellipsis size={16} aria-hidden />
+            </button>
+          )}
+          {!minimized && (movable || collapsible) && (
             <div className="jsxgraph-board-controls-column">
               {movable && (
                 <button
@@ -562,18 +588,15 @@ export function GraphToolbar({
               )}
               {collapsible && (
                 <button
+                  ref={collapseToggle}
                   type="button"
-                  className="jsxgraph-board-button"
-                  aria-label={minimized ? "Show toolbar" : "Minimize toolbar"}
-                  title={minimized ? "Show toolbar" : "Minimize toolbar"}
-                  aria-expanded={!minimized}
-                  onClick={() => setCollapsed(!collapsed)}
+                  className="jsxgraph-board-button jsxgraph-board-controls-minimize"
+                  aria-label="Minimize toolbar"
+                  title="Minimize toolbar"
+                  aria-expanded={true}
+                  onClick={toggleCollapsed}
                 >
-                  {minimized ? (
-                    <Ellipsis size={16} aria-hidden />
-                  ) : (
-                    <ChevronsDown size={16} aria-hidden />
-                  )}
+                  <ChevronsDown size={16} aria-hidden />
                 </button>
               )}
             </div>
