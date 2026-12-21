@@ -15,7 +15,7 @@ import { PreviewActions } from "./PreviewActions.js";
 import { PreviewCodeToggle } from "./PreviewCodeToggle.js";
 import { PreviewContent } from "./PreviewContent.js";
 import { PreviewCopyButton } from "./PreviewCopyButton.js";
-import { PreviewFooter } from "./PreviewFooter.js";
+import { isPreviewSlot } from "./previewUtils.js";
 import { PreviewHeader } from "./PreviewHeader.js";
 import { PreviewSource } from "./PreviewSource.js";
 import { PreviewOutput } from "./PreviewOutput.js";
@@ -27,6 +27,8 @@ export interface PreviewProps extends Omit<
   ComponentPropsWithoutRef<"section">,
   "title"
 > {
+  /** Allow resizing the outer preview frame. @default true */
+  resizable?: boolean;
   /** Visible heading for the shorthand composition. */
   title?: string;
   /** Text used by the source view and copy action. */
@@ -59,6 +61,7 @@ export function Preview({
   showOutput = false,
   onOutputChange,
   className,
+  resizable = true,
   ...props
 }: PreviewProps) {
   const [view, setView] = useState<View>(defaultView);
@@ -88,7 +91,13 @@ export function Preview({
         data-moyaforge-preview=""
         data-view={view}
         aria-label={title}
-        className={["mf-preview", className].filter(Boolean).join(" ")}
+        className={[
+          "mf-preview",
+          resizable && "mf-preview-resizable",
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
         {...props}
       >
         {hasSlots ? (
@@ -118,23 +127,5 @@ export function Preview({
         )}
       </section>
     </PreviewContext.Provider>
-  );
-}
-const slotComponents = new Set<unknown>([
-  PreviewHeader,
-  PreviewTitle,
-  PreviewActions,
-  PreviewContent,
-  PreviewSource,
-  PreviewFooter,
-  PreviewOutput,
-  PreviewOutputToggle,
-]);
-function isPreviewSlot(value: ReactNode): boolean {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "type" in value &&
-    slotComponents.has(value.type)
   );
 }

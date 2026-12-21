@@ -353,7 +353,8 @@
 .mf-skip:focus {
   top: 8px;
 }
-.mf-docs :focus-visible {
+/* Only controls owned by DocumentationSite opt into its focus ring. */
+.mf-docs-focus-ring:focus-visible {
   outline: 2px solid var(--_mf-accent);
   outline-offset: 3px;
 }

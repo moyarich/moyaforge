@@ -69,6 +69,12 @@ Use `PreviewContent asChild` and `PreviewSource asChild` to compose one DOM-forw
 
 The `?raw` import is supported by Vite. Preview itself does not depend on Vite or MDX; other consumers can pass source strings. You can omit, reorder, or replace slots. The basic `<Preview source={source}>…</Preview>` shorthand still works.
 
+## Resizing
+
+Drag the browser's lower-right resize corner to change the preview frame's width and height. The frame stays within the surrounding content width by default, and scrolls when its content does not fit. Set `resizable={false}` to disable resizing. The code editor's split panes follow the resized workspace; expanding to fullscreen opens an opaque modal workspace above the documentation, temporarily overrides the frame dimensions, and preserves the current editor and preview state. Press Escape or Restore workspace to return.
+
+You can customize the initial width and height with `--mf-preview-width` and `--mf-preview-height`, the size limits with `--mf-preview-max-width`, `--mf-preview-min-height` and `--mf-preview-max-height`, or set `--mf-preview-resize: vertical` for height-only resizing.
+
 ## Toggleable output
 
 Use the shared output slots to display logs, diagnostics, or any React content. Output visibility is independent of the Preview/Code view.

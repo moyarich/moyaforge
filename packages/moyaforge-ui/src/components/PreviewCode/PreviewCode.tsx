@@ -1,7 +1,15 @@
 import {
-  HighlightedCode,
-  previewLanguage,
-} from "../HighlightedCode/HighlightedCode.js";
+  applyReplacements,
+  CODE_REPLACEMENTS,
+  type Replacement,
+} from "./previewCodeUtils.js";
+export {
+  applyReplacements,
+  CODE_REPLACEMENTS,
+  type Replacement,
+} from "./previewCodeUtils.js";
+import { HighlightedCode } from "../HighlightedCode/HighlightedCode.js";
+import { previewLanguage } from "../HighlightedCode/highlightedCodeUtils.js";
 import { useState, type ReactNode } from "react";
 import {
   Preview,
@@ -28,9 +36,6 @@ export type PreviewFile = {
   language?: string;
 };
 
-/** [from, to]. Strings replace every occurrence; RegExps use their own flags. */
-export type Replacement = [from: string | RegExp, to: string];
-
 /** Live example children and their independently supplied source files. */
 export type PreviewCodeProps = {
   /** Preview heading and source group label. @default "Example" */
@@ -47,6 +52,8 @@ export type PreviewCodeProps = {
   refresh?: boolean;
   /** Live example content, supplied independently from the displayed source. */
   children: ReactNode;
+  /** Allow resizing the outer preview frame. @default true */
+  resizable?: boolean;
   /** Optional application-owned output shown in a separate panel. */
   output?: ReactNode;
   /** Label for the output panel and its toggle. */
@@ -56,16 +63,6 @@ export type PreviewCodeProps = {
   /** Called when the user toggles output visibility. */
   onOutputChange?: (visible: boolean) => void;
 };
-
-/* ---------- Default replacement ---------- */
-
-/** Default portable import rewrites for displayed documentation snippets. */
-export const CODE_REPLACEMENTS: Replacement[] = [
-  // any "../../.../src/components/<path>.js" -> "@/components/ui/<path>"
-  [/(?:\.\.\/)+src\/components\/([^"']+?)\.js/g, "@/components/ui/$1"],
-  // "../setup" or '../setup' -> "./setup" (keeps the original quote style)
-  [/(["'])\.\.\/setup\1/g, "$1./setup$1"],
-];
 
 /**
  * Render live React children separately from the authored source tabs.
@@ -91,6 +88,7 @@ export function PreviewCode({
   outputLabel,
   showOutput,
   onOutputChange,
+  resizable = true,
 }: PreviewCodeProps) {
   const [revision, setRevision] = useState(0);
   if (!files.length)
@@ -106,6 +104,7 @@ export function PreviewCode({
   return (
     <Preview
       title={title}
+      resizable={resizable}
       source={primary}
       outputLabel={outputLabel}
       showOutput={showOutput}
@@ -167,19 +166,5 @@ export function PreviewCode({
       )}
       {output != null && <PreviewOutput>{output}</PreviewOutput>}
     </Preview>
-  );
-}
-
-/** Apply ordered display-only replacements without changing the original source. */
-export function applyReplacements(
-  code: string,
-  replacements: readonly Replacement[],
-) {
-  return replacements.reduce(
-    (acc, [from, to]) =>
-      typeof from === "string"
-        ? acc.split(from).join(to)
-        : acc.replace(from, to),
-    code,
   );
 }

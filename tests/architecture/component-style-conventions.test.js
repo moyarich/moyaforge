@@ -98,3 +98,15 @@ describe("component style conventions", () => {
     }
   });
 });
+
+test("documentation focus rings are opt-in, not applied to all descendants", () => {
+  const css = readFileSync(
+    resolve(
+      root,
+      "packages/moyaforge-ui/src/components/Layout/DocumentationSite/DocumentationSite.css",
+    ),
+    "utf8",
+  );
+  expect(css).not.toMatch(/\.mf-docs\s+:focus-visible\b/);
+  expect(css).toContain(".mf-docs-focus-ring:focus-visible");
+});

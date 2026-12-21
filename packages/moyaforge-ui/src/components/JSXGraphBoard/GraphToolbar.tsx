@@ -1,220 +1,31 @@
 import {
-  Maximize,
-  Minimize,
-  Plus,
-  Minus,
-  RotateCcw,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUp,
-  ArrowDown,
-  Scan,
-  Focus,
-  Eraser,
-  Camera,
-  Grip,
-  ChevronsDown,
-  Ellipsis,
-} from "lucide-react";
+  defaultActions,
+  builtin,
+  readToolbarSize,
+  boundedWidth,
+  clamp,
+  type ResizeRange,
+  type GraphToolbarConfig,
+} from "./graphToolbarUtils.js";
+export type {
+  GraphToolbarAction,
+  GraphToolbarBuiltin,
+  GraphToolbarActionEntry,
+  GraphToolbarPosition,
+  GraphToolbarConfig,
+} from "./graphToolbarUtils.js";
+import { Grip, ChevronsDown, Ellipsis } from "lucide-react";
 import {
   useLayoutEffect,
   useRef,
   useState,
-  type ComponentType,
-  type MouseEvent,
+  type PointerEvent,
+  type KeyboardEvent,
   type ReactNode,
   type CSSProperties,
 } from "react";
-import {
-  useGraphContext,
-  resolveActionOption,
-  type JSXGraphBoardContextValue,
-} from "./GraphContext.js";
+import { useGraphContext, resolveActionOption } from "./GraphContext.js";
 import type { GraphResetOptions } from "./graphTypes.js";
-
-type ActionOption<T> = T | ((graph: JSXGraphBoardContextValue) => T);
-
-/** Custom toolbar button. All callbacks receive the nearest graph controller. */
-export type GraphToolbarAction = {
-  id: string;
-  label: ActionOption<string>;
-  icon?: ComponentType<{
-    size?: number;
-    strokeWidth?: number;
-    "aria-hidden"?: boolean;
-  }>;
-  render?: (graph: JSXGraphBoardContextValue) => ReactNode;
-  onClick: (
-    graph: JSXGraphBoardContextValue,
-    event: MouseEvent<HTMLButtonElement>,
-  ) => void;
-  visible?: ActionOption<boolean>;
-  disabled?: ActionOption<boolean>;
-  active?: ActionOption<boolean>;
-  className?: ActionOption<string>;
-};
-
-export type GraphToolbarBuiltin =
-  "fullscreen" | "reset" | keyof typeof nativeActions | "screenshot";
-export type GraphToolbarActionEntry =
-  "default" | "separator" | GraphToolbarBuiltin | GraphToolbarAction;
-
-/** Anchor within the available graph area, with normalized coordinates for custom positions. */
-export type GraphToolbarPosition =
-  | "top-left"
-  | "top-right"
-  | "bottom-left"
-  | "bottom-right"
-  | { x: number; y: number };
-
-export type GraphToolbarConfig = {
-  /** Initial pill position. Custom coordinates are normalized from 0 to 1. @default "bottom-right" */
-  position?: GraphToolbarPosition;
-  /** Allow pointer and keyboard movement. @default true */
-  movable?: boolean;
-  /** Allow collapsing to a single restore button. @default true */
-  collapsible?: boolean;
-  /** Allow resizing the toolbar width. @default true */
-  resizable?: boolean;
-  /** Initial toolbar width in CSS pixels; omit for automatic sizing. */
-  defaultWidth?: number;
-  /** Start with the action pill collapsed. @default false */
-  defaultCollapsed?: boolean;
-  /** Ordered built-in and custom buttons. "default" expands the standard navigation controls. */
-  actions?: readonly GraphToolbarActionEntry[];
-  /** Accessible name for the navigation group. */
-  label?: string;
-  /** Additional class on the navigation group. */
-  className?: string;
-};
-
-const defaultActions: readonly GraphToolbarActionEntry[] = [
-  "fullscreen",
-  "pan-left",
-  "pan-right",
-  "pan-up",
-  "pan-down",
-  "separator",
-  "zoom-in",
-  "zoom-out",
-  "zoom-100",
-  "fit-points",
-  "separator",
-  "clear-traces",
-  "screenshot",
-  "reset",
-];
-
-const nativeActions = {
-  "zoom-in": { label: "Zoom in", icon: Plus, method: "zoomIn" },
-  "zoom-out": { label: "Zoom out", icon: Minus, method: "zoomOut" },
-  "pan-left": { label: "Pan left", icon: ArrowLeft, method: "clickLeftArrow" },
-  "pan-right": {
-    label: "Pan right",
-    icon: ArrowRight,
-    method: "clickRightArrow",
-  },
-  "pan-up": { label: "Pan up", icon: ArrowUp, method: "clickDownArrow" },
-  "pan-down": { label: "Pan down", icon: ArrowDown, method: "clickUpArrow" },
-  "zoom-100": { label: "Zoom to 100%", icon: Scan, method: "zoom100" },
-  "fit-points": {
-    label: "Fit visible points",
-    icon: Focus,
-    method: "zoomAllPoints",
-  },
-  "clear-traces": {
-    label: "Clear traces",
-    icon: Eraser,
-    method: "clearTraces",
-  },
-} as const;
-
-function builtin(
-  id: GraphToolbarBuiltin,
-  resetOptions?: GraphResetOptions,
-): GraphToolbarAction {
-  switch (id) {
-    case "fullscreen":
-      return {
-        id,
-        label: (graph) => (graph.expanded ? "Exit fullscreen" : "Fullscreen"),
-        render: (graph) =>
-          graph.expanded ? (
-            <Minimize size={16} strokeWidth={1.75} aria-hidden />
-          ) : (
-            <Maximize size={16} strokeWidth={1.75} aria-hidden />
-          ),
-        onClick: (graph) => graph.setExpanded(!graph.expanded),
-      };
-    case "screenshot":
-      return {
-        id,
-        label: "Screenshot",
-        icon: Camera,
-        disabled: ({ board }) =>
-          !board ||
-          (board.renderer as typeof board.renderer & { type?: string }).type !==
-            "svg",
-        onClick: ({ board }) => {
-          if (!board) return;
-          // Export the native SVG board rather than opening a renderer-owned overlay
-          // inside the clipped React graph surface.
-          const link = board.containerObj.ownerDocument.createElement("a");
-          link.href = board.renderer.dumpToDataURI();
-          link.download = "jsxgraph-board.svg";
-          link.ownerDocument.body.appendChild(link);
-          try {
-            link.click();
-          } finally {
-            link.remove();
-          }
-        },
-      };
-    case "reset":
-      return {
-        id,
-        label: resetOptions === undefined ? "Reset view" : "Reset graph",
-        icon: RotateCcw,
-        onClick: (graph) => graph.reset(resetOptions ?? { view: true }),
-      };
-    default: {
-      const { label, icon, method } = nativeActions[id];
-      return {
-        id,
-        label,
-        icon,
-        disabled: ({ board }) => !board,
-        onClick: ({ board }) => {
-          board?.[method]();
-        },
-      };
-    }
-  }
-}
-
-type ResizeRange = { minimum: number; limit: number; width: number };
-
-function readToolbarSize(node: HTMLDivElement | null): ResizeRange | null {
-  const parent = node?.offsetParent;
-  if (!node || !(parent instanceof HTMLElement)) return null;
-  const actionRow = node.querySelector<HTMLElement>(
-    ".jsxgraph-board-controls-actions",
-  );
-  const actions = actionRow?.querySelectorAll("button");
-  const columns = Math.min(2, actions?.length ?? 0);
-  const buttonWidth = actions?.[0]?.offsetWidth ?? 30;
-  const limit = Math.max(0, parent.clientWidth - 20);
-  const overhead = node.offsetWidth - (actionRow?.clientWidth ?? 0);
-  const minimum = Math.min(
-    limit,
-    overhead + columns * buttonWidth + Math.max(0, columns - 1),
-  );
-  return { minimum, limit, width: node.offsetWidth };
-}
-
-function boundedWidth(value: number, minimum: number, limit: number) {
-  return Math.max(minimum, Math.min(limit, value));
-}
 
 /** Reusable navigation toolbar. Render as a child of JSXGraphBoard with toolbar={false} for custom placement. */
 export function GraphToolbar({
@@ -230,8 +41,6 @@ export function GraphToolbar({
   defaultWidth,
 }: GraphToolbarConfig & { resetOptions?: GraphResetOptions }) {
   const graph = useGraphContext();
-  const clamp = (n: number) =>
-    Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0;
   const anchor =
     typeof position === "string"
       ? {
@@ -242,6 +51,8 @@ export function GraphToolbar({
   const [moved, setMoved] = useState<{ x: number; y: number } | null>(null);
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const pill = useRef<HTMLDivElement>(null);
+  const collapseToggle = useRef<HTMLButtonElement>(null);
+  const focusAfterToggle = useRef(false);
   const [width, setWidth] = useState(defaultWidth);
   const resizing = useRef<{
     x: number;
@@ -251,6 +62,8 @@ export function GraphToolbar({
     minimum: number;
   } | null>(null);
   const [resizeRange, setResizeRange] = useState<ResizeRange | null>(null);
+  const suppressMoveClick = useRef(false);
+  const [actionsWrapped, setActionsWrapped] = useState(false);
   const drag = useRef<{
     x: number;
     y: number;
@@ -258,6 +71,7 @@ export function GraphToolbar({
     top: number;
     travelX: number;
     travelY: number;
+    moved: boolean;
   } | null>(null);
   const at = moved ?? anchor;
   const minimized = collapsible && collapsed;
@@ -331,41 +145,136 @@ export function GraphToolbar({
     else buttons.push({ id: action.id, button });
   }
   if (buttons.at(-1)?.id === "separator") buttons.pop();
-  const actionColumns = minimized
-    ? 0
-    : Math.min(2, buttons.filter((item) => item.id !== "separator").length);
-  const fixedButtons = Number(movable) + Number(collapsible);
-  const flexItems = fixedButtons + Number(!minimized);
+  const actionCount = buttons.filter((item) => item.id !== "separator").length;
+  const separatorCount = buttons.length - actionCount;
+  const actionColumns = minimized ? 0 : Math.min(2, actionCount);
+  const controlColumns = Number(minimized || movable || collapsible);
+  const flexItems = controlColumns + Number(!minimized);
   // Reserve space for controls and at least two actions (when available).
   // Keep the minimum responsive to the graph's available width.
   const extraWidth =
-    6 +
-    Number(showResize) * 8 +
-    Math.max(0, flexItems - 1) +
-    Math.max(0, actionColumns - 1);
-  const minimumWidth = `min(calc(var(--_mf-jsxgraph-board-controls-button-size) * ${fixedButtons + actionColumns} + ${extraWidth}px), calc(100% - 20px))`;
+    6 + Math.max(0, flexItems - 1) + Math.max(0, actionColumns - 1);
+  const minimumWidth = `min(calc(var(--_mf-jsxgraph-board-controls-button-size) * ${controlColumns + actionColumns} + ${extraWidth}px), calc(100% - 20px))`;
+
+  const movementHandlers = {
+    onPointerDown(event: PointerEvent<HTMLButtonElement>) {
+      if (event.button !== 0 || !event.isPrimary) return;
+      suppressMoveClick.current = false;
+      const node = pill.current;
+      const parent = node?.offsetParent;
+      if (!node || !(parent instanceof HTMLElement)) return;
+      const travelX = Math.max(0, parent.clientWidth - node.offsetWidth - 20);
+      const travelY = Math.max(0, parent.clientHeight - node.offsetHeight - 20);
+      drag.current = {
+        x: event.clientX,
+        y: event.clientY,
+        left: at.x * travelX,
+        top: at.y * travelY,
+        travelX,
+        travelY,
+        moved: false,
+      };
+      event.currentTarget.setPointerCapture(event.pointerId);
+    },
+    onPointerMove(event: PointerEvent<HTMLButtonElement>) {
+      const start = drag.current;
+      if (!start || !event.isPrimary) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      // A short press on the collapsed button is still a normal click.
+      if (!start.moved && Math.hypot(dx, dy) < 4) return;
+      start.moved = true;
+      suppressMoveClick.current = true;
+      setMoved({
+        x: start.travelX ? clamp((start.left + dx) / start.travelX) : at.x,
+        y: start.travelY ? clamp((start.top + dy) / start.travelY) : at.y,
+      });
+    },
+    onPointerUp() {
+      drag.current = null;
+    },
+    onPointerCancel() {
+      drag.current = null;
+    },
+    onLostPointerCapture() {
+      drag.current = null;
+    },
+    onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+      const dx =
+        event.key === "ArrowLeft" ? -0.1 : event.key === "ArrowRight" ? 0.1 : 0;
+      const dy =
+        event.key === "ArrowUp" ? -0.1 : event.key === "ArrowDown" ? 0.1 : 0;
+      if (dx || dy) {
+        event.preventDefault();
+        setMoved({ x: clamp(at.x + dx), y: clamp(at.y + dy) });
+      } else if (event.key === "Home") {
+        event.preventDefault();
+        setMoved(null);
+      }
+    },
+  };
+
+  function toggleCollapsed() {
+    focusAfterToggle.current = true;
+    setCollapsed((current) => !current);
+  }
+
+  useLayoutEffect(() => {
+    if (!focusAfterToggle.current) return;
+    focusAfterToggle.current = false;
+    collapseToggle.current?.focus();
+  }, [minimized]);
 
   useLayoutEffect(() => {
     const node = pill.current;
     const parent = node?.offsetParent;
-    if (!showResize || !node || !(parent instanceof HTMLElement)) return;
+    if (minimized || !node || !(parent instanceof HTMLElement)) return;
+    const actionRow = node.querySelector<HTMLElement>(
+      ".jsxgraph-board-controls-actions",
+    );
     const update = () => {
-      const next = readToolbarSize(node);
-      if (!next) return;
-      setResizeRange((previous) =>
-        previous?.width === next.width &&
-        previous.minimum === next.minimum &&
-        previous.limit === next.limit
-          ? previous
-          : next,
-      );
+      if (actionRow) {
+        const styles = getComputedStyle(actionRow);
+        const buttonWidth = actionRow.querySelector("button")?.offsetWidth ?? 0;
+        const separatorWidth = Number.parseFloat(
+          styles.getPropertyValue(
+            "--_mf-jsxgraph-board-controls-separator-size",
+          ),
+        );
+        const gap = Number.parseFloat(styles.columnGap);
+        const naturalWidth =
+          actionCount * buttonWidth +
+          separatorCount * separatorWidth +
+          Math.max(0, actionCount + separatorCount - 1) * gap;
+        setActionsWrapped(actionRow.clientWidth + 1 < naturalWidth);
+      }
+      if (showResize) {
+        const next = readToolbarSize(node);
+        if (!next) return;
+        setResizeRange((previous) =>
+          previous?.width === next.width &&
+          previous.minimum === next.minimum &&
+          previous.limit === next.limit
+            ? previous
+            : next,
+        );
+      }
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(node);
     observer.observe(parent);
+    if (actionRow) observer.observe(actionRow);
     return () => observer.disconnect();
-  }, [showResize, buttons.length, movable, collapsible, resizeFromLeft]);
+  }, [
+    minimized,
+    showResize,
+    actionCount,
+    separatorCount,
+    movable,
+    collapsible,
+    resizeFromLeft,
+  ]);
 
   const resizeEdge = showResize && (
     <div
@@ -477,105 +386,80 @@ export function GraphToolbar({
           aria-label={label}
         >
           {resizeFromLeft && resizeEdge}
-          {movable && (
+          {minimized && (
             <button
+              ref={collapseToggle}
               type="button"
-              className="jsxgraph-board-button jsxgraph-board-controls-grip"
-              aria-label="Move toolbar"
-              title="Drag or use arrow keys to move toolbar"
-              onPointerDown={(event) => {
-                if (event.button !== 0) return;
-                const node = pill.current,
-                  parent = node?.offsetParent;
-                if (!node || !(parent instanceof HTMLElement)) return;
-                const travelX = Math.max(
-                  0,
-                  parent.clientWidth - node.offsetWidth - 20,
-                );
-                const travelY = Math.max(
-                  0,
-                  parent.clientHeight - node.offsetHeight - 20,
-                );
-                drag.current = {
-                  x: event.clientX,
-                  y: event.clientY,
-                  left: at.x * travelX,
-                  top: at.y * travelY,
-                  travelX,
-                  travelY,
-                };
-                event.currentTarget.setPointerCapture(event.pointerId);
-              }}
-              onPointerMove={(event) => {
-                const start = drag.current;
-                if (!start) return;
-                setMoved({
-                  x: start.travelX
-                    ? clamp(
-                        (start.left + event.clientX - start.x) / start.travelX,
-                      )
-                    : at.x,
-                  y: start.travelY
-                    ? clamp(
-                        (start.top + event.clientY - start.y) / start.travelY,
-                      )
-                    : at.y,
-                });
-              }}
-              onPointerUp={() => {
-                drag.current = null;
-              }}
-              onPointerCancel={() => {
-                drag.current = null;
-              }}
-              onLostPointerCapture={() => {
-                drag.current = null;
-              }}
-              onKeyDown={(event) => {
-                const dx =
-                  event.key === "ArrowLeft"
-                    ? -0.1
-                    : event.key === "ArrowRight"
-                      ? 0.1
-                      : 0;
-                const dy =
-                  event.key === "ArrowUp"
-                    ? -0.1
-                    : event.key === "ArrowDown"
-                      ? 0.1
-                      : 0;
-                if (dx || dy) {
-                  event.preventDefault();
-                  setMoved({ x: clamp(at.x + dx), y: clamp(at.y + dy) });
-                } else if (event.key === "Home") {
-                  event.preventDefault();
-                  setMoved(null);
+              className={
+                movable
+                  ? "jsxgraph-board-button jsxgraph-board-controls-show jsxgraph-board-controls-grip"
+                  : "jsxgraph-board-button jsxgraph-board-controls-show"
+              }
+              aria-label="Show toolbar"
+              title={
+                movable
+                  ? "Show toolbar; drag or use arrow keys to move"
+                  : "Show toolbar"
+              }
+              aria-expanded={false}
+              {...(movable ? movementHandlers : {})}
+              onClick={(event) => {
+                if (
+                  movable &&
+                  suppressMoveClick.current &&
+                  event.detail !== 0
+                ) {
+                  suppressMoveClick.current = false;
+                  return;
                 }
+                suppressMoveClick.current = false;
+                toggleCollapsed();
               }}
             >
-              <Grip size={16} aria-hidden />
+              <Ellipsis size={16} aria-hidden />
             </button>
           )}
-          {!minimized && (
-            <div className="jsxgraph-board-controls-actions">
-              {buttons.map((item) => item.button)}
+          {!minimized && (movable || collapsible) && (
+            <div className="jsxgraph-board-controls-column">
+              {movable && (
+                <button
+                  type="button"
+                  className="jsxgraph-board-button jsxgraph-board-controls-grip"
+                  aria-label="Move toolbar"
+                  title="Drag or use arrow keys to move toolbar"
+                  {...movementHandlers}
+                >
+                  <Grip size={16} aria-hidden />
+                </button>
+              )}
+              {collapsible && (
+                <button
+                  ref={collapseToggle}
+                  type="button"
+                  className="jsxgraph-board-button jsxgraph-board-controls-minimize"
+                  aria-label="Minimize toolbar"
+                  title="Minimize toolbar"
+                  aria-expanded={true}
+                  onClick={toggleCollapsed}
+                >
+                  <ChevronsDown size={16} aria-hidden />
+                </button>
+              )}
             </div>
           )}
-          {collapsible && (
-            <button
-              type="button"
-              className="jsxgraph-board-button"
-              aria-label={minimized ? "Show toolbar" : "Minimize toolbar"}
-              title={minimized ? "Show toolbar" : "Minimize toolbar"}
-              aria-expanded={!minimized}
-              onClick={() => setCollapsed(!collapsed)}
+          {!minimized && (
+            <div
+              className={
+                actionsWrapped
+                  ? "jsxgraph-board-controls-actions jsxgraph-board-controls-actions-wrapped"
+                  : "jsxgraph-board-controls-actions"
+              }
+              style={{
+                inlineSize: `calc(var(--_mf-jsxgraph-board-controls-button-size) * ${actionCount} + var(--_mf-jsxgraph-board-controls-separator-size) * ${separatorCount} + var(--_mf-jsxgraph-board-controls-gap) * ${Math.max(0, buttons.length - 1)})`,
+              }}
             >
-              {minimized ? (
-                <Ellipsis size={16} aria-hidden />
-              ) : (
-                <ChevronsDown size={16} aria-hidden />
-              )}
-            </button>
+              {buttons.map((item) => item.button)}
+            </div>
           )}
           {!resizeFromLeft && resizeEdge}
         </div>

@@ -8,7 +8,16 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
+- Consolidate the docked Console title, workspace commands and Console menu into one compact header; align and wrap filter and search controls to fit narrow panes.
+
+- Use native CSS Anchor Positioning for the Console level-filter popover in inline and expanded workspaces; remove the JavaScript positioning workaround.
+
+- Restrict documentation focus rings to layout-owned controls so embedded inputs, editors, and reusable components retain their own keyboard focus styles.
+
+- Enable outer Preview frame resizing by default, including the live code-editor workspace; respect size limits and retain manual dimensions when switching fullscreen modes. Use an opaque native modal workspace that fills the viewport above documentation navigation.
+
 - Upgrade PreviewCodeEditor to Console 0.3.0, including matching Core and addons, and use the public header composition and compact theme tokens while preserving the MoyaForge-owned dock controls.
+- Stack the JSXGraphBoard toolbar movement grip and minimize control in one column; when minimized, display a draggable standalone Show toolbar button. Keep the expanded toolbar width when restoring, use a compact edge resize handle, and avoid orphaned separators in wrapped controls.
 
 - **Breaking:** Consolidate Sidebar V1 and V2 into the single `sidebar` registry component with default, documentation and application variants, independently exported subcomponents, and `--mr-sidebar-*` theme tokens.
 - Add the Console-style application variant, with compact navigation, count badges, and an optional trailing group indicator; visual variants use class hooks and shared CSS variables.

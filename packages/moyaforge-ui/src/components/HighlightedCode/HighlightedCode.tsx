@@ -1,3 +1,10 @@
+import {
+  DEFAULT_LANGUAGE,
+  THEMES,
+  resolveLanguage,
+  sourceSegments,
+} from "./highlightedCodeUtils.js";
+export { previewLanguage } from "./highlightedCodeUtils.js";
 import { Fragment, type CSSProperties } from "react";
 import { createHighlighterCoreSync, type HighlighterCore } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
@@ -18,20 +25,6 @@ import darkTheme from "shiki/themes/github-dark.mjs";
 
 import "./HighlightedCode.css";
 
-const LANGUAGE_ALIASES: Readonly<Record<string, string>> = {
-  ts: "typescript",
-  js: "javascript",
-  sh: "bash",
-  shell: "bash",
-  md: "markdown",
-  yml: "yaml",
-  htm: "html",
-  mmd: "mermaid",
-};
-
-const THEMES = { light: "github-light", dark: "github-dark" } as const;
-const DEFAULT_LANGUAGE = "tsx";
-
 const DEFAULT_HIGHLIGHTER = /* @__PURE__ */ createHighlighterCoreSync({
   engine: createJavaScriptRegexEngine(),
   langs: [
@@ -50,54 +43,6 @@ const DEFAULT_HIGHLIGHTER = /* @__PURE__ */ createHighlighterCoreSync({
   ],
   themes: [lightTheme, darkTheme],
 });
-
-function resolveLanguage(language: string): string {
-  const requested = language.toLowerCase();
-  return LANGUAGE_ALIASES[requested] ?? requested;
-}
-
-type HighlightSegment = { lang: string; code: string };
-
-/**
- * For Markdown/MDX source tabs, use CSS and JavaScript grammars inside raw
- * style/script blocks. This is presentation-only and never executes source.
- */
-function sourceSegments(code: string, lang: string): HighlightSegment[] {
-  if (lang !== "mdx" && lang !== "markdown") return [{ code, lang }];
-
-  const segments: HighlightSegment[] = [];
-  const lines = code.match(/[^\r\n]*(?:\r\n|\r|\n|$)/g)?.filter(Boolean) ?? [];
-  let embedded: "css" | "javascript" | undefined;
-
-  const append = (part: string, language: string) => {
-    const previous = segments.at(-1);
-    if (previous?.lang === language) previous.code += part;
-    else segments.push({ code: part, lang: language });
-  };
-
-  for (const line of lines) {
-    const withoutNewline = line.replace(/(?:\r\n|\r|\n)$/, "");
-    const open = /^[ \t]*<(style|script)>[ \t]*$/i.exec(withoutNewline);
-    const close = /^[ \t]*<\/(style|script)>[ \t]*$/i.exec(withoutNewline);
-
-    if (!embedded && open) {
-      append(line, lang);
-      embedded = open[1].toLowerCase() === "style" ? "css" : "javascript";
-    } else if (
-      embedded &&
-      close &&
-      ((embedded === "css" && close[1].toLowerCase() === "style") ||
-        (embedded === "javascript" && close[1].toLowerCase() === "script"))
-    ) {
-      append(line, lang);
-      embedded = undefined;
-    } else {
-      append(line, embedded ?? lang);
-    }
-  }
-
-  return segments;
-}
 
 /** Source text, grammar selection and optional reusable Shiki highlighter. */
 export interface HighlightedCodeProps {
@@ -171,10 +116,4 @@ export function HighlightedCode({
       ))}
     </code>
   );
-}
-
-/** Infer a supported grammar from a source tab's filename. */
-export function previewLanguage(label: string): string {
-  const dot = label.lastIndexOf(".");
-  return dot === -1 ? "text" : label.slice(dot + 1).toLowerCase();
 }

@@ -573,13 +573,16 @@ export default function JSXGraphBoardFixture() {
             )
               ? "bottom-left"
               : "bottom-right",
-            actions: [
-              "fullscreen",
-              "zoom-in",
-              "zoom-out",
-              "screenshot",
-              "reset",
-            ],
+            defaultWidth: new URLSearchParams(window.location.search).has(
+              "toolbar-wrap",
+            )
+              ? 115
+              : undefined,
+            actions: new URLSearchParams(window.location.search).has(
+              "toolbar-wrap",
+            )
+              ? ["default"]
+              : ["fullscreen", "zoom-in", "zoom-out", "screenshot", "reset"],
           }}
         >
           <GraphElement

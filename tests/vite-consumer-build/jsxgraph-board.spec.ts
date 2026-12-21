@@ -190,6 +190,99 @@ test("native geometry opts into sidebar visibility and unregisters on unmount", 
   await expect(page.getByLabel("Hidden IDs")).toHaveText("[]");
 });
 
+test("toolbar grip and minimize share a column, show is standalone", async ({
+  page,
+}) => {
+  await page.goto("/app/jsxgraph-board?no-sidebar");
+  const toolbar = page.getByRole("group", { name: "Graph navigation" });
+  const grip = toolbar.getByRole("button", { name: "Move toolbar" });
+  const minimize = toolbar.getByRole("button", { name: "Minimize toolbar" });
+  const restore = toolbar.getByRole("button", { name: "Show toolbar" });
+
+  const expectStacked = async (toggle: typeof minimize) => {
+    await expect(grip).toBeVisible();
+    await expect(toggle).toBeVisible();
+    const gripBox = (await grip.boundingBox())!;
+    const toggleBox = (await toggle.boundingBox())!;
+    expect(Math.abs(gripBox.x - toggleBox.x)).toBeLessThan(1);
+    expect(toggleBox.y).toBeGreaterThanOrEqual(gripBox.y + gripBox.height);
+  };
+
+  await expectStacked(minimize);
+  await expect(restore).toHaveCount(0);
+  await minimize.click();
+  await expect(restore).toBeVisible();
+  await expect(restore).toBeFocused();
+  await expect(grip).toHaveCount(0);
+  await expect(minimize).toHaveCount(0);
+  await expect(toolbar.getByRole("button")).toHaveCount(1);
+  await expect(toolbar.getByRole("button", { name: "Zoom in" })).toHaveCount(0);
+  await restore.click();
+  await expectStacked(minimize);
+  await expect(minimize).toBeFocused();
+  await expect(restore).toHaveCount(0);
+  await expect(toolbar.getByRole("button", { name: "Zoom in" })).toBeVisible();
+});
+
+test("minimized toolbar can be dragged or moved by keyboard without opening", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.goto("/app/jsxgraph-board?no-sidebar");
+  const toolbar = page.getByRole("group", { name: "Graph navigation" });
+  const minimize = toolbar.getByRole("button", { name: "Minimize toolbar" });
+  const show = toolbar.getByRole("button", { name: "Show toolbar" });
+  const originalWidth = (await toolbar.boundingBox())!.width;
+  await minimize.click();
+  const before = (await show.boundingBox())!;
+  await page.mouse.move(
+    before.x + before.width / 2,
+    before.y + before.height / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    before.x + before.width / 2 - 80,
+    before.y + before.height / 2 - 40,
+    { steps: 8 },
+  );
+  await page.mouse.up();
+  await expect(show).toBeVisible();
+  await expect(minimize).toHaveCount(0);
+  const after = (await show.boundingBox())!;
+  expect(after.x).toBeLessThan(before.x - 60);
+  expect(after.y).toBeLessThan(before.y - 20);
+  await show.press("ArrowLeft");
+  await expect
+    .poll(async () => (await show.boundingBox())!.x)
+    .toBeLessThan(after.x);
+  await show.press("Enter");
+  await expect(minimize).toBeVisible();
+  expect(
+    Math.abs((await toolbar.boundingBox())!.width - originalWidth),
+  ).toBeLessThan(2);
+});
+
+test("narrow toolbar wraps actions without orphaned separators or a full-height resize strip", async ({
+  page,
+}) => {
+  await page.goto("/app/jsxgraph-board?no-sidebar&toolbar-wrap");
+  const toolbar = page.getByRole("group", { name: "Graph navigation" });
+  const edge = toolbar.getByRole("separator", { name: "Resize toolbar" });
+  await expect(edge).toBeVisible();
+  const actions = toolbar.locator(".jsxgraph-board-controls-actions");
+  await expect(actions).toHaveClass(/jsxgraph-board-controls-actions-wrapped/);
+  for (const separator of await actions
+    .locator(".jsxgraph-board-control-separator")
+    .all()) {
+    await expect(separator).toBeHidden();
+  }
+  const box = (await toolbar.boundingBox())!;
+  const handle = (await edge.boundingBox())!;
+  expect(handle.height).toBeLessThan(box.height);
+  expect(handle.x + handle.width).toBeLessThanOrEqual(box.x + 1);
+  await expect(toolbar.getByRole("button", { name: "Zoom in" })).toBeVisible();
+});
+
 for (const side of ["left", "right"] as const) {
   test(`toolbar resizes directly from the free edge (${side})`, async ({
     page,
@@ -271,9 +364,9 @@ for (const custom of [false, true]) {
             ".jsxgraph-board-infobox-root .jsxgraph-board-infobox-custom",
           ),
         ).toBeVisible();
-        await expect(
-          board.locator(".jsxgraph-board-infobox-host"),
-        ).toHaveCount(1);
+        await expect(board.locator(".jsxgraph-board-infobox-host")).toHaveCount(
+          1,
+        );
       } else {
         await expect(tooltip).toHaveClass(/JXGinfobox/);
         await expect(tooltip.locator(".katex")).toBeVisible();
@@ -303,11 +396,14 @@ test("GraphElement synchronizes controlled geometry and live sidebar data", asyn
   await row.focus();
   await expect(page.getByRole("tooltip")).toHaveText("Point [1,2]");
   await expect(actions).toHaveText("[1,2]");
-  await page.getByRole("button", { name: "Move point" })
+  await page
+    .getByRole("button", { name: "Move point" })
     .evaluate((button: HTMLButtonElement) => button.click());
   await expect(page.getByRole("tooltip")).toHaveText("Point [-2,-1]");
   await expect(actions).toHaveText("[-2,-1]");
-  expect(await point.evaluate((node, previous) => node === previous, original)).toBe(true);
+  expect(
+    await point.evaluate((node, previous) => node === previous, original),
+  ).toBe(true);
   await row.press("Escape");
   await expect(position).toHaveText("[-2,-1]");
   await expect
@@ -343,7 +439,9 @@ test("controlled expressions can be removed and restored independently of native
   const sidebar = page.getByRole("complementary", { name: "Graph elements" });
   await expect(ids).toHaveText('["linear"]');
   const marker = sidebar.getByRole("button", { name: "Marker", exact: true });
-  await sidebar.getByRole("button", { name: "Delete Marker", exact: true }).click();
+  await sidebar
+    .getByRole("button", { name: "Delete Marker", exact: true })
+    .click();
   await expect(marker).toHaveCount(0);
   await expect(ids).toHaveText('["linear"]');
   await expect(

@@ -140,3 +140,12 @@ test("asChild source requires a single element", () => {
     ),
   ).toThrow(/exactly one/);
 });
+
+test("Preview frames are resizable by default and can opt out", () => {
+  expect(renderToStaticMarkup(h(Preview, null, "Example"))).toContain(
+    'class="mf-preview mf-preview-resizable"',
+  );
+  expect(
+    renderToStaticMarkup(h(Preview, { resizable: false }, "Example")),
+  ).not.toContain("mf-preview-resizable");
+});
