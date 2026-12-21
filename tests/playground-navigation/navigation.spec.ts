@@ -152,3 +152,56 @@ test("documentation focus styles do not override embedded input focus", async ({
   await expect(appearance).toHaveCSS("outline-style", "solid");
   await expect(appearance).toHaveCSS("outline-width", "2px");
 });
+
+test("console level dropdown stays anchored in inline and expanded workspaces", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/#/ui/components/jsxgraph-board/big-o-notation");
+  const preview = page.getByRole("region", {
+    name: "Complexity growth comparison",
+  });
+  await preview.getByRole("button", { name: "Show Console" }).click();
+  const trigger = preview.locator(".console-filtering-trigger");
+  const popup = preview.locator(
+    ".console-filtering-method-popover:popover-open",
+  );
+
+  async function openAndCheckPosition() {
+    await trigger.click();
+    await expect(popup).toBeVisible();
+    await expect
+      .poll(async () => {
+        const button = (await trigger.boundingBox())!;
+        const menu = (await popup.boundingBox())!;
+        const belowGap = Math.abs(menu.y - (button.y + button.height));
+        const aboveGap = Math.abs(button.y - (menu.y + menu.height));
+        return Math.min(belowGap, aboveGap);
+      })
+      .toBeLessThan(10);
+    const menu = (await popup.boundingBox())!;
+    const button = (await trigger.boundingBox())!;
+    expect(menu.x).toBeGreaterThanOrEqual(0);
+    expect(menu.y).toBeGreaterThanOrEqual(0);
+    expect(menu.x + menu.width).toBeLessThanOrEqual(1440);
+    expect(menu.y + menu.height).toBeLessThanOrEqual(1000);
+    expect(menu.x).toBeLessThan(button.x + button.width);
+    expect(menu.x + menu.width).toBeGreaterThan(button.x);
+  }
+
+  await openAndCheckPosition();
+  const log = popup.getByRole("checkbox", { name: "log", exact: false });
+  await expect(log).toBeChecked();
+  await log.uncheck();
+  await expect(log).not.toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(popup).toHaveCount(0);
+
+  await preview.getByRole("button", { name: "Expand workspace" }).click();
+  await openAndCheckPosition();
+  await expect(
+    popup.getByRole("checkbox", { name: "log", exact: false }),
+  ).not.toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(popup).toHaveCount(0);
+});

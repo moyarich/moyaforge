@@ -8,6 +8,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
+- Anchor the Console level-filter popover to its trigger in the resizable editor workspace, choosing a viewport-safe placement in inline and expanded modes.
+
 - Restrict documentation focus rings to layout-owned controls so embedded inputs, editors, and reusable components retain their own keyboard focus styles.
 
 - Enable outer Preview frame resizing by default, including the live code-editor workspace; respect size limits and retain manual dimensions when switching fullscreen modes. Use an opaque native modal workspace that fills the viewport above documentation navigation.

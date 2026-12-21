@@ -205,3 +205,14 @@ html:has(.mf-preview-code-editor-dialog:modal) {
   flex-wrap: wrap;
   gap: 0.375rem;
 }
+
+/* The native level menu remains in the top layer. Its viewport coordinates
+   are synchronized with the trigger by the workspace integration. */
+.mf-preview-code-editor-console .console-filtering-method-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  min-inline-size: min(160px, calc(100vw - 16px));
+  max-inline-size: calc(100vw - 16px);
+  overflow-y: auto;
+}
