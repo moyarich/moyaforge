@@ -1827,11 +1827,6 @@
           "target": "~/src/components/ui/PreviewCodeEditor/PreviewCodeEditor.tsx"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/consolePopoverUtils.ts",
-          "type": "registry:file",
-          "target": "~/src/components/ui/PreviewCodeEditor/consolePopoverUtils.ts"
-        },
-        {
           "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/index.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/PreviewCodeEditor/index.ts"

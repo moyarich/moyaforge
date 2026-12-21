@@ -206,13 +206,22 @@ html:has(.mf-preview-code-editor-dialog:modal) {
   gap: 0.375rem;
 }
 
-/* The native level menu remains in the top layer. Its viewport coordinates
-   are synchronized with the trigger by the workspace integration. */
-.mf-preview-code-editor-console .console-filtering-method-popover {
-  position: fixed;
-  inset: auto;
-  margin: 0;
-  min-inline-size: min(160px, calc(100vw - 16px));
-  max-inline-size: calc(100vw - 16px);
-  overflow-y: auto;
+/* Console 0.3.0 compatibility until the upstream anchor fix is released. */
+@supports (position-anchor: auto) and (top: anchor(bottom)) {
+  .mf-preview-code-editor-console .console-filtering-method-popover {
+    position: fixed;
+    position-anchor: auto;
+    inset: auto;
+    top: anchor(bottom);
+    right: anchor(right);
+    margin: 6px 0 0;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+    position-visibility: anchors-visible;
+    min-width: min(160px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
 }

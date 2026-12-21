@@ -1,5 +1,4 @@
 import "./PreviewCodeEditor.css";
-import { bindConsolePopoverPositioning } from "./consolePopoverUtils.js";
 import {
   Console,
   useConsoleMessages,
@@ -157,10 +156,6 @@ export function PreviewCodeEditor<T = unknown>({
   const [expanded, setExpanded] = useState(false);
   const workspaceDialog = useRef<HTMLDialogElement>(null);
   const expandButton = useRef<HTMLButtonElement>(null);
-  useLayoutEffect(() => {
-    const dialog = workspaceDialog.current;
-    if (dialog) return bindConsolePopoverPositioning(dialog);
-  }, []);
   useLayoutEffect(() => {
     const dialog = workspaceDialog.current;
     if (!dialog) return;

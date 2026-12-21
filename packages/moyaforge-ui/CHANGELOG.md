@@ -8,7 +8,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
-- Anchor the Console level-filter popover to its trigger in the resizable editor workspace, choosing a viewport-safe placement in inline and expanded modes.
+- Use native CSS Anchor Positioning for the Console level-filter popover in inline and expanded workspaces; remove the JavaScript positioning workaround.
 
 - Restrict documentation focus rings to layout-owned controls so embedded inputs, editors, and reusable components retain their own keyboard focus styles.
 
