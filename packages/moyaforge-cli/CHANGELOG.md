@@ -6,9 +6,11 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-21
+
 ### Changed
 
-- Scaffold the consolidated `sidebar` registry component with the documentation variant.
+- Scaffold the consolidated `sidebar` registry component and use its `documentation` variant in newly generated playgrounds, replacing the separate sidebar implementation in the starter template.
 
 ## [0.3.2] - 2026-12-18
 
@@ -102,7 +104,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Keep local component customizations unless you explicitly request an overwrite.
 - Enable searchable documentation with the `--search` option.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.3.2...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.3.3...HEAD
+[0.3.3]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.3.2...%40moyarich%2Fmoyaforge-cli%400.3.3
 [0.3.2]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.3.1...%40moyarich%2Fmoyaforge-cli%400.3.2
 [0.3.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.3.0...%40moyarich%2Fmoyaforge-cli%400.3.1
 [0.3.0]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.2.0...%40moyarich%2Fmoyaforge-cli%400.3.0
