@@ -1,4 +1,4 @@
 .example-console {
-  --console-min-height: 7rem;
-  --console-mobile-min-height: 7rem;
+  --mr-console-min-height: 7rem;
+  --mr-console-mobile-min-height: 7rem;
 }

@@ -50,11 +50,11 @@
     "jsxgraph": "1.14.4",
     "katex": "^0.18.10",
     "mathjs": "15.1.0",
-    "@moyarich/console": "^0.2.0",
-    "@moyarich/console-core": "^0.2.0",
-    "@moyarich/console-addon-filtering": "^0.2.0",
-    "@moyarich/console-addon-search": "^0.2.0",
-    "@moyarich/console-addon-data-export": "^0.2.0"
+    "@moyarich/console": "^0.3.0",
+    "@moyarich/console-core": "^0.3.0",
+    "@moyarich/console-addon-filtering": "^0.3.0",
+    "@moyarich/console-addon-search": "^0.3.0",
+    "@moyarich/console-addon-data-export": "^0.3.0"
   },
   "peerDependencies": {
     "react": ">=18",
@@ -85,11 +85,11 @@
     "katex": "^0.18.10",
     "mathjs": "15.1.0",
     "react-dom": ">=18",
-    "@moyarich/console": "^0.2.0",
-    "@moyarich/console-core": "^0.2.0",
-    "@moyarich/console-addon-filtering": "^0.2.0",
-    "@moyarich/console-addon-search": "^0.2.0",
-    "@moyarich/console-addon-data-export": "^0.2.0"
+    "@moyarich/console": "^0.3.0",
+    "@moyarich/console-core": "^0.3.0",
+    "@moyarich/console-addon-filtering": "^0.3.0",
+    "@moyarich/console-addon-search": "^0.3.0",
+    "@moyarich/console-addon-data-export": "^0.3.0"
   },
   "devDependencies": {
     "@storybook/react-vite": "^10.6.7",

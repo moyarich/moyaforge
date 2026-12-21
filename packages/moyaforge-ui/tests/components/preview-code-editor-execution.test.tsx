@@ -63,19 +63,52 @@ test("live preview offers a collapsed configurable console without discarding it
 });
 
 test("live preview includes the built-in scoped console by default", () => {
-  const renderPreview = vi.fn((current: typeof files) => <div>Live: {current[0]?.value}</div>);
+  const renderPreview = vi.fn((current: typeof files) => (
+    <div>Live: {current[0]?.value}</div>
+  ));
   const html = renderToStaticMarkup(
-    <PreviewCodeEditor title="Live" files={files} renderPreview={renderPreview} />,
+    <PreviewCodeEditor
+      title="Live"
+      files={files}
+      renderPreview={renderPreview}
+    />,
   );
   expect(html).toContain("Show Console");
   expect(html).toContain("Live: {}");
-  expect(renderPreview).toHaveBeenCalledWith(files, expect.objectContaining({ log: expect.any(Function) }));
+  expect(renderPreview).toHaveBeenCalledWith(
+    files,
+    expect.objectContaining({ log: expect.any(Function) }),
+  );
 });
 
 test("showOutput opens the default console", () => {
   const html = renderToStaticMarkup(
-    <PreviewCodeEditor title="Live" files={files} renderPreview={() => null} showOutput />,
+    <PreviewCodeEditor
+      title="Live"
+      files={files}
+      renderPreview={() => null}
+      showOutput
+    />,
   );
   expect(html).toContain("Hide Console");
   expect(html).toContain('aria-expanded="true"');
 });
+
+test.each([false, true])(
+  "built-in console uses the workspace header in live=%s mode",
+  (live) => {
+    const html = renderToStaticMarkup(
+      <PreviewCodeEditor
+        title="Example"
+        files={files}
+        outputLabel="Program logs"
+        showOutput
+        {...(live ? { renderPreview: () => null } : {})}
+      />,
+    );
+    expect(html).toContain("mf-preview-code-editor-console-actions");
+    expect(html).toContain('aria-label="Clear console"');
+    expect(html).toContain('aria-label="Program logs"');
+    expect(html).not.toContain('class="console-heading"');
+  },
+);

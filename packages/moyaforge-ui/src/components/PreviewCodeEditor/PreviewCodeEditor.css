@@ -1,8 +1,20 @@
 .mf-preview-code-editor-stage {
-  --_mf-preview-code-editor-stage-align: var(--mf-preview-code-editor-stage-align, center);
-  --_mf-preview-code-editor-stage-justify: var(--mf-preview-code-editor-stage-justify, stretch);
-  --_mf-preview-code-editor-stage-min-height: var(--mf-preview-code-editor-stage-min-height, 10rem);
-  --_mf-preview-code-editor-stage-padding: var(--mf-preview-code-editor-stage-padding, var(--mf-preview-padding, 1.5rem));
+  --_mf-preview-code-editor-stage-align: var(
+    --mf-preview-code-editor-stage-align,
+    center
+  );
+  --_mf-preview-code-editor-stage-justify: var(
+    --mf-preview-code-editor-stage-justify,
+    stretch
+  );
+  --_mf-preview-code-editor-stage-min-height: var(
+    --mf-preview-code-editor-stage-min-height,
+    10rem
+  );
+  --_mf-preview-code-editor-stage-padding: var(
+    --mf-preview-code-editor-stage-padding,
+    var(--mf-preview-padding, 1.5rem)
+  );
   display: grid;
   align-items: var(--_mf-preview-code-editor-stage-align);
   justify-items: var(--_mf-preview-code-editor-stage-justify);
@@ -61,11 +73,11 @@
   --mf-editor-toolbar-border-color: var(--_mf-preview-border);
   --mf-editor-toolbar-min-height: 2rem;
   --mf-editor-action-border-color: transparent;
-  --mf-editor-action-padding: .25rem;
+  --mf-editor-action-padding: 0.25rem;
 }
 .mf-preview-code-editor-dock-bar {
   align-items: center;
-  font-size: .75rem;
+  font-size: 0.75rem;
 }
 .mf-preview-code-editor-dock-bar > span {
   text-transform: uppercase;
@@ -97,11 +109,20 @@
   flex-wrap: wrap;
 }
 
-/* The workspace toolbar supplies the title and clear command. Keep the
-   Console-owned action menu available for export and other addons. */
-.mf-preview-code-editor-console > .console-panel-header .console-heading {
-  display: none;
+/* The workspace owns the frame, title and clear command. Console owns its addons. */
+.mf-preview-code-editor-console {
+  --mr-console-panel-border: 0;
+  --mr-console-panel-border-radius: 0;
+  --mr-console-panel-box-shadow: none;
+  --mr-console-panel-header-padding: 0.25rem 0.375rem;
+  --mr-console-panel-control-size: 1.75rem;
 }
-.mf-preview-code-editor-console > .console-panel-header .console-panel-header-main {
+.mf-preview-code-editor-console-actions {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.375rem;
 }
