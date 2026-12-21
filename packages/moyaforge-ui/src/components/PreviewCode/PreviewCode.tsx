@@ -1,7 +1,15 @@
 import {
-  HighlightedCode,
-  previewLanguage,
-} from "../HighlightedCode/HighlightedCode.js";
+  applyReplacements,
+  CODE_REPLACEMENTS,
+  type Replacement,
+} from "./previewCodeUtils.js";
+export {
+  applyReplacements,
+  CODE_REPLACEMENTS,
+  type Replacement,
+} from "./previewCodeUtils.js";
+import { HighlightedCode } from "../HighlightedCode/HighlightedCode.js";
+import { previewLanguage } from "../HighlightedCode/highlightedCodeUtils.js";
 import { useState, type ReactNode } from "react";
 import {
   Preview,
@@ -27,9 +35,6 @@ export type PreviewFile = {
   /** Optional grammar override; otherwise inferred from the filename. */
   language?: string;
 };
-
-/** [from, to]. Strings replace every occurrence; RegExps use their own flags. */
-export type Replacement = [from: string | RegExp, to: string];
 
 /** Live example children and their independently supplied source files. */
 export type PreviewCodeProps = {
@@ -58,16 +63,6 @@ export type PreviewCodeProps = {
   /** Called when the user toggles output visibility. */
   onOutputChange?: (visible: boolean) => void;
 };
-
-/* ---------- Default replacement ---------- */
-
-/** Default portable import rewrites for displayed documentation snippets. */
-export const CODE_REPLACEMENTS: Replacement[] = [
-  // any "../../.../src/components/<path>.js" -> "@/components/ui/<path>"
-  [/(?:\.\.\/)+src\/components\/([^"']+?)\.js/g, "@/components/ui/$1"],
-  // "../setup" or '../setup' -> "./setup" (keeps the original quote style)
-  [/(["'])\.\.\/setup\1/g, "$1./setup$1"],
-];
 
 /**
  * Render live React children separately from the authored source tabs.
@@ -171,19 +166,5 @@ export function PreviewCode({
       )}
       {output != null && <PreviewOutput>{output}</PreviewOutput>}
     </Preview>
-  );
-}
-
-/** Apply ordered display-only replacements without changing the original source. */
-export function applyReplacements(
-  code: string,
-  replacements: readonly Replacement[],
-) {
-  return replacements.reduce(
-    (acc, [from, to]) =>
-      typeof from === "string"
-        ? acc.split(from).join(to)
-        : acc.replace(from, to),
-    code,
   );
 }

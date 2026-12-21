@@ -15,7 +15,7 @@ import { PreviewActions } from "./PreviewActions.js";
 import { PreviewCodeToggle } from "./PreviewCodeToggle.js";
 import { PreviewContent } from "./PreviewContent.js";
 import { PreviewCopyButton } from "./PreviewCopyButton.js";
-import { PreviewFooter } from "./PreviewFooter.js";
+import { isPreviewSlot } from "./previewUtils.js";
 import { PreviewHeader } from "./PreviewHeader.js";
 import { PreviewSource } from "./PreviewSource.js";
 import { PreviewOutput } from "./PreviewOutput.js";
@@ -127,23 +127,5 @@ export function Preview({
         )}
       </section>
     </PreviewContext.Provider>
-  );
-}
-const slotComponents = new Set<unknown>([
-  PreviewHeader,
-  PreviewTitle,
-  PreviewActions,
-  PreviewContent,
-  PreviewSource,
-  PreviewFooter,
-  PreviewOutput,
-  PreviewOutputToggle,
-]);
-function isPreviewSlot(value: ReactNode): boolean {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "type" in value &&
-    slotComponents.has(value.type)
   );
 }

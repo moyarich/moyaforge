@@ -800,6 +800,11 @@
           "target": "~/src/components/ui/HighlightedCode/HighlightedCode.tsx"
         },
         {
+          "path": "packages/moyaforge-ui/src/components/HighlightedCode/highlightedCodeUtils.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/HighlightedCode/highlightedCodeUtils.ts"
+        },
+        {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/index.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/HighlightedCode/index.ts"
@@ -921,6 +926,11 @@
           "target": "~/src/components/ui/JSXGraphBoard/graphTheme.ts"
         },
         {
+          "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/graphToolbarUtils.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/JSXGraphBoard/graphToolbarUtils.ts"
+        },
+        {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/graphTypes.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/JSXGraphBoard/graphTypes.ts"
@@ -953,6 +963,11 @@
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/HighlightedCode.tsx",
           "type": "registry:file",
           "target": "~/src/components/ui/HighlightedCode/HighlightedCode.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/HighlightedCode/highlightedCodeUtils.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/HighlightedCode/highlightedCodeUtils.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/MermaidDiagram/MermaidDiagram.css",
@@ -1263,6 +1278,11 @@
           "target": "~/src/components/ui/HighlightedCode/HighlightedCode.tsx"
         },
         {
+          "path": "packages/moyaforge-ui/src/components/HighlightedCode/highlightedCodeUtils.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/HighlightedCode/highlightedCodeUtils.ts"
+        },
+        {
           "path": "packages/moyaforge-ui/src/components/Preview/Preview.css",
           "type": "registry:file",
           "target": "~/src/components/ui/Preview/Preview.css"
@@ -1376,6 +1396,11 @@
           "path": "packages/moyaforge-ui/src/components/Preview/index.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/Preview/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Preview/previewUtils.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Preview/previewUtils.ts"
         }
       ]
     },
@@ -1447,6 +1472,11 @@
           "target": "~/src/components/ui/HighlightedCode/HighlightedCode.tsx"
         },
         {
+          "path": "packages/moyaforge-ui/src/components/HighlightedCode/highlightedCodeUtils.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/HighlightedCode/highlightedCodeUtils.ts"
+        },
+        {
           "path": "packages/moyaforge-ui/src/components/Preview/Preview.css",
           "type": "registry:file",
           "target": "~/src/components/ui/Preview/Preview.css"
@@ -1562,6 +1592,11 @@
           "target": "~/src/components/ui/Preview/index.ts"
         },
         {
+          "path": "packages/moyaforge-ui/src/components/Preview/previewUtils.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Preview/previewUtils.ts"
+        },
+        {
           "path": "packages/moyaforge-ui/src/components/PreviewCode/PreviewCode.tsx",
           "type": "registry:file",
           "target": "~/src/components/ui/PreviewCode/PreviewCode.tsx"
@@ -1570,6 +1605,11 @@
           "path": "packages/moyaforge-ui/src/components/PreviewCode/index.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/PreviewCode/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/PreviewCode/previewCodeUtils.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/PreviewCode/previewCodeUtils.ts"
         }
       ]
     },
@@ -1640,6 +1680,11 @@
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/HighlightedCode.tsx",
           "type": "registry:file",
           "target": "~/src/components/ui/HighlightedCode/HighlightedCode.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/HighlightedCode/highlightedCodeUtils.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/HighlightedCode/highlightedCodeUtils.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/MonacoEditorPanel/MonacoEditorPanel.tsx",
@@ -1765,6 +1810,11 @@
           "path": "packages/moyaforge-ui/src/components/Preview/index.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/Preview/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Preview/previewUtils.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Preview/previewUtils.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/PreviewCodeEditor.css",
@@ -2000,6 +2050,11 @@
           "target": "~/src/components/ui/HighlightedCode/HighlightedCode.tsx"
         },
         {
+          "path": "packages/moyaforge-ui/src/components/HighlightedCode/highlightedCodeUtils.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/HighlightedCode/highlightedCodeUtils.ts"
+        },
+        {
           "path": "packages/moyaforge-ui/src/components/Preview/Preview.css",
           "type": "registry:file",
           "target": "~/src/components/ui/Preview/Preview.css"
@@ -2113,6 +2168,11 @@
           "path": "packages/moyaforge-ui/src/components/Preview/index.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/Preview/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/Preview/previewUtils.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/Preview/previewUtils.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/PreviewInteractive/PreviewInteractive.css",
@@ -2504,6 +2564,11 @@
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/HighlightedCode.tsx",
           "type": "registry:file",
           "target": "~/src/components/ui/HighlightedCode/HighlightedCode.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/HighlightedCode/highlightedCodeUtils.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/HighlightedCode/highlightedCodeUtils.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Source/Source.css",

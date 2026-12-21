@@ -10,10 +10,8 @@ import {
   PreviewOutputToggle,
 } from "../Preview/index.js";
 import { CodeGroup, CodeTab } from "../CodeGroup/index.js";
-import {
-  HighlightedCode,
-  previewLanguage,
-} from "../HighlightedCode/HighlightedCode.js";
+import { HighlightedCode } from "../HighlightedCode/HighlightedCode.js";
+import { previewLanguage } from "../HighlightedCode/highlightedCodeUtils.js";
 import {
   ResizablePanelGroup,
   ResizablePanel,
