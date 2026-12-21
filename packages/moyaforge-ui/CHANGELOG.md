@@ -8,6 +8,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
+- Upgrade PreviewCodeEditor to Console 0.3.0, including matching Core and addons, and use the public header composition and compact theme tokens while preserving the MoyaForge-owned dock controls.
+
 - **Breaking:** Consolidate Sidebar V1 and V2 into the single `sidebar` registry component with default, documentation and application variants, independently exported subcomponents, and `--mr-sidebar-*` theme tokens.
 - Add the Console-style application variant, with compact navigation, count badges, and an optional trailing group indicator; visual variants use class hooks and shared CSS variables.
 
