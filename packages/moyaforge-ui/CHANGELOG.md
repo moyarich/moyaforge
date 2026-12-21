@@ -6,23 +6,28 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-21
+
+### Added
+
+- Provide a resizable editor workspace in PreviewCodeEditor with right or bottom output docking, output visibility controls, independent pane sizes per orientation, and workspace reset without remounting the editor.
+- Add an `application` Sidebar variant with compact navigation, count badges, and an optional trailing group indicator.
+
 ### Changed
 
-- Consolidate the docked Console title, workspace commands and Console menu into one compact header; align and wrap filter and search controls to fit narrow panes.
+- **Breaking:** Consolidate Sidebar V1 and V2 into the single `sidebar` registry component with `default`, `documentation`, and `application` variants. Migrate imports to `@moyarich/moyaforge-ui/components/Sidebar` (or the installed `Sidebar` directory), and use the independently exported or compound subcomponents. Customize the unified sidebar through `--mr-sidebar-*` theme tokens.
+- Upgrade PreviewCodeEditor to Console 0.3.0, including the matching Core, filtering, search, and data-export addons. Keep the MoyaForge-owned workspace and dock controls while using Console's public header composition and theme tokens.
+- Consolidate the docked Console title, workspace commands, and Console menu into one compact header; align and wrap filtering and search controls for narrow panes.
+- Enable outer Preview frame resizing by default, including the live code-editor workspace. Respect size limits and retain manual dimensions when switching fullscreen modes.
+- Preserve public and component-private CSS customization tokens for the unified sidebar, documentation layouts, graph sidebar, and dock controls.
+- Extract preview, highlighting, and graph toolbar utilities into dedicated TypeScript modules.
 
-- Use native CSS Anchor Positioning for the Console level-filter popover in inline and expanded workspaces; remove the JavaScript positioning workaround.
+### Fixed
 
-- Restrict documentation focus rings to layout-owned controls so embedded inputs, editors, and reusable components retain their own keyboard focus styles.
-
-- Enable outer Preview frame resizing by default, including the live code-editor workspace; respect size limits and retain manual dimensions when switching fullscreen modes. Use an opaque native modal workspace that fills the viewport above documentation navigation.
-
-- Upgrade PreviewCodeEditor to Console 0.3.0, including matching Core and addons, and use the public header composition and compact theme tokens while preserving the MoyaForge-owned dock controls.
-- Stack the JSXGraphBoard toolbar movement grip and minimize control in one column; when minimized, display a draggable standalone Show toolbar button. Keep the expanded toolbar width when restoring, use a compact edge resize handle, and avoid orphaned separators in wrapped controls.
-
-- **Breaking:** Consolidate Sidebar V1 and V2 into the single `sidebar` registry component with default, documentation and application variants, independently exported subcomponents, and `--mr-sidebar-*` theme tokens.
-- Add the Console-style application variant, with compact navigation, count badges, and an optional trailing group indicator; visual variants use class hooks and shared CSS variables.
-
-- Preserve private sizing and component-part tokens for the unified sidebar, documentation layouts and graph sidebar.
+- Use native CSS Anchor Positioning for the Console level-filter popover in inline and expanded workspaces instead of JavaScript positioning.
+- Restrict documentation focus outlines to layout-owned controls, preserving keyboard focus styles in embedded inputs, editors, and reusable components.
+- Display the fullscreen editor in an opaque native modal above documentation navigation.
+- Stack the JSXGraphBoard toolbar movement grip and minimize control in one column. When minimized, display a draggable standalone Show toolbar button; preserve the expanded width on restore, use a compact edge resize handle, and avoid orphaned separators in wrapped controls.
 
 ## [0.3.0] - 2026-12-18
 
@@ -102,7 +107,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Animate content with fade, slide, reveal and typewriter components.
 - Install individual components and styles through npm or copy editable source using the MoyaForge CLI or shadcn-compatible registry.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.3.0...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.3.1...HEAD
+[0.3.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.3.0...%40moyarich%2Fmoyaforge-ui%400.3.1
 [0.3.0]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.2.2...%40moyarich%2Fmoyaforge-ui%400.3.0
 [0.2.2]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.2.1...%40moyarich%2Fmoyaforge-ui%400.2.2
 [0.2.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.2.0...%40moyarich%2Fmoyaforge-ui%400.2.1
