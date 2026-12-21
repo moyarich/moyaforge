@@ -15,6 +15,16 @@
     --mf-jsxgraph-board-controls-button-size,
     30px
   );
+  --_mf-jsxgraph-board-controls-gap: 1px;
+  --_mf-jsxgraph-board-controls-separator-size: 5px;
+  --_mf-jsxgraph-board-controls-resize-width: var(
+    --mf-jsxgraph-board-controls-resize-width,
+    10px
+  );
+  --_mf-jsxgraph-board-controls-resize-height: var(
+    --mf-jsxgraph-board-controls-resize-height,
+    28px
+  );
   --_mf-jsxgraph-board-controls-shadow: var(
     --mf-jsxgraph-board-controls-shadow,
     0 2px 6px
@@ -43,11 +53,12 @@
   );
   width: max-content;
   max-width: calc(100% - 20px);
+  max-height: calc(100% - 20px);
   box-sizing: border-box;
   z-index: 10;
   display: flex;
-  align-items: center;
-  gap: 1px;
+  align-items: stretch;
+  gap: var(--_mf-jsxgraph-board-controls-gap);
   padding: 2px;
   border: 1px solid var(--_mf-jsxgraph-board-controls-border);
   border-radius: var(--_mf-jsxgraph-board-controls-radius);
@@ -70,17 +81,23 @@
   display: flex;
   flex: none;
   flex-direction: column;
+  align-self: flex-start;
   align-items: center;
-  gap: 1px;
+  gap: var(--_mf-jsxgraph-board-controls-gap);
 }
 .jsxgraph-board-controls-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  align-content: center;
-  gap: 1px;
+  align-content: flex-start;
+  gap: var(--_mf-jsxgraph-board-controls-gap);
   min-width: 0;
+  min-height: 0;
+  overflow: auto;
   flex: 1 1 auto;
+}
+.jsxgraph-board-controls-actions-wrapped .jsxgraph-board-control-separator {
+  display: none;
 }
 .jsxgraph-board .jsxgraph-board-controls-grip {
   cursor: grab;
@@ -90,16 +107,16 @@
   cursor: grabbing;
 }
 
-.jsxgraph-board-controls-resize-left {
-  padding-left: 10px;
-}
-.jsxgraph-board-controls-resize-right {
-  padding-right: 10px;
-}
 .jsxgraph-board-controls-resize {
   position: absolute;
-  inset-block: 0;
-  width: 10px;
+  top: 50%;
+  width: var(--_mf-jsxgraph-board-controls-resize-width);
+  height: var(--_mf-jsxgraph-board-controls-resize-height);
+  translate: 0 -50%;
+  border: 1px solid var(--_mf-jsxgraph-board-controls-border);
+  border-radius: var(--_mf-jsxgraph-board-controls-radius);
+  background: var(--_mf-jsxgraph-board-controls-background);
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -108,10 +125,10 @@
   user-select: none;
 }
 .jsxgraph-board-controls-resize-left .jsxgraph-board-controls-resize {
-  left: 0;
+  right: 100%;
 }
 .jsxgraph-board-controls-resize-right .jsxgraph-board-controls-resize {
-  right: 0;
+  left: 100%;
 }
 .jsxgraph-board-controls-resize::after {
   content: "";

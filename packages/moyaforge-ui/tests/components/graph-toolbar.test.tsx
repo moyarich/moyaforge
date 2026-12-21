@@ -38,8 +38,15 @@ test("collapsed toolbar displays only the show button", () => {
   expect(html).not.toContain('aria-label="Minimize toolbar"');
   expect(html).not.toContain('aria-label="Resize toolbar"');
   expect(html).toContain('aria-label="Show toolbar"');
+  expect(html).toContain("Show toolbar; drag or use arrow keys to move");
   expect(html).not.toContain('class="jsxgraph-board-controls-actions"');
   expect(html).toContain("var(--_mf-jsxgraph-board-controls-button-size) * 1");
+});
+
+test("nonmovable collapsed toolbar only advertises restoring", () => {
+  const html = renderToolbar({ defaultCollapsed: true, movable: false });
+  expect(html).toContain('title="Show toolbar"');
+  expect(html).not.toContain("drag or use arrow keys");
 });
 
 test("optional movement and collapse controls do not leave empty columns", () => {

@@ -224,6 +224,65 @@ test("toolbar grip and minimize share a column, show is standalone", async ({
   await expect(toolbar.getByRole("button", { name: "Zoom in" })).toBeVisible();
 });
 
+test("minimized toolbar can be dragged or moved by keyboard without opening", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.goto("/app/jsxgraph-board?no-sidebar");
+  const toolbar = page.getByRole("group", { name: "Graph navigation" });
+  const minimize = toolbar.getByRole("button", { name: "Minimize toolbar" });
+  const show = toolbar.getByRole("button", { name: "Show toolbar" });
+  const originalWidth = (await toolbar.boundingBox())!.width;
+  await minimize.click();
+  const before = (await show.boundingBox())!;
+  await page.mouse.move(
+    before.x + before.width / 2,
+    before.y + before.height / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    before.x + before.width / 2 - 80,
+    before.y + before.height / 2 - 40,
+    { steps: 8 },
+  );
+  await page.mouse.up();
+  await expect(show).toBeVisible();
+  await expect(minimize).toHaveCount(0);
+  const after = (await show.boundingBox())!;
+  expect(after.x).toBeLessThan(before.x - 60);
+  expect(after.y).toBeLessThan(before.y - 20);
+  await show.press("ArrowLeft");
+  await expect
+    .poll(async () => (await show.boundingBox())!.x)
+    .toBeLessThan(after.x);
+  await show.press("Enter");
+  await expect(minimize).toBeVisible();
+  expect(
+    Math.abs((await toolbar.boundingBox())!.width - originalWidth),
+  ).toBeLessThan(2);
+});
+
+test("narrow toolbar wraps actions without orphaned separators or a full-height resize strip", async ({
+  page,
+}) => {
+  await page.goto("/app/jsxgraph-board?no-sidebar&toolbar-wrap");
+  const toolbar = page.getByRole("group", { name: "Graph navigation" });
+  const edge = toolbar.getByRole("separator", { name: "Resize toolbar" });
+  await expect(edge).toBeVisible();
+  const actions = toolbar.locator(".jsxgraph-board-controls-actions");
+  await expect(actions).toHaveClass(/jsxgraph-board-controls-actions-wrapped/);
+  for (const separator of await actions
+    .locator(".jsxgraph-board-control-separator")
+    .all()) {
+    await expect(separator).toBeHidden();
+  }
+  const box = (await toolbar.boundingBox())!;
+  const handle = (await edge.boundingBox())!;
+  expect(handle.height).toBeLessThan(box.height);
+  expect(handle.x + handle.width).toBeLessThanOrEqual(box.x + 1);
+  await expect(toolbar.getByRole("button", { name: "Zoom in" })).toBeVisible();
+});
+
 for (const side of ["left", "right"] as const) {
   test(`toolbar resizes directly from the free edge (${side})`, async ({
     page,
