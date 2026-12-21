@@ -70,6 +70,7 @@ export function DocumentationSite({
     children: ReactNode,
   ) => (
     <a
+      className="mf-docs-focus-ring"
       href={page.path}
       aria-current={page.path === currentPath ? "page" : undefined}
       onClick={(event) => {
@@ -120,7 +121,7 @@ export function DocumentationSite({
     );
   return (
     <div className={`mf-docs${dark ? " mf-docs-dark" : ""}`}>
-      <a className="mf-skip" href="#main">
+      <a className="mf-skip mf-docs-focus-ring" href="#main">
         Skip to content
       </a>
       <header className="mf-header" inert={menu}>
@@ -148,9 +149,14 @@ export function DocumentationSite({
         )}
         <nav aria-label="Main navigation">
           {visiblePages[0] ? link(visiblePages[0], "Guide") : null}
-          {repository ? <a href={repository}>GitHub ↗</a> : null}
+          {repository ? (
+            <a className="mf-docs-focus-ring" href={repository}>
+              GitHub ↗
+            </a>
+          ) : null}
           <button
             type="button"
+            className="mf-docs-focus-ring"
             onClick={() => setDark((value) => !value)}
             aria-label="Toggle appearance"
           >
@@ -277,6 +283,7 @@ export function DocumentationSite({
               <footer className="mf-page-footer">
                 {repository ? (
                   <a
+                    className="mf-docs-focus-ring"
                     href={contributeHref}
                     target="_blank"
                     rel="noopener noreferrer"

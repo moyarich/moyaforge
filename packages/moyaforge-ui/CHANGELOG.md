@@ -8,6 +8,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
+- Restrict documentation focus rings to layout-owned controls so embedded inputs, editors, and reusable components retain their own keyboard focus styles.
+
 - Enable outer Preview frame resizing by default, including the live code-editor workspace; respect size limits and retain manual dimensions when switching fullscreen modes. Use an opaque native modal workspace that fills the viewport above documentation navigation.
 
 - Upgrade PreviewCodeEditor to Console 0.3.0, including matching Core and addons, and use the public header composition and compact theme tokens while preserving the MoyaForge-owned dock controls.

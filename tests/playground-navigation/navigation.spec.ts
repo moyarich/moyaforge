@@ -116,3 +116,39 @@ test("resizing the Big O preview grows the editor workspace and graph", async ({
     )
     .toBeLessThan(2);
 });
+
+test("documentation focus styles do not override embedded input focus", async ({
+  page,
+}) => {
+  await page.goto("/#/docs");
+  const search = page.locator(".mf-header .mf-search input");
+  await expect(search).toBeVisible();
+  await search.focus();
+  await expect(search).toHaveCSS("outline-style", "none");
+  await expect(page.locator(".mf-header .mf-search label")).toHaveCSS(
+    "outline-width",
+    "2px",
+  );
+
+  // Simulate a component stylesheet loaded before the documentation styles.
+  await page.evaluate(() => {
+    const style = document.createElement("style");
+    style.textContent =
+      ".test-focus-probe:focus-visible { outline: 1px dotted rgb(0, 120, 60); outline-offset: 1px; }";
+    document.head.prepend(style);
+    const input = document.createElement("input");
+    input.className = "test-focus-probe";
+    document.querySelector(".mf-article")!.append(input);
+  });
+  const input = page.locator(".test-focus-probe");
+  await input.focus();
+  await expect(input).toHaveCSS("outline-style", "dotted");
+  await expect(input).toHaveCSS("outline-width", "1px");
+  await expect(input).toHaveCSS("outline-offset", "1px");
+
+  await page.keyboard.press("Tab");
+  const appearance = page.getByRole("button", { name: "Toggle appearance" });
+  await appearance.focus();
+  await expect(appearance).toHaveCSS("outline-style", "solid");
+  await expect(appearance).toHaveCSS("outline-width", "2px");
+});
