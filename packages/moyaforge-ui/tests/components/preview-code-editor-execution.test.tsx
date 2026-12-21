@@ -107,6 +107,10 @@ test.each([false, true])(
       />,
     );
     expect(html).toContain("mf-preview-code-editor-console-actions");
+    expect(html).toContain(
+      'class="console-panel-header-main"><div class="mf-editor-toolbar mf-preview-code-editor-dock-bar"',
+    );
+    expect(html.match(/mf-preview-code-editor-dock-bar/g)).toHaveLength(1);
     expect(html).toContain('aria-label="Clear console"');
     expect(html).toContain('aria-label="Program logs"');
     expect(html).not.toContain('class="console-heading"');

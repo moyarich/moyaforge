@@ -304,6 +304,20 @@ export function PreviewCodeEditor<T = unknown>({
       }}
     />
   );
+  const renderBuiltInConsole = (
+    header: (context: ConsoleHeaderContext) => ReactNode,
+  ) => (
+    <Console
+      messages={messages}
+      addons={addons}
+      onClear={clearMessages}
+      header={header}
+      showClearButton={false}
+      outputLabel={outputLabel}
+      className="mf-preview-code-editor-console"
+    />
+  );
+
   return (
     <dialog
       ref={workspaceDialog}
@@ -454,6 +468,7 @@ export function PreviewCodeEditor<T = unknown>({
                 preview={null}
                 initialDirection={direction}
                 onClearOutput={renderOutput ? undefined : clearMessages}
+                renderConsole={renderOutput ? undefined : renderBuiltInConsole}
                 busy={execution.status === "running"}
               >
                 <p role="status">
@@ -475,15 +490,6 @@ export function PreviewCodeEditor<T = unknown>({
                   )({ state: execution, clear })
                 ) : (
                   <>
-                    <Console
-                      messages={messages}
-                      addons={addons}
-                      onClear={clearMessages}
-                      header={renderDockedConsoleHeader}
-                      showClearButton={false}
-                      outputLabel={outputLabel}
-                      className="mf-preview-code-editor-console"
-                    />
                     {execution.status === "error" && (
                       <p role="alert">{String(execution.error)}</p>
                     )}
@@ -501,41 +507,15 @@ export function PreviewCodeEditor<T = unknown>({
                 editor={editor}
                 preview={renderPreview?.(currentFiles, outputConsole)}
                 onClearOutput={renderOutput ? undefined : clearMessages}
+                renderConsole={renderOutput ? undefined : renderBuiltInConsole}
               >
-                {renderOutput ? (
-                  (renderOutput as () => ReactNode)()
-                ) : (
-                  <Console
-                    messages={messages}
-                    addons={addons}
-                    onClear={clearMessages}
-                    header={renderDockedConsoleHeader}
-                    showClearButton={false}
-                    outputLabel={outputLabel}
-                    className="mf-preview-code-editor-console"
-                  />
-                )}
+                {renderOutput ? (renderOutput as () => ReactNode)() : null}
               </LiveWorkspace>
             </div>
           </PreviewContent>
         )}
       </Preview>
     </dialog>
-  );
-}
-
-/** Compose the Console-owned actions without duplicating the workspace title. */
-function renderDockedConsoleHeader({
-  start,
-  end,
-  actions,
-}: ConsoleHeaderContext) {
-  return (
-    <div className="mf-preview-code-editor-console-actions">
-      {start}
-      {end}
-      {actions}
-    </div>
   );
 }
 
@@ -547,6 +527,7 @@ function LiveWorkspace({
   preview,
   children,
   onClearOutput,
+  renderConsole,
   initialDirection = "vertical",
   busy = false,
   resetVersion,
@@ -556,6 +537,9 @@ function LiveWorkspace({
   preview: ReactNode;
   children: ReactNode;
   onClearOutput?: () => void;
+  renderConsole?: (
+    header: (context: ConsoleHeaderContext) => ReactNode,
+  ) => ReactNode;
   initialDirection?: "horizontal" | "vertical";
   busy?: boolean;
   resetVersion: number;
@@ -579,6 +563,73 @@ function LiveWorkspace({
     setDockSizes({ horizontal: {}, vertical: {} });
   }, [resetVersion, initialDirection]);
   const outputOnly = outputOpen && maximized;
+  const renderDockToolbar = (context?: ConsoleHeaderContext) => (
+    <EditorToolbar className="mf-preview-code-editor-dock-bar">
+      <span>{outputLabel}</span>
+      {context?.start}
+      {context?.end}
+      <EditorTools className="mf-preview-code-editor-console-actions">
+        <button
+          type="button"
+          className="mf-preview-action"
+          aria-label={
+            dockDirection === "vertical"
+              ? "Dock output right"
+              : "Dock output bottom"
+          }
+          title={
+            dockDirection === "vertical"
+              ? "Dock output right"
+              : "Dock output bottom"
+          }
+          onClick={() =>
+            setDockDirection(
+              dockDirection === "vertical" ? "horizontal" : "vertical",
+            )
+          }
+        >
+          {dockDirection === "vertical" ? (
+            <PanelRight size={15} aria-hidden="true" />
+          ) : (
+            <PanelBottom size={15} aria-hidden="true" />
+          )}
+        </button>
+        {onClearOutput && (
+          <button
+            type="button"
+            className="mf-preview-action"
+            aria-label="Clear console"
+            title="Clear console"
+            onClick={onClearOutput}
+          >
+            <Trash2 size={15} aria-hidden="true" />
+          </button>
+        )}
+        <button
+          type="button"
+          className="mf-preview-action"
+          aria-label={maximized ? "Restore output" : "Maximize output"}
+          title={maximized ? "Restore output" : "Maximize output"}
+          onClick={() => setMaximized(!maximized)}
+        >
+          {maximized ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+        </button>
+        {context?.actions}
+        <button
+          type="button"
+          className="mf-preview-action"
+          aria-label="Close output"
+          title="Close output"
+          onClick={() => {
+            setMaximized(false);
+            setOutputOpen(false);
+          }}
+        >
+          <X size={15} />
+        </button>
+      </EditorTools>
+    </EditorToolbar>
+  );
   return (
     <ResizablePanelGroup
       direction={dockDirection}
@@ -635,73 +686,11 @@ function LiveWorkspace({
           aria-busy={busy}
         >
           <EditorContainer className="mf-preview-code-editor-dock-shell">
-            <EditorToolbar className="mf-preview-code-editor-dock-bar">
-              <span>{outputLabel}</span>
-              <EditorTools>
-                <button
-                  type="button"
-                  className="mf-preview-action"
-                  aria-label={
-                    dockDirection === "vertical"
-                      ? "Dock output right"
-                      : "Dock output bottom"
-                  }
-                  title={
-                    dockDirection === "vertical"
-                      ? "Dock output right"
-                      : "Dock output bottom"
-                  }
-                  onClick={() =>
-                    setDockDirection(
-                      dockDirection === "vertical" ? "horizontal" : "vertical",
-                    )
-                  }
-                >
-                  {dockDirection === "vertical" ? (
-                    <PanelRight size={15} aria-hidden="true" />
-                  ) : (
-                    <PanelBottom size={15} aria-hidden="true" />
-                  )}
-                </button>
-                {onClearOutput && (
-                  <button
-                    type="button"
-                    className="mf-preview-action"
-                    aria-label="Clear console"
-                    title="Clear console"
-                    onClick={onClearOutput}
-                  >
-                    <Trash2 size={15} aria-hidden="true" />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="mf-preview-action"
-                  aria-label={maximized ? "Restore output" : "Maximize output"}
-                  title={maximized ? "Restore output" : "Maximize output"}
-                  onClick={() => setMaximized(!maximized)}
-                >
-                  {maximized ? (
-                    <Minimize2 size={15} />
-                  ) : (
-                    <Maximize2 size={15} />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  className="mf-preview-action"
-                  aria-label="Close output"
-                  title="Close output"
-                  onClick={() => {
-                    setMaximized(false);
-                    setOutputOpen(false);
-                  }}
-                >
-                  <X size={15} />
-                </button>
-              </EditorTools>
-            </EditorToolbar>
-            <EditorContent>{children}</EditorContent>
+            {!renderConsole && renderDockToolbar()}
+            <EditorContent>
+              {renderConsole?.(renderDockToolbar)}
+              {children}
+            </EditorContent>
           </EditorContainer>
         </PreviewOutput>
       </ResizablePanel>

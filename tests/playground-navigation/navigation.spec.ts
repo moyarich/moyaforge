@@ -205,3 +205,50 @@ test("console level dropdown stays anchored in inline and expanded workspaces", 
   await page.keyboard.press("Escape");
   await expect(popup).toHaveCount(0);
 });
+
+test("docked console header keeps the workspace and Console actions together", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/#/ui/components/jsxgraph-board/big-o-notation");
+  const preview = page.getByRole("region", {
+    name: "Complexity growth comparison",
+  });
+  await preview.getByRole("button", { name: "Show Console" }).click();
+  const consolePanel = preview.locator(".mf-preview-code-editor-console");
+  const toolbar = consolePanel.locator(".mf-preview-code-editor-dock-bar");
+  await expect(preview.locator(".mf-preview-code-editor-dock-bar")).toHaveCount(
+    1,
+  );
+  await expect(toolbar.locator(".console-actions-trigger")).toBeVisible();
+  await expect(
+    toolbar.getByRole("button", { name: "Clear console" }),
+  ).toBeVisible();
+  const filter = consolePanel.locator(".console-filtering-controls");
+  const search = consolePanel.locator(".console-search-controls-row");
+  await expect(filter).toBeVisible();
+  await expect(search).toBeVisible();
+
+  // Both fields should start at the same height when their groups share a row.
+  const filterBox = (await filter.boundingBox())!;
+  const searchBox = (await search.boundingBox())!;
+  if (searchBox.x > filterBox.x + filterBox.width - 2) {
+    expect(Math.abs(filterBox.y - searchBox.y)).toBeLessThan(2);
+  }
+
+  await toolbar.getByRole("button", { name: "Dock output right" }).click();
+  await expect(
+    toolbar.getByRole("button", { name: "Dock output bottom" }),
+  ).toBeVisible();
+  await expect(
+    toolbar.getByRole("button", { name: "Close output" }),
+  ).toBeVisible();
+  await expect(filter).toBeVisible();
+  await expect(search).toBeVisible();
+  const panel = (await consolePanel.boundingBox())!;
+  for (const control of [toolbar, filter, search]) {
+    const box = (await control.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(panel.x - 1);
+    expect(box.x + box.width).toBeLessThanOrEqual(panel.x + panel.width + 1);
+  }
+});
