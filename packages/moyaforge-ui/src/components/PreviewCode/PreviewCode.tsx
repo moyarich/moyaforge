@@ -47,6 +47,8 @@ export type PreviewCodeProps = {
   refresh?: boolean;
   /** Live example content, supplied independently from the displayed source. */
   children: ReactNode;
+  /** Allow resizing the outer preview frame. @default true */
+  resizable?: boolean;
   /** Optional application-owned output shown in a separate panel. */
   output?: ReactNode;
   /** Label for the output panel and its toggle. */
@@ -91,6 +93,7 @@ export function PreviewCode({
   outputLabel,
   showOutput,
   onOutputChange,
+  resizable = true,
 }: PreviewCodeProps) {
   const [revision, setRevision] = useState(0);
   if (!files.length)
@@ -106,6 +109,7 @@ export function PreviewCode({
   return (
     <Preview
       title={title}
+      resizable={resizable}
       source={primary}
       outputLabel={outputLabel}
       showOutput={showOutput}

@@ -8,6 +8,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
+- Enable outer Preview frame resizing by default, including the live code-editor workspace; respect size limits and retain manual dimensions when switching fullscreen modes. Use an opaque native modal workspace that fills the viewport above documentation navigation.
+
 - Upgrade PreviewCodeEditor to Console 0.3.0, including matching Core and addons, and use the public header composition and compact theme tokens while preserving the MoyaForge-owned dock controls.
 - Stack the JSXGraphBoard toolbar movement grip and minimize control in one column; when minimized, display a draggable standalone Show toolbar button. Keep the expanded toolbar width when restoring, use a compact edge resize handle, and avoid orphaned separators in wrapped controls.
 

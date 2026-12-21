@@ -199,3 +199,30 @@ test("Code tab applies real CSS token colors inside Markdown style blocks", asyn
   });
   expect(colors.length).toBeGreaterThan(1);
 });
+
+test("the shared preview frame resizes without clipping its content", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await page.goto("/app/preview-resize");
+  const preview = page.getByRole("region", { name: "Resizable preview" });
+  const fixed = page.getByRole("region", { name: "Fixed preview" });
+  await expect(preview).toHaveCSS("resize", "both");
+  await expect(fixed).toHaveCSS("resize", "none");
+  const original = (await preview.boundingBox())!;
+  const x = original.x + original.width - 4;
+  const y = original.y + original.height - 4;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 100, y + 80, { steps: 8 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await preview.boundingBox())!.width)
+    .toBeLessThan(original.width - 70);
+  await expect
+    .poll(async () => (await preview.boundingBox())!.height)
+    .toBeGreaterThan(original.height + 60);
+  await expect(
+    preview.getByRole("button", { name: "Example action" }),
+  ).toBeVisible();
+});

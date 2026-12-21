@@ -44,6 +44,8 @@ export interface PreviewInteractiveProps {
   primaryFile?: string;
   /** Additional root class for instance styling. */
   className?: string;
+  /** Allow resizing the outer preview frame. @default true */
+  resizable?: boolean;
   /** Optional application-owned output, independent of source files. */
   output?: ReactNode;
   /** Label for the output panel and its toggle. */
@@ -80,6 +82,7 @@ export function PreviewInteractive({
   outputLabel,
   showOutput,
   onOutputChange,
+  resizable = true,
 }: PreviewInteractiveProps) {
   const orderedFiles = Object.entries(files).sort(
     ([left], [right]) =>
@@ -111,6 +114,7 @@ export function PreviewInteractive({
     <Preview
       className={["preview-interactive", className].filter(Boolean).join(" ")}
       title={title}
+      resizable={resizable}
       outputLabel={outputLabel}
       showOutput={showOutput}
       onOutputChange={onOutputChange}

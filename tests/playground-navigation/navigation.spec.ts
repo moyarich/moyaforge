@@ -64,3 +64,55 @@ test("warning documentation supports history and deep links", async ({
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
+
+test("resizing the Big O preview grows the editor workspace and graph", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/#/ui/components/jsxgraph-board/big-o-notation");
+  const preview = page.getByRole("region", {
+    name: "Complexity growth comparison",
+  });
+  const workspace = preview.locator(".mf-preview-code-editor-live");
+  const board = preview.locator(".jsxgraph-board");
+  await expect(board).toBeVisible();
+  await preview.scrollIntoViewIfNeeded();
+  await expect(preview).toHaveCSS("resize", "both");
+  const before = (await preview.boundingBox())!;
+  const workspaceBefore = (await workspace.boundingBox())!;
+  const boardBefore = (await board.boundingBox())!;
+  const x = before.x + before.width - 4;
+  const y = before.y + before.height - 4;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 100, { steps: 8 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await workspace.boundingBox())!.height)
+    .toBeGreaterThan(workspaceBefore.height + 70);
+  await expect
+    .poll(async () => (await board.boundingBox())!.height)
+    .toBeGreaterThan(boardBefore.height + 50);
+  const resized = (await preview.boundingBox())!;
+  await preview.getByRole("button", { name: "Expand workspace" }).click();
+  const dialog = page.getByRole("dialog", {
+    name: "Complexity growth comparison",
+  });
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate((node) => node.matches(":modal"))).toBe(true);
+  await expect(preview).toHaveCSS("resize", "none");
+  const expanded = (await preview.boundingBox())!;
+  expect(expanded.height).toBeGreaterThanOrEqual(998);
+  expect(expanded.width).toBeGreaterThanOrEqual(1438);
+  const expandedWorkspace = (await workspace.boundingBox())!;
+  expect(expandedWorkspace.height).toBeGreaterThan(850);
+  await page.keyboard.press("Escape");
+  await expect(
+    page.locator(".mf-preview-code-editor-dialog:modal"),
+  ).toHaveCount(0);
+  await expect
+    .poll(async () =>
+      Math.abs((await preview.boundingBox())!.height - resized.height),
+    )
+    .toBeLessThan(2);
+});

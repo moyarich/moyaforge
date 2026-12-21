@@ -10,7 +10,15 @@ import { createConsoleSearchAddon } from "@moyarich/console-addon-search";
 import { createConsoleDataExportAddon } from "@moyarich/console-addon-data-export";
 import "@moyarich/console-addon-filtering/styles.css";
 import "@moyarich/console-addon-search/styles.css";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type CSSProperties,
+} from "react";
 import {
   Play,
   RotateCcw,
@@ -78,7 +86,10 @@ interface PreviewCodeEditorBaseProps {
   files: readonly MonacoFile[];
   usageSource?: string;
   usageFileName?: string;
+  /** Initial requested editor height; the editor fills its pane when resized. */
   height?: number | string;
+  /** Allow resizing the outer preview frame. @default true */
+  resizable?: boolean;
   options?: MonacoEditorReactProps["options"];
   tools?: ReactNode;
   runtimes?: readonly CodeRuntime[];
@@ -132,6 +143,7 @@ export function PreviewCodeEditor<T = unknown>({
   usageSource,
   usageFileName = "PreviewCodeEditor.tsx",
   height = 320,
+  resizable = true,
   options,
   tools,
   showBreadcrumbs = false,
@@ -142,6 +154,23 @@ export function PreviewCodeEditor<T = unknown>({
 }: PreviewCodeEditorProps<T>) {
   const [layout, setLayout] = useState<"editor" | "split" | "preview">("split");
   const [expanded, setExpanded] = useState(false);
+  const workspaceDialog = useRef<HTMLDialogElement>(null);
+  const expandButton = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const dialog = workspaceDialog.current;
+    if (!dialog) return;
+    // Keep the same mounted workspace in both modes. The native modal top layer
+    // escapes ancestor stacking contexts and makes the documentation page inert.
+    if (expanded && !dialog.matches(":modal")) {
+      if (dialog.open) dialog.close();
+      dialog.showModal();
+      expandButton.current?.focus({ preventScroll: true });
+    } else if (!expanded && dialog.matches(":modal")) {
+      dialog.close();
+      dialog.show();
+      expandButton.current?.focus({ preventScroll: true });
+    }
+  }, [expanded]);
   const [layoutReset, setLayoutReset] = useState(0);
   const inheritedRuntimes = useRuntimeRegistry();
   const [activeFile, setActiveFile] = useState(
@@ -257,7 +286,7 @@ export function PreviewCodeEditor<T = unknown>({
         setActiveFile(name);
         if (explicit) clear();
       }}
-      height={height}
+      height="100%"
       options={{
         fixedOverflowWidgets: true,
         automaticLayout: true,
@@ -276,148 +305,206 @@ export function PreviewCodeEditor<T = unknown>({
     />
   );
   return (
-    <Preview
-      title={title}
-      className={expanded ? "mf-preview-code-editor-expanded" : undefined}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") setExpanded(false);
-      }}
-      source={usageSource ?? currentFiles[0]?.value}
-      outputLabel={outputLabel}
-      showOutput={showOutput}
-      onOutputChange={onOutputChange}
-      onKeyDownCapture={(event) => {
-        if (
-          explicit &&
-          (event.ctrlKey || event.metaKey) &&
-          event.key === "Enter"
-        ) {
-          event.preventDefault();
-          event.stopPropagation();
-          void run();
-        }
+    <dialog
+      ref={workspaceDialog}
+      open
+      className="mf-preview-code-editor-dialog"
+      role={expanded ? undefined : "presentation"}
+      aria-label={expanded ? title : undefined}
+      onCancel={(event) => {
+        event.preventDefault();
+        setExpanded(false);
       }}
     >
-      <PreviewHeader>
-        <PreviewTitle>{title}</PreviewTitle>
-        <PreviewActions>
-          {!explicit && (
-            <>
-              <button
-                type="button"
-                className="mf-preview-action"
-                aria-label="Editor only"
-                title="Editor only"
-                aria-pressed={layout === "editor"}
-                onClick={() => setLayout("editor")}
-              >
-                <PanelLeft size={15} />
-              </button>
-              <button
-                type="button"
-                className="mf-preview-action"
-                aria-label="Split view"
-                title="Split view"
-                aria-pressed={layout === "split"}
-                onClick={() => setLayout("split")}
-              >
-                <Columns2 size={15} />
-              </button>
-              <button
-                type="button"
-                className="mf-preview-action"
-                aria-label="Preview only"
-                title="Preview only"
-                aria-pressed={layout === "preview"}
-                onClick={() => setLayout("preview")}
-              >
-                <PanelRight size={15} />
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            className="mf-preview-action"
-            aria-label={expanded ? "Restore workspace" : "Expand workspace"}
-            title={expanded ? "Restore workspace" : "Expand workspace"}
-            onClick={() => setExpanded(!expanded)}
-          >
-            {expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-          </button>
-          <button
-            type="button"
-            className="mf-preview-action"
-            aria-label="Reset workspace layout"
-            title="Reset workspace layout"
-            onClick={() => {
-              setLayout("split");
-              setExpanded(false);
-              setLayoutReset((value) => value + 1);
-            }}
-          >
-            <LayoutGrid size={15} aria-hidden="true" />
-          </button>
-          <PreviewOutputToggle />
-          {explicit && (
+      <Preview
+        title={title}
+        className={
+          expanded
+            ? "mf-preview-code-editor mf-preview-code-editor-expanded"
+            : "mf-preview-code-editor"
+        }
+        resizable={resizable && !expanded}
+        style={
+          {
+            "--_mf-preview-code-editor-requested-height":
+              typeof height === "number" ? `${height}px` : height,
+          } as CSSProperties
+        }
+        source={usageSource ?? currentFiles[0]?.value}
+        outputLabel={outputLabel}
+        showOutput={showOutput}
+        onOutputChange={onOutputChange}
+        onKeyDownCapture={(event) => {
+          if (
+            explicit &&
+            (event.ctrlKey || event.metaKey) &&
+            event.key === "Enter"
+          ) {
+            event.preventDefault();
+            event.stopPropagation();
+            void run();
+          }
+        }}
+      >
+        <PreviewHeader>
+          <PreviewTitle>{title}</PreviewTitle>
+          <PreviewActions>
+            {!explicit && (
+              <>
+                <button
+                  type="button"
+                  className="mf-preview-action"
+                  aria-label="Editor only"
+                  title="Editor only"
+                  aria-pressed={layout === "editor"}
+                  onClick={() => setLayout("editor")}
+                >
+                  <PanelLeft size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="mf-preview-action"
+                  aria-label="Split view"
+                  title="Split view"
+                  aria-pressed={layout === "split"}
+                  onClick={() => setLayout("split")}
+                >
+                  <Columns2 size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="mf-preview-action"
+                  aria-label="Preview only"
+                  title="Preview only"
+                  aria-pressed={layout === "preview"}
+                  onClick={() => setLayout("preview")}
+                >
+                  <PanelRight size={15} />
+                </button>
+              </>
+            )}
             <button
               type="button"
               className="mf-preview-action"
-              onClick={() => void run()}
+              ref={expandButton}
+              aria-label={expanded ? "Restore workspace" : "Expand workspace"}
+              title={expanded ? "Restore workspace" : "Expand workspace"}
+              onClick={() => setExpanded(!expanded)}
             >
-              <Play size={15} aria-hidden="true" />
-              Run
+              {expanded ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
             </button>
-          )}
-          {explicit && execution.status === "running" && (
-            <button type="button" className="mf-preview-action" onClick={stop}>
-              Stop
-            </button>
-          )}
-          <button
-            type="button"
-            className="mf-preview-action"
-            disabled={unchanged}
-            onClick={() => {
-              setCurrentFiles(initialFiles.map((file) => ({ ...file })));
-              if (explicit) clear();
-            }}
-          >
-            <RotateCcw size={15} aria-hidden="true" />
-            Reset code
-          </button>
-        </PreviewActions>
-      </PreviewHeader>
-      {explicit ? (
-        <PreviewContent asChild>
-          <div className="mf-preview-code-editor-workspace mf-preview-code-editor-live">
-            <LiveWorkspace
-              resetVersion={layoutReset}
-              layout="editor"
-              editor={editor}
-              preview={null}
-              initialDirection={direction}
-              onClearOutput={renderOutput ? undefined : clearMessages}
-              busy={execution.status === "running"}
+            <button
+              type="button"
+              className="mf-preview-action"
+              aria-label="Reset workspace layout"
+              title="Reset workspace layout"
+              onClick={(event) => {
+                const frame =
+                  event.currentTarget.closest<HTMLElement>(".mf-preview");
+                frame?.style.removeProperty("width");
+                frame?.style.removeProperty("height");
+                setLayout("split");
+                setExpanded(false);
+                setLayoutReset((value) => value + 1);
+              }}
             >
-              <p role="status">
-                {execution.status === "running"
-                  ? "Running…"
-                  : execution.status === "stopped"
-                    ? "Execution stopped"
-                    : execution.status === "error"
-                      ? "Execution failed"
-                      : execution.status === "success"
-                        ? "Run complete"
-                        : "Ready to run"}
-              </p>
-              {renderOutput ? (
-                (
-                  renderOutput as (
-                    props: PreviewExecutionOutputProps<T>,
-                  ) => ReactNode
-                )({ state: execution, clear })
-              ) : (
-                <>
+              <LayoutGrid size={15} aria-hidden="true" />
+            </button>
+            <PreviewOutputToggle />
+            {explicit && (
+              <button
+                type="button"
+                className="mf-preview-action"
+                onClick={() => void run()}
+              >
+                <Play size={15} aria-hidden="true" />
+                Run
+              </button>
+            )}
+            {explicit && execution.status === "running" && (
+              <button
+                type="button"
+                className="mf-preview-action"
+                onClick={stop}
+              >
+                Stop
+              </button>
+            )}
+            <button
+              type="button"
+              className="mf-preview-action"
+              disabled={unchanged}
+              onClick={() => {
+                setCurrentFiles(initialFiles.map((file) => ({ ...file })));
+                if (explicit) clear();
+              }}
+            >
+              <RotateCcw size={15} aria-hidden="true" />
+              Reset code
+            </button>
+          </PreviewActions>
+        </PreviewHeader>
+        {explicit ? (
+          <PreviewContent asChild>
+            <div className="mf-preview-code-editor-workspace mf-preview-code-editor-live">
+              <LiveWorkspace
+                resetVersion={layoutReset}
+                layout="editor"
+                editor={editor}
+                preview={null}
+                initialDirection={direction}
+                onClearOutput={renderOutput ? undefined : clearMessages}
+                busy={execution.status === "running"}
+              >
+                <p role="status">
+                  {execution.status === "running"
+                    ? "Running…"
+                    : execution.status === "stopped"
+                      ? "Execution stopped"
+                      : execution.status === "error"
+                        ? "Execution failed"
+                        : execution.status === "success"
+                          ? "Run complete"
+                          : "Ready to run"}
+                </p>
+                {renderOutput ? (
+                  (
+                    renderOutput as (
+                      props: PreviewExecutionOutputProps<T>,
+                    ) => ReactNode
+                  )({ state: execution, clear })
+                ) : (
+                  <>
+                    <Console
+                      messages={messages}
+                      addons={addons}
+                      onClear={clearMessages}
+                      header={renderDockedConsoleHeader}
+                      showClearButton={false}
+                      outputLabel={outputLabel}
+                      className="mf-preview-code-editor-console"
+                    />
+                    {execution.status === "error" && (
+                      <p role="alert">{String(execution.error)}</p>
+                    )}
+                  </>
+                )}
+              </LiveWorkspace>
+            </div>
+          </PreviewContent>
+        ) : (
+          <PreviewContent asChild>
+            <div className="mf-preview-code-editor-workspace mf-preview-code-editor-live">
+              <LiveWorkspace
+                resetVersion={layoutReset}
+                layout={layout}
+                editor={editor}
+                preview={renderPreview?.(currentFiles, outputConsole)}
+                onClearOutput={renderOutput ? undefined : clearMessages}
+              >
+                {renderOutput ? (
+                  (renderOutput as () => ReactNode)()
+                ) : (
                   <Console
                     messages={messages}
                     addons={addons}
@@ -427,42 +514,13 @@ export function PreviewCodeEditor<T = unknown>({
                     outputLabel={outputLabel}
                     className="mf-preview-code-editor-console"
                   />
-                  {execution.status === "error" && (
-                    <p role="alert">{String(execution.error)}</p>
-                  )}
-                </>
-              )}
-            </LiveWorkspace>
-          </div>
-        </PreviewContent>
-      ) : (
-        <PreviewContent asChild>
-          <div className="mf-preview-code-editor-workspace mf-preview-code-editor-live">
-            <LiveWorkspace
-              resetVersion={layoutReset}
-              layout={layout}
-              editor={editor}
-              preview={renderPreview?.(currentFiles, outputConsole)}
-              onClearOutput={renderOutput ? undefined : clearMessages}
-            >
-              {renderOutput ? (
-                (renderOutput as () => ReactNode)()
-              ) : (
-                <Console
-                  messages={messages}
-                  addons={addons}
-                  onClear={clearMessages}
-                  header={renderDockedConsoleHeader}
-                  showClearButton={false}
-                  outputLabel={outputLabel}
-                  className="mf-preview-code-editor-console"
-                />
-              )}
-            </LiveWorkspace>
-          </div>
-        </PreviewContent>
-      )}
-    </Preview>
+                )}
+              </LiveWorkspace>
+            </div>
+          </PreviewContent>
+        )}
+      </Preview>
+    </dialog>
   );
 }
 

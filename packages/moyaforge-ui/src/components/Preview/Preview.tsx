@@ -27,6 +27,8 @@ export interface PreviewProps extends Omit<
   ComponentPropsWithoutRef<"section">,
   "title"
 > {
+  /** Allow resizing the outer preview frame. @default true */
+  resizable?: boolean;
   /** Visible heading for the shorthand composition. */
   title?: string;
   /** Text used by the source view and copy action. */
@@ -59,6 +61,7 @@ export function Preview({
   showOutput = false,
   onOutputChange,
   className,
+  resizable = true,
   ...props
 }: PreviewProps) {
   const [view, setView] = useState<View>(defaultView);
@@ -88,7 +91,13 @@ export function Preview({
         data-moyaforge-preview=""
         data-view={view}
         aria-label={title}
-        className={["mf-preview", className].filter(Boolean).join(" ")}
+        className={[
+          "mf-preview",
+          resizable && "mf-preview-resizable",
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
         {...props}
       >
         {hasSlots ? (

@@ -11,6 +11,10 @@
   --_mf-preview-min-width: var(--mf-preview-min-width, 0);
   --_mf-preview-width: var(--mf-preview-width, 100%);
   --_mf-preview-height: var(--mf-preview-height, auto);
+  --_mf-preview-max-width: var(--mf-preview-max-width, 100%);
+  --_mf-preview-min-height: var(--mf-preview-min-height, 6rem);
+  --_mf-preview-max-height: var(--mf-preview-max-height, none);
+  --_mf-preview-resize: var(--mf-preview-resize, both);
   --_mf-preview-radius: var(--mf-preview-radius, 0.75rem);
   --_mf-preview-padding: var(--mf-preview-padding, 2rem);
   --_mf-preview-toolbar-background: var(
@@ -37,6 +41,7 @@
     --mf-preview-source-background,
     color-mix(in srgb, currentColor 2%, transparent)
   );
+  box-sizing: border-box;
   border: 1px solid var(--_mf-preview-border);
   border-radius: var(--_mf-preview-radius);
   background: var(--_mf-preview-background);
@@ -45,4 +50,23 @@
   margin: var(--_mf-preview-margin);
   width: var(--_mf-preview-width);
   height: var(--_mf-preview-height);
+}
+
+/* Native frame resizing keeps the content usable even when the frame gets smaller. */
+.mf-preview.mf-preview-resizable {
+  display: flex;
+  flex-direction: column;
+  resize: var(--_mf-preview-resize);
+  overflow: auto;
+  max-width: var(--_mf-preview-max-width);
+  min-height: var(--_mf-preview-min-height);
+  max-height: var(--_mf-preview-max-height);
+}
+.mf-preview-resizable > * {
+  flex-shrink: 0;
+  min-inline-size: 0;
+}
+.mf-preview-resizable > .mf-preview-content,
+.mf-preview-resizable > .mf-preview-source {
+  flex-grow: 1;
 }

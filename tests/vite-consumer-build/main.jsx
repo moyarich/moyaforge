@@ -5,6 +5,7 @@ import { createMoyaForgeSource } from "@moyarich/moyaforge";
 import { HeadlessDocsRoutes } from "@moyarich/moyaforge/headless";
 import { DocsLayout } from "../../packages/moyaforge-ui/src/components/Layout/DocsLayout/index.ts";
 import { HighlightedCode } from "../../packages/moyaforge-ui/src/components/HighlightedCode/index.ts";
+import { Preview } from "../../packages/moyaforge-ui/src/components/Preview/index.ts";
 import {
   BrowserRouter,
   HashRouter,
@@ -130,6 +131,19 @@ createRoot(document.getElementById("root")).render(
           <Suspense fallback={<p>Loading graph…</p>}>
             <JSXGraphBoardFixture />
           </Suspense>
+        }
+      />
+      <Route
+        path="/preview-resize"
+        element={
+          <main style={{ width: "min(700px, 100%)" }}>
+            <Preview title="Resizable preview">
+              <button type="button">Example action</button>
+            </Preview>
+            <Preview title="Fixed preview" resizable={false}>
+              Fixed content
+            </Preview>
+          </main>
         }
       />
       <Route path="/toc-router" element={<TocRouterFixture />} />
