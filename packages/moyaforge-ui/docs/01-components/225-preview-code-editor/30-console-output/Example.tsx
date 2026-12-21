@@ -1,12 +1,12 @@
 import { useId, useState } from "react";
 import { PreviewActions } from "../../../../src/components/Preview/index.js";
 import { PreviewCodeEditor } from "../../../../src/components/PreviewCodeEditor/index.js";
+import { Console } from "@moyarich/console";
 import {
-  Console,
   createConsoleEventEmitter,
   createConsoleProxy,
   type ConsoleMessageData,
-} from "@moyarich/console";
+} from "@moyarich/console-core";
 import "@moyarich/console/styles.css";
 import consoleStyles from "./console.css?raw";
 
@@ -87,7 +87,7 @@ export default function Example({ source: usageSource }: { source: string }) {
                   ? ({ message }) => message.method === "error"
                   : undefined
               }
-              showHeader={false}
+              header={null}
               className="example-console"
               emptyMessage={
                 errorsOnly
