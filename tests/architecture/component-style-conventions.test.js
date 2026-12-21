@@ -1,4 +1,5 @@
 import { globSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 
@@ -21,23 +22,35 @@ describe("component style conventions", () => {
     expect(violations).toEqual([]);
   });
 
-  test("sidebar CSS variables use --mr-* and other existing tokens retain their namespace", () => {
+  test("sidebar CSS variables use --mr-* and vendor tokens match their public contracts", () => {
+    // Resolve Console from the workspace that consumes it, even when npm nests dependencies.
+    const require = createRequire(
+      resolve(root, "packages/moyaforge-ui/package.json"),
+    );
+    const consoleCss = readFileSync(
+      require.resolve("@moyarich/console/styles.css"),
+      "utf8",
+    );
+    // Public theme inputs are referenced through var(); internal --_mr-console-* aliases
+    // and obsolete --console-* names must not be accepted.
+    const consoleThemeTokens = new Set(
+      Array.from(
+        consoleCss.matchAll(/var\(\s*(--mr-console-[\w-]+)\s*[,)]/g),
+        ([, name]) => name,
+      ),
+    );
+    expect(consoleThemeTokens.size).toBeGreaterThan(0);
+
     const violations = stylesheets.flatMap((path) => {
       const css = readFileSync(resolve(root, path), "utf8");
       // Sidebar uses MoyaRich tokens; other existing MoyaForge tokens are migrated separately.
       // Vendor-owned Shiki and Console inputs must remain compatible.
-      const consoleExample = path.endsWith("/30-console-output/console.css");
       const names = css.match(/(?<![\w-])--_?[A-Za-z][\w-]*/g) ?? [];
       return names
         .filter(
           (name) =>
             !/^--(?:_?mf-(?!sidebar-)|_?mr-sidebar-|shiki-|tw-)/.test(name) &&
-            !(
-              consoleExample &&
-              ["--console-min-height", "--console-mobile-min-height"].includes(
-                name,
-              )
-            ),
+            !consoleThemeTokens.has(name),
         )
         .map((name) => path + ": " + name);
     });
