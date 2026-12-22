@@ -267,32 +267,14 @@ html:has(.mf-preview-code-editor-dialog:modal) {
   --mr-console-panel-header-padding: 0;
   --mr-console-panel-header-gap: 0;
   --mr-console-panel-header-border-bottom: 0;
-  --mr-console-panel-elements-padding: var(--mf-preview-code-editor-console-controls-padding, 0.5rem);
-  --mr-console-panel-elements-gap: var(--_mf-preview-code-editor-dock-gap);
   --mr-console-panel-control-size: var(--_mf-preview-code-editor-dock-control-size);
   --mr-console-panel-control-border-radius: 0.375rem;
   --mr-console-panel-control-background-color: var(--_mf-preview-code-editor-surface);
 
-  --mr-console-filtering-font-size: var(--_mf-preview-code-editor-chrome-font);
-  --mr-console-filtering-font-weight: 400;
   --mr-console-filtering-background-color: var(--_mf-preview-code-editor-surface);
   --mr-console-filtering-border-color: var(--_mf-preview-code-editor-line);
-  --mr-console-filtering-control-size: var(--_mf-preview-code-editor-dock-field-size);
-  --mr-console-filtering-radius: 0.375rem;
-  --mr-console-filtering-padding: 1px 3px 1px 8px;
-  --mr-console-filtering-input-basis: 3.5rem;
-  --mr-console-filtering-button-padding: 2px 5px;
-  --mr-console-filtering-gap: 0.125rem;
-  --mr-console-search-font-size: var(--_mf-preview-code-editor-chrome-font);
   --mr-console-search-background-color: var(--_mf-preview-code-editor-surface);
   --mr-console-search-border-color: var(--_mf-preview-code-editor-line);
-  --mr-console-search-control-size: var(--_mf-preview-code-editor-dock-field-size);
-  --mr-console-search-button-size: var(--_mf-preview-code-editor-dock-control-size);
-  --mr-console-search-row-radius: 0.375rem;
-  --mr-console-search-row-gap: 0.125rem;
-  --mr-console-search-field-gap: 0.25rem;
-  --mr-console-search-field-padding-inline-start: 0.5rem;
-  --mr-console-search-options-column-gap: var(--mf-preview-code-editor-search-option-gap, 0.5rem);
 }
 
 .mf-preview-code-editor-console .console-panel-elements-before-output {
@@ -302,9 +284,49 @@ html:has(.mf-preview-code-editor-dialog:modal) {
   background: var(--_mf-preview-code-editor-surface);
 }
 
-/* Allow additional source/reset controls to wrap only when they need to. */
-.mf-preview-code-editor-console .console-filtering-actions {
+/* Console 0.3.0 does not expose addon sizing tokens yet. Scope its layout
+   overrides to this workspace and use the same sizing tokens for both fields. */
+.mf-preview-code-editor-console .console-panel-elements-before-output .console-panel-element {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+}
+.mf-preview-code-editor-console .console-filtering-controls {
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  min-height: var(--_mf-preview-code-editor-dock-field-size);
+  gap: 0.125rem;
+  padding: 1px 3px 1px 8px;
+  border-radius: 0.375rem;
+  box-shadow: none;
+  font-size: var(--_mf-preview-code-editor-chrome-font);
+  font-weight: 400;
+}
+.mf-preview-code-editor-console .console-filtering-search-input {
+  flex: 1 1 3.5rem;
   min-width: 0;
+  width: auto;
+  padding: 3px 0;
+  font: inherit;
+}
+.mf-preview-code-editor-console .console-filtering-actions {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  gap: 0.125rem;
+}
+.mf-preview-code-editor-console :is(
+  .console-filtering-trigger,
+  .console-filtering-reset,
+  .console-filtering-source-select
+) {
+  min-height: var(--_mf-preview-code-editor-dock-control-size);
+  padding-block: 2px;
+  border-radius: 0.375rem;
+}
+.mf-preview-code-editor-console :is(.console-filtering-trigger, .console-filtering-reset) {
+  padding-inline: 5px;
 }
 .mf-preview-code-editor-console .console-filtering-trigger {
   white-space: nowrap;
@@ -333,8 +355,14 @@ html:has(.mf-preview-code-editor-dialog:modal) {
   flex: 0 0 auto;
   padding: 0;
 }
+.mf-preview-code-editor-console .console-search-controls {
+  padding: 0;
+  gap: var(--_mf-preview-code-editor-dock-gap);
+  font-size: var(--_mf-preview-code-editor-chrome-font);
+}
 .mf-preview-code-editor-console .console-search-controls-options {
   align-items: center;
+  column-gap: var(--mf-preview-code-editor-search-option-gap, 0.5rem);
   color: var(--_mf-preview-code-editor-muted);
   row-gap: 0.25rem;
 }
@@ -342,8 +370,23 @@ html:has(.mf-preview-code-editor-dialog:modal) {
   white-space: nowrap;
 }
 .mf-preview-code-editor-console .console-search-controls-row {
+  box-sizing: border-box;
+  min-height: var(--_mf-preview-code-editor-dock-field-size);
+  gap: 0.125rem;
+  border-radius: 0.375rem;
   flex-wrap: nowrap;
   background: var(--_mf-preview-code-editor-surface);
+}
+.mf-preview-code-editor-console .console-search-controls-field {
+  gap: 0.25rem;
+  padding-inline-start: 0.5rem;
+}
+.mf-preview-code-editor-console .console-search-controls input[type="search"] {
+  padding-block: 3px;
+}
+.mf-preview-code-editor-console .console-search-controls button {
+  width: var(--_mf-preview-code-editor-dock-control-size);
+  height: var(--_mf-preview-code-editor-dock-control-size);
 }
 .mf-preview-code-editor-console .console-search-controls-row [role="status"]:empty {
   display: none;
