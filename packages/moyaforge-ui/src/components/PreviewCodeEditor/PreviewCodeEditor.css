@@ -615,3 +615,14 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 .mf-preview-code-editor-overlay-host > * {
   pointer-events: auto;
 }
+
+/* Custom properties inherit through Monaco's shadow root; document selectors do not. */
+.mf-preview-code-editor-overlay-host {
+  --vscode-menu-background: var(--mr-monaco-menu-background, light-dark(#ffffff, #252526));
+  --vscode-menu-foreground: var(--mr-monaco-menu-foreground, light-dark(#18181b, #f4f4f5));
+  --vscode-menu-border: var(--mr-monaco-menu-border, light-dark(#e4e4e7, #454545));
+  --vscode-menu-selectionBackground: var(--mr-monaco-menu-selection-background, light-dark(#f4f4f5, #3f3f46));
+  --vscode-menu-selectionForeground: var(--mr-monaco-menu-selection-foreground, var(--vscode-menu-foreground));
+  --vscode-menu-separatorBackground: var(--vscode-menu-border);
+  --vscode-widget-shadow: var(--mr-monaco-menu-shadow-color, #0003);
+}
