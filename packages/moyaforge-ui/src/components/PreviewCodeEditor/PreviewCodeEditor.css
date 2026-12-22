@@ -79,7 +79,7 @@
   flex: none;
   margin: 0;
   padding: var(--mf-preview-code-editor-status-padding, 0.375rem 0.625rem);
-  font-size: 0.875rem;
+  font-size: var(--_mf-preview-code-editor-chrome-font);
 }
 .mf-preview-code-editor-output > .mf-preview-actions {
   margin-block-end: 0.625rem;
@@ -115,7 +115,7 @@
   --mf-editor-radius: 0;
   --mf-editor-border: transparent;
   --mf-editor-toolbar-border-color: var(--_mf-preview-border);
-  --mf-editor-toolbar-min-height: 2rem;
+
   --mf-editor-action-border-color: transparent;
   --mf-editor-action-padding: 0.25rem;
 }
@@ -124,7 +124,7 @@
   font-size: 0.75rem;
 }
 .mf-preview-code-editor-dock-bar > span {
-  text-transform: uppercase;
+  text-transform: none;
 }
 .mf-preview-action[aria-pressed="true"] {
   box-shadow: inset 0 0 0 1px currentColor;
@@ -186,7 +186,7 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 .mf-preview-code-editor-dock-shell {
   --_mf-preview-code-editor-dock-control-size: var(
     --mf-preview-code-editor-dock-control-size,
-    1.75rem
+    var(--_mf-preview-code-editor-control-height)
   );
   --_mf-preview-code-editor-dock-field-size: var(
     --mf-preview-code-editor-dock-field-size,
@@ -221,21 +221,27 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 }
 
 .mf-preview-code-editor-dock-bar {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  box-sizing: border-box;
+  flex: none;
   inline-size: 100%;
   gap: var(--_mf-preview-code-editor-dock-gap);
   padding: var(--_mf-preview-code-editor-dock-padding);
-  min-block-size: 0;
+  min-block-size: var(--_mf-preview-code-editor-header-height);
 }
 
 .mf-preview-code-editor-dock-bar > span {
-  flex: 0 0 auto;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mf-preview-code-editor-dock-bar .mf-preview-code-editor-console-actions {
   flex: 0 1 auto;
   min-inline-size: 0;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: flex-end;
   gap: var(--_mf-preview-code-editor-dock-gap);
   margin-inline-start: auto;
@@ -251,6 +257,13 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 
 /* The workspace title, dock actions and Console menu share a single row. */
 .mf-preview-code-editor-console {
+  --mr-console-filtering-font-size: var(--_mf-preview-code-editor-chrome-font);
+  --mr-console-search-font-size: var(--_mf-preview-code-editor-chrome-font);
+  --mr-console-filtering-font-weight: 400;
+  --mr-console-search-control-size: var(--_mf-preview-code-editor-dock-field-size);
+  --mr-console-search-button-size: var(--_mf-preview-code-editor-dock-control-size);
+  --mr-console-search-field-gap: var(--_mf-preview-code-editor-dock-gap);
+  --mr-console-search-options-column-gap: var(--mf-preview-code-editor-search-option-gap, 0.5rem);
   --mr-console-panel-border: 0;
   --mr-console-panel-border-radius: 0;
   --mr-console-panel-box-shadow: none;
@@ -373,6 +386,7 @@ html:has(.mf-preview-code-editor-dialog:modal) {
   --_mf-preview-code-editor-chrome: var(--mf-preview-code-editor-chrome, light-dark(#fafafa, #202024));
   --_mf-preview-code-editor-primary: var(--mf-preview-code-editor-primary, light-dark(#18181b, #fafafa));
   --_mf-preview-code-editor-primary-text: var(--mf-preview-code-editor-primary-text, light-dark(#fafafa, #18181b));
+  --_mf-preview-code-editor-header-height: var(--mf-preview-code-editor-tab-height, 2.5rem);
   --_mf-preview-code-editor-control-height: var(--mf-preview-code-editor-control-height, 1.875rem);
   --_mf-preview-code-editor-chrome-padding: var(--mf-preview-code-editor-chrome-padding, 0.5rem);
   --_mf-preview-code-editor-chrome-font: var(--mf-preview-code-editor-chrome-font, 0.75rem);
@@ -401,9 +415,9 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 .mf-preview-code-editor :is(.mf-preview-code-editor-source, .mf-preview-code-editor-dock-shell) {
   --mf-editor-toolbar-background: var(--_mf-preview-code-editor-chrome);
   --mf-editor-toolbar-border-color: var(--_mf-preview-code-editor-line);
-  --mf-editor-toolbar-min-height: var(--mf-preview-code-editor-tab-height, 2.25rem);
+  --mf-editor-toolbar-min-height: var(--_mf-preview-code-editor-header-height);
   --mf-editor-font-size: var(--_mf-preview-code-editor-chrome-font);
-  --mf-tabs-trigger-padding: 0.375rem 0.625rem;
+  --mf-tabs-trigger-padding: var(--mf-preview-code-editor-tab-padding, 0.375rem 0.625rem);
   --mf-editor-action-border-color: transparent;
 }
 .mf-preview-code-editor-dock-bar > span {
@@ -437,4 +451,55 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 }
 .mf-preview-code-editor .mf-resizable-group-vertical > .mf-resizable-handle::after {
   rotate: 90deg;
+}
+
+.mf-preview-code-editor-source .mf-editor-toolbar,
+.mf-preview-code-editor-dock-bar {
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: var(--_mf-preview-code-editor-header-height);
+  padding-block: 0;
+  background: var(--_mf-preview-code-editor-chrome);
+}
+.mf-preview-code-editor-source .mf-editor-toolbar > .mf-tabs-list-container {
+  align-self: stretch;
+  display: flex;
+}
+.mf-preview-code-editor-dock-shell {
+  container-type: inline-size;
+  container-name: mf-preview-console;
+}
+.mf-preview-code-editor-dock-bar .mf-preview-code-editor-console-actions {
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 0;
+}
+.mf-preview-code-editor-console .console-search-controls-row [role="status"] {
+  padding: 0;
+  border: 0;
+}
+@container mf-preview-console (max-width: 22rem) {
+  .mf-preview-code-editor-console .console-panel-elements-before-output .console-panel-element {
+    flex-basis: 100%;
+    min-inline-size: 0;
+  }
+  .mf-preview-code-editor-console .console-filtering-search-input {
+    flex-basis: 100%;
+  }
+  .mf-preview-code-editor-console .console-search-controls-row {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .mf-preview-code-editor-console .console-search-controls-field {
+    flex-basis: 100%;
+  }
+}
+@container mf-preview-console (max-width: 12rem) {
+  .mf-preview-code-editor-dock-bar {
+    flex-wrap: wrap;
+  }
+  .mf-preview-code-editor-dock-bar .mf-preview-code-editor-console-actions {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+  }
 }
