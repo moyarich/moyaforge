@@ -1,0 +1,42 @@
+/* Resolve native colors on the parent to avoid circular var() references. */
+.mf-monaco-overflow {
+  --_mr-monaco-menu-background: var(
+    --mr-monaco-menu-background,
+    var(--vscode-menu-background, var(--vscode-editorWidget-background, Canvas))
+  );
+  --_mr-monaco-menu-foreground: var(
+    --mr-monaco-menu-foreground,
+    var(--vscode-menu-foreground, var(--vscode-editorWidget-foreground, CanvasText))
+  );
+  --_mr-monaco-menu-border: var(
+    --mr-monaco-menu-border,
+    var(--vscode-menu-border, var(--vscode-contrastBorder, transparent))
+  );
+  --_mr-monaco-menu-selection-background: var(
+    --mr-monaco-menu-selection-background,
+    var(--vscode-menu-selectionBackground, var(--vscode-list-activeSelectionBackground, Highlight))
+  );
+  --_mr-monaco-menu-selection-foreground: var(
+    --mr-monaco-menu-selection-foreground,
+    var(--vscode-menu-selectionForeground, var(--vscode-list-activeSelectionForeground, HighlightText))
+  );
+  --_mr-monaco-menu-separator-background: var(
+    --mr-monaco-menu-separator-background,
+    var(--vscode-menu-separatorBackground, var(--vscode-menu-border, GrayText))
+  );
+  --_mr-monaco-menu-shadow-color: var(
+    --mr-monaco-menu-shadow-color,
+    var(--vscode-widget-shadow, var(--vscode-contrastBorder, transparent))
+  );
+}
+
+/* The shadow menu inherits the rest of Monaco's palette unchanged. */
+.mf-monaco-overflow > .shadow-root-host {
+  --vscode-menu-background: var(--_mr-monaco-menu-background);
+  --vscode-menu-foreground: var(--_mr-monaco-menu-foreground);
+  --vscode-menu-border: var(--_mr-monaco-menu-border);
+  --vscode-menu-selectionBackground: var(--_mr-monaco-menu-selection-background);
+  --vscode-menu-selectionForeground: var(--_mr-monaco-menu-selection-foreground);
+  --vscode-menu-separatorBackground: var(--_mr-monaco-menu-separator-background);
+  --vscode-widget-shadow: var(--_mr-monaco-menu-shadow-color);
+}
