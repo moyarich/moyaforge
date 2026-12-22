@@ -28,6 +28,12 @@
     --mr-monaco-menu-shadow-color,
     var(--vscode-widget-shadow, var(--vscode-contrastBorder, transparent))
   );
+
+  /* Widgets are independent of menu-specific overrides. */
+  --_mr-monaco-hover-background: var(--vscode-editorHoverWidget-background, var(--vscode-editorWidget-background, Canvas));
+  --_mr-monaco-hover-foreground: var(--vscode-editorHoverWidget-foreground, var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground, CanvasText)));
+  --_mr-monaco-hover-border: var(--vscode-editorHoverWidget-border, var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)));
+  --_mr-monaco-widget-shadow: var(--vscode-shadow-lg, 0 4px 12px var(--vscode-widget-shadow, transparent));
 }
 
 /* The shadow menu inherits the rest of Monaco's palette unchanged. */
@@ -45,11 +51,11 @@
 /* Detached widgets inherit the live Monaco palette from the overflow host.
    Keep the editor's measured content area intact around the picker. */
 .mf-monaco-overflow :is(.monaco-resizable-hover, .monaco-hover) {
-  background-color: var(--vscode-editorHoverWidget-background, var(--vscode-editorWidget-background));
-  color: var(--vscode-editorHoverWidget-foreground, var(--vscode-editor-foreground));
-  border: 1px solid var(--vscode-editorHoverWidget-border, var(--vscode-editorWidget-border));
+  background-color: var(--_mr-monaco-hover-background);
+  color: var(--_mr-monaco-hover-foreground);
+  border: 1px solid var(--_mr-monaco-hover-border);
   border-radius: var(--mr-monaco-widget-radius, 6px);
-  box-shadow: var(--vscode-shadow-lg, 0 4px 12px var(--vscode-widget-shadow));
+  box-shadow: var(--_mr-monaco-widget-shadow);
 }
 .mf-monaco-overflow .monaco-resizable-hover {
   box-sizing: content-box;
@@ -70,13 +76,22 @@
   margin-block-start: 0.5em;
 }
 .mf-monaco-overflow .monaco-hover .hover-row + .hover-row {
-  border-block-start: 1px solid var(--vscode-editorHoverWidget-border);
+  border-block-start: 1px solid var(--_mr-monaco-hover-border);
 }
 .mf-monaco-overflow .monaco-hover a {
-  color: var(--vscode-textLink-foreground);
+  color: var(--vscode-textLink-foreground, LinkText);
 }
 .mf-monaco-overflow .monaco-hover a:hover {
-  color: var(--vscode-textLink-activeForeground);
+  color: var(--vscode-textLink-activeForeground, var(--vscode-textLink-foreground, LinkText));
+}
+/* Paint only the detached surfaces, not Monaco's measured inner content. */
+.mf-monaco-overflow .monaco-hover .hover-row.status-bar {
+  background-color: var(--vscode-editorHoverWidget-statusBarBackground, var(--_mr-monaco-hover-background));
+}
+.mf-monaco-overflow .suggest-widget {
+  background-color: var(--vscode-editorSuggestWidget-background, var(--vscode-editorWidget-background, Canvas));
+  color: var(--vscode-editorSuggestWidget-foreground, var(--vscode-editorWidget-foreground, CanvasText));
+  border-color: var(--vscode-editorSuggestWidget-border, var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)));
 }
 .mf-monaco-overflow .hover-row-with-copy {
   position: relative;
@@ -92,6 +107,6 @@
 .mf-monaco-overflow .hover-row-with-copy:is(:hover, :focus-within) .hover-copy-button {
   opacity: 1;
 }
-.mf-monaco-overflow .hover-copy-button:hover {
-  background-color: var(--vscode-toolbar-hoverBackground);
+.mf-monaco-overflow .hover-copy-button:is(:hover, :focus-visible) {
+  background-color: var(--vscode-toolbar-hoverBackground, transparent);
 }
