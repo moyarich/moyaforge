@@ -423,22 +423,6 @@ html:has(.mf-preview-code-editor-dialog:modal) {
   }
 }
 
-/* Monaco overlays must remain opaque above the dock and resize handles. */
-.mf-preview-code-editor .monaco-menu-container {
-  --_mf-preview-code-editor-menu-background: var(
-    --mf-preview-code-editor-menu-background,
-    var(--vscode-menu-background, light-dark(#fff, #252526))
-  );
-  background: var(--_mf-preview-code-editor-menu-background);
-  color: var(--vscode-menu-foreground, inherit);
-  border: 1px solid var(--mf-preview-code-editor-menu-border, light-dark(#ddd, #454545));
-  border-radius: var(--mf-preview-code-editor-menu-radius, 0.375rem);
-  box-shadow: var(--mf-preview-code-editor-menu-shadow, 0 4px 16px #0003);
-}
-.mf-preview-code-editor .context-view {
-  z-index: var(--mf-preview-code-editor-menu-z-index, 100);
-}
-
 /* Compact, neutral workspace chrome. Public tokens remain host-overridable. */
 .mf-preview-code-editor {
   --_mf-preview-code-editor-surface: var(--mf-preview-code-editor-surface, light-dark(#fff, #18181b));
