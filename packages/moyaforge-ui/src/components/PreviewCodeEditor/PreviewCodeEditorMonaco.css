@@ -17,3 +17,23 @@
   z-index: var(--mf-preview-code-editor-menu-z-index, 100);
 }
 
+/* Shared widget colors also cover IntelliSense, color pickers and suggestions. */
+.mf-preview-code-editor {
+  --vscode-editorWidget-background: var(--mf-preview-code-editor-widget-background, var(--vscode-menu-background));
+  --vscode-editorWidget-foreground: var(--mf-preview-code-editor-widget-foreground, var(--vscode-menu-foreground));
+  --vscode-editorWidget-border: var(--mf-preview-code-editor-widget-border, var(--vscode-menu-border));
+  --vscode-editorHoverWidget-background: var(--vscode-editorWidget-background);
+  --vscode-editorHoverWidget-foreground: var(--vscode-editorWidget-foreground);
+  --vscode-editorHoverWidget-border: var(--vscode-editorWidget-border);
+  --vscode-editorHoverWidget-statusBarBackground: var(--vscode-editorWidget-background);
+  --vscode-editorSuggestWidget-background: var(--vscode-editorWidget-background);
+  --vscode-editorSuggestWidget-foreground: var(--vscode-editorWidget-foreground);
+  --vscode-editorSuggestWidget-border: var(--vscode-editorWidget-border);
+  --vscode-editorSuggestWidget-selectedBackground: var(--vscode-menu-selectionBackground, light-dark(#e8e8ed, #3f3f46));
+  --vscode-editorSuggestWidget-selectedForeground: var(--vscode-editorWidget-foreground);
+  --vscode-editorSuggestWidget-highlightForeground: light-dark(#005fb8, #75beff);
+  --vscode-editorHoverWidget-highlightForeground: var(--vscode-editorSuggestWidget-highlightForeground);
+  --vscode-textLink-foreground: light-dark(#005fb8, #75beff);
+  --vscode-textLink-activeForeground: var(--vscode-textLink-foreground);
+  --vscode-widget-shadow: var(--mf-preview-code-editor-widget-shadow-color, #0003);
+}
