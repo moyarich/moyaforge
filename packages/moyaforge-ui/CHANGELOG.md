@@ -12,7 +12,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Fixed
 
-- Align editor and Console headers using shared sizing tokens, center dock actions, and adapt filtering and search controls to the available panel width using container queries.
+- Align editor and Console headers, keep filter and search inputs compact at narrow widths, isolate Console controls from host label styles, and give the right-docked output a more usable default width.
 - Give Monaco context menus an opaque, theme-aware surface, border, shadow, and stacking order in `PreviewCodeEditor`, with public CSS properties for customization.
 - Remove competing vertical workspace height rules so resizable editor and output panels use their allocated space consistently.
 - Constrain docked Console content to the available panel height and tighten runtime status spacing without changing editor or output controls.
