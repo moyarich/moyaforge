@@ -1,3 +1,4 @@
+import { editorOptions } from "../editorOptions.js";
 import "../../styles/MonacoLoading.css";
 import { useEditorTheme } from "../../hooks/useEditorTheme.js";
 import { useEffect, useId, useRef, useState } from "react";
@@ -110,23 +111,32 @@ function TypeFoxEditor({
               }),
             },
           },
-          editorOptions: {
-            fontSize: 13,
-            lineHeight: 22,
-            minimap: { enabled: false },
-            padding: { top: 16, bottom: 16 },
-            scrollBeyondLastLine: false,
-            automaticLayout: true,
-            fixedOverflowWidgets: true,
-            // Keep floating menus in the document theme scope.
-            useShadowDOM: false,
-            wordWrap: "on",
-            ...editorAppConfig?.editorOptions,
-            ...options,
-            ...(theme !== undefined && { theme }),
-            readOnly,
-            domReadOnly: readOnly,
-          },
+          ...(editorAppConfig?.diffEditorOptions && {
+            diffEditorOptions: editorOptions(
+              editorAppConfig.diffEditorOptions,
+              ready,
+            ),
+          }),
+          editorOptions: editorOptions(
+            {
+              fontSize: 13,
+              lineHeight: 22,
+              minimap: { enabled: false },
+              padding: { top: 16, bottom: 16 },
+              scrollBeyondLastLine: false,
+              automaticLayout: true,
+              fixedOverflowWidgets: true,
+              // Keep floating menus in the document theme scope.
+              useShadowDOM: false,
+              wordWrap: "on",
+              ...editorAppConfig?.editorOptions,
+              ...options,
+              ...(theme !== undefined && { theme }),
+              readOnly,
+              domReadOnly: readOnly,
+            },
+            ready,
+          ),
         }}
         triggerReprocessConfig={revision}
         onEditorStartDone={(app) => {

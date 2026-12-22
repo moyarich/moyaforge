@@ -36,6 +36,11 @@ test("real React Monaco and TypeFox share VS Code workers without startup confli
     timeout: 60_000,
   });
 
+  // Both editors must use the host at creation, then survive option updates.
+  await expect(
+    page.getByTestId("overflow-host").locator(".overflowingContentWidgets"),
+  ).toHaveCount(2);
+
   const react = page.getByTestId("react-editor");
   const typefox = page.getByTestId("typefox-editor");
   const reactLines = react.locator(".monaco-editor .view-lines").first();

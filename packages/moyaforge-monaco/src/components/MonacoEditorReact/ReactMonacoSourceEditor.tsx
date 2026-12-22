@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { editorOptions } from "../editorOptions.js";
 import "../../styles/MonacoLoading.css";
 import "../MonacoFileSession/MonacoFileSession.css";
 import { Editor, type EditorProps } from "@monaco-editor/react";
@@ -8,6 +10,7 @@ export type ReactMonacoSourceEditorProps = EditorProps;
 
 /** Render React Monaco with default options and an accessible loading state. */
 export function ReactMonacoSourceEditor(props: ReactMonacoSourceEditorProps) {
+  const [mounted, setMounted] = useState(false);
   return (
     <Editor
       {...props}
@@ -23,34 +26,41 @@ export function ReactMonacoSourceEditor(props: ReactMonacoSourceEditorProps) {
           </div>
         )
       }
-      options={{
-        fontSize: 13,
-        lineHeight: 22,
-        fontFamily: "ui-monospace, SFMono-Regular, Consolas, monospace",
-        padding: { top: 16, bottom: 16 },
-        minimap: { enabled: false },
-        scrollBeyondLastLine: false,
-        automaticLayout: true,
-        overviewRulerBorder: false,
-        renderLineHighlight: "line",
-        // Monaco 0.52's delayed word highlighter can reject on fast file switches.
-        // Hosts can opt back in through options when using a runtime with the fix.
-        occurrencesHighlight: "off",
-        lineNumbersMinChars: 3,
-        tabSize: 2,
-        insertSpaces: true,
-        detectIndentation: false,
-        wordWrap: "on",
-        smoothScrolling: true,
-        folding: true,
-        glyphMargin: false,
-        stickyScroll: { enabled: false },
-        overviewRulerLanes: 0,
-        hideCursorInOverviewRuler: true,
-        // Floating Monaco menus need the document theme variables (Monaco 0.58).
-        useShadowDOM: false,
-        ...props.options,
+      onMount={(instance, monaco) => {
+        setMounted(true);
+        props.onMount?.(instance, monaco);
       }}
+      options={editorOptions(
+        {
+          fontSize: 13,
+          lineHeight: 22,
+          fontFamily: "ui-monospace, SFMono-Regular, Consolas, monospace",
+          padding: { top: 16, bottom: 16 },
+          minimap: { enabled: false },
+          scrollBeyondLastLine: false,
+          automaticLayout: true,
+          overviewRulerBorder: false,
+          renderLineHighlight: "line",
+          // Monaco 0.52's delayed word highlighter can reject on fast file switches.
+          // Hosts can opt back in through options when using a runtime with the fix.
+          occurrencesHighlight: "off",
+          lineNumbersMinChars: 3,
+          tabSize: 2,
+          insertSpaces: true,
+          detectIndentation: false,
+          wordWrap: "on",
+          smoothScrolling: true,
+          folding: true,
+          glyphMargin: false,
+          stickyScroll: { enabled: false },
+          overviewRulerLanes: 0,
+          hideCursorInOverviewRuler: true,
+          // Floating Monaco menus need the document theme variables (Monaco 0.58).
+          useShadowDOM: false,
+          ...props.options,
+        },
+        mounted,
+      )}
     />
   );
 }

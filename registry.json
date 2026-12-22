@@ -1141,6 +1141,11 @@
           "target": "~/src/components/ui/MonacoFileSession/reconcileFileDrafts.ts"
         },
         {
+          "path": "packages/moyaforge-monaco/src/components/editorOptions.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/editorOptions.ts"
+        },
+        {
           "path": "packages/moyaforge-monaco/src/hooks/useEditorTheme.ts",
           "type": "registry:file",
           "target": "~/src/components/hooks/useEditorTheme.ts"
@@ -1189,6 +1194,11 @@
           "path": "packages/moyaforge-monaco/src/components/MonacoFileSession/reconcileFileDrafts.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/MonacoFileSession/reconcileFileDrafts.ts"
+        },
+        {
+          "path": "packages/moyaforge-monaco/src/components/editorOptions.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/editorOptions.ts"
         },
         {
           "path": "packages/moyaforge-monaco/src/hooks/useEditorTheme.ts",
