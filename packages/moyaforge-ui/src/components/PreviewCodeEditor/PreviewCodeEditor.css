@@ -604,3 +604,14 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 .mf-preview-code-editor .mf-resizable-panel:has(.context-view .monaco-menu-container) {
   z-index: var(--mf-preview-code-editor-menu-z-index, 100);
 }
+
+/* Keep the overflow host in the dialog's top layer without consuming space. */
+.mf-preview-code-editor-overlay-host {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--mf-preview-code-editor-menu-z-index, 100);
+}
+.mf-preview-code-editor-overlay-host > * {
+  pointer-events: auto;
+}
