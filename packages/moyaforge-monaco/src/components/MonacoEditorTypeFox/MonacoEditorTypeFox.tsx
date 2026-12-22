@@ -1,3 +1,4 @@
+import { useOverflowTheme } from "../../hooks/useOverflowTheme.js";
 import { editorOptions } from "../editorOptions.js";
 import "../../styles/MonacoLoading.css";
 import { useEditorTheme } from "../../hooks/useEditorTheme.js";
@@ -59,6 +60,7 @@ function TypeFoxEditor({
   width: _width,
   ...nativeProps
 }: MonacoFileRenderProps & MonacoEditorTypeFoxProps & { uri: string }) {
+  useOverflowTheme(options?.overflowWidgetsDomNode ?? editorAppConfig?.editorOptions?.overflowWidgetsDomNode);
   const current = useRef(value);
   const [revision, setRevision] = useState(0);
   const [ready, setReady] = useState(false);
@@ -181,7 +183,7 @@ export function MonacoEditorTypeFox({
 }: MonacoEditorTypeFoxProps) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
-  const resolvedTheme = useEditorTheme(root, theme);
+  const resolvedTheme = useEditorTheme(root, theme ?? options?.theme);
   const paths = props.files.map((file) =>
     (file.path ?? file.name).replaceAll("\\", "/"),
   );
