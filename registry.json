@@ -1842,6 +1842,11 @@
           "target": "~/src/components/ui/PreviewCodeEditor/PreviewCodeEditorMonaco.css"
         },
         {
+          "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/alignOverflowHost.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/PreviewCodeEditor/alignOverflowHost.ts"
+        },
+        {
           "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/index.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/PreviewCodeEditor/index.ts"
