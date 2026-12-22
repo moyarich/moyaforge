@@ -29,3 +29,38 @@ test("Monaco menus stay themed and interactive across workspace expansion", asyn
     expect(await dialog.evaluate(el => el.matches(":modal"))).toBe(expanded);
   }
 });
+
+test("CSS hover and color picker remain usable after changing files", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/#/ui/components/preview-code-editor/editable-source-with-monaco");
+  const dialog = page.locator(".mf-preview-code-editor-dialog").first();
+  const host = dialog.locator(".mf-preview-code-editor-overlay-host");
+  await dialog.getByText("counterExample.css", { exact: true }).first().click();
+  const lines = dialog.locator(".mf-preview-code-editor-source .view-lines").first();
+  await expect(lines).toContainText("padding");
+  await lines.click({ position: { x: 8, y: 10 } });
+  await page.keyboard.press("ControlOrMeta+Home");
+  await page.keyboard.insertText("a { color: #ff0000; }\n");
+  await expect(lines.locator(".colorpicker-color-decoration").first()).toBeVisible();
+  await lines.getByText("color:", { exact: true }).first().hover();
+  await expect(host.getByRole("tooltip")).toContainText("Syntax:");
+  await page.keyboard.press("Escape");
+  await lines.locator(".colorpicker-color-decoration").first().hover();
+  const picker = host.locator(".colorpicker-widget");
+  await expect(picker).toBeInViewport();
+  await picker.locator(".saturation-wrap").click();
+  await expect(lines).not.toContainText("#ff0000");
+  expect(errors).toEqual([]);
+});
+
+test("console documentation has an opaque Monaco hover surface", async ({ page }) => {
+  await page.goto("/#/ui/components/preview-code-editor/console-output");
+  const dialog = page.locator(".mf-preview-code-editor-dialog").first();
+  const warn = dialog.locator(".view-lines").getByText("console.warn", { exact: true });
+  await warn.hover({ position: { x: 76, y: 8 } });
+  const tooltip = dialog.locator(".mf-preview-code-editor-overlay-host .monaco-resizable-hover > .monaco-hover");
+  await expect(tooltip).toContainText("Console.warn");
+  await expect(tooltip).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(tooltip.locator("..")).toHaveCSS("border-top-style", "solid");
+});

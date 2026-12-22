@@ -1,3 +1,4 @@
+import getLanguagesServiceOverride from "@codingame/monaco-vscode-languages-service-override";
 import * as monaco from "@codingame/monaco-vscode-editor-api";
 import { loader } from "@monaco-editor/react";
 import { MonacoVscodeApiWrapper } from "monaco-languageclient/vscodeApiWrapper";
@@ -30,6 +31,7 @@ export function initializeMonacoVscodeRuntime(
 
     await new MonacoVscodeApiWrapper({
       $type: "classic",
+      serviceOverrides: getLanguagesServiceOverride(),
       viewsConfig: { $type: "EditorService" },
       // Workers are already configured above.
       monacoWorkerFactory: () => {},

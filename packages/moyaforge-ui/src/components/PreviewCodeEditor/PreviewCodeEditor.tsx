@@ -304,7 +304,8 @@ export function PreviewCodeEditor<T = unknown>({
       height="100%"
       theme={theme}
       onMount={(instance) => {
-        const node = instance.getDomNode();
+        // The model view is replaced on file switches. Its container persists.
+        const node = instance.getContainerDomNode();
         if (node && host === overlayHost && !options?.fixedOverflowWidgets) {
           instance.onDidDispose(alignOverflowHost(node, host));
         }
