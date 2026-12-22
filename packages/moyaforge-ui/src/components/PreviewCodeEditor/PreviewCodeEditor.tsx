@@ -297,6 +297,8 @@ export function PreviewCodeEditor<T = unknown>({
       height="100%"
       options={{
         fixedOverflowWidgets: true,
+        // Monaco routes context menus through the overflow host in shadow mode.
+        useShadowDOM: true,
         overflowWidgetsDomNode: overlayHost ?? undefined,
         automaticLayout: true,
         ...options,
@@ -474,7 +476,7 @@ export function PreviewCodeEditor<T = unknown>({
               <LiveWorkspace
                 resetVersion={layoutReset}
                 layout="editor"
-                editor={editor}
+                editor={overlayHost ? editor : null}
                 preview={null}
                 initialDirection={direction}
                 onClearOutput={renderOutput ? undefined : clearMessages}
