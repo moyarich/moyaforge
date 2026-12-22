@@ -1,19 +1,11 @@
-/* Inherited by Monaco menus, including menus inside a shadow root. */
-.mf-preview-code-editor {
-  --vscode-menu-background: var(--mf-preview-code-editor-menu-background, light-dark(#fff, #252526));
-  --vscode-menu-foreground: var(--mf-preview-code-editor-menu-foreground, light-dark(#333, #ccc));
-  --vscode-menu-border: var(--mf-preview-code-editor-menu-border, light-dark(#ddd, #454545));
+/* A sibling of the clipped workspace stays inside the dialog's top layer. */
+.mf-preview-code-editor-overlay-host {
+  position: fixed;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: var(--mr-monaco-overlay-z-index, var(--mf-preview-code-editor-menu-z-index, 100));
 }
-
-/* Monaco overlays must remain opaque above the dock and resize handles. */
-.mf-preview-code-editor .monaco-menu-container {
-  background: var(--vscode-menu-background);
-  color: var(--vscode-menu-foreground, inherit);
-  border: 1px solid var(--mf-preview-code-editor-menu-border, light-dark(#ddd, #454545));
-  border-radius: var(--mf-preview-code-editor-menu-radius, 0.375rem);
-  box-shadow: var(--mf-preview-code-editor-menu-shadow, 0 4px 16px #0003);
+.mf-preview-code-editor-overlay-host > * {
+  pointer-events: auto;
 }
-.mf-preview-code-editor .context-view {
-  z-index: var(--mf-preview-code-editor-menu-z-index, 100);
-}
-
