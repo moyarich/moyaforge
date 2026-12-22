@@ -69,16 +69,16 @@
 .mf-preview-code-editor > .mf-preview-code-editor-live {
   flex: 1 1 auto;
   min-block-size: 0;
+  overflow: hidden;
 }
-.mf-preview-code-editor-workspace > .mf-resizable-group-vertical {
-  /* Percentage-based split panes need a definite block size. */
-  block-size: var(--mf-preview-code-editor-workspace-height, 36rem);
-}
+
 .mf-preview-code-editor-output {
   border-block-start: 0;
 }
 .mf-preview-code-editor-output [role="status"] {
-  margin: 0 0 0.625rem;
+  flex: none;
+  margin: 0;
+  padding: var(--mf-preview-code-editor-status-padding, 0.375rem 0.625rem);
   font-size: 0.875rem;
 }
 .mf-preview-code-editor-output > .mf-preview-actions {
@@ -107,7 +107,9 @@
 }
 .mf-preview-code-editor-dock {
   padding: 0;
-  min-block-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  box-sizing: border-box;
 }
 .mf-preview-code-editor-dock-shell {
   --mf-editor-radius: 0;
@@ -199,6 +201,23 @@ html:has(.mf-preview-code-editor-dialog:modal) {
     0.375rem
   );
   min-inline-size: 0;
+  block-size: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.mf-preview-code-editor-dock-shell > .mf-editor-content {
+  flex: 1;
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.mf-preview-code-editor-console {
+  flex: 1 1 auto;
+  min-block-size: 0;
 }
 
 .mf-preview-code-editor-dock-bar {
@@ -328,4 +347,20 @@ html:has(.mf-preview-code-editor-dialog:modal) {
     max-height: calc(100dvh - 24px);
     overflow-y: auto;
   }
+}
+
+/* Monaco overlays must remain opaque above the dock and resize handles. */
+.mf-preview-code-editor .monaco-menu-container {
+  --_mf-preview-code-editor-menu-background: var(
+    --mf-preview-code-editor-menu-background,
+    var(--vscode-menu-background, light-dark(#fff, #252526))
+  );
+  background: var(--_mf-preview-code-editor-menu-background);
+  color: var(--vscode-menu-foreground, inherit);
+  border: 1px solid var(--mf-preview-code-editor-menu-border, light-dark(#ddd, #454545));
+  border-radius: var(--mf-preview-code-editor-menu-radius, 0.375rem);
+  box-shadow: var(--mf-preview-code-editor-menu-shadow, 0 4px 16px #0003);
+}
+.mf-preview-code-editor .context-view {
+  z-index: var(--mf-preview-code-editor-menu-z-index, 100);
 }
