@@ -67,6 +67,7 @@ import {
 } from "../ResizablePanel/index.js";
 import "./PreviewCodeEditor.css";
 import "./PreviewCodeEditorMonaco.css";
+import { alignOverflowHost } from "./alignOverflowHost.js";
 
 /** Discriminated result of a caller-owned preview execution. */
 export type PreviewExecutionState<T> =
@@ -91,6 +92,8 @@ interface PreviewCodeEditorBaseProps {
   height?: number | string;
   /** Allow resizing the outer preview frame. @default true */
   resizable?: boolean;
+  /** Registered Monaco theme. Defaults to the surrounding color scheme. */
+  theme?: string;
   options?: MonacoEditorReactProps["options"];
   tools?: ReactNode;
   runtimes?: readonly CodeRuntime[];
@@ -145,6 +148,7 @@ export function PreviewCodeEditor<T = unknown>({
   usageFileName = "PreviewCodeEditor.tsx",
   height = 320,
   resizable = true,
+  theme,
   options,
   tools,
   showBreadcrumbs = false,
@@ -287,7 +291,9 @@ export function PreviewCodeEditor<T = unknown>({
         file.name === initialFiles[index]?.name &&
         file.value === initialFiles[index]?.value,
     );
-  const editor = (
+  // Monaco reads the overflow node only during construction.
+  const host = options?.overflowWidgetsDomNode ?? overlayHost;
+  const editor = host && (
     <MonacoEditorPanel
       files={editorFiles}
       activeFile={activeFile}
@@ -296,13 +302,20 @@ export function PreviewCodeEditor<T = unknown>({
         if (explicit) clear();
       }}
       height="100%"
+      theme={theme}
+      onMount={(instance) => {
+        const node = instance.getDomNode();
+        if (node && host === overlayHost && !options?.fixedOverflowWidgets) {
+          instance.onDidDispose(alignOverflowHost(node, host));
+        }
+      }}
       options={{
-        fixedOverflowWidgets: true,
-        // Monaco routes context menus through the overflow host in shadow mode.
+        // Fixed shadow menus escape the modal into Monaco's window container.
+        fixedOverflowWidgets: false,
         useShadowDOM: true,
-        overflowWidgetsDomNode: overlayHost ?? undefined,
         automaticLayout: true,
         ...options,
+        overflowWidgetsDomNode: host,
       }}
       showBreadcrumbs={showBreadcrumbs}
       renderBreadcrumbs={renderBreadcrumbs}
@@ -477,7 +490,7 @@ export function PreviewCodeEditor<T = unknown>({
               <LiveWorkspace
                 resetVersion={layoutReset}
                 layout="editor"
-                editor={overlayHost ? editor : null}
+                editor={editor}
                 preview={null}
                 initialDirection={direction}
                 onClearOutput={renderOutput ? undefined : clearMessages}
