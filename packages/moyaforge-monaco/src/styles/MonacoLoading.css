@@ -1,16 +1,24 @@
 .mf-monaco-loading {
+  --_mr-monaco-loading-gap: var(--mr-monaco-loading-gap, 0.625rem);
+  --_mr-monaco-loading-padding: var(--mr-monaco-loading-padding, 2rem);
+  --_mr-monaco-loading-font: var(
+    --mr-monaco-loading-font,
+    0.8125rem/1.5 system-ui, sans-serif
+  );
+  --_mr-monaco-loading-color: var(--mr-monaco-loading-color, inherit);
+  --_mr-monaco-loading-background: var(--mr-monaco-loading-background, transparent);
+  --_mr-monaco-loading-spin-duration: var(--mr-monaco-loading-spin-duration, 1s);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.625rem;
-  padding: 2rem;
-  font:
-    0.8125rem/1.5 system-ui,
-    sans-serif;
-  color: inherit;
+  gap: var(--_mr-monaco-loading-gap);
+  padding: var(--_mr-monaco-loading-padding);
+  font: var(--_mr-monaco-loading-font);
+  color: var(--_mr-monaco-loading-color);
+  background: var(--_mr-monaco-loading-background);
 }
 .mf-monaco-loading svg {
-  animation: mf-monaco-spin 1s linear infinite;
+  animation: mf-monaco-spin var(--_mr-monaco-loading-spin-duration) linear infinite;
 }
 @keyframes mf-monaco-spin {
   to {
