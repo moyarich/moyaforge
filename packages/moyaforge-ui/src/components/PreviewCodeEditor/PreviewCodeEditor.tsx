@@ -65,6 +65,7 @@ import {
   ResizablePanel,
   ResizableHandle,
 } from "../ResizablePanel/index.js";
+import "@moyarich/moyaforge-monaco/styles.css";
 import "./PreviewCodeEditor.css";
 import "./PreviewCodeEditorMonaco.css";
 
