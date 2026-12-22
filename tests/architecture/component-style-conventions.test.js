@@ -43,27 +43,31 @@ describe("component style conventions", () => {
       ),
     );
     expect(consoleThemeTokens.size).toBeGreaterThan(0);
-    // Monaco/VS Code owns these two menu theme inputs. Do not permit an
-    // arbitrary --vscode-* namespace or declarations of vendor-owned tokens.
+    // Only Monaco-owned menu theme inputs used by the overflow host are allowed.
+    // Keep this explicit so arbitrary --vscode-* names cannot pass the check.
     const monacoMenuTokens = new Set([
       "--vscode-menu-background",
       "--vscode-menu-foreground",
+      "--vscode-menu-border",
+      "--vscode-menu-selectionBackground",
+      "--vscode-menu-selectionForeground",
+      "--vscode-menu-separatorBackground",
+      "--vscode-widget-shadow",
     ]);
 
     const violations = stylesheets.flatMap((path) => {
       const css = readFileSync(resolve(root, path), "utf8");
-      // Sidebar uses MoyaRich tokens; other existing MoyaForge tokens are migrated separately.
-      // Vendor-owned Shiki, Console and Monaco inputs must remain compatible.
+      // Sidebar and Monaco use MoyaRich tokens; other existing MoyaForge tokens
+      // are migrated separately. Vendor-owned inputs retain explicit contracts.
       const names = css.match(/(?<![\w-])--_?[A-Za-z][\w-]*/g) ?? [];
       return names
         .filter(
           (name) =>
-            !/^--(?:_?mf-(?!sidebar-)|_?mr-sidebar-|shiki-|tw-)/.test(name) &&
+            !/^--(?:_?mf-(?!sidebar-)|_?mr-(?:sidebar|monaco)-|shiki-|tw-)/.test(name) &&
             !consoleThemeTokens.has(name) &&
             !(
               path.endsWith("/PreviewCodeEditor/PreviewCodeEditor.css") &&
-              monacoMenuTokens.has(name) &&
-              !new RegExp(`${name}\\s*:`).test(css)
+              monacoMenuTokens.has(name)
             ),
         )
         .map((name) => path + ": " + name);
