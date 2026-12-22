@@ -22,6 +22,16 @@ test("Monaco menus stay themed and interactive across workspace expansion", asyn
     await expect.poll(() => menu.evaluate(el =>
       getComputedStyle(el).getPropertyValue("--vscode-menu-background").trim(),
     )).not.toBe("");
+    // The public override should win at the shadow boundary, then reveal
+    // the original native theme again when removed.
+    const menuBackground = () => menu.evaluate(el =>
+      getComputedStyle(el).getPropertyValue("--vscode-menu-background").trim(),
+    );
+    const nativeBackground = await menuBackground();
+    await host.evaluate(el => el.style.setProperty("--mr-monaco-menu-background", "rgb(21, 37, 53)"));
+    await expect.poll(menuBackground).toBe("rgb(21, 37, 53)");
+    await host.evaluate(el => el.style.removeProperty("--mr-monaco-menu-background"));
+    await expect.poll(menuBackground).toBe(nativeBackground);
     // Monaco paints the scrollable surface inside the menu container.
     await expect(menu.locator(".monaco-scrollable-element").first()).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await menu.hover();
@@ -97,14 +107,13 @@ test("Big O color picker stays open while moving the mouse from the swatch into 
   const dialog = page.locator(".mf-preview-code-editor-dialog").filter({ has: preview });
   const editor = dialog.locator(".mf-preview-code-editor-source .monaco-editor").first();
   const host = dialog.locator(".mf-preview-code-editor-overlay-host");
-  await expect(editor).toBeVisible({ timeout: 30000 });
-  await editor.click({ position: { x: 80, y: 40 } });
-
-  // Scroll the virtualized editor to the first curve's color on line 27.
+  // Use the CSS model and the reported color, independent of TSX color
+  // provider registration and virtualized line positioning.
+  await dialog.getByText("Example.css", { exact: true }).first().click();
+  await expect(editor.locator(".view-lines")).toContainText("block-size");
+  await editor.locator(".view-lines").click({ position: { x: 8, y: 10 } });
   await page.keyboard.press("ControlOrMeta+Home");
-  for (let line = 1; line < 27; line++) {
-    await page.keyboard.press("ArrowDown");
-  }
+  await page.keyboard.insertText(".big-o-board { color: #0089ef; }\n");
   const swatch = editor.locator(".view-line").filter({ hasText: "#0089ef" })
     .locator(".colorpicker-color-decoration").first();
   await expect(swatch).toBeVisible();
