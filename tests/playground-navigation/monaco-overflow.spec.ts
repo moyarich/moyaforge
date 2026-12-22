@@ -64,3 +64,24 @@ test("console documentation has an opaque Monaco hover surface", async ({ page }
   await expect(tooltip).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(tooltip.locator("..")).toHaveCSS("border-top-style", "solid");
 });
+
+test("editor and overlay follow system appearance until manually toggled", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/#/ui/components/preview-code-editor/console-output");
+  const dialog = page.locator(".mf-preview-code-editor-dialog").first();
+  const editor = dialog.locator(".mf-preview-code-editor-source .monaco-editor").first();
+  const host = dialog.locator(".mf-preview-code-editor-overlay-host");
+  const palette = () => host.evaluate(node =>
+    getComputedStyle(node).getPropertyValue("--_mr-monaco-menu-background").trim(),
+  );
+  await expect(editor).toHaveClass(/vs-dark/);
+  await expect.poll(palette).not.toBe("");
+  const dark = await palette();
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(editor).not.toHaveClass(/vs-dark/);
+  await expect.poll(palette).not.toBe(dark);
+  await page.getByRole("button", { name: "Toggle appearance" }).click();
+  await expect(editor).toHaveClass(/vs-dark/);
+  await expect.poll(palette).toBe(dark);
+  await expect(host.locator(".monaco-editor")).toHaveCount(0);
+});

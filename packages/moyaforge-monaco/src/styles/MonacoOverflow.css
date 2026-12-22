@@ -40,3 +40,44 @@
   --vscode-menu-separatorBackground: var(--_mr-monaco-menu-separator-background);
   --vscode-widget-shadow: var(--_mr-monaco-menu-shadow-color);
 }
+
+/* Detached widgets inherit the live Monaco palette from the overflow host.
+   Keep the editor's measured content area intact around the picker. */
+.mf-monaco-overflow :is(.monaco-resizable-hover, .monaco-hover) {
+  background-color: var(--vscode-editorHoverWidget-background, var(--vscode-editorWidget-background));
+  color: var(--vscode-editorHoverWidget-foreground, var(--vscode-editor-foreground));
+  border: 1px solid var(--vscode-editorHoverWidget-border, var(--vscode-editorWidget-border));
+  border-radius: var(--vscode-cornerRadius-large, 4px);
+  box-shadow: var(--vscode-shadow-lg, 0 4px 12px var(--vscode-widget-shadow));
+}
+.mf-monaco-overflow .monaco-resizable-hover {
+  box-sizing: content-box;
+}
+.mf-monaco-overflow .monaco-resizable-hover > .monaco-hover {
+  overflow: hidden;
+  border: 0;
+  box-shadow: none;
+}
+.mf-monaco-overflow .monaco-hover a {
+  color: var(--vscode-textLink-foreground);
+}
+.mf-monaco-overflow .monaco-hover a:hover {
+  color: var(--vscode-textLink-activeForeground);
+}
+.mf-monaco-overflow .hover-row-with-copy {
+  position: relative;
+  padding-inline-end: 1.5rem;
+}
+.mf-monaco-overflow .hover-copy-button {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  opacity: 0;
+  cursor: pointer;
+}
+.mf-monaco-overflow .hover-row-with-copy:is(:hover, :focus-within) .hover-copy-button {
+  opacity: 1;
+}
+.mf-monaco-overflow .hover-copy-button:hover {
+  background-color: var(--vscode-toolbar-hoverBackground);
+}

@@ -7,7 +7,7 @@ import {
 } from "../../ResizablePanel/index.js";
 import { DocumentationSearch } from "../../Search/DocumentationSearch.js";
 import { Sidebar } from "../../Sidebar/index.js";
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import type {
   DocumentationSitePage,
   DocumentationSiteProps,
@@ -47,7 +47,17 @@ export function DocumentationSite({
   const layoutId = useId();
   const { menu, setMenu, menuButton, closeMenu, closeAfterNavigation } =
     useMobileNavigation(currentPath);
-  const [dark, setDark] = useState(false);
+  const [appearance, setAppearance] = useState<boolean | null>(null);
+  const [systemDark, setSystemDark] = useState(false);
+  useEffect(() => {
+    if (appearance !== null || !window.matchMedia) return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const sync = () => setSystemDark(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, [appearance]);
+  const dark = appearance ?? systemDark;
   const {
     visiblePages,
     current,
@@ -157,7 +167,7 @@ export function DocumentationSite({
           <button
             type="button"
             className="mf-docs-focus-ring"
-            onClick={() => setDark((value) => !value)}
+            onClick={() => setAppearance(!dark)}
             aria-label="Toggle appearance"
           >
             {dark ? "☀" : "☾"}

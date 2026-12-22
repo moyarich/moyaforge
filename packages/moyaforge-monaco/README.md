@@ -179,6 +179,13 @@ import { MonacoEditorPanel } from "@moyarich/moyaforge-ui/components/MonacoEdito
 
 ## Styling and native options
 
+Import the package stylesheet once in your application entry point so detached
+hover panels and color pickers inherit Monaco's active theme.
+
+```ts
+import "@moyarich/moyaforge-monaco/styles.css";
+```
+
 Both editor integrations accept native Monaco options. Use `theme` to select a
 registered Monaco theme and `options` to customize editor typography, minimap,
 padding, and other editor behavior. Floating menus use document theme scope by
