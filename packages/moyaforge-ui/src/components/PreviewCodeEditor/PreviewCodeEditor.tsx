@@ -66,6 +66,7 @@ import {
   ResizableHandle,
 } from "../ResizablePanel/index.js";
 import "./PreviewCodeEditor.css";
+import "./PreviewCodeEditorMonaco.css";
 
 /** Discriminated result of a caller-owned preview execution. */
 export type PreviewExecutionState<T> =
