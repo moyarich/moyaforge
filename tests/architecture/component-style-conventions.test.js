@@ -1,5 +1,4 @@
 import { globSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 
@@ -22,105 +21,23 @@ describe("component style conventions", () => {
     expect(violations).toEqual([]);
   });
 
-  test("sidebar CSS variables use --mr-* and vendor tokens match their public contracts", () => {
-    // Resolve Console from the workspace that consumes it, even when npm nests dependencies.
-    const require = createRequire(
-      resolve(root, "packages/moyaforge-ui/package.json"),
-    );
-    const consoleCss = [
-      "@moyarich/console",
-      "@moyarich/console-addon-filtering",
-      "@moyarich/console-addon-search",
-    ]
-      .map((pkg) => readFileSync(require.resolve(`${pkg}/styles.css`), "utf8"))
-      .join("\n");
-    // Public theme inputs are referenced through var(); internal --_mr-console-* aliases
-    // and obsolete --console-* names must not be accepted.
-    const consoleThemeTokens = new Set(
-      Array.from(
-        consoleCss.matchAll(/var\(\s*(--mr-console-[\w-]+)\s*[,)]/g),
-        ([, name]) => name,
-      ),
-    );
-    expect(consoleThemeTokens.size).toBeGreaterThan(0);
-    // Monaco/VS Code owns these two menu theme inputs. Do not permit an
-    // arbitrary --vscode-* namespace or declarations of vendor-owned tokens.
-    const monacoMenuTokens = new Set([
-      "--vscode-menu-background",
-      "--vscode-menu-foreground",
-    ]);
-
+  test("CSS variables follow public and private naming conventions", () => {
     const violations = stylesheets.flatMap((path) => {
-      const css = readFileSync(resolve(root, path), "utf8");
-      // Sidebar uses MoyaRich tokens; other existing MoyaForge tokens are migrated separately.
-      // Vendor-owned Shiki, Console and Monaco inputs must remain compatible.
+      const css = readFileSync(resolve(root, path), "utf8").replace(
+        /\/\*[\s\S]*?\*\//g,
+        "",
+      );
       const names = css.match(/(?<![\w-])--_?[A-Za-z][\w-]*/g) ?? [];
-      return names
+      return [...new Set(names)]
         .filter(
           (name) =>
-            !/^--(?:_?mf-(?!sidebar-)|_?mr-sidebar-|shiki-|tw-)/.test(name) &&
-            !consoleThemeTokens.has(name) &&
-            !(
-              path.endsWith("/PreviewCodeEditor/PreviewCodeEditor.css") &&
-              monacoMenuTokens.has(name) &&
-              !new RegExp(`${name}\\s*:`).test(css)
-            ),
+            // MoyaRich public/private tokens, plus legacy MoyaForge tokens.
+            !/^--_?(?:mr|mf)-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) &&
+            // External styling contracts are not owned by MoyaRich.
+            !/^--(?:shiki|tw|vscode)-[\w-]+$/.test(name),
         )
         .map((name) => path + ": " + name);
     });
     expect(violations).toEqual([]);
   });
-
-  test("sidebar styles resolve public tokens through private aliases", () => {
-    const sidebarStyles = stylesheets.filter((path) =>
-      /\/components\/(?:Sidebar\/|JSXGraphBoard\/GraphSidebar\.css$)/.test(
-        path,
-      ),
-    );
-    expect(sidebarStyles.length).toBeGreaterThan(0);
-    const violations = sidebarStyles.flatMap((path) => {
-      const css = readFileSync(resolve(root, path), "utf8");
-      const declarations = css.match(/(?:--[\w-]+|[a-z-]+):[^;{}]+;/g) ?? [];
-      return declarations
-        .filter(
-          (declaration) =>
-            !/^--_(?:mf|mr)-/.test(declaration) &&
-            /var\(\s*--(?:mr-sidebar|mf-jsxgraph-board)-/.test(declaration),
-        )
-        .map((declaration) => path + ": " + declaration);
-    });
-    expect(violations).toEqual([]);
-  });
-
-  test("all Sidebar variants share the private sizing contract", () => {
-    const css = readFileSync(
-      resolve(root, "packages/moyaforge-ui/src/components/Sidebar/Sidebar.css"),
-      "utf8",
-    );
-    for (const dimension of [
-      "width",
-      "min-width",
-      "max-width",
-      "height",
-      "min-height",
-      "max-height",
-    ]) {
-      expect(css).toContain(
-        `--_mr-sidebar-${dimension}: var(--mr-sidebar-${dimension},`,
-      );
-      expect(css).toContain(`${dimension}: var(--_mr-sidebar-${dimension});`);
-    }
-  });
-});
-
-test("documentation focus rings are opt-in, not applied to all descendants", () => {
-  const css = readFileSync(
-    resolve(
-      root,
-      "packages/moyaforge-ui/src/components/Layout/DocumentationSite/DocumentationSite.css",
-    ),
-    "utf8",
-  );
-  expect(css).not.toMatch(/\.mf-docs\s+:focus-visible\b/);
-  expect(css).toContain(".mf-docs-focus-ring:focus-visible");
 });

@@ -47,6 +47,8 @@ export function ReactMonacoSourceEditor(props: ReactMonacoSourceEditorProps) {
         stickyScroll: { enabled: false },
         overviewRulerLanes: 0,
         hideCursorInOverviewRuler: true,
+        // Floating Monaco menus need the document theme variables (Monaco 0.58).
+        useShadowDOM: false,
         ...props.options,
       }}
     />
