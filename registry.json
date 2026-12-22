@@ -1822,14 +1822,14 @@
           "target": "~/src/components/ui/PreviewCodeEditor/PreviewCodeEditor.css"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/PreviewCodeEditorMonaco.css",
-          "type": "registry:file",
-          "target": "~/src/components/ui/PreviewCodeEditor/PreviewCodeEditorMonaco.css"
-        },
-        {
           "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/PreviewCodeEditor.tsx",
           "type": "registry:file",
           "target": "~/src/components/ui/PreviewCodeEditor/PreviewCodeEditor.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/PreviewCodeEditorMonaco.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/PreviewCodeEditor/PreviewCodeEditorMonaco.css"
         },
         {
           "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/index.ts",
