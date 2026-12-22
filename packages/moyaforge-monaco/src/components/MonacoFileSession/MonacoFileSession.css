@@ -1,4 +1,6 @@
 .mf-monaco-file-session {
-  width: 100%;
-  min-width: 0;
+  --_mr-monaco-session-width: var(--mr-monaco-session-width, 100%);
+  --_mr-monaco-session-min-width: var(--mr-monaco-session-min-width, 0);
+  width: var(--_mr-monaco-session-width);
+  min-width: var(--_mr-monaco-session-min-width);
 }
