@@ -6,6 +6,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Fixed
+
+- Give Monaco context menus an opaque, theme-aware surface, border, shadow, and stacking order in `PreviewCodeEditor`, with public CSS properties for customization.
+- Remove competing vertical workspace height rules so resizable editor and output panels use their allocated space consistently.
+- Constrain docked Console content to the available panel height and tighten runtime status spacing without changing editor or output controls.
+
 ## [0.3.1] - 2026-12-21
 
 ### Added
