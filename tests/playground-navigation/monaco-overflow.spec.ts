@@ -88,3 +88,53 @@ test("editor and overlay follow system appearance until manually toggled", async
   await expect.poll(palette).toBe(dark);
   await expect(host.locator(".monaco-editor")).toHaveCount(0);
 });
+
+test("Big O color picker stays open while moving the mouse from the swatch into it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/#/ui/components/jsxgraph-board/big-o-notation");
+  const preview = page.getByRole("region", { name: "Complexity growth comparison" });
+  await preview.scrollIntoViewIfNeeded();
+  const dialog = page.locator(".mf-preview-code-editor-dialog").filter({ has: preview });
+  const editor = dialog.locator(".mf-preview-code-editor-source .monaco-editor").first();
+  const host = dialog.locator(".mf-preview-code-editor-overlay-host");
+  await expect(editor).toBeVisible({ timeout: 30000 });
+  await editor.click({ position: { x: 80, y: 40 } });
+
+  // Scroll the virtualized editor to the first curve's color on line 27.
+  await page.keyboard.press("ControlOrMeta+Home");
+  for (let line = 1; line < 27; line++) {
+    await page.keyboard.press("ArrowDown");
+  }
+  const swatch = editor.locator(".view-line").filter({ hasText: "#0089ef" })
+    .locator(".colorpicker-color-decoration").first();
+  await expect(swatch).toBeVisible();
+  await swatch.hover();
+  const picker = host.locator(".colorpicker-widget");
+  await expect(picker).toBeInViewport();
+  const saturation = picker.locator(".saturation-wrap");
+  const from = await swatch.boundingBox();
+  const to = await saturation.boundingBox();
+  if (!from || !to) throw new Error("Color swatch or picker is not rendered");
+
+  const start = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
+  const end = { x: to.x + to.width / 3, y: to.y + to.height / 3 };
+  // A single locator.click would jump over the gap and miss the regression.
+  for (let step = 1; step <= 12; step++) {
+    await page.mouse.move(
+      start.x + (end.x - start.x) * step / 12,
+      start.y + (end.y - start.y) * step / 12,
+    );
+    await page.waitForTimeout(35);
+  }
+  // Remaining over the picker must keep it open beyond the hiding delay.
+  await page.waitForTimeout(1100);
+  await expect(picker).toBeVisible();
+  expect(await saturation.evaluate((element, point) =>
+    element.contains(element.ownerDocument.elementFromPoint(point.x, point.y)),
+  end)).toBe(true);
+
+  await page.mouse.click(end.x, end.y);
+  await expect(editor.locator(".view-lines")).not.toContainText("#0089ef");
+  await page.keyboard.press("Escape");
+  await expect(picker).toBeHidden();
+});

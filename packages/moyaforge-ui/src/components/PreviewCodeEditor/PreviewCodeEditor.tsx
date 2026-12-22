@@ -316,6 +316,13 @@ export function PreviewCodeEditor<T = unknown>({
         useShadowDOM: true,
         automaticLayout: true,
         ...options,
+        // A detached hover may be separated from its color swatch by other
+        // editor content. Give the pointer time to reach the interactive widget.
+        hover: {
+          sticky: true,
+          hidingDelay: 1000,
+          ...options?.hover,
+        },
         overflowWidgetsDomNode: host,
       }}
       showBreadcrumbs={showBreadcrumbs}

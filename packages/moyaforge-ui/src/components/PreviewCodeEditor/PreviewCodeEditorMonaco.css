@@ -6,6 +6,20 @@
   pointer-events: none;
   z-index: var(--mr-monaco-overlay-z-index, var(--mf-preview-code-editor-menu-z-index, 100));
 }
+/* Only actual widgets should receive pointer events. The overflow layers
+   themselves must not intercept the pointer as it leaves the editor text. */
 .mf-preview-code-editor-overlay-host > * {
+  pointer-events: auto;
+}
+.mf-preview-code-editor-overlay-host > :is(
+  .overflowingContentWidgets,
+  .overflowingOverlayWidgets
+) {
+  pointer-events: none;
+}
+.mf-preview-code-editor-overlay-host > :is(
+  .overflowingContentWidgets,
+  .overflowingOverlayWidgets
+) > * {
   pointer-events: auto;
 }
