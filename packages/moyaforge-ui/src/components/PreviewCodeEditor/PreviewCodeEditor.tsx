@@ -428,7 +428,7 @@ export function PreviewCodeEditor<T = unknown>({
             {explicit && (
               <button
                 type="button"
-                className="mf-preview-action"
+                className="mf-preview-action mf-preview-code-editor-run"
                 onClick={() => void run()}
               >
                 <Play size={15} aria-hidden="true" />
