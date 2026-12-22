@@ -186,11 +186,11 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 .mf-preview-code-editor-dock-shell {
   --_mf-preview-code-editor-dock-control-size: var(
     --mf-preview-code-editor-dock-control-size,
-    var(--_mf-preview-code-editor-control-height)
+    1.5rem
   );
   --_mf-preview-code-editor-dock-field-size: var(
     --mf-preview-code-editor-dock-field-size,
-    2rem
+    1.75rem
   );
   --_mf-preview-code-editor-dock-gap: var(
     --mf-preview-code-editor-dock-gap,
@@ -221,7 +221,7 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 }
 
 .mf-preview-code-editor-dock-bar {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   box-sizing: border-box;
   flex: none;
   inline-size: 100%;
@@ -231,11 +231,12 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 }
 
 .mf-preview-code-editor-dock-bar > span {
-  flex: 1 1 auto;
+  flex: 1 0 auto;
   min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  align-self: center;
+  line-height: 1.25;
 }
 
 .mf-preview-code-editor-dock-bar .mf-preview-code-editor-console-actions {
@@ -255,91 +256,108 @@ html:has(.mf-preview-code-editor-dialog:modal) {
   padding: 0;
 }
 
-/* The workspace title, dock actions and Console menu share a single row. */
+/* Keep the Console chrome visually consistent with the editor tabs. */
 .mf-preview-code-editor-console {
-  --mr-console-filtering-font-size: var(--_mf-preview-code-editor-chrome-font);
-  --mr-console-search-font-size: var(--_mf-preview-code-editor-chrome-font);
-  --mr-console-filtering-font-weight: 400;
-  --mr-console-search-control-size: var(--_mf-preview-code-editor-dock-field-size);
-  --mr-console-search-button-size: var(--_mf-preview-code-editor-dock-control-size);
-  --mr-console-search-field-gap: var(--_mf-preview-code-editor-dock-gap);
-  --mr-console-search-options-column-gap: var(--mf-preview-code-editor-search-option-gap, 0.5rem);
+  --mr-console-panel-background-color: var(--_mf-preview-code-editor-surface);
+  --mr-console-background-color: var(--_mf-preview-code-editor-surface);
+  --mr-console-panel-header-background-color: var(--_mf-preview-code-editor-chrome);
   --mr-console-panel-border: 0;
   --mr-console-panel-border-radius: 0;
   --mr-console-panel-box-shadow: none;
   --mr-console-panel-header-padding: 0;
   --mr-console-panel-header-gap: 0;
   --mr-console-panel-header-border-bottom: 0;
-  --mr-console-panel-control-size: var(
-    --_mf-preview-code-editor-dock-control-size
-  );
+  --mr-console-panel-elements-padding: var(--mf-preview-code-editor-console-controls-padding, 0.5rem);
+  --mr-console-panel-elements-gap: var(--_mf-preview-code-editor-dock-gap);
+  --mr-console-panel-control-size: var(--_mf-preview-code-editor-dock-control-size);
+  --mr-console-panel-control-border-radius: 0.375rem;
+  --mr-console-panel-control-background-color: var(--_mf-preview-code-editor-surface);
+
+  --mr-console-filtering-font-size: var(--_mf-preview-code-editor-chrome-font);
+  --mr-console-filtering-font-weight: 400;
+  --mr-console-filtering-background-color: var(--_mf-preview-code-editor-surface);
+  --mr-console-filtering-border-color: var(--_mf-preview-code-editor-line);
+  --mr-console-filtering-control-size: var(--_mf-preview-code-editor-dock-field-size);
+  --mr-console-filtering-radius: 0.375rem;
+  --mr-console-filtering-padding: 1px 3px 1px 8px;
+  --mr-console-filtering-input-basis: 3.5rem;
+  --mr-console-filtering-button-padding: 2px 5px;
+  --mr-console-filtering-gap: 0.125rem;
+  --mr-console-search-font-size: var(--_mf-preview-code-editor-chrome-font);
+  --mr-console-search-background-color: var(--_mf-preview-code-editor-surface);
+  --mr-console-search-border-color: var(--_mf-preview-code-editor-line);
+  --mr-console-search-control-size: var(--_mf-preview-code-editor-dock-field-size);
+  --mr-console-search-button-size: var(--_mf-preview-code-editor-dock-control-size);
+  --mr-console-search-row-radius: 0.375rem;
+  --mr-console-search-row-gap: 0.125rem;
+  --mr-console-search-field-gap: 0.25rem;
+  --mr-console-search-field-padding-inline-start: 0.5rem;
+  --mr-console-search-options-column-gap: var(--mf-preview-code-editor-search-option-gap, 0.5rem);
 }
 
-/* Compact spacing for the installed Console 0.3.0 addon controls. */
 .mf-preview-code-editor-console .console-panel-elements-before-output {
   align-items: start;
   gap: var(--_mf-preview-code-editor-dock-gap);
-  padding: var(--_mf-preview-code-editor-dock-padding);
+  padding: var(--mf-preview-code-editor-console-controls-padding, 0.5rem);
+  background: var(--_mf-preview-code-editor-surface);
 }
 
-.mf-preview-code-editor-console
-  .console-panel-elements-before-output
-  .console-panel-element {
-  flex: 1 1 16rem;
-}
-
-.mf-preview-code-editor-console .console-filtering-controls {
-  flex-wrap: wrap;
-  min-height: var(--_mf-preview-code-editor-dock-field-size);
-  gap: var(--_mf-preview-code-editor-dock-gap);
-  padding: 2px 4px 2px 8px;
-  border-radius: 0.5rem;
-  box-shadow: none;
-}
-
-.mf-preview-code-editor-console .console-filtering-search-input {
-  flex: 1 1 7rem;
-  min-width: 0;
-  width: auto;
-  padding: 4px 0;
-}
-
+/* Allow additional source/reset controls to wrap only when they need to. */
 .mf-preview-code-editor-console .console-filtering-actions {
-  flex: 0 1 auto;
-  flex-wrap: wrap;
-  width: auto;
-  max-width: 100%;
+  min-width: 0;
 }
-
+.mf-preview-code-editor-console .console-filtering-trigger {
+  white-space: nowrap;
+}
 .mf-preview-code-editor-console .console-filtering-method-menu {
   margin-inline-end: 0;
 }
-
-.mf-preview-code-editor-console
-  :is(
-    .console-filtering-trigger,
-    .console-filtering-reset,
-    .console-filtering-source-select
-  ) {
-  min-height: max(
-    24px,
-    calc(var(--_mf-preview-code-editor-dock-field-size) - 6px)
-  );
-  padding-block: 3px;
+.mf-preview-code-editor-console .console-filtering-source-select {
+  max-width: 100%;
 }
 
-.mf-preview-code-editor-console .console-search-controls {
-  gap: var(--_mf-preview-code-editor-dock-gap);
+/* Host documentation styles often target every label and input element. */
+.mf-preview-code-editor-console :is(
+  .console-search-controls-field,
+  .console-search-controls-options label,
+  .console-filtering-method-option
+) {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+.mf-preview-code-editor-console :is(
+  .console-search-controls-options,
+  .console-filtering-method-popover
+) input[type="checkbox"] {
+  flex: 0 0 auto;
   padding: 0;
-  background: transparent;
 }
-
+.mf-preview-code-editor-console .console-search-controls-options {
+  align-items: center;
+  color: var(--_mf-preview-code-editor-muted);
+  row-gap: 0.25rem;
+}
+.mf-preview-code-editor-console .console-search-controls-options label {
+  white-space: nowrap;
+}
 .mf-preview-code-editor-console .console-search-controls-row {
-  min-height: var(--_mf-preview-code-editor-dock-field-size);
+  flex-wrap: nowrap;
+  background: var(--_mf-preview-code-editor-surface);
 }
-
-.mf-preview-code-editor-console .console-search-controls input[type="search"] {
-  padding-block: 4px;
+.mf-preview-code-editor-console .console-search-controls-row [role="status"]:empty {
+  display: none;
+}
+.mf-preview-code-editor-console .console-empty {
+  padding: 1.25rem 0.5rem;
+  gap: 0.375rem;
+  font-family: var(--mf-preview-code-editor-chrome-font-family, system-ui, sans-serif);
+  font-size: var(--_mf-preview-code-editor-chrome-font);
+  color: var(--_mf-preview-code-editor-muted);
+}
+.mf-preview-code-editor-console .console-empty-icon {
+  inline-size: 1rem;
+  block-size: 1rem;
 }
 
 /* Console 0.3.0 compatibility until the upstream anchor fix is released. */
@@ -424,6 +442,7 @@ html:has(.mf-preview-code-editor-dialog:modal) {
   color: var(--_mf-preview-code-editor-muted);
   text-transform: none;
   font-weight: 500;
+  font-size: var(--_mf-preview-code-editor-chrome-font);
 }
 .mf-preview-code-editor-dock-bar .mf-preview-code-editor-console-actions {
   gap: var(--mf-preview-code-editor-action-gap, 0.125rem);
@@ -465,6 +484,8 @@ html:has(.mf-preview-code-editor-dialog:modal) {
   align-self: stretch;
   display: flex;
 }
+/* The output panel already has an inline-size query container. Use the dock
+   container for user-supplied output as well as the built-in Console. */
 .mf-preview-code-editor-dock-shell {
   container-type: inline-size;
   container-name: mf-preview-console;
@@ -474,32 +495,53 @@ html:has(.mf-preview-code-editor-dialog:modal) {
   align-items: center;
   padding: 0;
 }
+.mf-preview-code-editor-dock-bar .console-actions-popover-shell {
+  margin: 0;
+}
+.mf-preview-code-editor-dock-bar .console-actions-trigger {
+  border-color: transparent;
+  background: transparent;
+}
+.mf-preview-code-editor-dock-bar .console-actions-trigger:hover,
+.mf-preview-code-editor-dock-bar .console-actions-trigger:focus-visible,
+.mf-preview-code-editor-dock-bar .console-actions-popover-shell:has(:popover-open) .console-actions-trigger {
+  background: var(--_mf-editor-hover);
+}
 .mf-preview-code-editor-console .console-search-controls-row [role="status"] {
+  flex: 0 0 auto;
   padding: 0;
   border: 0;
+  white-space: nowrap;
 }
-@container mf-preview-console (max-width: 22rem) {
+
+@container mf-preview-console (max-width: 34rem) {
   .mf-preview-code-editor-console .console-panel-elements-before-output .console-panel-element {
     flex-basis: 100%;
     min-inline-size: 0;
   }
-  .mf-preview-code-editor-console .console-filtering-search-input {
-    flex-basis: 100%;
-  }
-  .mf-preview-code-editor-console .console-search-controls-row {
+}
+@container mf-preview-console (max-width: 16rem) {
+  /* A match count gets its own line only while there is a search query. */
+  .mf-preview-code-editor-console .console-search-controls-row:has([role="status"]:not(:empty)) {
     flex-wrap: wrap;
-    justify-content: flex-end;
   }
-  .mf-preview-code-editor-console .console-search-controls-field {
-    flex-basis: 100%;
+  .mf-preview-code-editor-console .console-search-controls-row [role="status"]:not(:empty) {
+    order: 1;
+    flex: 1 0 100%;
+    text-align: end;
+    padding: 0 0.25rem 0.125rem;
   }
 }
 @container mf-preview-console (max-width: 12rem) {
   .mf-preview-code-editor-dock-bar {
-    flex-wrap: wrap;
+    padding-block: 0.25rem;
+  }
+  .mf-preview-code-editor-dock-bar > span {
+    flex-basis: 100%;
   }
   .mf-preview-code-editor-dock-bar .mf-preview-code-editor-console-actions {
+    flex: 1 1 auto;
     flex-wrap: wrap;
-    flex-shrink: 1;
+    justify-content: flex-start;
   }
 }
