@@ -6,6 +6,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Added
+
+- Expose public `--mr-monaco-*` CSS properties for loading indicator spacing, typography, colors, animation duration and file-session sizing.
+
 ### Fixed
 
 - Keep floating editor menus in the document theme scope by default in React and TypeFox integrations, preventing transparent context menus with Monaco 0.58. Consumers can override `useShadowDOM` through native editor options.
