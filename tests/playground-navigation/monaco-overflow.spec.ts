@@ -1,8 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 test("Monaco menus stay themed and interactive across workspace expansion", async ({ page }) => {
-  await page.goto("/#/ui/components/preview-code-editor/monaco-editor");
-  const dialog = page.locator(".mf-preview-code-editor-dialog").first();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/#/ui/components/jsxgraph-board/big-o-notation");
+  const preview = page.getByRole("region", { name: "Complexity growth comparison" });
+  await preview.scrollIntoViewIfNeeded();
+  const dialog = page.locator(".mf-preview-code-editor-dialog").filter({ has: preview });
   const editor = dialog.locator(".mf-preview-code-editor-source .monaco-editor").first();
   const host = dialog.locator(".mf-preview-code-editor-overlay-host");
   const menu = host.locator(".monaco-menu-container").first();
