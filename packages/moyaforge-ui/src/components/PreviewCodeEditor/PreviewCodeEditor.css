@@ -364,3 +364,77 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 .mf-preview-code-editor .context-view {
   z-index: var(--mf-preview-code-editor-menu-z-index, 100);
 }
+
+/* Compact, neutral workspace chrome. Public tokens remain host-overridable. */
+.mf-preview-code-editor {
+  --_mf-preview-code-editor-surface: var(--mf-preview-code-editor-surface, light-dark(#fff, #18181b));
+  --_mf-preview-code-editor-muted: var(--mf-preview-code-editor-muted, light-dark(#71717a, #a1a1aa));
+  --_mf-preview-code-editor-line: var(--mf-preview-code-editor-line, light-dark(#e4e4e7, #3f3f46));
+  --_mf-preview-code-editor-chrome: var(--mf-preview-code-editor-chrome, light-dark(#fafafa, #202024));
+  --_mf-preview-code-editor-primary: var(--mf-preview-code-editor-primary, light-dark(#18181b, #fafafa));
+  --_mf-preview-code-editor-primary-text: var(--mf-preview-code-editor-primary-text, light-dark(#fafafa, #18181b));
+  --_mf-preview-code-editor-control-height: var(--mf-preview-code-editor-control-height, 1.875rem);
+  --_mf-preview-code-editor-chrome-padding: var(--mf-preview-code-editor-chrome-padding, 0.5rem);
+  --_mf-preview-code-editor-chrome-font: var(--mf-preview-code-editor-chrome-font, 0.75rem);
+  --_mf-preview-background: var(--mf-preview-background, var(--_mf-preview-code-editor-surface));
+  --_mf-preview-border: var(--mf-preview-border, var(--_mf-preview-code-editor-line));
+  --_mf-preview-toolbar-background: var(--mf-preview-toolbar-background, var(--_mf-preview-code-editor-chrome));
+  --mf-resizable-border: var(--_mf-preview-code-editor-line);
+}
+.mf-preview-code-editor > .mf-preview-toolbar {
+  padding: var(--_mf-preview-code-editor-chrome-padding);
+  font-size: var(--_mf-preview-code-editor-chrome-font);
+}
+.mf-preview-code-editor .mf-preview-actions :is(.mf-preview-action, .mf-preview-toggle, .mf-preview-copy) {
+  min-height: var(--_mf-preview-code-editor-control-height);
+  padding: 0.25rem 0.5rem;
+  font-weight: 500;
+  border-color: transparent;
+}
+.mf-preview-code-editor .mf-preview-actions .mf-preview-code-editor-run {
+  background: var(--_mf-preview-code-editor-primary);
+  color: var(--_mf-preview-code-editor-primary-text);
+}
+.mf-preview-code-editor .mf-preview-actions .mf-preview-code-editor-run:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--_mf-preview-code-editor-primary) 88%, var(--_mf-preview-code-editor-surface));
+}
+.mf-preview-code-editor :is(.mf-preview-code-editor-source, .mf-preview-code-editor-dock-shell) {
+  --mf-editor-toolbar-background: var(--_mf-preview-code-editor-chrome);
+  --mf-editor-toolbar-border-color: var(--_mf-preview-code-editor-line);
+  --mf-editor-toolbar-min-height: var(--mf-preview-code-editor-tab-height, 2.25rem);
+  --mf-editor-font-size: var(--_mf-preview-code-editor-chrome-font);
+  --mf-tabs-trigger-padding: 0.375rem 0.625rem;
+  --mf-editor-action-border-color: transparent;
+}
+.mf-preview-code-editor-dock-bar > span {
+  color: var(--_mf-preview-code-editor-muted);
+  text-transform: none;
+  font-weight: 500;
+}
+.mf-preview-code-editor-dock-bar .mf-preview-code-editor-console-actions {
+  gap: var(--mf-preview-code-editor-action-gap, 0.125rem);
+}
+.mf-preview-code-editor-console .console-panel-elements-before-output {
+  font-size: var(--_mf-preview-code-editor-chrome-font);
+}
+.mf-preview-code-editor-output [role="status"] {
+  border-block-start: 1px solid var(--_mf-preview-code-editor-line);
+  color: var(--_mf-preview-code-editor-muted);
+  font-size: var(--_mf-preview-code-editor-chrome-font);
+  font-weight: 400;
+}
+.mf-preview-code-editor .mf-resizable-handle::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  inline-size: var(--mf-preview-code-editor-grip-width, 0.375rem);
+  block-size: var(--mf-preview-code-editor-grip-length, 1rem);
+  border: 1px solid var(--_mf-preview-code-editor-line);
+  border-radius: 0.25rem;
+  background: var(--_mf-preview-code-editor-chrome);
+  pointer-events: none;
+}
+.mf-preview-code-editor .mf-resizable-group-vertical > .mf-resizable-handle::after {
+  rotate: 90deg;
+}
