@@ -118,6 +118,8 @@ function TypeFoxEditor({
             scrollBeyondLastLine: false,
             automaticLayout: true,
             fixedOverflowWidgets: true,
+            // Keep floating menus in the document theme scope.
+            useShadowDOM: false,
             wordWrap: "on",
             ...editorAppConfig?.editorOptions,
             ...options,
