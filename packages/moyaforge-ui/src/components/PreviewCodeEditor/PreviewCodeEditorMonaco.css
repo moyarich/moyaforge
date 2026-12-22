@@ -1,5 +1,5 @@
 /* Inherited by Monaco menus, including menus inside a shadow root. */
-.mf-preview-code-editor {
+.mf-preview-code-editor-dialog {
   --vscode-menu-background: var(--mf-preview-code-editor-menu-background, light-dark(#fff, #252526));
   --vscode-menu-foreground: var(--mf-preview-code-editor-menu-foreground, light-dark(#333, #ccc));
   --vscode-menu-border: var(--mf-preview-code-editor-menu-border, light-dark(#ddd, #454545));
@@ -18,7 +18,7 @@
 }
 
 /* Shared widget colors also cover IntelliSense, color pickers and suggestions. */
-.mf-preview-code-editor {
+.mf-preview-code-editor-dialog {
   --vscode-editorWidget-background: var(--mf-preview-code-editor-widget-background, var(--vscode-menu-background));
   --vscode-editorWidget-foreground: var(--mf-preview-code-editor-widget-foreground, var(--vscode-menu-foreground));
   --vscode-editorWidget-border: var(--mf-preview-code-editor-widget-border, var(--vscode-menu-border));
