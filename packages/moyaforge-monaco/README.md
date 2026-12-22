@@ -192,11 +192,14 @@ padding, and other editor behavior. Floating menus use document theme scope by
 default; hosts can opt into Shadow DOM with `options.useShadowDOM`.
 
 Set the following public CSS properties on an ancestor of the editor to customize
-the built-in loading indicator and file-session layout. Private
+overlay typography, the loading indicator and file-session layout. Private
 `--_mr-monaco-*` properties are implementation details.
 
 | Public property | Default |
 | --- | --- |
+| `--mr-monaco-menu-font` | `12px/normal system-ui, sans-serif` |
+| `--mr-monaco-hover-font` | `400 13px/1.5 system-ui, sans-serif` |
+| `--mr-monaco-widget-radius` | `6px` |
 | `--mr-monaco-loading-gap` | `0.625rem` |
 | `--mr-monaco-loading-padding` | `2rem` |
 | `--mr-monaco-loading-font` | `0.8125rem/1.5 system-ui, sans-serif` |

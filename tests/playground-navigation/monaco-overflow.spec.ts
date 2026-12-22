@@ -18,6 +18,7 @@ test("Monaco menus stay themed and interactive across workspace expansion", asyn
     }
     await editor.click({ button: "right", position: { x: 80, y: 40 } });
     await expect(menu).toBeVisible();
+    await expect(menu).toHaveCSS("font-size", "12px");
     await expect.poll(() => menu.evaluate(el =>
       getComputedStyle(el).getPropertyValue("--vscode-menu-background").trim(),
     )).not.toBe("");
@@ -61,6 +62,8 @@ test("console documentation has an opaque Monaco hover surface", async ({ page }
   await warn.hover({ position: { x: 76, y: 8 } });
   const tooltip = dialog.locator(".mf-preview-code-editor-overlay-host .monaco-resizable-hover > .monaco-hover");
   await expect(tooltip).toContainText("Console.warn");
+  await expect(tooltip).toHaveCSS("font-size", "13px");
+  await expect(tooltip).toHaveCSS("line-height", "19.5px");
   await expect(tooltip).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(tooltip.locator("..")).toHaveCSS("border-top-style", "solid");
 });

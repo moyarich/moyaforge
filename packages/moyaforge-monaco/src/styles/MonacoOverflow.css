@@ -32,6 +32,7 @@
 
 /* The shadow menu inherits the rest of Monaco's palette unchanged. */
 .mf-monaco-overflow > .shadow-root-host {
+  font: var(--mr-monaco-menu-font, 12px/normal system-ui, sans-serif);
   --vscode-menu-background: var(--_mr-monaco-menu-background);
   --vscode-menu-foreground: var(--_mr-monaco-menu-foreground);
   --vscode-menu-border: var(--_mr-monaco-menu-border);
@@ -47,7 +48,7 @@
   background-color: var(--vscode-editorHoverWidget-background, var(--vscode-editorWidget-background));
   color: var(--vscode-editorHoverWidget-foreground, var(--vscode-editor-foreground));
   border: 1px solid var(--vscode-editorHoverWidget-border, var(--vscode-editorWidget-border));
-  border-radius: var(--vscode-cornerRadius-large, 4px);
+  border-radius: var(--mr-monaco-widget-radius, 6px);
   box-shadow: var(--vscode-shadow-lg, 0 4px 12px var(--vscode-widget-shadow));
 }
 .mf-monaco-overflow .monaco-resizable-hover {
@@ -57,6 +58,19 @@
   overflow: hidden;
   border: 0;
   box-shadow: none;
+}
+.mf-monaco-overflow .monaco-hover {
+  font: var(--mr-monaco-hover-font, 400 13px/1.5 system-ui, sans-serif);
+}
+.mf-monaco-overflow .monaco-hover .markdown-hover p {
+  margin: 0;
+  font: inherit;
+}
+.mf-monaco-overflow .monaco-hover .markdown-hover p + p {
+  margin-block-start: 0.5em;
+}
+.mf-monaco-overflow .monaco-hover .hover-row + .hover-row {
+  border-block-start: 1px solid var(--vscode-editorHoverWidget-border);
 }
 .mf-monaco-overflow .monaco-hover a {
   color: var(--vscode-textLink-foreground);
