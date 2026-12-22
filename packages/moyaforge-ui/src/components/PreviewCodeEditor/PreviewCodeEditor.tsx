@@ -1,4 +1,3 @@
-import "./PreviewCodeEditor.css";
 import {
   Console,
   useConsoleMessages,
@@ -66,6 +65,7 @@ import {
   ResizablePanel,
   ResizableHandle,
 } from "../ResizablePanel/index.js";
+import "./PreviewCodeEditor.css";
 
 /** Discriminated result of a caller-owned preview execution. */
 export type PreviewExecutionState<T> =
@@ -189,8 +189,15 @@ export function PreviewCodeEditor<T = unknown>({
     clear: clearMessages,
   } = useConsoleMessages();
   const [addons] = useState(() => [
-    createConsoleFilteringAddon(),
-    createConsoleSearchAddon(),
+    createConsoleFilteringAddon({
+      controls: { translations: { filterOutput: "Filter output" } },
+    }),
+    createConsoleSearchAddon({
+      translations: {
+        caseSensitive: "Match case",
+        matchCount: "{current}/{total}",
+      },
+    }),
     createConsoleDataExportAddon(),
   ]);
   const explicit = !renderPreview;
@@ -640,7 +647,7 @@ function LiveWorkspace({
     >
       <ResizablePanel
         id={`${id}-main`}
-        defaultSize={75}
+        defaultSize={dockDirection === "horizontal" ? 70 : 75}
         minSize={20}
         hidden={outputOnly}
       >
@@ -677,7 +684,7 @@ function LiveWorkspace({
       />
       <ResizablePanel
         id={`${id}-output`}
-        defaultSize={25}
+        defaultSize={dockDirection === "horizontal" ? 30 : 25}
         minSize={10}
         hidden={!outputOpen}
       >
