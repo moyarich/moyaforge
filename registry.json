@@ -1151,9 +1151,19 @@
           "target": "~/src/components/hooks/useEditorTheme.ts"
         },
         {
+          "path": "packages/moyaforge-monaco/src/hooks/useOverflowTheme.ts",
+          "type": "registry:file",
+          "target": "~/src/components/hooks/useOverflowTheme.ts"
+        },
+        {
           "path": "packages/moyaforge-monaco/src/styles/MonacoLoading.css",
           "type": "registry:file",
           "target": "~/src/components/styles/MonacoLoading.css"
+        },
+        {
+          "path": "packages/moyaforge-monaco/src/styles/MonacoOverflow.css",
+          "type": "registry:file",
+          "target": "~/src/components/styles/MonacoOverflow.css"
         }
       ]
     },
@@ -1206,9 +1216,19 @@
           "target": "~/src/components/hooks/useEditorTheme.ts"
         },
         {
+          "path": "packages/moyaforge-monaco/src/hooks/useOverflowTheme.ts",
+          "type": "registry:file",
+          "target": "~/src/components/hooks/useOverflowTheme.ts"
+        },
+        {
           "path": "packages/moyaforge-monaco/src/styles/MonacoLoading.css",
           "type": "registry:file",
           "target": "~/src/components/styles/MonacoLoading.css"
+        },
+        {
+          "path": "packages/moyaforge-monaco/src/styles/MonacoOverflow.css",
+          "type": "registry:file",
+          "target": "~/src/components/styles/MonacoOverflow.css"
         }
       ]
     },
@@ -1840,6 +1860,11 @@
           "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/PreviewCodeEditorMonaco.css",
           "type": "registry:file",
           "target": "~/src/components/ui/PreviewCodeEditor/PreviewCodeEditorMonaco.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/alignOverflowHost.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/PreviewCodeEditor/alignOverflowHost.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/index.ts",

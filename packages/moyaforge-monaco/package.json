@@ -63,6 +63,7 @@
     "monaco-editor": ">=0.58.0",
     "@monaco-editor/react": ">=4",
     "monaco-languageclient": "~11.0.2",
+    "@codingame/monaco-vscode-languages-service-override": "^37.6.1",
     "@codingame/monaco-vscode-standalone-languages": "^37.6.1",
     "@codingame/monaco-vscode-standalone-typescript-language-features": "^37.6.1",
     "@codingame/monaco-vscode-standalone-css-language-features": "^37.6.1",
@@ -84,6 +85,9 @@
       "optional": true
     },
     "monaco-languageclient": {
+      "optional": true
+    },
+    "@codingame/monaco-vscode-languages-service-override": {
       "optional": true
     },
     "@codingame/monaco-vscode-standalone-languages": {

@@ -1,11 +1,16 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+  languages: { languageService: {} },
   loaderConfig: vi.fn(),
   typefoxSetup: vi.fn(),
   vscodeStart: vi.fn(async () => {}),
   vscodeConfig: vi.fn(),
   monaco: { editor: { create: vi.fn() } },
+}));
+
+vi.mock("@codingame/monaco-vscode-languages-service-override", () => ({
+  default: () => mocks.languages,
 }));
 
 vi.mock("@monaco-editor/react", () => ({
@@ -77,6 +82,7 @@ test("shared initialization preserves host configuration and starts once", async
   expect(mocks.vscodeConfig).toHaveBeenCalledWith(
     expect.objectContaining({
       $type: "classic",
+      serviceOverrides: mocks.languages,
       viewsConfig: { $type: "EditorService" },
       monacoWorkerFactory: expect.any(Function),
     }),

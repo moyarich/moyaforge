@@ -1,0 +1,90 @@
+import { expect, test } from "@playwright/test";
+
+test("Monaco menus stay themed and interactive across workspace expansion", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/#/ui/components/jsxgraph-board/big-o-notation");
+  const preview = page.getByRole("region", { name: "Complexity growth comparison" });
+  await preview.scrollIntoViewIfNeeded();
+  const dialog = page.locator(".mf-preview-code-editor-dialog").filter({ has: preview });
+  const editor = dialog.locator(".mf-preview-code-editor-source .monaco-editor").first();
+  const host = dialog.locator(".mf-preview-code-editor-overlay-host");
+  const menu = host.locator(".monaco-menu-container").first();
+  await expect(editor).toBeVisible({ timeout: 30000 });
+  for (const expanded of [false, true, false]) {
+    if (await dialog.evaluate(el => el.matches(":modal")) !== expanded) {
+      await dialog.getByRole("button", {
+        name: expanded ? "Expand workspace" : "Restore workspace",
+      }).click();
+    }
+    await editor.click({ button: "right", position: { x: 80, y: 40 } });
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveCSS("font-size", "12px");
+    await expect.poll(() => menu.evaluate(el =>
+      getComputedStyle(el).getPropertyValue("--vscode-menu-background").trim(),
+    )).not.toBe("");
+    // Monaco paints the scrollable surface inside the menu container.
+    await expect(menu.locator(".monaco-scrollable-element").first()).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await menu.hover();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    expect(await dialog.evaluate(el => el.matches(":modal"))).toBe(expanded);
+  }
+});
+
+test("CSS hover and color picker remain usable after changing files", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/#/ui/components/preview-code-editor/editable-source-with-monaco");
+  const dialog = page.locator(".mf-preview-code-editor-dialog").first();
+  const host = dialog.locator(".mf-preview-code-editor-overlay-host");
+  await dialog.getByText("counterExample.css", { exact: true }).first().click();
+  const lines = dialog.locator(".mf-preview-code-editor-source .view-lines").first();
+  await expect(lines).toContainText("padding");
+  await lines.click({ position: { x: 8, y: 10 } });
+  await page.keyboard.press("ControlOrMeta+Home");
+  await page.keyboard.insertText("a { color: #ff0000; }\n");
+  await expect(lines.locator(".colorpicker-color-decoration").first()).toBeVisible();
+  await lines.getByText("color:", { exact: true }).first().hover();
+  await expect(host.getByRole("tooltip")).toContainText("Syntax:");
+  await page.keyboard.press("Escape");
+  await lines.locator(".colorpicker-color-decoration").first().hover();
+  const picker = host.locator(".colorpicker-widget");
+  await expect(picker).toBeInViewport();
+  await picker.locator(".saturation-wrap").click();
+  await expect(lines).not.toContainText("#ff0000");
+  expect(errors).toEqual([]);
+});
+
+test("console documentation has an opaque Monaco hover surface", async ({ page }) => {
+  await page.goto("/#/ui/components/preview-code-editor/console-output");
+  const dialog = page.locator(".mf-preview-code-editor-dialog").first();
+  const warn = dialog.locator(".view-lines").getByText("console.warn", { exact: true });
+  await warn.hover({ position: { x: 76, y: 8 } });
+  const tooltip = dialog.locator(".mf-preview-code-editor-overlay-host .monaco-resizable-hover > .monaco-hover");
+  await expect(tooltip).toContainText("Console.warn");
+  await expect(tooltip).toHaveCSS("font-size", "13px");
+  await expect(tooltip).toHaveCSS("line-height", "19.5px");
+  await expect(tooltip).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(tooltip.locator("..")).toHaveCSS("border-top-style", "solid");
+});
+
+test("editor and overlay follow system appearance until manually toggled", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/#/ui/components/preview-code-editor/console-output");
+  const dialog = page.locator(".mf-preview-code-editor-dialog").first();
+  const editor = dialog.locator(".mf-preview-code-editor-source .monaco-editor").first();
+  const host = dialog.locator(".mf-preview-code-editor-overlay-host");
+  const palette = () => host.evaluate(node =>
+    getComputedStyle(node).getPropertyValue("--_mr-monaco-menu-background").trim(),
+  );
+  await expect(editor).toHaveClass(/vs-dark/);
+  await expect.poll(palette).not.toBe("");
+  const dark = await palette();
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(editor).not.toHaveClass(/vs-dark/);
+  await expect.poll(palette).not.toBe(dark);
+  await page.getByRole("button", { name: "Toggle appearance" }).click();
+  await expect(editor).toHaveClass(/vs-dark/);
+  await expect.poll(palette).toBe(dark);
+  await expect(host.locator(".monaco-editor")).toHaveCount(0);
+});

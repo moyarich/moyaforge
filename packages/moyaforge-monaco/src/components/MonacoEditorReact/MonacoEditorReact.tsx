@@ -60,7 +60,7 @@ export function MonacoEditorReact({
   const root = useRef<HTMLDivElement>(null);
   const runtime = useRef<Parameters<OnMount>[1] | null>(null);
   const mountedEditor = useRef<Parameters<OnMount>[0] | null>(null);
-  const automaticTheme = useEditorTheme(root, theme);
+  const automaticTheme = useEditorTheme(root, theme ?? options?.theme);
   useEffect(
     () => () => {
       // Let the child editor detach before disposing all owned models, including

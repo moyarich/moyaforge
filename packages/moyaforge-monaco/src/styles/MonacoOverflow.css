@@ -1,0 +1,97 @@
+/* Resolve native colors on the parent to avoid circular var() references. */
+.mf-monaco-overflow {
+  --_mr-monaco-menu-background: var(
+    --mr-monaco-menu-background,
+    var(--vscode-menu-background, var(--vscode-editorWidget-background, Canvas))
+  );
+  --_mr-monaco-menu-foreground: var(
+    --mr-monaco-menu-foreground,
+    var(--vscode-menu-foreground, var(--vscode-editorWidget-foreground, CanvasText))
+  );
+  --_mr-monaco-menu-border: var(
+    --mr-monaco-menu-border,
+    var(--vscode-menu-border, var(--vscode-contrastBorder, transparent))
+  );
+  --_mr-monaco-menu-selection-background: var(
+    --mr-monaco-menu-selection-background,
+    var(--vscode-menu-selectionBackground, var(--vscode-list-activeSelectionBackground, Highlight))
+  );
+  --_mr-monaco-menu-selection-foreground: var(
+    --mr-monaco-menu-selection-foreground,
+    var(--vscode-menu-selectionForeground, var(--vscode-list-activeSelectionForeground, HighlightText))
+  );
+  --_mr-monaco-menu-separator-background: var(
+    --mr-monaco-menu-separator-background,
+    var(--vscode-menu-separatorBackground, var(--vscode-menu-border, GrayText))
+  );
+  --_mr-monaco-menu-shadow-color: var(
+    --mr-monaco-menu-shadow-color,
+    var(--vscode-widget-shadow, var(--vscode-contrastBorder, transparent))
+  );
+}
+
+/* The shadow menu inherits the rest of Monaco's palette unchanged. */
+.mf-monaco-overflow > .shadow-root-host {
+  font: var(--mr-monaco-menu-font, 12px/normal system-ui, sans-serif);
+  --vscode-menu-background: var(--_mr-monaco-menu-background);
+  --vscode-menu-foreground: var(--_mr-monaco-menu-foreground);
+  --vscode-menu-border: var(--_mr-monaco-menu-border);
+  --vscode-menu-selectionBackground: var(--_mr-monaco-menu-selection-background);
+  --vscode-menu-selectionForeground: var(--_mr-monaco-menu-selection-foreground);
+  --vscode-menu-separatorBackground: var(--_mr-monaco-menu-separator-background);
+  --vscode-widget-shadow: var(--_mr-monaco-menu-shadow-color);
+}
+
+/* Detached widgets inherit the live Monaco palette from the overflow host.
+   Keep the editor's measured content area intact around the picker. */
+.mf-monaco-overflow :is(.monaco-resizable-hover, .monaco-hover) {
+  background-color: var(--vscode-editorHoverWidget-background, var(--vscode-editorWidget-background));
+  color: var(--vscode-editorHoverWidget-foreground, var(--vscode-editor-foreground));
+  border: 1px solid var(--vscode-editorHoverWidget-border, var(--vscode-editorWidget-border));
+  border-radius: var(--mr-monaco-widget-radius, 6px);
+  box-shadow: var(--vscode-shadow-lg, 0 4px 12px var(--vscode-widget-shadow));
+}
+.mf-monaco-overflow .monaco-resizable-hover {
+  box-sizing: content-box;
+}
+.mf-monaco-overflow .monaco-resizable-hover > .monaco-hover {
+  overflow: hidden;
+  border: 0;
+  box-shadow: none;
+}
+.mf-monaco-overflow .monaco-hover {
+  font: var(--mr-monaco-hover-font, 400 13px/1.5 system-ui, sans-serif);
+}
+.mf-monaco-overflow .monaco-hover .markdown-hover p {
+  margin: 0;
+  font: inherit;
+}
+.mf-monaco-overflow .monaco-hover .markdown-hover p + p {
+  margin-block-start: 0.5em;
+}
+.mf-monaco-overflow .monaco-hover .hover-row + .hover-row {
+  border-block-start: 1px solid var(--vscode-editorHoverWidget-border);
+}
+.mf-monaco-overflow .monaco-hover a {
+  color: var(--vscode-textLink-foreground);
+}
+.mf-monaco-overflow .monaco-hover a:hover {
+  color: var(--vscode-textLink-activeForeground);
+}
+.mf-monaco-overflow .hover-row-with-copy {
+  position: relative;
+  padding-inline-end: 1.5rem;
+}
+.mf-monaco-overflow .hover-copy-button {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  opacity: 0;
+  cursor: pointer;
+}
+.mf-monaco-overflow .hover-row-with-copy:is(:hover, :focus-within) .hover-copy-button {
+  opacity: 1;
+}
+.mf-monaco-overflow .hover-copy-button:hover {
+  background-color: var(--vscode-toolbar-hoverBackground);
+}

@@ -1,6 +1,7 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { initializeMonacoVscodeRuntime } from "@moyarich/moyaforge-monaco/runtime/initializeMonacoVscodeRuntime";
+import "@moyarich/moyaforge-monaco/styles.css";
 import "@fontsource-variable/inter";
 import "@moyarich/console/styles.css";
 import "./styles.css";

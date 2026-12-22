@@ -70,12 +70,13 @@ export function createInlineReactModules() {
       return id;
     },
     /**
-     * Resolve a registered public module ID.
-     * @param id - Public virtual module identifier.
+     * Resolve a registered preview ID, including Fast Refresh self-imports.
+     * @param id - Public or internal virtual module identifier.
      * @returns Null-prefixed internal Vite ID, or undefined for an unregistered module.
      */
     resolve(id: string) {
-      if (modules.has("\0" + id)) return "\0" + id;
+      const internalId = id.startsWith("\0") ? id : "\0" + id;
+      if (modules.has(internalId)) return internalId;
     },
     /**
      * Resolve relative imports against an inline example's virtual sibling files.
