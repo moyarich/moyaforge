@@ -155,6 +155,7 @@ export function PreviewCodeEditor<T = unknown>({
   const [layout, setLayout] = useState<"editor" | "split" | "preview">("split");
   const [expanded, setExpanded] = useState(false);
   const workspaceDialog = useRef<HTMLDialogElement>(null);
+  const [overlayHost, setOverlayHost] = useState<HTMLDivElement | null>(null);
   const expandButton = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     const dialog = workspaceDialog.current;
@@ -296,6 +297,7 @@ export function PreviewCodeEditor<T = unknown>({
       height="100%"
       options={{
         fixedOverflowWidgets: true,
+        overflowWidgetsDomNode: overlayHost ?? undefined,
         automaticLayout: true,
         ...options,
       }}
@@ -337,6 +339,7 @@ export function PreviewCodeEditor<T = unknown>({
         setExpanded(false);
       }}
     >
+      <div ref={setOverlayHost} className="mf-preview-code-editor-overlay-host" />
       <Preview
         title={title}
         className={
