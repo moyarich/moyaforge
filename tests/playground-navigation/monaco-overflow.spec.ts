@@ -18,7 +18,8 @@ test("Monaco menus stay themed and interactive across workspace expansion", asyn
     await expect.poll(() => menu.evaluate(el =>
       getComputedStyle(el).getPropertyValue("--vscode-menu-background").trim(),
     )).not.toBe("");
-    await expect(menu).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    // Monaco paints the scrollable surface inside the menu container.
+    await expect(menu.locator(".monaco-scrollable-element").first()).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await menu.hover();
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
