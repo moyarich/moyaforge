@@ -1,3 +1,4 @@
+import { useOverflowTheme } from "../../hooks/useOverflowTheme.js";
 import { useState } from "react";
 import { editorOptions } from "../editorOptions.js";
 import "../../styles/MonacoLoading.css";
@@ -10,6 +11,7 @@ export type ReactMonacoSourceEditorProps = EditorProps;
 
 /** Render React Monaco with default options and an accessible loading state. */
 export function ReactMonacoSourceEditor(props: ReactMonacoSourceEditorProps) {
+  useOverflowTheme(props.options?.overflowWidgetsDomNode);
   const [mounted, setMounted] = useState(false);
   return (
     <Editor
