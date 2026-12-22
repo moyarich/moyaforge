@@ -35,3 +35,38 @@
 .mf-preview-code-editor .context-view {
   z-index: var(--mf-preview-code-editor-menu-z-index, 100);
 }
+
+/* External overflow widgets are outside Monaco's editor-scoped selectors.
+   Style the widget itself without giving the host a Monaco editor identity. */
+.mf-preview-code-editor-dialog .monaco-hover {
+  box-sizing: border-box;
+  background-color: var(--vscode-editorHoverWidget-background);
+  color: var(--vscode-editorHoverWidget-foreground);
+  border: 1px solid var(--vscode-editorHoverWidget-border);
+  border-radius: var(--mf-preview-code-editor-widget-radius, 0.375rem);
+  box-shadow: 0 4px 16px var(--vscode-widget-shadow);
+  font-family: var(--mf-preview-code-editor-widget-font-family, system-ui, sans-serif);
+  font-size: var(--mf-preview-code-editor-widget-font-size, 13px);
+  font-weight: 400;
+  line-height: 1.5;
+  overflow: hidden;
+}
+.mf-preview-code-editor-dialog .monaco-hover .hover-row .hover-contents {
+  padding: 4px 8px;
+}
+.mf-preview-code-editor-dialog .monaco-hover .hover-row + .hover-row {
+  border-top: 1px solid var(--vscode-editorHoverWidget-border);
+}
+.mf-preview-code-editor-dialog .monaco-hover .markdown-hover p {
+  margin: 0 0 0.5em;
+  font-weight: 400;
+}
+.mf-preview-code-editor-dialog .monaco-hover .markdown-hover p:last-child {
+  margin-bottom: 0;
+}
+.mf-preview-code-editor-dialog .monaco-hover .markdown-hover a {
+  color: var(--vscode-textLink-foreground);
+}
+.mf-preview-code-editor-dialog .monaco-hover .hover-row.status-bar {
+  background-color: var(--vscode-editorHoverWidget-statusBarBackground);
+}
