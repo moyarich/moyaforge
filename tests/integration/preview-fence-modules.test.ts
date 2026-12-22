@@ -55,7 +55,12 @@ test("MDX fence imports stay isolated and its directives use the host compiler o
   const compiled = await modules.load(resolved);
   expect(compiled).toContain('type: "warning"');
   expect(compiled).toContain('title: "Notice"');
-  expect(modules.resolveImport("./Button.tsx", resolved)).toBeDefined();
+  const button = modules.resolveImport("./Button.tsx", resolved)!;
+  expect(button).toBeDefined();
+  // React Fast Refresh injects a self-import using the internal Vite ID.
+  expect(modules.resolve(button)).toBe(button);
+  expect(modules.resolve(resolved)).toBe(resolved);
+  expect(modules.resolve(button + ".missing")).toBeUndefined();
   expect(output).not.toMatch(/^import Button/m);
 });
 
