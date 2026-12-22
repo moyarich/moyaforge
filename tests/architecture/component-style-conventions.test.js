@@ -27,10 +27,13 @@ describe("component style conventions", () => {
     const require = createRequire(
       resolve(root, "packages/moyaforge-ui/package.json"),
     );
-    const consoleCss = readFileSync(
-      require.resolve("@moyarich/console/styles.css"),
-      "utf8",
-    );
+    const consoleCss = [
+      "@moyarich/console",
+      "@moyarich/console-addon-filtering",
+      "@moyarich/console-addon-search",
+    ]
+      .map((pkg) => readFileSync(require.resolve(`${pkg}/styles.css`), "utf8"))
+      .join("\n");
     // Public theme inputs are referenced through var(); internal --_mr-console-* aliases
     // and obsolete --console-* names must not be accepted.
     const consoleThemeTokens = new Set(
@@ -40,17 +43,28 @@ describe("component style conventions", () => {
       ),
     );
     expect(consoleThemeTokens.size).toBeGreaterThan(0);
+    // Monaco/VS Code owns these two menu theme inputs. Do not permit an
+    // arbitrary --vscode-* namespace or declarations of vendor-owned tokens.
+    const monacoMenuTokens = new Set([
+      "--vscode-menu-background",
+      "--vscode-menu-foreground",
+    ]);
 
     const violations = stylesheets.flatMap((path) => {
       const css = readFileSync(resolve(root, path), "utf8");
       // Sidebar uses MoyaRich tokens; other existing MoyaForge tokens are migrated separately.
-      // Vendor-owned Shiki and Console inputs must remain compatible.
+      // Vendor-owned Shiki, Console and Monaco inputs must remain compatible.
       const names = css.match(/(?<![\w-])--_?[A-Za-z][\w-]*/g) ?? [];
       return names
         .filter(
           (name) =>
             !/^--(?:_?mf-(?!sidebar-)|_?mr-sidebar-|shiki-|tw-)/.test(name) &&
-            !consoleThemeTokens.has(name),
+            !consoleThemeTokens.has(name) &&
+            !(
+              path.endsWith("/PreviewCodeEditor/PreviewCodeEditor.css") &&
+              monacoMenuTokens.has(name) &&
+              !new RegExp(`${name}\\s*:`).test(css)
+            ),
         )
         .map((name) => path + ": " + name);
     });

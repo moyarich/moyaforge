@@ -6,6 +6,17 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Changed
+
+- Refine PreviewCodeEditor with compact neutral workspace chrome, a primary Run action, smaller toolbar controls, muted runtime status, and visible panel resize grips. Expose theme and sizing CSS properties without adding styling dependencies.
+
+### Fixed
+
+- Align editor and Console headers, keep filter and search inputs compact at narrow widths, isolate Console controls from host label styles, and give the right-docked output a more usable default width.
+- Give Monaco context menus an opaque, theme-aware surface, border, shadow, and stacking order in `PreviewCodeEditor`, with public CSS properties for customization.
+- Remove competing vertical workspace height rules so resizable editor and output panels use their allocated space consistently.
+- Constrain docked Console content to the available panel height and tighten runtime status spacing without changing editor or output controls.
+
 ## [0.3.1] - 2026-12-21
 
 ### Added
