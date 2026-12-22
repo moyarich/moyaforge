@@ -177,6 +177,40 @@ import { MonacoEditorPanel } from "@moyarich/moyaforge-ui/components/MonacoEdito
 />;
 ```
 
+## Styling and native options
+
+Both editor integrations accept native Monaco options. Use `theme` to select a
+registered Monaco theme and `options` to customize editor typography, minimap,
+padding, and other editor behavior. Floating menus use document theme scope by
+default; hosts can opt into Shadow DOM with `options.useShadowDOM`.
+
+Set the following public CSS properties on an ancestor of the editor to customize
+the built-in loading indicator and file-session layout. Private
+`--_mr-monaco-*` properties are implementation details.
+
+| Public property | Default |
+| --- | --- |
+| `--mr-monaco-loading-gap` | `0.625rem` |
+| `--mr-monaco-loading-padding` | `2rem` |
+| `--mr-monaco-loading-font` | `0.8125rem/1.5 system-ui, sans-serif` |
+| `--mr-monaco-loading-color` | `inherit` |
+| `--mr-monaco-loading-background` | `transparent` |
+| `--mr-monaco-loading-spin-duration` | `1s` |
+| `--mr-monaco-session-width` | `100%` |
+| `--mr-monaco-session-min-width` | `0` |
+
+```css
+.custom-editor {
+  --mr-monaco-loading-padding: 1rem;
+  --mr-monaco-loading-gap: 0.5rem;
+  --mr-monaco-loading-color: #64748b;
+}
+```
+
+The loading animation respects reduced-motion preferences. Use Monaco's native
+theme colors (such as `menu.background`, `menu.foreground` and `menu.border`)
+for editor context menus rather than styling workspace-specific selectors.
+
 ## Release notes
 
 See the [changelog](CHANGELOG.md) for editor runtime and worker updates.
