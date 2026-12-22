@@ -6,6 +6,10 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Changed
+
+- Refine PreviewCodeEditor with compact neutral workspace chrome, a primary Run action, smaller toolbar controls, muted runtime status, and visible panel resize grips. Expose theme and sizing CSS properties without adding styling dependencies.
+
 ### Fixed
 
 - Give Monaco context menus an opaque, theme-aware surface, border, shadow, and stacking order in `PreviewCodeEditor`, with public CSS properties for customization.
