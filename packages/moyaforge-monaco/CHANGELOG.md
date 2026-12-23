@@ -10,8 +10,13 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 - Expose public `--mr-monaco-*` CSS properties for loading indicator spacing, typography, colors, animation duration and file-session sizing.
 
+### Changed
+
+- Automatically load the shared Monaco stylesheet from browser entry points for `MonacoEditorReact` and `MonacoEditorTypeFox`, while keeping Node entry points free of CSS imports for server rendering. The explicit `styles.css` export remains available.
+
 ### Fixed
 
+- Preserve independent native VS Code menu, hover and suggestion palettes in detached overflow widgets, with system-color fallbacks when theme tokens are unavailable. Apply public `--mr-monaco-menu-*` overrides at the shadow boundary without circular references, and theme hover status bars, links and keyboard-focused copy controls without changing measured widget content.
 - Keep floating editor menus in the document theme scope by default in React and TypeFox integrations, preventing transparent context menus with Monaco 0.58. Consumers can override `useShadowDOM` through native editor options.
 
 ## [0.1.4] - 2026-12-13
