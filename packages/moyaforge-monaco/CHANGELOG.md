@@ -6,6 +6,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-23
+
+
 ### Added
 
 - Expose public `--mr-monaco-*` CSS properties for loading indicator spacing, typography, colors, animation duration and file-session sizing.
@@ -59,7 +62,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Customize language workers, TypeScript compiler options, module paths and additional declaration libraries.
 - Supply React and React DOM type declarations to editors through Vite for typed code completion.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.4...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.5...HEAD
+[0.1.5]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.4...%40moyarich%2Fmoyaforge-monaco%400.1.5
 [0.1.4]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.3...%40moyarich%2Fmoyaforge-monaco%400.1.4
 [0.1.3]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.2...%40moyarich%2Fmoyaforge-monaco%400.1.3
 [0.1.2]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.1...%40moyarich%2Fmoyaforge-monaco%400.1.2
