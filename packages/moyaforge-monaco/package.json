@@ -37,11 +37,13 @@
     },
     "./components/MonacoEditorReact": {
       "types": "./dist/components/MonacoEditorReact/index.d.ts",
+      "browser": "./dist/components/MonacoEditorReact/browser.js",
       "import": "./dist/components/MonacoEditorReact/index.js",
       "default": "./dist/components/MonacoEditorReact/index.js"
     },
     "./components/MonacoEditorTypeFox": {
       "types": "./dist/components/MonacoEditorTypeFox/index.d.ts",
+      "browser": "./dist/components/MonacoEditorTypeFox/browser.js",
       "import": "./dist/components/MonacoEditorTypeFox/index.js",
       "default": "./dist/components/MonacoEditorTypeFox/index.js"
     },

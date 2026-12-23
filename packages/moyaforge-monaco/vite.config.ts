@@ -76,6 +76,12 @@ function componentStyles(): Plugin {
             }
           };
 
+          // Keep Node entry points free of CSS imports for server rendering.
+          this.emitFile({
+            type: "asset",
+            fileName: `${posix.dirname(name)}/browser.js`,
+            source: 'import "../../styles.css";\nexport * from "./index.js";\n',
+          });
           visit(`${name}.js`);
           emitStylesheet(`${posix.dirname(name)}/styles.css`, styles);
         }

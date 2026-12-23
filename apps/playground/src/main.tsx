@@ -1,7 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { initializeMonacoVscodeRuntime } from "@moyarich/moyaforge-monaco/runtime/initializeMonacoVscodeRuntime";
-import "@moyarich/moyaforge-monaco/styles.css";
 import "@fontsource-variable/inter";
 import "@moyarich/console/styles.css";
 import "./styles.css";
@@ -20,7 +19,10 @@ const uiSources = import.meta.glob<string>(
 );
 const declarationLibraries = Object.fromEntries(
   Object.entries(uiSources).map(([path, source]) => [
-    path.replace("../../../packages/moyaforge-ui/src/", "file:///moyaforge-ui/src/"),
+    path.replace(
+      "../../../packages/moyaforge-ui/src/",
+      "file:///moyaforge-ui/src/",
+    ),
     source,
   ]),
 );

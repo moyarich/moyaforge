@@ -22,3 +22,15 @@ test("the public Monaco CSS aggregate is published", async () => {
   const path = resolve(root, "dist/styles.css");
   expect((await stat(path)).isFile()).toBe(true);
 });
+
+test.each(["MonacoEditorReact", "MonacoEditorTypeFox"])(
+  "%s loads Monaco styles in browser builds",
+  async (component) => {
+    const manifest = JSON.parse(await readFile(resolve(root, "package.json"), "utf8"));
+    const entry = manifest.exports[`./components/${component}`];
+    const browser = await readFile(resolve(root, entry.browser), "utf8");
+    expect(browser).toContain('import "../../styles.css"');
+    expect(browser).toContain('export * from "./index.js"');
+    expect(await readFile(resolve(root, entry.import), "utf8")).not.toContain(".css");
+  },
+);
