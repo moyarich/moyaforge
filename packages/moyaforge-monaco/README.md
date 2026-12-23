@@ -179,12 +179,10 @@ import { MonacoEditorPanel } from "@moyarich/moyaforge-ui/components/MonacoEdito
 
 ## Styling and native options
 
-Import the package stylesheet once in your application entry point so detached
-hover panels and color pickers inherit Monaco's active theme.
-
-```ts
-import "@moyarich/moyaforge-monaco/styles.css";
-```
+The React and TypeFox panels import Monaco styles automatically. `PreviewCodeEditor`
+gets the same styles through `MonacoEditorPanel`. Browser imports of the standalone
+editor components also include their styles. Keep worker setup in your application
+entry point.
 
 Both editor integrations accept native Monaco options. Use `theme` to select a
 registered Monaco theme and `options` to customize editor typography, minimap,

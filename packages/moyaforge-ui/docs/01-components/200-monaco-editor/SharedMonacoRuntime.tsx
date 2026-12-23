@@ -1,5 +1,5 @@
-import { MonacoEditorPanel } from "../../../../src/components/MonacoEditorPanel/index.js";
-import { TypeFoxEditorPanel } from "../../../../src/components/TypeFoxEditorPanel/index.js";
+import { MonacoEditorPanel } from "../../../src/components/MonacoEditorPanel/index.js";
+import { TypeFoxEditorPanel } from "../../../src/components/TypeFoxEditorPanel/index.js";
 
 const reactFiles = [
   { name: "react.tsx", value: "export const reactEditor = true;" },
@@ -11,7 +11,15 @@ const typefoxFiles = [
 export default function SharedMonacoExample() {
   // Shared services are initialized by the playground in main.tsx.
   return (
-    <div style={{ display: "grid", gap: 16 }}>
+    <div
+      style={{
+        display: "grid",
+        width: "100%",
+        minWidth: 0,
+        gridTemplateColumns: "minmax(0, 1fr)",
+        gap: 16,
+      }}
+    >
       <section aria-label="React Monaco editor">
         <h3>React Monaco</h3>
         <MonacoEditorPanel files={reactFiles} height={220} />

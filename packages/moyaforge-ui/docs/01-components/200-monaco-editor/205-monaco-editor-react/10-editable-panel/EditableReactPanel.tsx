@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MonacoEditorPanel } from "../../../../src/components/MonacoEditorPanel/index.js";
+import { MonacoEditorPanel } from "../../../../../src/components/MonacoEditorPanel/index.js";
 
 export default function MultiFileEditor() {
   const [saved, setSaved] = useState("");

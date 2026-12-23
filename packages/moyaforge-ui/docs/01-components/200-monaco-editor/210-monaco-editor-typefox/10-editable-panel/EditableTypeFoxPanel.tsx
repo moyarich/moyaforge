@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { TypeFoxEditorPanel } from "../../../../src/components/TypeFoxEditorPanel/index.js";
+import { TypeFoxEditorPanel } from "../../../../../src/components/TypeFoxEditorPanel/index.js";
 
 export default function MultiFileEditor() {
   const [saved, setSaved] = useState("");

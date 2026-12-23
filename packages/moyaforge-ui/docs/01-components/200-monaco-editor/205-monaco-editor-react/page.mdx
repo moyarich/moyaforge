@@ -13,13 +13,6 @@ It uses the standalone `monaco-editor` runtime when this is the only editor inte
 Start with an existing Vite + React + TypeScript app and choose an install method.
 
 <CodeGroup label="Install the React Monaco panel">
-<CodeTab label="npm">
-
-```sh
-npm install @moyarich/moyaforge-ui
-```
-
-</CodeTab>
 <CodeTab label="MoyaForge CLI">
 
 ```sh
@@ -168,7 +161,7 @@ await initializeMonacoVscodeRuntime();
 
 Call it before `createRoot(...).render(...)`.
 Use one initialization strategy per application. See
-[Monaco runtime](../../../../../docs/05-monaco-runtime/page.mdx)
+[Monaco runtime](../../../../../../docs/05-monaco-runtime/page.mdx)
 for the TypeFox dependencies and shared-runtime setup.
 
 ## Styling
@@ -201,8 +194,8 @@ You can also set `--mf-tabs-corner-size`, `--mf-tabs-active-background`, and `--
 
 ## Examples
 
-- [Editable panel](/ui/components/monaco-editor-react/editable-panel)
-- [Read-only panel](/ui/components/monaco-editor-react/read-only-panel)
+- [Editable panel](/ui/components/monaco-editor/monaco-editor-react/editable-panel)
+- [Read-only panel](/ui/components/monaco-editor/monaco-editor-react/read-only-panel)
 
 <details>
 <summary>Advanced options</summary>

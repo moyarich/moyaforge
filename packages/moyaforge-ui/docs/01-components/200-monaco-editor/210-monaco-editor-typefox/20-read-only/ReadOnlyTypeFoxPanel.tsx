@@ -1,8 +1,8 @@
-import { MonacoEditorPanel } from "../../../../src/components/MonacoEditorPanel/index.js";
+import { TypeFoxEditorPanel } from "../../../../../src/components/TypeFoxEditorPanel/index.js";
 
 export default function ReadOnlyEditor() {
   return (
-    <MonacoEditorPanel
+    <TypeFoxEditorPanel
       readOnly
       height={220}
       files={[

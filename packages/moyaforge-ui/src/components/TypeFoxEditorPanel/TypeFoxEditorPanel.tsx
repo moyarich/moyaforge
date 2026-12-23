@@ -1,3 +1,4 @@
+import "@moyarich/moyaforge-monaco/styles.css";
 import {
   MonacoEditorTypeFox,
   type MonacoEditorTypeFoxProps,

@@ -9,6 +9,12 @@ import { createConsoleSearchAddon } from "@moyarich/console-addon-search";
 import { createConsoleDataExportAddon } from "@moyarich/console-addon-data-export";
 import "@moyarich/console-addon-filtering/styles.css";
 import "@moyarich/console-addon-search/styles.css";
+
+import type {
+  MonacoEditorReactProps,
+  MonacoFile,
+} from "@moyarich/moyaforge-monaco/components/MonacoEditorReact";
+
 import {
   useEffect,
   useId,
@@ -55,19 +61,17 @@ import {
 } from "../EditorContainer/index.js";
 import { usePreview } from "../Preview/PreviewContext.js";
 import { MonacoEditorPanel } from "../MonacoEditorPanel/index.js";
-import type {
-  MonacoEditorReactProps,
-  MonacoFile,
-} from "@moyarich/moyaforge-monaco/components/MonacoEditorReact";
 
 import {
   ResizablePanelGroup,
   ResizablePanel,
   ResizableHandle,
 } from "../ResizablePanel/index.js";
+
+import { alignOverflowHost } from "./alignOverflowHost.js";
+
 import "./PreviewCodeEditor.css";
 import "./PreviewCodeEditorMonaco.css";
-import { alignOverflowHost } from "./alignOverflowHost.js";
 
 /** Discriminated result of a caller-owned preview execution. */
 export type PreviewExecutionState<T> =
@@ -316,6 +320,13 @@ export function PreviewCodeEditor<T = unknown>({
         useShadowDOM: true,
         automaticLayout: true,
         ...options,
+        // A detached hover may be separated from its color swatch by other
+        // editor content. Give the pointer time to reach the interactive widget.
+        hover: {
+          sticky: true,
+          hidingDelay: 1000,
+          ...options?.hover,
+        },
         overflowWidgetsDomNode: host,
       }}
       showBreadcrumbs={showBreadcrumbs}
@@ -356,7 +367,10 @@ export function PreviewCodeEditor<T = unknown>({
         setExpanded(false);
       }}
     >
-      <div ref={setOverlayHost} className="mf-preview-code-editor-overlay-host" />
+      <div
+        ref={setOverlayHost}
+        className="mf-preview-code-editor-overlay-host"
+      />
       <Preview
         title={title}
         className={
