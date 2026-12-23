@@ -8,7 +8,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [0.3.2] - 2026-12-23
 
-
 ### Changed
 
 - Refine PreviewCodeEditor with compact neutral workspace chrome, a primary Run action, smaller toolbar controls, muted runtime status, and visible panel resize grips. Expose theme and sizing CSS properties without adding styling dependencies.
