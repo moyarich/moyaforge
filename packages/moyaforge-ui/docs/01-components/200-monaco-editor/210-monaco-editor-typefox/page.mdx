@@ -3,7 +3,7 @@ title: Monaco Editor TypeFox
 description: Set up the TypeFox editor panel in Vite with VS Code-compatible workers and optional language server integration.
 ---
 
-import { TypeFoxEditorPanel as LiveMonacoEditorTypeFox } from "../../../src/components/TypeFoxEditorPanel/index.js";
+import { TypeFoxEditorPanel as LiveMonacoEditorTypeFox } from "../../../../src/components/TypeFoxEditorPanel/index.js";
 
 # Monaco Editor TypeFox
 
@@ -14,27 +14,20 @@ import { TypeFoxEditorPanel as LiveMonacoEditorTypeFox } from "../../../src/comp
 Start with an existing Vite + React + TypeScript app and choose an install method.
 
 <CodeGroup label="Install the TypeFox panel">
-<CodeTab label="npm">
-
-```sh
-npm install @moyarich/moyaforge-ui
-```
-
-</CodeTab>
-<CodeTab label="MoyaForge CLI">
+  <CodeTab label="MoyaForge CLI">
 
 ```sh
 npx @moyarich/moyaforge-cli@latest add type-fox-editor-panel
 ```
 
-</CodeTab>
-<CodeTab label="shadcn">
+  </CodeTab>
+  <CodeTab label="shadcn">
 
 ```sh
 npx shadcn@latest add moyarich/moyaforge/type-fox-editor-panel
 ```
 
-</CodeTab>
+  </CodeTab>
 </CodeGroup>
 
 ## Install dependencies
@@ -108,7 +101,7 @@ await initializeMonacoVscodeRuntime();
 </CodeTab>
 </CodeGroup>
 
-See [Monaco runtime](../../../../../docs/05-monaco-runtime/page.mdx)
+See [Monaco runtime](../../../../../../docs/05-monaco-runtime/page.mdx)
 for the worker and dependency setup for both editors.
 
 ## Usage
@@ -148,8 +141,8 @@ Provide the running language server and transport in your application. For a cus
 
 ## Examples
 
-- [Editable panel](/ui/components/monaco-editor-typefox/editable-panel)
-- [Read-only panel](/ui/components/monaco-editor-typefox/read-only-panel)
+- [Editable panel](/ui/components/monaco-editor/monaco-editor-typefox/editable-panel)
+- [Read-only panel](/ui/components/monaco-editor/monaco-editor-typefox/read-only-panel)
 
 <details>
 <summary>Advanced options</summary>
@@ -161,7 +154,7 @@ Provide the running language server and transport in your application. For a cus
 - `showCopyButton`, `showBreadcrumbs`, `tools`, and `renderBreadcrumbs` customize the UI-owned panel.
 - `className` and `--mf-tabs-*` / `--mf-editor-*` CSS variables customize the UI.
 
-See [Monaco runtime](../../../../../docs/05-monaco-runtime/page.mdx) for dependency and setup guidance.
+See [Monaco runtime](../../../../../../docs/05-monaco-runtime/page.mdx) for dependency and setup guidance.
 
 </details>
 

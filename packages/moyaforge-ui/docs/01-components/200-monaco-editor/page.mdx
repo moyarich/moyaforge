@@ -1,0 +1,44 @@
+---
+title: Monaco Editor
+description: Choose a Monaco editor panel for React or TypeFox and configure a shared runtime when you need both.
+---
+
+# Monaco Editor
+
+Both panels support file tabs, editable and read-only files, and Save and Copy actions. Choose the panel that fits the language tools your application needs.
+
+## Choose a panel
+
+- [Monaco Editor React](/ui/components/monaco-editor/monaco-editor-react) uses standalone Monaco with local web workers. Start here for a React editor with built-in language support.
+- [Monaco Editor TypeFox](/ui/components/monaco-editor/monaco-editor-typefox) uses VS Code-compatible services. Choose it to connect a language server or use a VS Code language client.
+
+## Use both panels together
+
+Initialize a single VS Code-compatible Monaco runtime before mounting either panel. React and TypeFox then share the same Monaco API and worker configuration while managing their own files and editor models.
+
+### Vite setup
+
+Install the dependencies for [React](/ui/components/monaco-editor/monaco-editor-react#install-dependencies) and [TypeFox](/ui/components/monaco-editor/monaco-editor-typefox#install-dependencies). Register `monacoReactTypesPlugin(projectRoot)` once in your [Vite configuration](/ui/components/monaco-editor/monaco-editor-react#configure-vite) and add `@moyarich/moyaforge-monaco/vite/react-types` to `compilerOptions.types`.
+
+### Initialize once before rendering
+
+Use `initializeMonacoVscodeRuntime()` in place of the standalone `configureReactWorkers()` and `configureTypeFoxWorkers()` calls. It returns the same initialization promise on repeated calls.
+
+```tsx filename="main.tsx"
+import { createRoot } from "react-dom/client";
+import { initializeMonacoVscodeRuntime } from "@moyarich/moyaforge-monaco/runtime/initializeMonacoVscodeRuntime";
+import "@moyarich/moyaforge-monaco/styles.css";
+import App from "./SharedMonacoRuntime.js";
+
+await initializeMonacoVscodeRuntime();
+
+createRoot(document.getElementById("root")!).render(<App />);
+```
+
+### Example
+
+::::preview-code[Both editor integrations]{component="./SharedMonacoRuntime.tsx"}
+
+::preview-code-sources{files="./SharedMonacoRuntime.tsx"}
+
+::::

@@ -1,5 +1,5 @@
-import { MonacoEditorPanel } from "../../../../src/components/MonacoEditorPanel/index.js";
-import { TypeFoxEditorPanel } from "../../../../src/components/TypeFoxEditorPanel/index.js";
+import { MonacoEditorPanel } from "../../../src/components/MonacoEditorPanel/index.js";
+import { TypeFoxEditorPanel } from "../../../src/components/TypeFoxEditorPanel/index.js";
 
 const reactFiles = [
   { name: "react.tsx", value: "export const reactEditor = true;" },
