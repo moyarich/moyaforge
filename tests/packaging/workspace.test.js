@@ -134,3 +134,34 @@ test("shared workspace integrations use compatible application-owned peers", () 
     }
   }
 });
+
+test("package changelogs match their declared release versions", async () => {
+  for (const [name, manifest] of Object.entries(manifests)) {
+    const changelog = await readFile(
+      resolve(root, "packages", name, "CHANGELOG.md"),
+      "utf8",
+    );
+    const headings = changelog.match(/^## \\[[^\\]]+\\]/gm) ?? [];
+    const version = manifest.version;
+    const tag = encodeURIComponent(`${manifest.name}@${version}`);
+
+    assert.equal(headings[0], "## [Unreleased]", `${name}: missing Unreleased heading`);
+    assert.equal(
+      headings[1],
+      `## [${version}]`,
+      `${name}: most recent release notes must match package.json`,
+    );
+    assert.ok(
+      changelog.includes(
+        `[Unreleased]: https://github.com/moyarich/moyaforge/compare/${tag}...HEAD`,
+      ),
+      `${name}: Unreleased comparison must start from the current version`,
+    );
+    assert.ok(
+      changelog.includes(
+        `[${version}]: https://github.com/moyarich/moyaforge/compare/`,
+      ),
+      `${name}: missing current release comparison link`,
+    );
+  }
+});
