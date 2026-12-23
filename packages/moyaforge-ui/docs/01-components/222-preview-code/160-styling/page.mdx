@@ -4,9 +4,20 @@ title: Style the preview frame
 
 import Example from "./Example.tsx";
 import exampleSource from "./Example.tsx?raw";
+import cssSource from "./Example.css?raw";
 
 # Style the preview frame
 
-Set CSS custom properties on a wrapper to change the preview border, corner radius, and padding. Open **Code** to see the wrapper styles.
+Set CSS custom properties on a wrapper to change the preview border, corner radius, and padding. Import the stylesheet in your React component and apply its class to the wrapper.
 
-<Example source={exampleSource} />
+```css filename="Example.css"
+.preview-code-styled-frame {
+  --mf-preview-border: #3b82f6;
+  --mf-preview-radius: 1rem;
+  --mf-preview-padding: 1rem;
+}
+```
+
+Open **Code** to see the React component and its stylesheet.
+
+<Example source={exampleSource} cssSource={cssSource} />
