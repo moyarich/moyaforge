@@ -6,6 +6,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-23
+
 ### Changed
 
 - Refine PreviewCodeEditor with compact neutral workspace chrome, a primary Run action, smaller toolbar controls, muted runtime status, and visible panel resize grips. Expose theme and sizing CSS properties without adding styling dependencies.
@@ -122,7 +124,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Animate content with fade, slide, reveal and typewriter components.
 - Install individual components and styles through npm or copy editable source using the MoyaForge CLI or shadcn-compatible registry.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.3.1...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.3.2...HEAD
+[0.3.2]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.3.1...%40moyarich%2Fmoyaforge-ui%400.3.2
 [0.3.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.3.0...%40moyarich%2Fmoyaforge-ui%400.3.1
 [0.3.0]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.2.2...%40moyarich%2Fmoyaforge-ui%400.3.0
 [0.2.2]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.2.1...%40moyarich%2Fmoyaforge-ui%400.2.2

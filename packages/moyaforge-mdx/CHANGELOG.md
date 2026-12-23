@@ -6,6 +6,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-23
+
+### Fixed
+
+- Resolve Vite Fast Refresh self-imports of registered inline React preview modules, including null-prefixed internal virtual IDs, so live previews continue working during hot reload.
+
 ## [0.1.4] - 2026-12-18
 
 ### Fixed
@@ -48,7 +54,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Generate static publication metadata and llms.txt content for published documentation.
 - Customize compilation with additional remark and rehype plugins, optional syntax highlighting and opt-in frontmatter exports.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.4...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.5...HEAD
+[0.1.5]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.4...%40moyarich%2Fmoyaforge-mdx%400.1.5
 [0.1.4]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.3...%40moyarich%2Fmoyaforge-mdx%400.1.4
 [0.1.3]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.2...%40moyarich%2Fmoyaforge-mdx%400.1.3
 [0.1.2]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.1...%40moyarich%2Fmoyaforge-mdx%400.1.2
