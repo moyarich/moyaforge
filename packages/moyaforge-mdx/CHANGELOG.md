@@ -12,7 +12,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 - Resolve Vite Fast Refresh self-imports of registered inline React preview modules, including null-prefixed internal virtual IDs, so live previews continue working during hot reload.
 
-
 ## [0.1.4] - 2026-12-18
 
 ### Fixed
