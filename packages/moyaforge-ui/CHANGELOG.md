@@ -10,8 +10,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 - Refine PreviewCodeEditor with compact neutral workspace chrome, a primary Run action, smaller toolbar controls, muted runtime status, and visible panel resize grips. Expose theme and sizing CSS properties without adding styling dependencies.
 
+- Load Monaco styles automatically from `MonacoEditorPanel` and `TypeFoxEditorPanel` (including `PreviewCodeEditor` through the React panel), removing the need for an application-level stylesheet import.
+- Group the React and TypeFox editor guides under a shared Monaco Editor documentation page with one shared-runtime example and updated setup links.
+
 ### Fixed
 
+- Keep detached color pickers and other sticky hovers interactive in `PreviewCodeEditor` when moving the pointer from editor content into the widget. Let empty overflow layers pass pointer events through and provide a longer default hover hiding delay while respecting custom hover options.
 - Align editor and Console headers, keep filter and search inputs compact at narrow widths, isolate Console controls from host label styles, and give the right-docked output a more usable default width.
 - Give Monaco context menus an opaque, theme-aware surface, border, shadow, and stacking order in `PreviewCodeEditor`, with public CSS properties for customization.
 - Remove competing vertical workspace height rules so resizable editor and output panels use their allocated space consistently.
