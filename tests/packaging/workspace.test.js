@@ -141,11 +141,18 @@ test("package changelogs match their declared release versions", async () => {
       resolve(root, "packages", name, "CHANGELOG.md"),
       "utf8",
     );
-    const headings = changelog.match(/^## \\[[^\\]]+\\]/gm) ?? [];
+    const headings = changelog
+      .split("\n")
+      .filter((line) => line.startsWith("## ["))
+      .map((line) => line.slice(0, line.indexOf("]") + 1));
     const version = manifest.version;
     const tag = encodeURIComponent(`${manifest.name}@${version}`);
 
-    assert.equal(headings[0], "## [Unreleased]", `${name}: missing Unreleased heading`);
+    assert.equal(
+      headings[0],
+      "## [Unreleased]",
+      `${name}: missing Unreleased heading`,
+    );
     assert.equal(
       headings[1],
       `## [${version}]`,
