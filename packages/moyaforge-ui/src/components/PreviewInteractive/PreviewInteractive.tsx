@@ -1,7 +1,7 @@
 import "./PreviewInteractive.css";
 import "./PreviewPlayback.css";
-import { PreviewPlayback } from "./PreviewPlayback.js";
-import type { PreviewPlaybackProps } from "./previewPlaybackTypes.js";
+import { PreviewControllerPlayback, PreviewPlayback } from "./PreviewPlayback.js";
+import type { PreviewControllerPlaybackProps, PreviewPlaybackProps } from "./previewPlaybackTypes.js";
 import { forwardRef, useImperativeHandle, useState, type ReactNode, type Ref, type ReactElement } from "react";
 import { Settings2, PanelLeft, Code2 } from "lucide-react";
 import {
@@ -224,7 +224,7 @@ export interface PreviewInteractiveHandle {
 
 /** Interactive content with optional host-provided trace playback. */
 function PreviewInteractiveWithRef<T = unknown>(
-  props: PreviewInteractiveProps & { playback?: PreviewPlaybackProps<T> },
+  props: PreviewInteractiveProps & { playback?: PreviewPlaybackProps<T> | PreviewControllerPlaybackProps<T> },
   ref: Ref<PreviewInteractiveHandle>,
 ) {
   const { playback, ...layoutProps } = props;
@@ -246,9 +246,13 @@ function PreviewInteractiveWithRef<T = unknown>(
     showOutput: props.showOutput ?? localOutput,
     onOutputChange: changeOutput,
   };
-  return playback ? <PreviewPlayback {...resolved} {...playback} /> : <PreviewInteractiveLayout {...resolved} />;
+  if (!playback) return <PreviewInteractiveLayout {...resolved} />;
+  if ("controller" in playback) {
+    return <PreviewControllerPlayback {...resolved} {...playback} />;
+  }
+  return <PreviewPlayback {...resolved} {...playback} />;
 }
 
 export const PreviewInteractive = forwardRef(PreviewInteractiveWithRef) as <T = unknown>(
-  props: PreviewInteractiveProps & { playback?: PreviewPlaybackProps<T>; ref?: Ref<PreviewInteractiveHandle> },
+  props: PreviewInteractiveProps & { playback?: PreviewPlaybackProps<T> | PreviewControllerPlaybackProps<T>; ref?: Ref<PreviewInteractiveHandle> },
 ) => ReactElement;

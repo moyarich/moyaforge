@@ -15,3 +15,11 @@ export interface PreviewPlaybackProps<T> {
   renderStep: (step: PreviewStep<T>, index: number) => ReactNode;
   intervalMs?: number;
 }
+
+/** Consumer-owned playback; the step payload has no required shape. */
+export interface PreviewControllerPlaybackProps<T> {
+  controller: import("./previewController.js").PreviewController<T>;
+  renderStep: (step: T, index: number) => ReactNode;
+  getHighlights?: (step: T, index: number) => readonly CodeHighlight[];
+  getDescription?: (step: T, index: number) => ReactNode;
+}

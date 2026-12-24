@@ -1,0 +1,13 @@
+---
+title: External controller and events
+---
+
+import Example from "./Example.tsx";
+
+# External controller and events
+
+Supply a consumer-owned controller through `playback.controller`. Steps can be arbitrary values or objects. Map them to rendered content with `renderStep` and optionally to source highlights with `getHighlights`.
+
+<Example />
+
+This example uses mitt to connect independent event handlers to controller methods and the preview's imperative ref. Neither the controller nor the preview requires an emitter. Register and remove handlers in the consumer, and stop playback when the controller is no longer needed.
