@@ -1,14 +1,9 @@
 import type { SourceReference } from "../SourceBindings/types.js";
 
-export interface ExecutionContext {
-  invocationId?: string;
-  parentInvocationId?: string;
-  threadId?: string;
-  depth?: number;
-}
-export interface TraceFrame<State, Key extends string = string> {
+/** Optional convenience shape; execution context is owned by the consumer or debugger. */
+export interface TraceFrame<State, Key extends string = string, Context = unknown> {
   id: string;
   state: State;
   references: readonly SourceReference<Key>[];
-  context?: ExecutionContext;
+  context?: Context;
 }

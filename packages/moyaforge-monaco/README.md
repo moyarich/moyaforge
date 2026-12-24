@@ -226,3 +226,15 @@ for editor context menus rather than styling workspace-specific selectors.
 ## Release notes
 
 See the [changelog](CHANGELOG.md) for editor runtime and worker updates.
+
+## Source annotations
+
+`createSourceDecorations` converts one-based source ranges into native Monaco file decorations. Pass the result to a Monaco file session's decorations input or select the current file and pass its decorations to the editor. Native decoration options allow hover messages, glyph margins, injected text and tracked-range stickiness. CodeLens and hover providers can be registered using Monaco's language APIs in the editor mount callback; dispose registrations when no longer needed. The helper does not implement a debugger. External DAP clients should normalize source paths and coordinates before supplying ranges.
+
+```ts
+import { createSourceDecorations } from "@moyarich/moyaforge-monaco/components/MonacoEditorReact";
+const decorations = createSourceDecorations([
+  { ranges: [{ file: "Solution.py", startLine: 3, endLine: 3 }],
+    options: { hoverMessage: { value: "Current operation" } } },
+]);
+```
