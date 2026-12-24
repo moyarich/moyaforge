@@ -1,4 +1,4 @@
-import { AlgorithmVisualizer } from "../../../src/components/AlgorithmVisualizer/index.js";
+import { PreviewInteractive } from "../../../src/components/PreviewInteractive/index.js";
 
 const files = { "sum.ts": "let sum = 0;\nsum += 2;\nsum += 3;" };
 const steps = [0, 2, 5].map((state, index) => ({
@@ -8,11 +8,10 @@ const steps = [0, 2, 5].map((state, index) => ({
 
 export default function Example() {
   return (
-    <AlgorithmVisualizer
+    <PreviewInteractive
       title="Running sum"
       files={files}
-      steps={steps}
-      renderStep={(step) => <output>Sum: {step.state}</output>}
+      playback={{ steps, renderStep: (step) => <output>Sum: {step.state}</output> }}
     />
   );
 }

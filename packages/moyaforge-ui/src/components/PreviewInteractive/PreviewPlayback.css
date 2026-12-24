@@ -1,0 +1,30 @@
+.mf-preview-interactive-playback {
+  --_mr-preview-interactive-playback-gap: var(--mr-preview-interactive-playback-gap, 8px);
+  --_mr-preview-interactive-playback-control-padding: var(--mr-preview-interactive-playback-control-padding, 6px 10px);
+  --_mr-preview-interactive-playback-control-radius: var(--mr-preview-interactive-playback-control-radius, 6px);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--_mr-preview-interactive-playback-gap);
+}
+
+.mf-preview-interactive-playback button {
+  font: inherit;
+  color: inherit;
+  background: var(--mr-preview-interactive-playback-control-background, transparent);
+  border: var(--mr-preview-interactive-playback-control-border, 1px solid light-dark(#d4d4d8, #52525b));
+  padding: var(--_mr-preview-interactive-playback-control-padding);
+  border-radius: var(--_mr-preview-interactive-playback-control-radius);
+  cursor: pointer;
+}
+
+.mf-preview-interactive-playback button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.mf-preview-interactive-playback input {
+  min-width: 0;
+  flex: 1 1 100px;
+  accent-color: var(--mr-preview-interactive-playback-accent, light-dark(#2563eb, #60a5fa));
+}

@@ -1,4 +1,4 @@
-import { AlgorithmVisualizer } from "../../../../src/components/AlgorithmVisualizer/index.js";
+import { PreviewInteractive } from "../../../../src/components/PreviewInteractive/index.js";
 import { createTrace, files, nums } from "./trace.js";
 import "./Example.css";
 
@@ -6,14 +6,13 @@ const steps = createTrace(nums);
 
 export default function Example() {
   return (
-    <AlgorithmVisualizer
+    <PreviewInteractive
       title="Contains Duplicate"
       files={files}
-      steps={steps}
       className="mf-duplicate-example"
       headerDetails={<span className="mf-duplicate-tracing">Tracing: <code>nums = [1, 2, 3, 3]</code></span>}
       resizable={false}
-      renderStep={({ state }) => (
+      playback={{ steps, renderStep: ({ state }) => (
         <div className="mf-duplicate-state">
           <section className="mf-duplicate-card">
             <h4>Current operation</h4>
@@ -39,7 +38,7 @@ export default function Example() {
             </div>
           </section>
         </div>
-      )}
+      ) }}
     />
   );
 }

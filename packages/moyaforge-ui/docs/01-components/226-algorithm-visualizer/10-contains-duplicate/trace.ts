@@ -1,4 +1,4 @@
-import type { AlgorithmStep } from "../../../../src/components/AlgorithmVisualizer/index.js";
+import type { PreviewStep } from "../../../../src/components/PreviewInteractive/index.js";
 
 export const nums = [1, 2, 3, 3] as const;
 export const files = {
@@ -25,8 +25,8 @@ export interface DuplicateState {
   operation: string;
 }
 
-export function createTrace(values: readonly number[]): AlgorithmStep<DuplicateState>[] {
-  const frame = (state: DuplicateState, lines: number[]): AlgorithmStep<DuplicateState> => ({
+export function createTrace(values: readonly number[]): PreviewStep<DuplicateState>[] {
+  const frame = (state: DuplicateState, lines: number[]): PreviewStep<DuplicateState> => ({
     state,
     highlights: lines.map((line) => ({ file: "Solution.cs", startLine: line, endLine: line })),
   });

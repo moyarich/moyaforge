@@ -1,13 +1,13 @@
 ---
-title: Algorithm Visualizer
+title: Interactive preview playback
 ---
 
 import Example from "./Example.tsx";
 
-# AlgorithmVisualizer
+# Interactive preview playback
 
-Render host-provided execution traces with synchronized source highlights and playback. The component does not parse or execute code. Step indices are zero-based; source coordinates are one-based.
+Use the optional `playback` prop of `PreviewInteractive` to present host-provided execution steps with synchronized source highlights. The preview does not execute the displayed source. Step indices are zero-based; source coordinates are one-based.
 
 <Example />
 
-Import from `@moyarich/moyaforge-ui/components/AlgorithmVisualizer`. Supply files, steps and a renderStep callback. Use stepIndex and onStepChange for controlled playback. Customize source highlighting with the shared --mr-code-highlight-* properties.
+Import from `@moyarich/moyaforge-ui/components/PreviewInteractive`. Supply `playback={{ steps, renderStep }}` and optionally `stepIndex`, `onStepChange` and `intervalMs` inside the playback configuration. Ordinary interactive previews do not require playback.

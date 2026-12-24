@@ -1,4 +1,7 @@
 import "./PreviewInteractive.css";
+import "./PreviewPlayback.css";
+import { PreviewPlayback } from "./PreviewPlayback.js";
+import type { PreviewPlaybackProps } from "./previewPlaybackTypes.js";
 import type { ReactNode } from "react";
 import { Settings2, PanelLeft, Code2 } from "lucide-react";
 import {
@@ -32,7 +35,7 @@ export interface PreviewInteractiveProps {
   /** Controlled source highlights keyed by displayed filename. */
   highlights?: readonly CodeHighlight[];
   /** Rendered example supplied by the consumer; source files are not executed. */
-  children: ReactNode;
+  children?: ReactNode;
   /** Configuration controls. Shares a resizable row with metadata when both exist. */
   controls?: ReactNode;
   /** Resolved values displayed alongside controls, separate from the rendered example. */
@@ -69,7 +72,7 @@ export interface PreviewInteractiveProps {
  * </PreviewInteractive>
  * ```
  */
-export function PreviewInteractive({
+export function PreviewInteractiveLayout({
   title,
   layout = "stacked",
   headerDetails,
@@ -210,4 +213,10 @@ export function PreviewInteractive({
       </section>
     </Preview>
   );
+}
+
+/** Interactive content with optional host-provided trace playback. */
+export function PreviewInteractive<T = unknown>(props: PreviewInteractiveProps & { playback?: PreviewPlaybackProps<T> }) {
+  const { playback, ...layoutProps } = props;
+  return playback ? <PreviewPlayback {...layoutProps} {...playback} /> : <PreviewInteractiveLayout {...layoutProps} />;
 }

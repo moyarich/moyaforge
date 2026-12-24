@@ -1,49 +1,8 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { PreviewInteractive } from "../PreviewInteractive/index.js";
-import type { CodeHighlight } from "../HighlightedCode/highlightedCodeUtils.js";
-import "./AlgorithmVisualizer.css";
+import { useEffect, useState } from "react";
+import type { PreviewPlaybackProps } from "./previewPlaybackTypes.js";
+import { PreviewInteractiveLayout, type PreviewInteractiveProps } from "./PreviewInteractive.js";
 
-export type { CodeHighlight } from "../HighlightedCode/highlightedCodeUtils.js";
-
-/** A host-provided trace frame; the UI does not execute source. */
-export interface AlgorithmStep<T> {
-  state: T;
-  highlights?: readonly CodeHighlight[];
-  description?: ReactNode;
-}
-
-export interface AlgorithmVisualizerProps<T> {
-  title: string;
-  files: Readonly<Record<string, string>>;
-  steps: readonly AlgorithmStep<T>[];
-  stepIndex?: number;
-  onStepChange?: (index: number) => void;
-  renderStep: (step: AlgorithmStep<T>, index: number) => ReactNode;
-  controls?: ReactNode;
-  output?: ReactNode;
-  className?: string;
-  intervalMs?: number;
-  resizable?: boolean;
-  layout?: "stacked" | "split";
-  headerDetails?: ReactNode;
-}
-
-/** Present a trace with source highlighting and playback, without a runtime dependency. */
-export function AlgorithmVisualizer<T>({
-  title,
-  files,
-  steps,
-  stepIndex,
-  onStepChange,
-  renderStep,
-  controls,
-  output,
-  className,
-  intervalMs = 600,
-  resizable,
-  layout = "split",
-  headerDetails,
-}: AlgorithmVisualizerProps<T>) {
+export function PreviewPlayback<T>({ steps, stepIndex, onStepChange, renderStep, intervalMs = 600, ...props }: PreviewPlaybackProps<T> & PreviewInteractiveProps) {
   const [localIndex, setLocalIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
@@ -60,6 +19,7 @@ export function AlgorithmVisualizer<T>({
     if (!playing || index >= last) return;
     const timer = setTimeout(() => {
       const next = index + 1;
+      if (next === last) setPlaying(false);
       if (stepIndex === undefined) setLocalIndex(next);
       onStepChange?.(next);
     }, Math.max(50, intervalMs / speed));
@@ -67,21 +27,16 @@ export function AlgorithmVisualizer<T>({
   }, [playing, index, last, intervalMs, speed, stepIndex, onStepChange]);
 
   const running = playing && index < last;
+
   return (
-    <PreviewInteractive
-      title={title}
-      layout={layout}
-      headerDetails={headerDetails}
-      lineNumbers
-      files={files}
-      highlights={step?.highlights}
-      className={["mf-algorithm-visualizer", className].filter(Boolean).join(" ")}
-      resizable={resizable}
-      output={output}
-      controls={
-        <>
-          {controls}
-          <div className="mf-algorithm-visualizer-playback">
+    <PreviewInteractiveLayout
+      {...props}
+      layout={props.layout ?? "split"}
+      lineNumbers={props.lineNumbers ?? true}
+      highlights={step?.highlights ?? props.highlights}
+      previewDescription={step?.description ?? props.previewDescription}
+      controls={<>{props.controls}
+          <div className="mf-preview-interactive-playback">
             <button type="button" disabled={!step || index === 0} onClick={() => { setPlaying(false); change(0); }}>Reset</button>
             <button type="button" disabled={!step || index === 0} onClick={() => { setPlaying(false); change(index - 1); }}>Previous</button>
             <button type="button" disabled={!step || last === 0} onClick={() => {
@@ -97,11 +52,9 @@ export function AlgorithmVisualizer<T>({
             <button type="button" disabled={!step || index === last} onClick={() => { setPlaying(false); change(last); }}>Last</button>
             {[0.5, 1, 2].map((rate) => <button key={rate} type="button" aria-pressed={speed === rate} onClick={() => setSpeed(rate)}>{rate}x</button>)}
           </div>
-        </>
-      }
-      previewDescription={step?.description}
+      </>}
     >
       {step ? renderStep(step, index) : null}
-    </PreviewInteractive>
+    </PreviewInteractiveLayout>
   );
 }

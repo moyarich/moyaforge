@@ -8,7 +8,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Added
 
-- Add AlgorithmVisualizer for host-provided execution traces with playback and synchronized source highlights.
+- Support optional execution-step playback and synchronized source highlights in PreviewInteractive.
 
 - Support controlled source highlights in PreviewCode and PreviewCodeEditor with shared theme properties.
 

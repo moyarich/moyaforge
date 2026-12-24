@@ -1,0 +1,17 @@
+import type { ReactNode } from "react";
+import type { CodeHighlight } from "../HighlightedCode/highlightedCodeUtils.js";
+
+/** A host-provided trace frame; the UI does not execute source. */
+export interface PreviewStep<T> {
+  state: T;
+  highlights?: readonly CodeHighlight[];
+  description?: ReactNode;
+}
+
+export interface PreviewPlaybackProps<T> {
+  steps: readonly PreviewStep<T>[];
+  stepIndex?: number;
+  onStepChange?: (index: number) => void;
+  renderStep: (step: PreviewStep<T>, index: number) => ReactNode;
+  intervalMs?: number;
+}
