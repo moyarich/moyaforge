@@ -1,0 +1,30 @@
+.mf-algorithm-visualizer-playback {
+  --_mr-algorithm-visualizer-gap: var(--mr-algorithm-visualizer-gap, 8px);
+  --_mr-algorithm-visualizer-control-padding: var(--mr-algorithm-visualizer-control-padding, 6px 10px);
+  --_mr-algorithm-visualizer-control-radius: var(--mr-algorithm-visualizer-control-radius, 6px);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--_mr-algorithm-visualizer-gap);
+}
+
+.mf-algorithm-visualizer-playback button {
+  font: inherit;
+  color: inherit;
+  background: var(--mr-algorithm-visualizer-control-background, transparent);
+  border: var(--mr-algorithm-visualizer-control-border, 1px solid light-dark(#d4d4d8, #52525b));
+  padding: var(--_mr-algorithm-visualizer-control-padding);
+  border-radius: var(--_mr-algorithm-visualizer-control-radius);
+  cursor: pointer;
+}
+
+.mf-algorithm-visualizer-playback button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.mf-algorithm-visualizer-playback input {
+  min-width: 0;
+  flex: 1 1 100px;
+  accent-color: var(--mr-algorithm-visualizer-accent, light-dark(#2563eb, #60a5fa));
+}

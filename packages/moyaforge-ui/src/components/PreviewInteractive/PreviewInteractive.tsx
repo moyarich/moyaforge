@@ -10,7 +10,7 @@ import {
   PreviewOutputToggle,
 } from "../Preview/index.js";
 import { CodeGroup, CodeTab } from "../CodeGroup/index.js";
-import { HighlightedCode } from "../HighlightedCode/HighlightedCode.js";
+import { HighlightedCode, type CodeHighlight } from "../HighlightedCode/HighlightedCode.js";
 import { previewLanguage } from "../HighlightedCode/highlightedCodeUtils.js";
 import {
   ResizablePanelGroup,
@@ -26,6 +26,8 @@ export interface PreviewInteractiveProps {
   description?: ReactNode;
   /** Source text keyed by displayed filename; highlighting follows the extension. */
   files: Readonly<Record<string, string>>;
+  /** Controlled source highlights keyed by displayed filename. */
+  highlights?: readonly CodeHighlight[];
   /** Rendered example supplied by the consumer; source files are not executed. */
   children: ReactNode;
   /** Configuration controls. Shares a resizable row with metadata when both exist. */
@@ -68,6 +70,7 @@ export function PreviewInteractive({
   title,
   description,
   files,
+  highlights = [],
   children,
   controls,
   metadata,
@@ -187,7 +190,11 @@ export function PreviewInteractive({
           {orderedFiles.map(([path, code]) => (
             <CodeTab key={path} label={path}>
               <pre>
-                <HighlightedCode code={code} language={previewLanguage(path)} />
+                <HighlightedCode
+                  code={code}
+                  language={previewLanguage(path)}
+                  highlights={highlights.filter((range) => range.file === path)}
+                />
               </pre>
             </CodeTab>
           ))}

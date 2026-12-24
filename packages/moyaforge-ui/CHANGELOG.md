@@ -8,6 +8,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Added
 
+- Add AlgorithmVisualizer for host-provided execution traces with playback and synchronized source highlights.
+
 - Support controlled source highlights in PreviewCode and PreviewCodeEditor with shared theme properties.
 
 - Pass controlled per-file editor decorations through MonacoEditorPanel and PreviewCodeEditor.

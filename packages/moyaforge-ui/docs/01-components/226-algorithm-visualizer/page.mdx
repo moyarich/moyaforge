@@ -1,0 +1,13 @@
+---
+title: Algorithm Visualizer
+---
+
+import Example from "./Example.tsx";
+
+# AlgorithmVisualizer
+
+Render host-provided execution traces with synchronized source highlights and playback. The component does not parse or execute code. Step indices are zero-based; source coordinates are one-based.
+
+<Example />
+
+Import from `@moyarich/moyaforge-ui/components/AlgorithmVisualizer`. Supply files, steps and a renderStep callback. Use stepIndex and onStepChange for controlled playback. Customize source highlighting with the shared --mr-code-highlight-* properties.
