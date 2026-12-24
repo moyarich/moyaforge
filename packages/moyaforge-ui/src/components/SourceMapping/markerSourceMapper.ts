@@ -1,14 +1,10 @@
-export interface SourceRange {
-  file: string;
-  startLine: number;
-  endLine: number;
-}
+import type { SourceRange, SourceMapper, SourceMappingAdapter } from "./types.js";
 
 /** Compile authoring-only markers into clean source and semantic ranges. */
-export function prepareSources<Operation extends string>(
+export function createMarkerSourceMapper<Operation extends string>(
   sources: Readonly<Record<string, string>>,
   operations: readonly Operation[],
-) {
+): SourceMapper<Operation> {
   const files: Record<string, string> = {};
   const index = new Map<Operation, SourceRange[]>();
   const allowed = new Set<string>(operations);
@@ -33,7 +29,7 @@ export function prepareSources<Operation extends string>(
     if (!index.has(operation)) throw new Error(`Missing source marker: ${operation}`);
   }
   return {
-    files,
+    files: Object.freeze(files),
     resolveHighlights(active: readonly Operation[]): SourceRange[] {
       return [...new Set(active)].flatMap(operation => {
         const ranges = index.get(operation);
@@ -42,4 +38,8 @@ export function prepareSources<Operation extends string>(
       });
     },
   };
+}
+
+export function createMarkerSourceAdapter<Operation extends string>(): SourceMappingAdapter<Operation> {
+  return { prepare: createMarkerSourceMapper };
 }

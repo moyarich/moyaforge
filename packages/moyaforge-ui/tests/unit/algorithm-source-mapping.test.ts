@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { prepareSources } from "../../docs/01-components/227-preview-interactive/60-algorithm-examples/sourceHighlights.js";
+import { createMarkerSourceMapper as prepareSources, createMarkerSourceAdapter, type SourceMappingAdapter } from "../../src/components/SourceMapping/index.js";
 import { createTrace, operationIds as duplicateOperations } from "../../docs/01-components/227-preview-interactive/60-algorithm-examples/40-contains-duplicate/trace.js";
 import { annotatedFiles as duplicateSources } from "../../docs/01-components/227-preview-interactive/60-algorithm-examples/40-contains-duplicate/sources.js";
 import { steps, operationIds as listOperations } from "../../docs/01-components/227-preview-interactive/60-algorithm-examples/60-linked-list/trace.js";
@@ -47,4 +47,16 @@ describe("semantic algorithm source mapping", () => {
       expect(new Set(source.resolveHighlights(step.operations).map(range => range.file))).toEqual(new Set(Object.keys(listSources)));
     }
   });
+});
+
+it("supports asynchronous third-party adapters through the same contract", async () => {
+  const adapter: SourceMappingAdapter<"run"> = {
+    async prepare(files) {
+      return { files, resolveHighlights: () => [{ file: "a", startLine: 1, endLine: 1, startColumn: 1, endColumn: 2 }] };
+    },
+  };
+  const mapper = await adapter.prepare({ a: "x" }, ["run"]);
+  expect(mapper.resolveHighlights(["run"])[0]?.startColumn).toBe(1);
+  const marker = await createMarkerSourceAdapter<"run">().prepare({ a: "x /* @step:run */" }, ["run"]);
+  expect(marker.resolveHighlights(["run"])[0]?.startLine).toBe(1);
 });

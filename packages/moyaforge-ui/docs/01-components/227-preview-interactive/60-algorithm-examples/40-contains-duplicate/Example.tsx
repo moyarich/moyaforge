@@ -4,11 +4,11 @@ import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveSourceF
 import { createTrace, operationIds, nums } from "./trace.js";
 import "./Example.css";
 import { annotatedFiles } from "./sources.js";
-import { prepareSources } from "../sourceHighlights.js";
+import { createMarkerSourceMapper } from "../../../../../src/components/SourceMapping/index.js";
 
 const steps = createTrace(nums);
 
-const { files, resolveHighlights } = prepareSources(annotatedFiles, operationIds);
+const { files, resolveHighlights } = createMarkerSourceMapper(annotatedFiles, operationIds);
 
 export default function Example() {
   const controller = useMemo(() => createPlaybackController({ steps }), []);

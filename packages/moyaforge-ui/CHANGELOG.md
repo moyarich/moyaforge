@@ -8,6 +8,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Added
 
+- Add standalone `SourceMapping` with a typed adapter contract, synchronous or asynchronous preparation, and a dependency-free marker mapper for semantic source ranges.
+
 - Add controlled, per-file source highlighting to `PreviewCode`, `PreviewCodeEditor`, and `PreviewInteractive`, including whole-line and column-level ranges, custom classes, and reactive updates without changing source text.
 - Support line numbers and shared `--mr-code-highlight-*` CSS properties in highlighted source, with corresponding Monaco highlighting styles.
 - Forward native per-file Monaco decorations through `MonacoEditorPanel` and `PreviewCodeEditor`.

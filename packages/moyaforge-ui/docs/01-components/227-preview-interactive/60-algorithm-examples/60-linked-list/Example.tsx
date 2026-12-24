@@ -4,9 +4,9 @@ import { ControllerPlaybackControls, createPlaybackController, usePlaybackContro
 import { operationIds, steps } from "./trace.js";
 import "./Example.css";
 import { annotatedFiles } from "./sources.js";
-import { prepareSources } from "../sourceHighlights.js";
+import { createMarkerSourceMapper } from "../../../../../src/components/SourceMapping/index.js";
 
-const { files, resolveHighlights } = prepareSources(annotatedFiles, operationIds);
+const { files, resolveHighlights } = createMarkerSourceMapper(annotatedFiles, operationIds);
 
 export default function Example() {
   const controller = useMemo(() => createPlaybackController({ steps }), []);
