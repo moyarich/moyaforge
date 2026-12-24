@@ -1,6 +1,6 @@
 export * from "./Preview.js";
 export { PreviewActions } from "./PreviewActions.js";
-export { PreviewCodeToggle } from "./PreviewCodeToggle.js";
+export { PreviewCodeToggle, PreviewSplitToggle, PreviewPaneToggle } from "./PreviewCodeToggle.js";
 export { PreviewContent } from "./PreviewContent.js";
 export { PreviewCopyButton } from "./PreviewCopyButton.js";
 export { PreviewFooter } from "./PreviewFooter.js";
@@ -15,3 +15,5 @@ export * from "./PreviewRefreshButton.js";
 
 export * from "./PreviewOutput.js";
 export * from "./PreviewOutputToggle.js";
+
+export type { View } from "./PreviewContext.js";

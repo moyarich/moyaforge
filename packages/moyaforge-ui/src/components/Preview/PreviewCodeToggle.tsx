@@ -1,4 +1,4 @@
-import { CodeXml, Eye } from "lucide-react";
+import { CodeXml, Eye, Columns2, Rows2 } from "lucide-react";
 import {
   Fragment,
   cloneElement,
@@ -76,4 +76,25 @@ export function PreviewCodeToggle({
       )}
     </button>
   );
+}
+
+/** Toggle simultaneous source and live preview. */
+export function PreviewSplitToggle({ direction = "horizontal" }: { direction?: "horizontal" | "vertical" }) {
+  const { view, setView } = usePreview();
+  const target = direction === "vertical" ? "split-vertical" : "split";
+  const label = direction === "vertical" ? "Vertical split" : "Horizontal split";
+  const Icon = direction === "vertical" ? Rows2 : Columns2;
+  return (
+    <button type="button" className="mf-preview-toggle" aria-label={label} title={label} aria-pressed={view === target} onClick={() => setView(target)}>
+      <Icon size={15} aria-hidden="true" />
+    </button>
+  );
+}
+
+/** Select a single pane without toggling through other views. */
+export function PreviewPaneToggle({ view: target }: { view: "preview" | "code" }) {
+  const { view, setView } = usePreview();
+  const label = target === "code" ? "Code only" : "Preview only";
+  const Icon = target === "code" ? CodeXml : Eye;
+  return <button type="button" className="mf-preview-toggle" aria-label={label} title={label} aria-pressed={view === target} onClick={() => setView(target)}><Icon size={15} aria-hidden="true" /></button>;
 }

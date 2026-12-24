@@ -3,9 +3,19 @@ title: Styling
 ---
 
 import Example from "./Example.tsx";
+import { PreviewCodeEditor } from "../../../../src/components/PreviewCodeEditor/index.js";
+import exampleSource from "./Example.tsx?raw";
+import sourceFile0 from "./Example.css?raw";
 
 # Styling
 
 Customize the standalone toolbar with public CSS variables scoped to a consumer-provided class.
 
-<Example />
+<PreviewCodeEditor
+  title="Styling"
+  files={[
+    { name: "Example.tsx", language: "typescript", value: exampleSource.replace(/(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g, "@/components/ui/$1"), readOnly: true },
+    { name: "Example.css", language: "css", value: sourceFile0, readOnly: true }
+  ]}
+  renderPreview={() => <Example />}
+/>

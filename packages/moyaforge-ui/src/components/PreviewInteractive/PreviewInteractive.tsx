@@ -1,10 +1,13 @@
 import "./PreviewInteractive.css";
-import { forwardRef, useImperativeHandle, useState, type ReactNode, type Ref } from "react";
+import { Children, isValidElement, forwardRef, useImperativeHandle, useState, type ReactNode, type Ref } from "react";
 import { Settings2, PanelLeft, Code2 } from "lucide-react";
 import {
   Preview,
   PreviewHeader,
   PreviewActions,
+  PreviewPaneToggle,
+  PreviewSplitToggle,
+  type View,
   PreviewContent,
   PreviewOutput,
   PreviewOutputToggle,
@@ -19,16 +22,18 @@ import {
 } from "../ResizablePanel/index.js";
 
 /** Content and layout options for an interactive documentation example. */
-export interface PreviewInteractiveProps {
+interface PreviewInteractiveLayoutProps {
   /** Accessible name and visible heading for this example. */
   title: string;
-  layout?: "stacked" | "split";
+  layout?: "stacked" | "split" | "split-vertical";
+  view?: View;
+  onViewChange?: (view: View) => void;
   headerDetails?: ReactNode;
   lineNumbers?: boolean;
   /** Optional introduction beneath the heading. */
   description?: ReactNode;
   /** Source text keyed by displayed filename; highlighting follows the extension. */
-  files: Readonly<Record<string, string>>;
+  files?: Readonly<Record<string, string>>;
   /** Controlled source highlights keyed by displayed filename. */
   highlights?: readonly CodeHighlight[];
   onHighlightsChange?: (highlights: readonly CodeHighlight[]) => void;
@@ -47,6 +52,8 @@ export interface PreviewInteractiveProps {
   previewDescription?: ReactNode;
   /** Description alongside the source row title. @default "Source files" */
   sourceDescription?: ReactNode;
+  /** Optional content beneath the source files, such as playback or navigation. */
+  sourceFooter?: ReactNode;
   /** Filename to place first in the source tabs. */
   primaryFile?: string;
   /** Additional root class for instance styling. */
@@ -68,18 +75,21 @@ export interface PreviewInteractiveProps {
  * Source text is displayed rather than evaluated; the caller owns interactive state.
  * @example
  * ```tsx
- * <PreviewInteractive title="Button" files={{ "Example.tsx": "<button>Run</button>" }}>
- *   <button>Run</button>
+ * <PreviewInteractive title="Button">
+ *   <PreviewInteractiveSource files={{ "Example.tsx": "<button>Run</button>" }} />
+ *   <PreviewInteractiveContent><button>Run</button></PreviewInteractiveContent>
  * </PreviewInteractive>
  * ```
  */
-export function PreviewInteractiveLayout({
+function PreviewInteractiveLayout({
   title,
   layout = "stacked",
+  view: controlledView,
+  onViewChange,
   headerDetails,
   lineNumbers = false,
   description,
-  files,
+  files = {},
   highlights = [],
   activeFile,
   defaultActiveFile,
@@ -90,6 +100,7 @@ export function PreviewInteractiveLayout({
   metadataTitle = "Resolved metadata",
   previewDescription,
   sourceDescription = "Source files",
+  sourceFooter,
   primaryFile,
   className,
   output,
@@ -97,7 +108,11 @@ export function PreviewInteractiveLayout({
   showOutput,
   onOutputChange,
   resizable = true,
-}: PreviewInteractiveProps) {
+}: PreviewInteractiveLayoutProps) {
+  const [localView, setLocalView] = useState<View | undefined>();
+  const view = controlledView ?? localView ?? (layout === "split" ? "split" : "split-vertical");
+  const naturalStack = view === "split-vertical" && localView === undefined && controlledView === undefined && layout === "stacked";
+  const changeView = (next: View) => { if (controlledView === undefined) setLocalView(next); onViewChange?.(next); };
   const orderedFiles = Object.entries(files).sort(
     ([left], [right]) =>
       Number(right === primaryFile) - Number(left === primaryFile),
@@ -162,6 +177,7 @@ export function PreviewInteractiveLayout({
           <strong>Code</strong>
           <span>{sourceDescription}</span>
         </div>
+        <div className="preview-interactive-source-scroll">
         <CodeGroup label={`${title} files`} activeTab={activeFile} defaultActiveTab={defaultActiveFile} onActiveTabChange={onActiveFileChange}>
           {orderedFiles.map(([path, code]) => (
             <CodeTab key={path} label={path}>
@@ -176,6 +192,8 @@ export function PreviewInteractiveLayout({
             </CodeTab>
           ))}
         </CodeGroup>
+        </div>
+        {sourceFooter != null && <div className="preview-interactive-source-footer">{sourceFooter}</div>}
       </section>
   );
   const resultContent = (
@@ -195,8 +213,10 @@ export function PreviewInteractiveLayout({
   );
   return (
     <Preview
-      className={["preview-interactive", layout === "split" && "preview-interactive--split", className].filter(Boolean).join(" ")}
+      className={["preview-interactive", view === "split" && "preview-interactive--split", className].filter(Boolean).join(" ")}
       title={title}
+      view={view}
+      onViewChange={changeView}
       resizable={resizable}
       outputLabel={outputLabel}
       showOutput={showOutput}
@@ -208,30 +228,24 @@ export function PreviewInteractiveLayout({
           {description != null && <p>{description}</p>}
         </div>
         {headerDetails}
-        {output != null && (
-          <PreviewActions>
-            <PreviewOutputToggle />
-          </PreviewActions>
-        )}
+        <PreviewActions>
+          <PreviewPaneToggle view="preview" />
+          <PreviewPaneToggle view="code" />
+          <PreviewSplitToggle />
+          <PreviewSplitToggle direction="vertical" />
+          {output != null && <PreviewOutputToggle />}
+        </PreviewActions>
       </PreviewHeader>
-      {layout === "split" ? (
-        <ResizablePanelGroup className="preview-interactive-split-group">
-          <ResizablePanel defaultSize={52} minSize={25} className="preview-interactive-split-source">
-            {sourceContent}
-            {configuration}
-          </ResizablePanel>
-          <ResizableHandle aria-label="Resize source and preview" />
-          <ResizablePanel defaultSize={48} minSize={25} className="preview-interactive-split-result">
-            {resultContent}
-          </ResizablePanel>
-        </ResizablePanelGroup>
-      ) : (
-        <>
-          {configuration}
-          {resultContent}
+      {configuration}
+      <ResizablePanelGroup direction={view === "split" ? "horizontal" : "vertical"} className={naturalStack || view === "preview" || view === "code" ? "preview-interactive-stacked-group" : view === "split-vertical" ? "preview-interactive-vertical-group" : "preview-interactive-split-group"}>
+        <ResizablePanel defaultSize={52} minSize={25} className="preview-interactive-split-source" hidden={view === "preview"}>
           {sourceContent}
-        </>
-      )}
+        </ResizablePanel>
+        <ResizableHandle aria-label="Resize source and preview" hidden={view === "preview" || view === "code" || naturalStack} />
+        <ResizablePanel defaultSize={48} minSize={25} className="preview-interactive-split-result" hidden={view === "code"}>
+          {resultContent}
+        </ResizablePanel>
+      </ResizablePanelGroup>
 
       {output != null && (
         <PreviewOutput className="preview-interactive-row">
@@ -243,6 +257,23 @@ export function PreviewInteractiveLayout({
   );
 }
 
+/** Source configuration and optional footer composition. */
+export interface PreviewInteractiveSourceProps {
+  files: Readonly<Record<string, string>>;
+  highlights?: readonly CodeHighlight[];
+  lineNumbers?: boolean;
+  primaryFile?: string;
+  children?: ReactNode;
+}
+export function PreviewInteractiveSource({ children }: PreviewInteractiveSourceProps) { return <>{children}</>; }
+export function PreviewInteractiveSourceFooter({ children }: { children?: ReactNode }) { return <>{children}</>; }
+export function PreviewInteractiveContent({ children }: { children?: ReactNode }) { return <>{children}</>; }
+export function PreviewInteractiveControls({ children }: { children?: ReactNode }) { return <>{children}</>; }
+export function PreviewInteractiveMetadata({ children }: { children?: ReactNode }) { return <>{children}</>; }
+
+export type PreviewInteractiveProps = Omit<PreviewInteractiveLayoutProps, "files" | "lineNumbers" | "primaryFile" | "highlights" | "controls" | "metadata" | "sourceFooter" | "output">;
+export function PreviewInteractiveOutput({ children }: { children?: ReactNode }) { return <>{children}</>; }
+
 export interface PreviewInteractiveHandle {
   setHighlights(highlights: readonly CodeHighlight[]): void;
   clearHighlights(): void;
@@ -253,9 +284,10 @@ export interface PreviewInteractiveHandle {
 
 /** Composable workspace; interaction logic is owned by the consumer. */
 export const PreviewInteractive = forwardRef(function PreviewInteractive(
-  props: PreviewInteractiveProps,
+  input: PreviewInteractiveProps,
   ref: Ref<PreviewInteractiveHandle>,
 ) {
+  const props = resolveInteractiveSlots(input);
   const [localHighlights, setLocalHighlights] = useState<readonly CodeHighlight[]>([]);
   const [localOutput, setOutput] = useState<boolean | undefined>(undefined);
   const [localFile, setFile] = useState(props.defaultActiveFile);
@@ -268,7 +300,7 @@ export const PreviewInteractive = forwardRef(function PreviewInteractive(
     props.onOutputChange?.(visible);
   };
   const changeFile = (file: string) => {
-    if (!Object.prototype.hasOwnProperty.call(props.files, file)) return;
+    if (!Object.prototype.hasOwnProperty.call(props.files ?? {}, file)) return;
     if (props.activeFile === undefined) setFile(file);
     props.onActiveFileChange?.(file);
   };
@@ -288,3 +320,29 @@ export const PreviewInteractive = forwardRef(function PreviewInteractive(
     onOutputChange={changeOutput}
   />;
 });
+
+/** Normalize shorthand and direct compound slots into the same workspace. */
+function resolveInteractiveSlots(input: PreviewInteractiveProps): PreviewInteractiveLayoutProps {
+  const props: PreviewInteractiveLayoutProps = { ...input };
+  const content: ReactNode[] = [];
+  for (const child of Children.toArray(input.children)) {
+    if (isValidElement<PreviewInteractiveSourceProps>(child) && child.type === PreviewInteractiveSource) {
+      const { children, ...source } = child.props;
+      Object.assign(props, source);
+      const footer = Children.toArray(children).flatMap((slot) => isValidElement<{ children?: ReactNode }>(slot) && slot.type === PreviewInteractiveSourceFooter ? [slot.props.children] : [slot]);
+      if (footer.length > 0) props.sourceFooter = footer;
+    } else if (isValidElement<{ children?: ReactNode }>(child) && child.type === PreviewInteractiveControls) {
+      props.controls = child.props.children;
+    } else if (isValidElement<{ children?: ReactNode }>(child) && child.type === PreviewInteractiveMetadata) {
+      props.metadata = child.props.children;
+    } else if (isValidElement<{ children?: ReactNode }>(child) && child.type === PreviewInteractiveOutput) {
+      props.output = child.props.children;
+    } else if (isValidElement<{ children?: ReactNode }>(child) && child.type === PreviewInteractiveContent) {
+      content.push(child.props.children);
+    } else {
+      throw new Error("PreviewInteractive requires compound children.");
+    }
+  }
+  props.children = content;
+  return props;
+}

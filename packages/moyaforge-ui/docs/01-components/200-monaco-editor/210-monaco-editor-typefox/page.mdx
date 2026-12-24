@@ -116,7 +116,7 @@ for the worker and dependency setup for both editors.
 :::
 
 ```tsx
-import { TypeFoxEditorPanel } from "@moyarich/moyaforge-ui/components/TypeFoxEditorPanel";
+import { TypeFoxEditorPanel } from "@/components/ui/TypeFoxEditorPanel";
 
 <TypeFoxEditorPanel
   files={[
@@ -163,7 +163,7 @@ See [Monaco runtime](../../../../../../docs/05-monaco-runtime/page.mdx) for depe
 Create `editor.css` **in your application**, import it into your React component, and pass a scoped class to `TypeFoxEditorPanel`:
 
 ```tsx
-import { TypeFoxEditorPanel } from "@moyarich/moyaforge-ui/components/TypeFoxEditorPanel";
+import { TypeFoxEditorPanel } from "@/components/ui/TypeFoxEditorPanel";
 import "./editor.css";
 
 <TypeFoxEditorPanel className="typefox-editor" files={files} height={320} />;

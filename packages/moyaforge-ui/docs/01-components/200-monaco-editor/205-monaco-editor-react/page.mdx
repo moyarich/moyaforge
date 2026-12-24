@@ -101,7 +101,7 @@ to your storage or send the file to your API.
 
 ```tsx filename="src/App.tsx"
 import { useState } from "react";
-import { MonacoEditorPanel } from "@moyarich/moyaforge-ui/components/MonacoEditorPanel";
+import { MonacoEditorPanel } from "@/components/ui/MonacoEditorPanel";
 
 export default function App() {
   const [files, setFiles] = useState([
@@ -169,7 +169,7 @@ for the TypeFox dependencies and shared-runtime setup.
 Create `editor.css` **in your application**, import it into your React component, and pass a scoped class to `MonacoEditorPanel`:
 
 ```tsx
-import { MonacoEditorPanel } from "@moyarich/moyaforge-ui/components/MonacoEditorPanel";
+import { MonacoEditorPanel } from "@/components/ui/MonacoEditorPanel";
 import "./editor.css";
 
 <MonacoEditorPanel

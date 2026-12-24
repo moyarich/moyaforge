@@ -138,3 +138,52 @@
     border-top: 1px solid var(--mf-preview-interactive-border);
   }
 }
+
+.preview-interactive-stacked-group.mf-resizable-group { min-height: 0; height: auto; }
+.preview-interactive-stacked-group > .mf-resizable-panel[hidden],
+.preview-interactive-stacked-group > .mf-resizable-handle[hidden] { display: none; }
+
+/* Auto-height interactive examples must not distribute an indefinite height using zero flex bases. */
+.preview-interactive-stacked-group.mf-resizable-group { display: flex; flex-direction: column; flex: 0 0 auto; height: auto; }
+.preview-interactive-stacked-group > .mf-resizable-panel { flex: 0 0 auto !important; overflow: visible; }
+.preview-interactive-stacked-group > .preview-interactive-split-result { order: -1; }
+.preview-interactive-stacked-group > .mf-resizable-panel[hidden] { display: none; }
+.preview-interactive-header { flex-wrap: wrap; gap: 0.5rem; }
+.preview-interactive-header > .mf-preview-actions { flex-wrap: wrap; }
+
+/* Explicit vertical splits have a definite, customizable block size for percentage resizing. */
+.preview-interactive-vertical-group.mf-resizable-group {
+  --_mf-preview-interactive-split-height: var(--mf-preview-interactive-split-height, 36rem);
+  height: var(--_mf-preview-interactive-split-height);
+  flex: 1 0 auto;
+  min-height: 0;
+  border-top: 1px solid var(--mf-preview-interactive-border);
+}
+.preview-interactive-vertical-group > .mf-resizable-panel { overflow: auto; }
+.preview-interactive-vertical-group > .mf-resizable-handle { flex-shrink: 0; }
+
+/* Compact header and intrinsic stacking when the containing pane is narrow. */
+.preview-interactive-header.mf-preview-toolbar { padding: var(--mf-preview-interactive-header-padding, 0.75rem 1rem); align-items: center; }
+.preview-interactive-header > div:first-child { flex: 1 1 10rem; min-width: 0; }
+.preview-interactive-header > .mf-preview-actions { margin-inline-start: auto; flex: 0 1 auto; gap: var(--mf-preview-interactive-action-gap, 0.25rem); }
+.preview-interactive-configuration-panel { min-width: 0; padding: var(--mf-preview-interactive-configuration-padding, 0.75rem 1rem); }
+@container (max-width: 600px) {
+  .preview-interactive-split-group > .mf-resizable-panel { flex: 0 0 auto !important; overflow: visible; }
+  .preview-interactive-split-group > .mf-resizable-panel[hidden] { display: none; }
+  .preview-interactive-split-group > .preview-interactive-split-result { border-top: 1px solid var(--mf-preview-interactive-border); }
+}
+
+.preview-interactive-source-footer {
+  --_mf-preview-interactive-source-footer-gap: var(--mf-preview-interactive-source-footer-gap, 0.75rem);
+  margin-block-start: var(--_mf-preview-interactive-source-footer-gap);
+  min-inline-size: 0;
+}
+.preview-interactive-code { display: flex; flex-direction: column; gap: 0; }
+.preview-interactive-code > .mf-code-group { min-inline-size: 0; }
+.preview-interactive-header > div:first-child { flex: 1 1 12rem; }
+
+.preview-interactive-source-scroll { min-inline-size: 0; min-block-size: 0; }
+.preview-interactive-vertical-group > .preview-interactive-split-source { overflow: hidden; }
+.preview-interactive-vertical-group > .preview-interactive-split-source > .preview-interactive-code { flex: 1 1 0; min-block-size: 0; border-top: 0; }
+.preview-interactive-vertical-group .preview-interactive-source-scroll { flex: 1 1 auto; overflow: auto; }
+.preview-interactive-source-footer { flex: 0 0 auto; }

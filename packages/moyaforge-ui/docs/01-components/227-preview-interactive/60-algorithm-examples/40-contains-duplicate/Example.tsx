@@ -1,29 +1,31 @@
-import { ControllerPlaybackControls, usePreviewController } from "../../../../src/components/PlaybackControls/index.js";
+import { ControllerPlaybackControls, createPlaybackController, usePlaybackController } from "../../../../../src/components/PlaybackControls/index.js";
 import { useEffect, useMemo } from "react";
-import { PreviewInteractive, createPreviewController } from "../../../../src/components/PreviewInteractive/index.js";
+import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveSourceFooter, PreviewInteractiveContent } from "../../../../../src/components/PreviewInteractive/index.js";
 import { createTrace, files, nums } from "./trace.js";
 import "./Example.css";
 
 const steps = createTrace(nums);
 
 export default function Example() {
-  const controller = useMemo(() => createPreviewController({ steps }), []);
-  const snapshot = usePreviewController(controller);
+  const controller = useMemo(() => createPlaybackController({ steps }), []);
+  const snapshot = usePlaybackController(controller);
   const step = snapshot.steps[snapshot.index];
   useEffect(() => () => controller.pause(), [controller]);
   const { state } = step;
   return (
     <PreviewInteractive
       title="Contains Duplicate"
-      files={files}
       className="mf-duplicate-example"
-      headerDetails={<span className="mf-duplicate-tracing">Tracing: <code>nums = [1, 2, 3, 3]</code></span>}
       resizable={false}
       layout="split"
-      lineNumbers
-      highlights={step.highlights}
-      controls={<ControllerPlaybackControls controller={controller} className="mf-duplicate-playback" />}
+      description={<span className="mf-duplicate-tracing">Tracing: <code>nums = [{nums.join(", ")}]</code></span>}
     >
+      <PreviewInteractiveSource files={files} lineNumbers highlights={step.highlights}>
+        <PreviewInteractiveSourceFooter>
+          <ControllerPlaybackControls controller={controller} className="mf-duplicate-playback" />
+        </PreviewInteractiveSourceFooter>
+      </PreviewInteractiveSource>
+      <PreviewInteractiveContent>
         <div className="mf-duplicate-state">
           <section className="mf-duplicate-card">
             <h4>Current operation</h4>
@@ -49,6 +51,7 @@ export default function Example() {
             </div>
           </section>
         </div>
+      </PreviewInteractiveContent>
     </PreviewInteractive>
   );
 }

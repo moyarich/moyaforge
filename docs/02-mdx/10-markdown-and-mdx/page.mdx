@@ -256,15 +256,14 @@ See [PreviewCodeEditor](/ui/components/preview-code-editor) for the host mapping
 
 ## Embed mathematical graphs
 
-Use JSXGraphBoard as a regular React component in MDX; no special Markdown directive or compiler configuration is required. Install `@moyarich/moyaforge-ui` first.
+Use JSXGraphBoard as a regular React component in MDX; no special Markdown directive or compiler configuration is required. Install with `npx @moyarich/moyaforge-cli@latest add jsxgraph-board` first.
 
 ```mdx filename="docs/03-graphs/page.mdx"
 ---
 title: Function graphs
 ---
 
-import { GraphElement, JSXGraphBoard } from "@moyarich/moyaforge-ui/components/JSXGraphBoard";
-import "@moyarich/moyaforge-ui/components/JSXGraphBoard/styles.css";
+import { GraphElement, JSXGraphBoard } from "@/components/ui/JSXGraphBoard";
 import "katex/dist/katex.min.css";
 
 # Function graphs

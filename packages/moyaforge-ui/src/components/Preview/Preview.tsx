@@ -12,7 +12,7 @@ import {
   type View,
 } from "./PreviewContext.js";
 import { PreviewActions } from "./PreviewActions.js";
-import { PreviewCodeToggle } from "./PreviewCodeToggle.js";
+import { PreviewSplitToggle, PreviewPaneToggle } from "./PreviewCodeToggle.js";
 import { PreviewContent } from "./PreviewContent.js";
 import { PreviewCopyButton } from "./PreviewCopyButton.js";
 import { isPreviewSlot } from "./previewUtils.js";
@@ -37,6 +37,8 @@ export interface PreviewProps extends Omit<
   language?: string;
   /** Initial live or code view. */
   defaultView?: View;
+  view?: View;
+  onViewChange?: (view: View) => void;
   /** Optional output for the shorthand composition. */
   output?: ReactNode;
   /** Label for the output region and toggle. */
@@ -56,6 +58,8 @@ export function Preview({
   source,
   language = "tsx",
   defaultView = "preview",
+  view: controlledView,
+  onViewChange,
   output,
   outputLabel = "Output",
   showOutput = false,
@@ -64,7 +68,12 @@ export function Preview({
   resizable = true,
   ...props
 }: PreviewProps) {
-  const [view, setView] = useState<View>(defaultView);
+  const [localView, setLocalView] = useState<View>(defaultView);
+  const view = controlledView ?? localView;
+  const setView = (next: View) => {
+    if (controlledView === undefined) setLocalView(next);
+    onViewChange?.(next);
+  };
   const contentId = useId();
   const outputId = useId();
   const [outputOpen, setOutputOpen] = useState(showOutput);
@@ -93,6 +102,8 @@ export function Preview({
         aria-label={title}
         className={[
           "mf-preview",
+          (view === "split" || view === "split-vertical") && "mf-preview-split",
+          view === "split-vertical" && "mf-preview-split-vertical",
           resizable && "mf-preview-resizable",
           className,
         ]
@@ -110,7 +121,10 @@ export function Preview({
                 <PreviewActions>
                   {source !== undefined && (
                     <>
-                      <PreviewCodeToggle />
+                      <PreviewPaneToggle view="preview" />
+                      <PreviewPaneToggle view="code" />
+                      <PreviewSplitToggle />
+                      <PreviewSplitToggle direction="vertical" />
                       <PreviewCopyButton />
                     </>
                   )}

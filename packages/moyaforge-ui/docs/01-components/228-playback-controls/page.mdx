@@ -3,23 +3,36 @@ title: Playback Controls
 ---
 
 import Example from "./Example.tsx";
+import { PreviewCodeEditor } from "../../../src/components/PreviewCodeEditor/index.js";
+import exampleSource from "./Example.tsx?raw";
 
 # Playback Controls
 
 A standalone toolbar for navigating a sequence, playing or pausing, seeking and adjusting playback speed. It does not require a preview workspace.
 
-<Example />
+<PreviewCodeEditor
+  title="Playback Controls"
+  files={[
+    { name: "Example.tsx", language: "typescript", value: exampleSource.replace(/(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g, "@/components/ui/$1"), readOnly: true }
+  ]}
+  renderPreview={() => <Example />}
+/>
 
 ## Installation
+
+```sh
+npx @moyarich/moyaforge-cli@latest add playback-controls
+```
+
+The installed component imports its own stylesheet and includes its optional headless sequence controller. `PreviewInteractive` is not required.
 
 ```tsx
 import {
   PlaybackControls,
   ControllerPlaybackControls,
-  usePreviewController,
-} from "@moyarich/moyaforge-ui/components/PlaybackControls";
-import "@moyarich/moyaforge-ui/components/PlaybackControls/styles.css";
-import { createPreviewController } from "@moyarich/moyaforge-ui/components/PreviewInteractive";
+  usePlaybackController,
+  createPlaybackController,
+} from "@/components/ui/PlaybackControls";
 ```
 
 `PlaybackControls` accepts consumer-owned state and callbacks. `ControllerPlaybackControls` is an optional adapter for the bundled sequence controller. Neither component requires `PreviewInteractive` to render the toolbar or the content.

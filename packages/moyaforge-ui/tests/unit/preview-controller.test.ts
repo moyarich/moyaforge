@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { createPreviewController } from "../../src/components/PreviewInteractive/previewController.js";
+import { createPlaybackController } from "../../src/components/PlaybackControls/playbackController.js";
 
 describe("preview controller", () => {
   it("retains arbitrary steps and supports independent subscribers", () => {
-    const controller = createPreviewController<number>();
+    const controller = createPlaybackController<number>();
     const first = vi.fn();
     const second = vi.fn();
     const unsubscribe = controller.subscribe(first);
@@ -20,7 +20,7 @@ describe("preview controller", () => {
 
   it("stops playback at the last step", () => {
     vi.useFakeTimers();
-    const controller = createPreviewController({ steps: [{ state: 0 }, { state: 1 }], intervalMs: 100 });
+    const controller = createPlaybackController({ steps: [{ state: 0 }, { state: 1 }], intervalMs: 100 });
     try {
       controller.play();
       vi.advanceTimersByTime(100);

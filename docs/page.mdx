@@ -55,11 +55,14 @@ Write Markdown, or use React components in MDX.
 
 This playground uses the same public components available to your app. It supplies the generated page inventory and renders content inside the shared documentation shell.
 
+```sh
+npx @moyarich/moyaforge-cli@latest add documentation-site
+```
+
 ```jsx
 import { HashRouter, useLocation, useNavigate } from "react-router-dom";
 import { RegistryRoutes } from "@moyarich/moyaforge/registry-routes";
-import { DocumentationSite } from "@moyarich/moyaforge-ui/components/Layout/DocumentationSite";
-import "@moyarich/moyaforge-ui/components/Layout/DocumentationSite/styles.css";
+import { DocumentationSite } from "@/components/ui/Layout/DocumentationSite";
 import { routes } from "virtual:moyaforge-mdx/metadata";
 
 function Documentation() {
@@ -86,24 +89,23 @@ export function App() {
 }
 ```
 
-`RegistryRoutes` renders the discovered MDX pages. Install `@moyarich/moyaforge-ui` to use the example layout. The [routing guide](/docs/routing-and-navigation) shows how to connect the lazy MDX registry.
+`RegistryRoutes` renders the discovered MDX pages. Install the `documentation-site` registry item to use the example layout. The [routing guide](/docs/routing-and-navigation) shows how to connect the lazy MDX registry.
 
 > You are looking at a working example: the navigation, search results, and page outline are powered by these packages.
 
 ## Add interactive graphs
 
-Install the UI package to embed mathematical graphs in React or MDX:
+Install the editable component to embed mathematical graphs in React or MDX:
 
 ```sh
-npm install @moyarich/moyaforge-ui
+npx @moyarich/moyaforge-cli@latest add jsxgraph-board
 ```
 
 ```tsx
 import {
   GraphElement,
   JSXGraphBoard,
-} from "@moyarich/moyaforge-ui/components/JSXGraphBoard";
-import "@moyarich/moyaforge-ui/components/JSXGraphBoard/styles.css";
+} from "@/components/ui/JSXGraphBoard";
 import "katex/dist/katex.min.css";
 
 export function GraphExample() {
@@ -121,7 +123,7 @@ export function GraphExample() {
 }
 ```
 
-Alternatively, install editable source with `npx @moyarich/moyaforge-cli@latest add jsxgraph-board`. JSXGraph handles native geometry and navigation; JSXGraphBoard provides React lifecycle integration, expression plotting and customizable controls. See the [JSXGraphBoard examples](/ui/components/jsxgraph-board).
+JSXGraph handles native geometry and navigation; JSXGraphBoard provides React lifecycle integration, expression plotting and customizable controls. See the [JSXGraphBoard examples](/ui/components/jsxgraph-board).
 
 ## Releases
 

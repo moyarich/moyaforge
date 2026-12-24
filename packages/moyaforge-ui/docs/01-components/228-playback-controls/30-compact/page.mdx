@@ -3,9 +3,17 @@ title: Compact toolbar
 ---
 
 import Example from "./Example.tsx";
+import { PreviewCodeEditor } from "../../../../src/components/PreviewCodeEditor/index.js";
+import exampleSource from "./Example.tsx?raw";
 
 # Compact toolbar
 
 Use controlled props with any playback implementation. Hide boundary buttons, place play first, and select speed from a native dropdown.
 
-<Example />
+<PreviewCodeEditor
+  title="Compact toolbar"
+  files={[
+    { name: "Example.tsx", language: "typescript", value: exampleSource.replace(/(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g, "@/components/ui/$1"), readOnly: true }
+  ]}
+  renderPreview={() => <Example />}
+/>

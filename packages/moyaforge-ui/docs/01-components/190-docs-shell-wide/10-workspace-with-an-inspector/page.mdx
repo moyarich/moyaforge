@@ -13,9 +13,7 @@ The center pane uses `PreviewInspector` with React content and a controlled
 `PageInspector` in its optional inspector slot. On narrow previews, the panel
 moves below the content. The shell also accepts toolbar and footer slots.
 
-Use the `preview-inspector` registry item or import
-`@moyarich/moyaforge-ui/components/PreviewInspector` and
-`@moyarich/moyaforge-ui/components/PreviewInspector/styles.css`.
+Install with `npx @moyarich/moyaforge-cli@latest add preview-inspector` and import from `@/components/ui/PreviewInspector`.
 The host application supplies the preview renderer, selection, and editable state.
 
 ::::preview-code[Workspace with an inspector]{component="./InspectorDocsShell.tsx"}

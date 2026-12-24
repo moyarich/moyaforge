@@ -29,8 +29,6 @@ import {
 import {
   Play,
   RotateCcw,
-  Columns2,
-  PanelLeft,
   PanelRight,
   Maximize2,
   Minimize2,
@@ -42,6 +40,9 @@ import {
 import {
   Preview,
   PreviewActions,
+  PreviewPaneToggle,
+  PreviewSplitToggle,
+  type View,
   PreviewContent,
   PreviewHeader,
   PreviewTitle,
@@ -168,7 +169,7 @@ export function PreviewCodeEditor<T = unknown>({
   showOutput,
   onOutputChange,
 }: PreviewCodeEditorProps<T>) {
-  const [layout, setLayout] = useState<"editor" | "split" | "preview">("split");
+  const [layout, setLayout] = useState<View>("split");
   const [expanded, setExpanded] = useState(false);
   const workspaceDialog = useRef<HTMLDialogElement>(null);
   const [overlayHost, setOverlayHost] = useState<HTMLDivElement | null>(null);
@@ -402,6 +403,8 @@ export function PreviewCodeEditor<T = unknown>({
       />
       <Preview
         title={title}
+        view={explicit ? "preview" : layout}
+        onViewChange={setLayout}
         className={
           expanded
             ? "mf-preview-code-editor mf-preview-code-editor-expanded"
@@ -435,36 +438,10 @@ export function PreviewCodeEditor<T = unknown>({
           <PreviewActions>
             {!explicit && (
               <>
-                <button
-                  type="button"
-                  className="mf-preview-action"
-                  aria-label="Editor only"
-                  title="Editor only"
-                  aria-pressed={layout === "editor"}
-                  onClick={() => setLayout("editor")}
-                >
-                  <PanelLeft size={15} />
-                </button>
-                <button
-                  type="button"
-                  className="mf-preview-action"
-                  aria-label="Split view"
-                  title="Split view"
-                  aria-pressed={layout === "split"}
-                  onClick={() => setLayout("split")}
-                >
-                  <Columns2 size={15} />
-                </button>
-                <button
-                  type="button"
-                  className="mf-preview-action"
-                  aria-label="Preview only"
-                  title="Preview only"
-                  aria-pressed={layout === "preview"}
-                  onClick={() => setLayout("preview")}
-                >
-                  <PanelRight size={15} />
-                </button>
+                <PreviewPaneToggle view="preview" />
+                <PreviewPaneToggle view="code" />
+                <PreviewSplitToggle />
+                <PreviewSplitToggle direction="vertical" />
               </>
             )}
             <button
@@ -529,11 +506,11 @@ export function PreviewCodeEditor<T = unknown>({
           </PreviewActions>
         </PreviewHeader>
         {explicit ? (
-          <PreviewContent asChild>
+          <PreviewContent asChild hidden={false}>
             <div className="mf-preview-code-editor-workspace mf-preview-code-editor-live">
               <LiveWorkspace
                 resetVersion={layoutReset}
-                layout="editor"
+                layout="code"
                 editor={editor}
                 preview={null}
                 initialDirection={direction}
@@ -569,7 +546,7 @@ export function PreviewCodeEditor<T = unknown>({
             </div>
           </PreviewContent>
         ) : (
-          <PreviewContent asChild>
+          <PreviewContent asChild hidden={false}>
             <div className="mf-preview-code-editor-workspace mf-preview-code-editor-live">
               <LiveWorkspace
                 resetVersion={layoutReset}
@@ -602,7 +579,7 @@ function LiveWorkspace({
   busy = false,
   resetVersion,
 }: {
-  layout: "editor" | "split" | "preview";
+  layout: View;
   editor: ReactNode;
   preview: ReactNode;
   children: ReactNode;
@@ -621,7 +598,8 @@ function LiveWorkspace({
     if (!outputOpen) setMaximized(false);
   }, [outputOpen]);
   const id = useId();
-  const [splitSizes, setSplitSizes] = useState<Record<string, number>>({});
+  const [splitSizes, setSplitSizes] = useState<Record<"horizontal" | "vertical", Record<string, number>>>({ horizontal: {}, vertical: {} });
+  const splitDirection = layout === "split-vertical" ? "vertical" : "horizontal";
   const [dockSizes, setDockSizes] = useState<
     Record<"horizontal" | "vertical", Record<string, number>>
   >({ horizontal: {}, vertical: {} });
@@ -629,7 +607,7 @@ function LiveWorkspace({
     if (!resetVersion) return;
     setDockDirection(initialDirection);
     setMaximized(false);
-    setSplitSizes({});
+    setSplitSizes({ horizontal: {}, vertical: {} });
     setDockSizes({ horizontal: {}, vertical: {} });
   }, [resetVersion, initialDirection]);
   const outputOnly = outputOpen && maximized;
@@ -715,9 +693,9 @@ function LiveWorkspace({
         hidden={outputOnly}
       >
         <ResizablePanelGroup
-          direction="horizontal"
-          sizes={splitSizes}
-          onLayoutChange={setSplitSizes}
+          direction={splitDirection}
+          sizes={splitSizes[splitDirection]}
+          onLayoutChange={(sizes) => setSplitSizes((current) => ({ ...current, [splitDirection]: sizes }))}
         >
           <ResizablePanel
             id={`${id}-editor`}
@@ -729,13 +707,13 @@ function LiveWorkspace({
           </ResizablePanel>
           <ResizableHandle
             aria-label="Resize editor and preview"
-            hidden={layout !== "split"}
+            hidden={layout !== "split" && layout !== "split-vertical"}
           />
           <ResizablePanel
             id={`${id}-preview`}
             defaultSize={50}
             minSize={20}
-            hidden={layout === "editor"}
+            hidden={layout === "code"}
           >
             <div className="mf-preview-code-editor-stage">{preview}</div>
           </ResizablePanel>

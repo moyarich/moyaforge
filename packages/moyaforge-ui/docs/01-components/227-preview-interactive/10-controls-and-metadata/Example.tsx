@@ -1,5 +1,5 @@
 import { useId, useState, type ChangeEvent } from "react";
-import { PreviewInteractive } from "../../../../src/components/PreviewInteractive/index.js";
+import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveControls, PreviewInteractiveMetadata, PreviewInteractiveContent } from "../../../../src/components/PreviewInteractive/index.js";
 
 export default function Example({ source }: { source: string }) {
   const id = useId();
@@ -10,20 +10,21 @@ export default function Example({ source }: { source: string }) {
   return (
     <PreviewInteractive
       title="Configure a message"
-      primaryFile="message.json"
-      files={{
+    >
+      <PreviewInteractiveSource primaryFile="message.json" files={{
         "Example.tsx": source,
         "message.json": JSON.stringify({ message }, null, 2),
-      }}
-      controls={
+      }} />
+      <PreviewInteractiveControls>
         <label htmlFor={id}>
           Message
           <input id={id} value={message} onChange={updateMessage} />
         </label>
-      }
-      metadata={<p>{message.length} characters</p>}
-    >
+      </PreviewInteractiveControls>
+      <PreviewInteractiveMetadata><p>{message.length} characters</p></PreviewInteractiveMetadata>
+      <PreviewInteractiveContent>
       <p>{message || "Enter a message above."}</p>
+      </PreviewInteractiveContent>
     </PreviewInteractive>
   );
 }

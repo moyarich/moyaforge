@@ -24,8 +24,7 @@ export default function BigOPreview({
       const load = (name: string) => {
         if (name === "react") return React;
         if (name === "./Example.css") return {};
-        if (name === "@/components/JSXGraphBoard") return Graph;
-        if (name === "@moyarich/moyaforge-ui") return Graph;
+        if (name === "@/components/ui/JSXGraphBoard") return Graph;
         throw new Error(`Unsupported preview import: ${name}`);
       };
       new Function("React", "require", "exports", "console", code)(React, load, exports, output);

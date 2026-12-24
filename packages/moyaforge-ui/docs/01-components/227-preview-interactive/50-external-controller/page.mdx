@@ -3,11 +3,19 @@ title: External controller and events
 ---
 
 import Example from "./Example.tsx";
+import { PreviewCodeEditor } from "../../../../src/components/PreviewCodeEditor/index.js";
+import exampleSource from "./Example.tsx?raw";
 
 # External controller and events
 
-Subscribe to a consumer-owned controller with `usePreviewController`, then pass reactive props and children to `PreviewInteractive`. Steps can be arbitrary values or objects. The workspace does not require a controller or provide automatic playback controls.
+Subscribe to a consumer-owned controller with `usePlaybackController`, then pass reactive props and children to `PreviewInteractive`. Steps can be arbitrary values or objects. The workspace does not require a controller or provide automatic playback controls.
 
-<Example />
+<PreviewCodeEditor
+  title="External controller and events"
+  files={[
+    { name: "Example.tsx", language: "typescript", value: exampleSource.replace(/(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g, "@/components/ui/$1"), readOnly: true }
+  ]}
+  renderPreview={() => <Example />}
+/>
 
 This example uses mitt to connect independent event handlers to controller methods and the preview's imperative ref. Neither the controller nor the preview requires an emitter. Register and remove handlers in the consumer, and stop playback when the controller is no longer needed.
