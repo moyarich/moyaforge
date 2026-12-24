@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { ControllerPlaybackControls, usePreviewController } from "../../../../src/components/PlaybackControls/index.js";
-import { createPreviewController } from "../../../../src/components/PreviewInteractive/index.js";
+import { ControllerPlaybackControls, usePreviewController, createPreviewController } from "../../../../src/components/PlaybackControls/index.js";
 import "./Example.css";
 
 export default function Example() {

@@ -86,7 +86,7 @@
   color: var(--mr-playback-controls-play-color, light-dark(white, #111827));
 }
 .mf-playback-speeds {
-  border: 1px solid var(--mf-preview-interactive-border, light-dark(#e4e4e7, #3f3f46));
+  border: 1px solid var(--mr-playback-controls-speed-border, light-dark(#e4e4e7, #3f3f46));
   border-radius: var(--_mr-playback-controls-control-radius);
   padding: 2px;
 }

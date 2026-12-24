@@ -1,4 +1,4 @@
-import type { PreviewStep } from "../../../../src/components/PreviewInteractive/index.js";
+import type { PreviewStep } from "../../../../src/components/PlaybackControls/index.js";
 
 export const nums = [1, 2, 3, 3] as const;
 export const files = {

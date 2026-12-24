@@ -18,6 +18,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
+- Make `PlaybackControls` independently installable: its optional controller, adapter and associated types live in the `PlaybackControls` module instead of importing or re-exporting them through `PreviewInteractive`. Move playback-related imports to `@moyarich/moyaforge-ui/components/PlaybackControls` (or the CLI-installed local component).
+- Remove the `PreviewInteractive` styling token fallback from playback speed controls; use `--mr-playback-controls-speed-border`.
 - Keep execution, trace generation, and playback state separate from the source display components; visualizers and code highlighting can be composed independently.
 
 ## [0.3.2] - 2026-12-23

@@ -1,4 +1,3 @@
-
 export interface PreviewSnapshot<T> {
   readonly steps: readonly T[];
   readonly index: number;

@@ -1,7 +1,7 @@
 import "./PlaybackControls.css";
 import { useSyncExternalStore, type CSSProperties } from "react";
 import { SkipBack, ChevronLeft, Play, Pause, ChevronRight, SkipForward } from "lucide-react";
-import type { PreviewController } from "../PreviewInteractive/previewController.js";
+import type { PreviewController } from "./playbackController.js";
 
 export function usePreviewController<T>(controller: PreviewController<T>) {
   return useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);

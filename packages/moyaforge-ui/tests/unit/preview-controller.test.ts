@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createPreviewController } from "../../src/components/PreviewInteractive/previewController.js";
+import { createPreviewController } from "../../src/components/PlaybackControls/playbackController.js";
 
 describe("preview controller", () => {
   it("retains arbitrary steps and supports independent subscribers", () => {

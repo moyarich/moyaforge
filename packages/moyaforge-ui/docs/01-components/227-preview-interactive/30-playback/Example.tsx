@@ -1,6 +1,6 @@
-import { ControllerPlaybackControls, usePreviewController } from "../../../../src/components/PlaybackControls/index.js";
+import { ControllerPlaybackControls, createPreviewController, usePreviewController } from "../../../../src/components/PlaybackControls/index.js";
 import { useEffect, useMemo } from "react";
-import { PreviewInteractive, createPreviewController } from "../../../../src/components/PreviewInteractive/index.js";
+import { PreviewInteractive } from "../../../../src/components/PreviewInteractive/index.js";
 
 const files = { "sum.ts": "let sum = 0;\nsum += 2;\nsum += 3;" };
 const steps = [0, 2, 5].map((state, index) => ({

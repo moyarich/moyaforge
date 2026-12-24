@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { ControllerPlaybackControls, usePreviewController } from "../../../src/components/PlaybackControls/index.js";
-import { createPreviewController } from "../../../src/components/PreviewInteractive/index.js";
+import { ControllerPlaybackControls, usePreviewController, createPreviewController } from "../../../src/components/PlaybackControls/index.js";
 
 export default function Example() {
   const controller = useMemo(() => createPreviewController({ steps: ["Ready", "Loading", "Processing", "Complete"] }), []);
