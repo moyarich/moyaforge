@@ -163,15 +163,11 @@ export function PreviewCode({
           </div>
         </PreviewSource>
       ) : (
-        <PreviewSource asChild>
-          <pre>
-            <HighlightedCode
-              code={primary}
-              highlights={highlights.filter((range) => range.file === processed[0].label)}
-              language={processed[0].language ?? previewLanguage(processed[0].label)}
-            />
-          </pre>
-        </PreviewSource>
+        <PreviewSource
+          code={primary}
+          highlights={highlights.filter((range) => range.file === processed[0].label)}
+          language={processed[0].language ?? previewLanguage(processed[0].label)}
+        />
       )}
       {output != null && <PreviewOutput>{output}</PreviewOutput>}
     </Preview>

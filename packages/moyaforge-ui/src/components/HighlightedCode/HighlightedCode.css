@@ -24,8 +24,8 @@
   box-shadow: inset var(--mr-code-highlight-gutter-width, 0px) 0 var(--mr-code-highlight-gutter-color, transparent);
 }
 
-.mf-highlighted-code .mf-code-highlight-line span {
-  color: var(--mr-code-highlight-color, revert-layer);
+.mf-highlighted-code .mf-code-highlight-line {
+  --_mr-code-highlight-text: var(--mr-code-highlight-color);
 }
 
 .mf-highlighted-code .mf-code-highlight-inline {

@@ -259,3 +259,32 @@ test("source-only previews apply portable replacements without rendering live ch
   expect(html).not.toContain("Do not render");
   expect(html.replace(/<[^>]*>/g, "")).toContain("./setup");
 });
+
+test("PreviewCode applies highlights only to the matching source file", () => {
+  const html = renderToStaticMarkup(
+    h(PreviewCode, {
+      files: [
+        { label: "first.txt", code: "abcdef" },
+        { label: "second.txt", code: "uvwxyz" },
+      ],
+      highlights: [
+        { file: "first.txt", startLine: 1, endLine: 1, startColumn: 2, endColumn: 4 },
+      ],
+      children: null,
+    }),
+  );
+  expect(html).toContain('class="mf-code-highlight-inline">bc</span>');
+  expect(html.match(/class="mf-code-highlight-inline"/g)).toHaveLength(1);
+});
+
+test("inline highlights preserve source text and can be cleared", () => {
+  const code = "const value = 42;\r\nreturn value;";
+  const render = (highlights: Parameters<typeof HighlightedCode>[0]["highlights"]) =>
+    renderToStaticMarkup(h(HighlightedCode, { code, language: "typescript", highlights }));
+  const highlighted = render([
+    { file: "example.ts", startLine: 1, endLine: 1, startColumn: 7, endColumn: 12 },
+  ]);
+  expect(highlighted).toContain('class="mf-code-highlight-inline">value</span>');
+  expect(highlighted.replace(/<[^>]*>/g, "")).toBe(code);
+  expect(render([])).not.toContain("mf-code-highlight-inline");
+});

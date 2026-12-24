@@ -72,6 +72,7 @@ export function HighlightedCode({
   const lang = resolveLanguage(language);
 
   if (!highlighter.getLoadedLanguages().includes(lang)) {
+    if (!highlights.length) return <code>{code}</code>;
     return (
       <code className="mf-highlighted-code">
         {code.split(/(\r\n|\r|\n)/).map((part, index) =>
@@ -121,7 +122,7 @@ export function HighlightedCode({
                       // code styles cannot override embedded CSS/JS grammar.
                       // The public CSS token still takes precedence.
                       color:
-                        "var(--mf-preview-syntax-color, light-dark(var(--shiki-light, inherit), var(--shiki-dark, inherit)))",
+                        "var(--mf-preview-syntax-color, var(--_mr-code-highlight-text, light-dark(var(--shiki-light, inherit), var(--shiki-dark, inherit))))",
                     } as CSSProperties
                   }
                 >
