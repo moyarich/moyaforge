@@ -154,7 +154,7 @@ function TypeFoxEditor({
         triggerReprocessConfig={revision}
         onEditorStartDone={(app) => {
           setReady(true);
-          setInstance(app.getEditor() ?? null);
+          setInstance(app?.getEditor() ?? null);
           onEditorStartDone?.(app);
           onReady?.(app);
         }}
