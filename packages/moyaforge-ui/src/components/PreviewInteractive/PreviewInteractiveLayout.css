@@ -102,21 +102,52 @@
   background: transparent;
 }
 
-.preview-interactive--split {
+.mf-preview.preview-interactive--split {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  grid-template-areas: "header header" "source result" "controls result" "output output";
-  align-items: start;
-  gap: var(--mr-preview-interactive-split-gap, 12px);
+  grid-template-areas:
+    "header header"
+    "source result"
+    "controls result"
+    "output output";
+  grid-template-rows: auto auto 1fr auto;
+  align-items: stretch;
+  gap: var(--mr-preview-interactive-split-gap, 0px);
 }
-.preview-interactive--split > .preview-interactive-header { grid-area: header; }
-.preview-interactive--split > .preview-interactive-configuration { grid-area: controls; }
-.preview-interactive--split > .preview-interactive-code { grid-area: source; }
-.preview-interactive--split > .mf-preview-content { grid-area: result; }
-.preview-interactive--split > .mf-preview-output { grid-area: output; }
-.preview-interactive--split > .preview-interactive-row,
-.preview-interactive--split > .preview-interactive-configuration { border: 0; padding: 0; }
-.preview-interactive--split .preview-interactive-configuration-panel { padding: 0; }
+
+.mf-preview.preview-interactive--split > .preview-interactive-header {
+  grid-area: header;
+}
+.mf-preview.preview-interactive--split > .preview-interactive-configuration {
+  grid-area: controls;
+  min-width: 0;
+}
+.mf-preview.preview-interactive--split > .preview-interactive-code {
+  grid-area: source;
+}
+.mf-preview.preview-interactive--split > .mf-preview-content {
+  grid-area: result;
+  border-inline-start: 1px solid var(--mf-preview-interactive-border);
+}
+.mf-preview.preview-interactive--split > .mf-preview-output {
+  grid-area: output;
+}
+.mf-preview.preview-interactive--split > .preview-interactive-row,
+.mf-preview.preview-interactive--split > .preview-interactive-configuration {
+  min-inline-size: 0;
+  box-sizing: border-box;
+}
+.preview-interactive-code .mf-code-group {
+  width: 100%;
+  min-width: 0;
+}
 @media (max-width: 760px) {
-  .preview-interactive--split { grid-template-columns: minmax(0, 1fr); grid-template-areas: "header" "source" "controls" "result" "output"; }
+  .mf-preview.preview-interactive--split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "header" "source" "controls" "result" "output";
+    grid-template-rows: auto;
+  }
+  .mf-preview.preview-interactive--split > .mf-preview-content {
+    border-inline-start: 0;
+  }
 }
