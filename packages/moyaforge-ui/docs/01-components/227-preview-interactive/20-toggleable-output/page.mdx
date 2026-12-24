@@ -15,10 +15,10 @@ Select **Record an action** to update the count beside the button. Select
 <PreviewCodeEditor
   title="Toggleable output"
   files={[
-    { name: "Example.tsx", language: "typescript", value: exampleSource, readOnly: true },
+    { name: "Example.tsx", language: "typescript", value: exampleSource.replace(/(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g, "@/components/ui/$1"), readOnly: true },
     { name: "ActionExample.css", language: "css", value: exampleStyles, readOnly: true }
   ]}
-  renderPreview={() => <Example source={exampleSource} styles={exampleStyles} />}
+  renderPreview={() => <Example source={exampleSource.replace(/(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g, "@/components/ui/$1")} styles={exampleStyles} />}
 />
 
 The Source panel contains the React code and CSS. Use the component import that matches

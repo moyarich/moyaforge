@@ -13,7 +13,7 @@ A standalone toolbar for navigating a sequence, playing or pausing, seeking and 
 <PreviewCodeEditor
   title="Playback Controls"
   files={[
-    { name: "Example.tsx", language: "typescript", value: exampleSource, readOnly: true }
+    { name: "Example.tsx", language: "typescript", value: exampleSource.replace(/(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g, "@/components/ui/$1"), readOnly: true }
   ]}
   renderPreview={() => <Example />}
 />

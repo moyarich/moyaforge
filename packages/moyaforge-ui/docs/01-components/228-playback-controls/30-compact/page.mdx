@@ -13,7 +13,7 @@ Use controlled props with any playback implementation. Hide boundary buttons, pl
 <PreviewCodeEditor
   title="Compact toolbar"
   files={[
-    { name: "Example.tsx", language: "typescript", value: exampleSource, readOnly: true }
+    { name: "Example.tsx", language: "typescript", value: exampleSource.replace(/(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g, "@/components/ui/$1"), readOnly: true }
   ]}
   renderPreview={() => <Example />}
 />

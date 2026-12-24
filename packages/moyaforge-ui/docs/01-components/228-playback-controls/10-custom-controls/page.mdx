@@ -13,7 +13,7 @@ Use the headless controller and subscription hook with your own buttons and fiel
 <PreviewCodeEditor
   title="Custom controls"
   files={[
-    { name: "Example.tsx", language: "typescript", value: exampleSource, readOnly: true }
+    { name: "Example.tsx", language: "typescript", value: exampleSource.replace(/(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g, "@/components/ui/$1"), readOnly: true }
   ]}
   renderPreview={() => <Example />}
 />

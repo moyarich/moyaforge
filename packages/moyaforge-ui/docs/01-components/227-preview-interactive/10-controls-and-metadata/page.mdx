@@ -14,9 +14,9 @@ Edit the message to update the character count, the live preview, and the
 <PreviewCodeEditor
   title="Controls and resolved metadata"
   files={[
-    { name: "Example.tsx", language: "typescript", value: exampleSource, readOnly: true }
+    { name: "Example.tsx", language: "typescript", value: exampleSource.replace(/(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g, "@/components/ui/$1"), readOnly: true }
   ]}
-  renderPreview={() => <Example source={exampleSource} />}
+  renderPreview={() => <Example source={exampleSource.replace(/(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g, "@/components/ui/$1")} />}
 />
 
 Select **Example.tsx** for the React code. Use the component import that matches

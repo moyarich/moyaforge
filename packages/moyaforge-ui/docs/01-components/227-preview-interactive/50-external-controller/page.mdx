@@ -13,7 +13,7 @@ Subscribe to a consumer-owned controller with `usePlaybackController`, then pass
 <PreviewCodeEditor
   title="External controller and events"
   files={[
-    { name: "Example.tsx", language: "typescript", value: exampleSource, readOnly: true }
+    { name: "Example.tsx", language: "typescript", value: exampleSource.replace(/(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g, "@/components/ui/$1"), readOnly: true }
   ]}
   renderPreview={() => <Example />}
 />

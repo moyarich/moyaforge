@@ -13,7 +13,7 @@ Compose the standalone `PlaybackControls` component with a consumer-owned contro
 <PreviewCodeEditor
   title="Interactive preview playback"
   files={[
-    { name: "Example.tsx", language: "typescript", value: exampleSource, readOnly: true }
+    { name: "Example.tsx", language: "typescript", value: exampleSource.replace(/(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g, "@/components/ui/$1"), readOnly: true }
   ]}
   renderPreview={() => <Example />}
 />
