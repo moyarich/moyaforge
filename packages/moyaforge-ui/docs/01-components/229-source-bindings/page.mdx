@@ -38,7 +38,12 @@ Use `createTreeSitterBindingProvider({ parse })` with a consumer-owned initializ
 ## Resolve execution frames
 
 ```ts
+import { resolveTraceBindings } from "@/components/ui/ExecutionTrace";
 const resolved = resolveTraceBindings(trace, index, frame => frame.operations);
 ```
 
 The selector adapts any consumer-owned frame format. Each returned frame preserves its state and includes resolved bindings (with metadata) and ranges. Unknown keys fail during resolution, before playback. The parser does not execute source code.
+
+## Precise references
+
+Use `# @step swap {"id":"save"}` to identify a binding. IDs are unique per key and file. Resolve all occurrences with a string key or select a subset with `index.resolveReferences([{ key: "swap", file: "Solution.py", bindingId: "save" }])`. Overlapping selections deduplicate identical ranges, not distinct metadata. ExecutionTrace is a separate headless module; invocation and thread identities belong to consumer frames.

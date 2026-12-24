@@ -60,7 +60,7 @@ export function extractTaggedCommentBindings<Key extends string, Metadata = unkn
       if (annotation.metadata === undefined && previous?.metadata === undefined && previous?.key === key && previous.ranges[0]?.file === file && previous.ranges[0].endLine === offset) {
         previous.ranges[0].endLine = offset + 1;
       } else {
-        bindings.push({ key, ranges: [{ file, startLine: offset + 1, endLine: offset + 1 }], ...(annotation.metadata === undefined ? {} : { metadata: annotation.metadata }) });
+        bindings.push({ key, ranges: [{ file, startLine: offset + 1, endLine: offset + 1 }], ...(annotation.id === undefined ? {} : { id: annotation.id }), ...(annotation.metadata === undefined ? {} : { metadata: annotation.metadata }) });
       }
       return line.slice(0, start).trimEnd();
     }).join("\n");

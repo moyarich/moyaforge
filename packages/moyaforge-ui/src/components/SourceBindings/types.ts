@@ -9,8 +9,20 @@ export interface SourceRange {
 
 export interface SourceBinding<Key extends string = string, Metadata = unknown> {
   key: Key;
+  id?: string;
   metadata?: Metadata;
   ranges: readonly SourceRange[];
+}
+
+export interface SourceBindingReference<Key extends string = string> {
+  key: Key;
+  file?: string;
+  bindingId?: string;
+}
+export type SourceReference<Key extends string = string> = Key | SourceBindingReference<Key>;
+export interface ResolvedSourceReferences<Key extends string, Metadata> {
+  readonly bindings: readonly SourceBinding<Key, Metadata>[];
+  readonly ranges: readonly SourceRange[];
 }
 
 /** Prepared source snapshot with semantic range lookup. */
@@ -19,6 +31,7 @@ export interface SourceIndex<Key extends string = string, Metadata = unknown> {
   readonly bindings: readonly SourceBinding<Key, Metadata>[];
   getBindings(key: Key): readonly SourceBinding<Key, Metadata>[];
   resolveRanges(keys: readonly Key[]): readonly SourceRange[];
+  resolveReferences(references: readonly SourceReference<Key>[]): ResolvedSourceReferences<Key, Metadata>;
 }
 
 export interface SourceBindingResult<Key extends string = string, Metadata = unknown> {

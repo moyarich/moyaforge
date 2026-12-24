@@ -4,7 +4,8 @@ import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveSourceF
 import { createTrace, operationIds, nums } from "./trace.js";
 import "./Example.css";
 import { annotatedFiles } from "./sources.js";
-import { createSourceIndex, extractTaggedCommentBindings, resolveTraceBindings } from "../../../../../src/components/SourceBindings/index.js";
+import { createSourceIndex, extractTaggedCommentBindings } from "../../../../../src/components/SourceBindings/index.js";
+import { resolveTraceBindings } from "../../../../../src/components/ExecutionTrace/index.js";
 
 const steps = createTrace(nums);
 

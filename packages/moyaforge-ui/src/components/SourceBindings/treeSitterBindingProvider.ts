@@ -69,7 +69,7 @@ export function createTreeSitterBindingProvider<Key extends string, Metadata = u
               endColumn: column(target.endPosition.row, target.endPosition.column) + 1,
             };
             found.add(annotation.key);
-            bindings.push({ key: annotation.key as Key, ranges: [range], ...(annotation.metadata === undefined ? {} : { metadata: annotation.metadata }) });
+            bindings.push({ key: annotation.key as Key, ranges: [range], ...(annotation.id === undefined ? {} : { id: annotation.id }), ...(annotation.metadata === undefined ? {} : { metadata: annotation.metadata }) });
             edits.push({ row, column: start });
           }
           for (const edit of edits.sort((a, b) => b.column - a.column)) lines[edit.row] = lines[edit.row].slice(0, edit.column).trimEnd();
