@@ -4,9 +4,10 @@ import { ControllerPlaybackControls, createPlaybackController, usePlaybackContro
 import { operationIds, steps } from "./trace.js";
 import "./Example.css";
 import { annotatedFiles } from "./sources.js";
-import { createMarkerSourceIndex } from "../../../../../src/components/SourceMapping/index.js";
+import { createSourceIndex, extractMarkerBindings } from "../../../../../src/components/SourceBindings/index.js";
 
-const { files, resolveRanges } = createMarkerSourceIndex(annotatedFiles, operationIds);
+const source = extractMarkerBindings(annotatedFiles, operationIds);
+const { files, resolveRanges } = createSourceIndex(source.files, source.bindings);
 
 export default function Example() {
   const controller = useMemo(() => createPlaybackController({ steps }), []);

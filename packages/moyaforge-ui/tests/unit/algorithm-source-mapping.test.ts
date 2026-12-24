@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { createMarkerSourceIndex as prepareSources, createMarkerSourceIndexProvider, type SourceIndexProvider } from "../../src/components/SourceMapping/index.js";
+import { createSourceIndex, extractMarkerBindings, createMarkerBindingProvider, type SourceBindingProvider } from "../../src/components/SourceBindings/index.js";
 import { createTrace, operationIds as duplicateOperations } from "../../docs/01-components/227-preview-interactive/60-algorithm-examples/40-contains-duplicate/trace.js";
 import { annotatedFiles as duplicateSources } from "../../docs/01-components/227-preview-interactive/60-algorithm-examples/40-contains-duplicate/sources.js";
 import { steps, operationIds as listOperations } from "../../docs/01-components/227-preview-interactive/60-algorithm-examples/60-linked-list/trace.js";
 import { annotatedFiles as listSources } from "../../docs/01-components/227-preview-interactive/60-algorithm-examples/60-linked-list/sources.js";
+
+function prepareSources<Key extends string>(files: Readonly<Record<string, string>>, keys: readonly Key[]) {
+  const result = extractMarkerBindings(files, keys);
+  return createSourceIndex(result.files, result.bindings);
+}
 
 describe("semantic algorithm source mapping", () => {
   it("strips markers and preserves line positions after edits", () => {
@@ -49,14 +54,14 @@ describe("semantic algorithm source mapping", () => {
   });
 });
 
-it("supports asynchronous third-party adapters through the same contract", async () => {
-  const adapter: SourceIndexProvider<"run"> = {
-    async prepare(files) {
-      return { files, bindings: [], resolveRanges: () => [{ file: "a", startLine: 1, endLine: 1, startColumn: 1, endColumn: 2 }] };
+it("supports asynchronous third-party binding providers", async () => {
+  const provider: SourceBindingProvider<"run"> = {
+    async extract(files) {
+      return { files, bindings: [{ key: "run", ranges: [{ file: "a", startLine: 1, endLine: 1, startColumn: 1, endColumn: 2 }] }] };
     },
   };
-  const mapper = await adapter.prepare({ a: "x" }, ["run"]);
-  expect(mapper.resolveRanges(["run"])[0]?.startColumn).toBe(1);
-  const marker = await createMarkerSourceIndexProvider<"run">().prepare({ a: "x /* @step:run */" }, ["run"]);
-  expect(marker.resolveRanges(["run"])[0]?.startLine).toBe(1);
+  const result = await provider.extract({ a: "x" }, ["run"]);
+  expect(createSourceIndex(result.files, result.bindings).resolveRanges(["run"])[0]?.startColumn).toBe(1);
+  const marker = await createMarkerBindingProvider<"run">().extract({ a: "x /* @step:run */" }, ["run"]);
+  expect(createSourceIndex(marker.files, marker.bindings).resolveRanges(["run"])[0]?.startLine).toBe(1);
 });

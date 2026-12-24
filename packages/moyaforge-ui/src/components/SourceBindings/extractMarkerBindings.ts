@@ -1,11 +1,10 @@
-import type { SourceRange, SourceIndex, SourceIndexProvider } from "./types.js";
-import { createSourceIndex } from "./createSourceIndex.js";
+import type { SourceRange, SourceBindingResult, SourceBindingProvider } from "./types.js";
 
 /** Compile authoring-only markers into clean source and semantic ranges. */
-export function createMarkerSourceIndex<Key extends string>(
+export function extractMarkerBindings<Key extends string>(
   sources: Readonly<Record<string, string>>,
   operations: readonly Key[],
-): SourceIndex<Key> {
+): SourceBindingResult<Key> {
   const files: Record<string, string> = {};
   const index = new Map<Key, SourceRange[]>();
   const allowed = new Set<string>(operations);
@@ -29,9 +28,9 @@ export function createMarkerSourceIndex<Key extends string>(
   for (const operation of operations) {
     if (!index.has(operation)) throw new Error(`Missing source marker: ${operation}`);
   }
-  return createSourceIndex(files, [...index].map(([key, ranges]) => ({ key, ranges })));
+  return { files, bindings: [...index].map(([key, ranges]) => ({ key, ranges })) };
 }
 
-export function createMarkerSourceIndexProvider<Key extends string>(): SourceIndexProvider<Key> {
-  return { prepare: createMarkerSourceIndex };
+export function createMarkerBindingProvider<Key extends string>(): SourceBindingProvider<Key> {
+  return { extract: extractMarkerBindings };
 }

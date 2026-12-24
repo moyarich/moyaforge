@@ -19,10 +19,15 @@ export interface SourceIndex<Key extends string = string> {
   resolveRanges(keys: readonly Key[]): readonly SourceRange[];
 }
 
-/** Extract or obtain bindings using any source analysis strategy. */
-export interface SourceIndexProvider<Key extends string = string> {
-  prepare(
+export interface SourceBindingResult<Key extends string = string> {
+  readonly files: Readonly<Record<string, string>>;
+  readonly bindings: readonly SourceBinding<Key>[];
+}
+
+/** Discover bindings without owning indexing or rendering. */
+export interface SourceBindingProvider<Key extends string = string> {
+  extract(
     files: Readonly<Record<string, string>>,
     keys: readonly Key[],
-  ): SourceIndex<Key> | Promise<SourceIndex<Key>>;
+  ): SourceBindingResult<Key> | Promise<SourceBindingResult<Key>>;
 }
