@@ -54,7 +54,8 @@
     "@moyarich/console-core": "^0.3.0",
     "@moyarich/console-addon-filtering": "^0.3.0",
     "@moyarich/console-addon-search": "^0.3.0",
-    "@moyarich/console-addon-data-export": "^0.3.0"
+    "@moyarich/console-addon-data-export": "^0.3.0",
+    "mitt": "^3.0.1"
   },
   "peerDependencies": {
     "react": ">=18",
@@ -89,7 +90,8 @@
     "@moyarich/console-core": "^0.3.0",
     "@moyarich/console-addon-filtering": "^0.3.0",
     "@moyarich/console-addon-search": "^0.3.0",
-    "@moyarich/console-addon-data-export": "^0.3.0"
+    "@moyarich/console-addon-data-export": "^0.3.0",
+    "mitt": "^3.0.1"
   },
   "devDependencies": {
     "@storybook/react-vite": "^10.6.7",
