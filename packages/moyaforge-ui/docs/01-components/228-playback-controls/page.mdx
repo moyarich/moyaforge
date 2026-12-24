@@ -13,12 +13,30 @@ A standalone toolbar for navigating a sequence, playing or pausing, seeking and 
 ## Installation
 
 ```tsx
-import { PlaybackControls, usePreviewController } from "@moyarich/moyaforge-ui/components/PlaybackControls";
+import {
+  PlaybackControls,
+  ControllerPlaybackControls,
+  usePreviewController,
+} from "@moyarich/moyaforge-ui/components/PlaybackControls";
 import "@moyarich/moyaforge-ui/components/PlaybackControls/styles.css";
 import { createPreviewController } from "@moyarich/moyaforge-ui/components/PreviewInteractive";
 ```
 
-Pass controlled values and callbacks to `PlaybackControls`, or use `ControllerPlaybackControls` with the bundled controller. The consumer owns the controller lifecycle and rendered content.
+`PlaybackControls` accepts consumer-owned state and callbacks. `ControllerPlaybackControls` is an optional adapter for the bundled sequence controller. Neither component requires `PreviewInteractive` to render the toolbar or the content.
+
+```tsx
+<PlaybackControls
+  stepCount={steps.length}
+  index={index}
+  playing={playing}
+  speed={speed}
+  onSeek={seek}
+  onPlayingChange={setPlaying}
+  onSpeedChange={setSpeed}
+/>
+```
+
+For a bundled controller, use `<ControllerPlaybackControls controller={controller} />`. The consumer owns the controller lifecycle and rendered content.
 
 Use `speedControl` (`buttons`, `select`, or `none`), `speedOptions`, `showBoundaryButtons`, `showPosition`, `showSeek`, and `playFirst` to customize the toolbar.
 
