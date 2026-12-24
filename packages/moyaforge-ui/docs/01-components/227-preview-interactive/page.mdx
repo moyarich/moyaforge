@@ -69,3 +69,19 @@ to customize an instance.
 ## Playback
 
 Compose the optional standalone `PlaybackControls` component with your own state or controller. Pass highlights, controls and rendered content as reactive props. The workspace does not require playback.
+
+## Custom source renderer
+
+Pass a stable React component to the source slot's `renderer` prop. The default remains HighlightedCode. The component receives file, code, language, lineNumbers and file-local highlights; it owns its own editor lifecycle and rendering. File tabs and playback remain independent.
+
+```tsx
+import type { PreviewInteractiveSourceRendererProps } from "@/components/ui/PreviewInteractive";
+
+function PlainSource({ code, file }: PreviewInteractiveSourceRendererProps) {
+  return <pre aria-label={file}>{code}</pre>;
+}
+
+<PreviewInteractiveSource files={files} highlights={ranges} renderer={PlainSource} />
+```
+
+For Monaco, adapt the supplied highlights using the native decoration API in your renderer and use a read-only editor when displaying a fixed trace. Keep the renderer component identity stable between frames.

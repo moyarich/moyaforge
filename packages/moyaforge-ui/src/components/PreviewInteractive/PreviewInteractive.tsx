@@ -1,5 +1,5 @@
 import "./PreviewInteractive.css";
-import { Children, isValidElement, forwardRef, useImperativeHandle, useState, type ReactNode, type Ref } from "react";
+import { Children, isValidElement, forwardRef, useImperativeHandle, useState, type ReactNode, type Ref, type ComponentType } from "react";
 import { Settings2, PanelLeft, Code2 } from "lucide-react";
 import {
   Preview,
@@ -30,6 +30,7 @@ interface PreviewInteractiveLayoutProps {
   onViewChange?: (view: View) => void;
   headerDetails?: ReactNode;
   lineNumbers?: boolean;
+  renderer?: ComponentType<PreviewInteractiveSourceRendererProps>;
   /** Optional introduction beneath the heading. */
   description?: ReactNode;
   /** Source text keyed by displayed filename; highlighting follows the extension. */
@@ -88,6 +89,7 @@ function PreviewInteractiveLayout({
   onViewChange,
   headerDetails,
   lineNumbers = false,
+  renderer: SourceRenderer = DefaultSourceRenderer,
   description,
   files = {},
   highlights = [],
@@ -181,14 +183,13 @@ function PreviewInteractiveLayout({
         <CodeGroup label={`${title} files`} activeTab={activeFile} defaultActiveTab={defaultActiveFile} onActiveTabChange={onActiveFileChange}>
           {orderedFiles.map(([path, code]) => (
             <CodeTab key={path} label={path}>
-              <pre>
-                <HighlightedCode
-                  code={code}
-                  lineNumbers={lineNumbers}
-                  language={previewLanguage(path)}
-                  highlights={highlights.filter((range) => range.file === path)}
-                />
-              </pre>
+              <SourceRenderer
+                file={path}
+                code={code}
+                lineNumbers={lineNumbers}
+                language={previewLanguage(path)}
+                highlights={highlights.filter((range) => range.file === path)}
+              />
             </CodeTab>
           ))}
         </CodeGroup>
@@ -257,12 +258,26 @@ function PreviewInteractiveLayout({
   );
 }
 
+/** Renderer receives the current tab's source and file-local highlights. */
+export interface PreviewInteractiveSourceRendererProps {
+  file: string;
+  code: string;
+  language: ReturnType<typeof previewLanguage>;
+  lineNumbers: boolean;
+  highlights: readonly CodeHighlight[];
+}
+
+function DefaultSourceRenderer({ code, language, lineNumbers, highlights }: PreviewInteractiveSourceRendererProps) {
+  return <pre><HighlightedCode code={code} language={language} lineNumbers={lineNumbers} highlights={highlights} /></pre>;
+}
+
 /** Source configuration and optional footer composition. */
 export interface PreviewInteractiveSourceProps {
   files: Readonly<Record<string, string>>;
   highlights?: readonly CodeHighlight[];
   lineNumbers?: boolean;
   primaryFile?: string;
+  renderer?: ComponentType<PreviewInteractiveSourceRendererProps>;
   children?: ReactNode;
 }
 export function PreviewInteractiveSource({ children }: PreviewInteractiveSourceProps) { return <>{children}</>; }
@@ -271,7 +286,7 @@ export function PreviewInteractiveContent({ children }: { children?: ReactNode }
 export function PreviewInteractiveControls({ children }: { children?: ReactNode }) { return <>{children}</>; }
 export function PreviewInteractiveMetadata({ children }: { children?: ReactNode }) { return <>{children}</>; }
 
-export type PreviewInteractiveProps = Omit<PreviewInteractiveLayoutProps, "files" | "lineNumbers" | "primaryFile" | "highlights" | "controls" | "metadata" | "sourceFooter" | "output">;
+export type PreviewInteractiveProps = Omit<PreviewInteractiveLayoutProps, "files" | "renderer" | "lineNumbers" | "primaryFile" | "highlights" | "controls" | "metadata" | "sourceFooter" | "output">;
 export function PreviewInteractiveOutput({ children }: { children?: ReactNode }) { return <>{children}</>; }
 
 export interface PreviewInteractiveHandle {

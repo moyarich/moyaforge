@@ -7,6 +7,7 @@ export {
   PreviewInteractiveMetadata,
   PreviewInteractiveOutput,
   type PreviewInteractiveSourceProps,
+  type PreviewInteractiveSourceRendererProps,
   type PreviewInteractiveProps,
   type PreviewInteractiveHandle,
 } from "./PreviewInteractive.js";
