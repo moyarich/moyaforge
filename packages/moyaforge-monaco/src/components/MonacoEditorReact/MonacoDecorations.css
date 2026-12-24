@@ -1,0 +1,18 @@
+.mf-monaco-highlight-line {
+  --_mr-monaco-highlight-background: var(--mr-monaco-highlight-line-background, var(--mr-code-highlight-background, light-dark(#dbeafe, #1e3a5f)));
+  background: var(--_mr-monaco-highlight-background);
+  color: var(--mr-code-highlight-color, inherit);
+  border: var(--mr-code-highlight-border, none);
+  border-radius: var(--mr-code-highlight-border-radius, 0);
+}
+
+.mf-monaco-highlight-inline {
+  --_mr-monaco-highlight-inline-background: var(--mr-monaco-highlight-inline-background, var(--mr-code-highlight-inline-background, light-dark(#bfdbfe, #244b78)));
+  background: var(--_mr-monaco-highlight-inline-background);
+  color: var(--mr-code-highlight-inline-color, inherit);
+  border-radius: var(--mr-monaco-highlight-inline-radius, var(--mr-code-highlight-inline-border-radius, 2px));
+}
+
+.mf-monaco-highlight-gutter {
+  border-inline-start: var(--mr-code-highlight-gutter-width, 0px) solid var(--mr-code-highlight-gutter-color, transparent);
+}

@@ -1,5 +1,5 @@
 import "./PreviewInteractive.css";
-import type { ReactNode } from "react";
+import { forwardRef, useImperativeHandle, useState, type ReactNode, type Ref } from "react";
 import { Settings2, PanelLeft, Code2 } from "lucide-react";
 import {
   Preview,
@@ -10,7 +10,7 @@ import {
   PreviewOutputToggle,
 } from "../Preview/index.js";
 import { CodeGroup, CodeTab } from "../CodeGroup/index.js";
-import { HighlightedCode } from "../HighlightedCode/HighlightedCode.js";
+import { HighlightedCode, type CodeHighlight } from "../HighlightedCode/HighlightedCode.js";
 import { previewLanguage } from "../HighlightedCode/highlightedCodeUtils.js";
 import {
   ResizablePanelGroup,
@@ -22,12 +22,21 @@ import {
 export interface PreviewInteractiveProps {
   /** Accessible name and visible heading for this example. */
   title: string;
+  layout?: "stacked" | "split";
+  headerDetails?: ReactNode;
+  lineNumbers?: boolean;
   /** Optional introduction beneath the heading. */
   description?: ReactNode;
   /** Source text keyed by displayed filename; highlighting follows the extension. */
   files: Readonly<Record<string, string>>;
+  /** Controlled source highlights keyed by displayed filename. */
+  highlights?: readonly CodeHighlight[];
+  onHighlightsChange?: (highlights: readonly CodeHighlight[]) => void;
+  activeFile?: string;
+  defaultActiveFile?: string;
+  onActiveFileChange?: (file: string) => void;
   /** Rendered example supplied by the consumer; source files are not executed. */
-  children: ReactNode;
+  children?: ReactNode;
   /** Configuration controls. Shares a resizable row with metadata when both exist. */
   controls?: ReactNode;
   /** Resolved values displayed alongside controls, separate from the rendered example. */
@@ -64,10 +73,17 @@ export interface PreviewInteractiveProps {
  * </PreviewInteractive>
  * ```
  */
-export function PreviewInteractive({
+export function PreviewInteractiveLayout({
   title,
+  layout = "stacked",
+  headerDetails,
+  lineNumbers = false,
   description,
   files,
+  highlights = [],
+  activeFile,
+  defaultActiveFile,
+  onActiveFileChange,
   children,
   controls,
   metadata,
@@ -108,27 +124,7 @@ export function PreviewInteractive({
         {metadata}
       </section>
     );
-  return (
-    <Preview
-      className={["preview-interactive", className].filter(Boolean).join(" ")}
-      title={title}
-      resizable={resizable}
-      outputLabel={outputLabel}
-      showOutput={showOutput}
-      onOutputChange={onOutputChange}
-    >
-      <PreviewHeader className="preview-interactive-header">
-        <div>
-          <strong>{title}</strong>
-          {description != null && <p>{description}</p>}
-        </div>
-        {output != null && (
-          <PreviewActions>
-            <PreviewOutputToggle />
-          </PreviewActions>
-        )}
-      </PreviewHeader>
-      {(controlsContent || metadataContent) && (
+  const configuration = (controlsContent || metadataContent) && (
         <div className="preview-interactive-configuration">
           {controlsContent && metadataContent ? (
             <ResizablePanelGroup>
@@ -155,8 +151,35 @@ export function PreviewInteractive({
             </div>
           )}
         </div>
-      )}
-      <PreviewContent asChild>
+  );
+  const sourceContent = (
+    <section
+        className="preview-interactive-row preview-interactive-code"
+        aria-label={`${title} source`}
+      >
+        <div className="preview-interactive-row-title">
+          <Code2 aria-hidden="true" />
+          <strong>Code</strong>
+          <span>{sourceDescription}</span>
+        </div>
+        <CodeGroup label={`${title} files`} activeTab={activeFile} defaultActiveTab={defaultActiveFile} onActiveTabChange={onActiveFileChange}>
+          {orderedFiles.map(([path, code]) => (
+            <CodeTab key={path} label={path}>
+              <pre>
+                <HighlightedCode
+                  code={code}
+                  lineNumbers={lineNumbers}
+                  language={previewLanguage(path)}
+                  highlights={highlights.filter((range) => range.file === path)}
+                />
+              </pre>
+            </CodeTab>
+          ))}
+        </CodeGroup>
+      </section>
+  );
+  const resultContent = (
+    <PreviewContent asChild>
         <section
           className="preview-interactive-row"
           aria-label={`${title} result`}
@@ -169,30 +192,99 @@ export function PreviewInteractive({
           {children}
         </section>
       </PreviewContent>
+  );
+  return (
+    <Preview
+      className={["preview-interactive", layout === "split" && "preview-interactive--split", className].filter(Boolean).join(" ")}
+      title={title}
+      resizable={resizable}
+      outputLabel={outputLabel}
+      showOutput={showOutput}
+      onOutputChange={onOutputChange}
+    >
+      <PreviewHeader className="preview-interactive-header">
+        <div>
+          <strong>{title}</strong>
+          {description != null && <p>{description}</p>}
+        </div>
+        {headerDetails}
+        {output != null && (
+          <PreviewActions>
+            <PreviewOutputToggle />
+          </PreviewActions>
+        )}
+      </PreviewHeader>
+      {layout === "split" ? (
+        <ResizablePanelGroup className="preview-interactive-split-group">
+          <ResizablePanel defaultSize={52} minSize={25} className="preview-interactive-split-source">
+            {sourceContent}
+            {configuration}
+          </ResizablePanel>
+          <ResizableHandle aria-label="Resize source and preview" />
+          <ResizablePanel defaultSize={48} minSize={25} className="preview-interactive-split-result">
+            {resultContent}
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      ) : (
+        <>
+          {configuration}
+          {resultContent}
+          {sourceContent}
+        </>
+      )}
+
       {output != null && (
         <PreviewOutput className="preview-interactive-row">
           {output}
         </PreviewOutput>
       )}
-      <section
-        className="preview-interactive-row preview-interactive-code"
-        aria-label={`${title} source`}
-      >
-        <div className="preview-interactive-row-title">
-          <Code2 aria-hidden="true" />
-          <strong>Code</strong>
-          <span>{sourceDescription}</span>
-        </div>
-        <CodeGroup label={`${title} files`}>
-          {orderedFiles.map(([path, code]) => (
-            <CodeTab key={path} label={path}>
-              <pre>
-                <HighlightedCode code={code} language={previewLanguage(path)} />
-              </pre>
-            </CodeTab>
-          ))}
-        </CodeGroup>
-      </section>
+
     </Preview>
   );
 }
+
+export interface PreviewInteractiveHandle {
+  setHighlights(highlights: readonly CodeHighlight[]): void;
+  clearHighlights(): void;
+  setActiveFile(file: string): void;
+  showOutput(): void;
+  hideOutput(): void;
+}
+
+/** Composable workspace; interaction logic is owned by the consumer. */
+export const PreviewInteractive = forwardRef(function PreviewInteractive(
+  props: PreviewInteractiveProps,
+  ref: Ref<PreviewInteractiveHandle>,
+) {
+  const [localHighlights, setLocalHighlights] = useState<readonly CodeHighlight[]>([]);
+  const [localOutput, setOutput] = useState<boolean | undefined>(undefined);
+  const [localFile, setFile] = useState(props.defaultActiveFile);
+  const changeHighlights = (ranges: readonly CodeHighlight[]) => {
+    if (props.highlights === undefined) setLocalHighlights(ranges);
+    props.onHighlightsChange?.(ranges);
+  };
+  const changeOutput = (visible: boolean) => {
+    if (props.showOutput === undefined) setOutput(visible);
+    props.onOutputChange?.(visible);
+  };
+  const changeFile = (file: string) => {
+    if (!Object.prototype.hasOwnProperty.call(props.files, file)) return;
+    if (props.activeFile === undefined) setFile(file);
+    props.onActiveFileChange?.(file);
+  };
+  useImperativeHandle(ref, () => ({
+    setHighlights: changeHighlights,
+    clearHighlights: () => changeHighlights([]),
+    setActiveFile: changeFile,
+    showOutput: () => changeOutput(true),
+    hideOutput: () => changeOutput(false),
+  }));
+  return <PreviewInteractiveLayout
+    {...props}
+    highlights={props.highlights ?? localHighlights}
+    activeFile={props.activeFile ?? localFile}
+    onActiveFileChange={changeFile}
+    showOutput={props.showOutput ?? localOutput}
+    onOutputChange={changeOutput}
+  />;
+});

@@ -1,6 +1,7 @@
 import { useOverflowTheme } from "../../hooks/useOverflowTheme.js";
 import { editorOptions } from "../editorOptions.js";
 import "../../styles/MonacoLoading.css";
+import "../MonacoEditorReact/MonacoDecorations.css";
 import { useEditorTheme } from "../../hooks/useEditorTheme.js";
 import { useEffect, useId, useRef, useState } from "react";
 import { LoaderCircle } from "lucide-react";
@@ -25,6 +26,8 @@ export interface MonacoEditorTypeFoxProps
   theme?: string;
   /** Native Monaco construction options; file locks take precedence. */
   options?: editor.IStandaloneEditorConstructionOptions;
+  /** Controlled native decorations keyed by file name. */
+  decorations?: Readonly<Record<string, readonly editor.IModelDeltaDecoration[]>>;
   /** Called when the editor starts. */
   onReady?: MonacoEditorProps["onEditorStartDone"];
 }
@@ -37,6 +40,7 @@ const defaultApiConfig: MonacoVscodeApiConfig = {
 
 function TypeFoxEditor({
   file,
+  decorations,
   value,
   readOnly,
   onChange,
@@ -64,6 +68,13 @@ function TypeFoxEditor({
   const current = useRef(value);
   const [revision, setRevision] = useState(0);
   const [ready, setReady] = useState(false);
+  const [instance, setInstance] = useState<editor.ICodeEditor | null>(null);
+  useEffect(() => {
+    if (!instance) return;
+    const collection = instance.createDecorationsCollection();
+    collection.set([...(decorations?.[file.name] ?? [])]);
+    return () => collection.clear();
+  }, [instance, decorations, file.name]);
   const [error, setError] = useState<Error | null>(null);
   useEffect(() => {
     if (current.current !== value) {
@@ -143,6 +154,7 @@ function TypeFoxEditor({
         triggerReprocessConfig={revision}
         onEditorStartDone={(app) => {
           setReady(true);
+          setInstance(app?.getEditor() ?? null);
           onEditorStartDone?.(app);
           onReady?.(app);
         }}

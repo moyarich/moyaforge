@@ -1,0 +1,7 @@
+.playback-example-rounded {
+  --mr-playback-controls-gap: 12px;
+  --mr-playback-controls-control-radius: 999px;
+  --mr-playback-controls-control-padding: 8px 14px;
+  --mr-playback-controls-control-background: light-dark(#f5f3ff, #312e81);
+  --mr-playback-controls-accent: light-dark(#7c3aed, #c4b5fd);
+}

@@ -46,3 +46,56 @@
 .mf-resizable-group-vertical > .mf-resizable-handle::before {
   inset: -4px 0;
 }
+
+.mf-resizable-panel {
+  box-sizing: border-box;
+  flex-shrink: 1;
+}
+.mf-resizable-handle {
+  flex-basis: var(--mr-resizable-handle-size, 6px);
+  background: transparent;
+}
+.mf-resizable-handle::after {
+  content: "";
+  position: absolute;
+  inset: 0 50% 0 auto;
+  width: 1px;
+  background: var(--_mf-resizable-border);
+  pointer-events: none;
+}
+.mf-resizable-group-vertical > .mf-resizable-handle::after {
+  inset: 50% 0 auto;
+  width: auto;
+  height: 1px;
+}
+
+.mf-resizable-handle {
+  flex-basis: var(--mr-resizable-handle-size, 8px);
+}
+.mf-resizable-handle::before {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: var(--mr-resizable-grip-color, var(--_mf-resizable-accent));
+  z-index: 1;
+}
+.mf-resizable-group-vertical > .mf-resizable-handle::before {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 3px;
+}
+.mf-resizable-handle:hover,
+.mf-resizable-handle:focus-visible {
+  background: var(--mr-resizable-handle-hover, color-mix(in srgb, currentColor 6%, transparent));
+  outline: none;
+}
+.mf-resizable-handle:focus-visible {
+  outline: 2px solid var(--_mf-resizable-accent);
+  outline-offset: -2px;
+}
