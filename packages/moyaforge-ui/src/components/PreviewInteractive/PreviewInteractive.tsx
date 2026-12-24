@@ -222,10 +222,10 @@ export function PreviewInteractiveLayout({
         </div>
         {headerDetails}
         <PreviewActions>
+          <PreviewPaneToggle view="preview" />
           <PreviewPaneToggle view="code" />
           <PreviewSplitToggle />
           <PreviewSplitToggle direction="vertical" />
-          <PreviewPaneToggle view="preview" />
           {output != null && <PreviewOutputToggle />}
         </PreviewActions>
       </PreviewHeader>

@@ -438,10 +438,10 @@ export function PreviewCodeEditor<T = unknown>({
           <PreviewActions>
             {!explicit && (
               <>
+                <PreviewPaneToggle view="preview" />
                 <PreviewPaneToggle view="code" />
                 <PreviewSplitToggle />
                 <PreviewSplitToggle direction="vertical" />
-                <PreviewPaneToggle view="preview" />
               </>
             )}
             <button
