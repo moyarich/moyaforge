@@ -53,7 +53,7 @@ export function PreviewSource({
         .filter(Boolean)
         .join(" "),
       "data-language": language,
-      hidden: view !== "code",
+      hidden: view === "preview",
     });
   }
   return (
@@ -61,7 +61,7 @@ export function PreviewSource({
       data-moyaforge-preview-source=""
       className={["mf-preview-source", className].filter(Boolean).join(" ")}
       data-language={language}
-      hidden={view !== "code"}
+      hidden={view === "preview"}
       {...props}
     >
       <HighlightedCode code={displayCode} language={language} highlights={highlights} />

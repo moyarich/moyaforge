@@ -19,6 +19,7 @@ import {
   PreviewTitle,
   PreviewActions,
   PreviewCodeToggle,
+  PreviewSplitToggle,
   PreviewCopyButton,
   PreviewRefreshButton,
   PreviewContent,
@@ -123,6 +124,7 @@ export function PreviewCode({
             />
           )}
           <PreviewCodeToggle />
+          {!sourceOnly && <PreviewSplitToggle />}
           <PreviewCopyButton />
           {output != null && <PreviewOutputToggle />}
         </PreviewActions>

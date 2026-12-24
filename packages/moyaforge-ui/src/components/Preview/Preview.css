@@ -70,3 +70,17 @@
 .mf-preview-resizable > .mf-preview-source {
   flex-grow: 1;
 }
+
+/* Keep the header and output full width while showing both content panes. */
+.mf-preview.mf-preview-split {
+  display: grid;
+  grid-template-columns: minmax(0, var(--mf-preview-split-preview-width, 1fr)) minmax(0, 1fr);
+}
+.mf-preview-split > * { grid-column: 1 / -1; min-width: 0; }
+.mf-preview-split > .mf-preview-content { grid-column: 1; grid-row: 2; }
+.mf-preview-split > .mf-preview-source { grid-column: 2; grid-row: 2; border-inline-start: 1px solid var(--_mf-preview-border); overflow: auto; }
+@media (max-width: 640px) {
+  .mf-preview.mf-preview-split { grid-template-columns: minmax(0, 1fr); }
+  .mf-preview-split > .mf-preview-content, .mf-preview-split > .mf-preview-source { grid-column: 1; grid-row: auto; }
+  .mf-preview-split > .mf-preview-source { border-inline-start: 0; }
+}

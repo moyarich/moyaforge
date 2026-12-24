@@ -1,4 +1,4 @@
-import { CodeXml, Eye } from "lucide-react";
+import { CodeXml, Eye, Columns2 } from "lucide-react";
 import {
   Fragment,
   cloneElement,
@@ -74,6 +74,16 @@ export function PreviewCodeToggle({
           <span>{view === "code" ? "Preview" : "Code"}</span>
         </>
       )}
+    </button>
+  );
+}
+
+/** Toggle simultaneous source and live preview. */
+export function PreviewSplitToggle() {
+  const { view, setView } = usePreview();
+  return (
+    <button type="button" className="mf-preview-toggle" aria-label="Split view" title="Split view" aria-pressed={view === "split"} onClick={() => setView(view === "split" ? "preview" : "split")}>
+      <Columns2 size={15} aria-hidden="true" />
     </button>
   );
 }

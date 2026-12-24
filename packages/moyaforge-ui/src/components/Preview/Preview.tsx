@@ -12,7 +12,7 @@ import {
   type View,
 } from "./PreviewContext.js";
 import { PreviewActions } from "./PreviewActions.js";
-import { PreviewCodeToggle } from "./PreviewCodeToggle.js";
+import { PreviewSplitToggle, PreviewCodeToggle } from "./PreviewCodeToggle.js";
 import { PreviewContent } from "./PreviewContent.js";
 import { PreviewCopyButton } from "./PreviewCopyButton.js";
 import { isPreviewSlot } from "./previewUtils.js";
@@ -93,6 +93,7 @@ export function Preview({
         aria-label={title}
         className={[
           "mf-preview",
+          view === "split" && "mf-preview-split",
           resizable && "mf-preview-resizable",
           className,
         ]
@@ -111,6 +112,7 @@ export function Preview({
                   {source !== undefined && (
                     <>
                       <PreviewCodeToggle />
+                      <PreviewSplitToggle />
                       <PreviewCopyButton />
                     </>
                   )}
