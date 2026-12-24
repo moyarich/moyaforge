@@ -176,6 +176,7 @@ export function PreviewInteractiveLayout({
           <strong>Code</strong>
           <span>{sourceDescription}</span>
         </div>
+        <div className="preview-interactive-source-scroll">
         <CodeGroup label={`${title} files`} activeTab={activeFile} defaultActiveTab={defaultActiveFile} onActiveTabChange={onActiveFileChange}>
           {orderedFiles.map(([path, code]) => (
             <CodeTab key={path} label={path}>
@@ -190,6 +191,7 @@ export function PreviewInteractiveLayout({
             </CodeTab>
           ))}
         </CodeGroup>
+        </div>
         {sourceFooter != null && <div className="preview-interactive-source-footer">{sourceFooter}</div>}
       </section>
   );
@@ -323,7 +325,8 @@ function resolveInteractiveSlots(input: PreviewInteractiveProps): PreviewInterac
     if (isValidElement<PreviewInteractiveSourceProps>(child) && child.type === PreviewInteractiveSource) {
       const { children, ...source } = child.props;
       Object.assign(props, source);
-      props.sourceFooter = Children.toArray(children).map((slot) => isValidElement<{ children?: ReactNode }>(slot) && slot.type === PreviewInteractiveSourceFooter ? slot.props.children : slot);
+      const footer = Children.toArray(children).flatMap((slot) => isValidElement<{ children?: ReactNode }>(slot) && slot.type === PreviewInteractiveSourceFooter ? [slot.props.children] : [slot]);
+      if (footer.length > 0) props.sourceFooter = footer;
     } else if (isValidElement<{ children?: ReactNode }>(child) && child.type === PreviewInteractiveControls) {
       props.controls = child.props.children;
     } else if (isValidElement<{ children?: ReactNode }>(child) && child.type === PreviewInteractiveMetadata) {

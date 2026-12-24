@@ -181,3 +181,9 @@
 .preview-interactive-code { display: flex; flex-direction: column; gap: 0; }
 .preview-interactive-code > .mf-code-group { min-inline-size: 0; }
 .preview-interactive-header > div:first-child { flex: 1 1 12rem; }
+
+.preview-interactive-source-scroll { min-inline-size: 0; min-block-size: 0; }
+.preview-interactive-vertical-group > .preview-interactive-split-source { overflow: hidden; }
+.preview-interactive-vertical-group > .preview-interactive-split-source > .preview-interactive-code { flex: 1 1 0; min-block-size: 0; border-top: 0; }
+.preview-interactive-vertical-group .preview-interactive-source-scroll { flex: 1 1 auto; overflow: auto; }
+.preview-interactive-source-footer { flex: 0 0 auto; }
