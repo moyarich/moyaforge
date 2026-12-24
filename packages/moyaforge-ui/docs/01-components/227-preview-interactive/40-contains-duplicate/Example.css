@@ -25,6 +25,9 @@
   --mr-playback-controls-accent: light-dark(#7c3aed, #a78bfa);
   --mr-playback-controls-control-radius: 999px;
   border: 1px solid var(--mf-preview-interactive-border);
-  border-radius: 999px;
+  border-radius: 0.75rem;
   padding: 8px;
 }
+
+.mf-duplicate-controls { display: grid; gap: 0.625rem; min-width: 0; }
+.mf-duplicate-tracing { overflow-wrap: anywhere; }

@@ -17,12 +17,11 @@ export default function Example() {
       title="Contains Duplicate"
       files={files}
       className="mf-duplicate-example"
-      headerDetails={<span className="mf-duplicate-tracing">Tracing: <code>nums = [1, 2, 3, 3]</code></span>}
       resizable={false}
       layout="split"
       lineNumbers
       highlights={step.highlights}
-      controls={<ControllerPlaybackControls controller={controller} className="mf-duplicate-playback" />}
+      controls={<div className="mf-duplicate-controls"><span className="mf-duplicate-tracing">Tracing: <code>nums = [{nums.join(", ")}]</code></span><ControllerPlaybackControls controller={controller} className="mf-duplicate-playback" /></div>}
     >
         <div className="mf-duplicate-state">
           <section className="mf-duplicate-card">

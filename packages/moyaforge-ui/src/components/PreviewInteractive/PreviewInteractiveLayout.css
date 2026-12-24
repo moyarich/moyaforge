@@ -161,3 +161,14 @@
 }
 .preview-interactive-vertical-group > .mf-resizable-panel { overflow: auto; }
 .preview-interactive-vertical-group > .mf-resizable-handle { flex-shrink: 0; }
+
+/* Compact header and intrinsic stacking when the containing pane is narrow. */
+.preview-interactive-header.mf-preview-toolbar { padding: var(--mf-preview-interactive-header-padding, 0.75rem 1rem); align-items: center; }
+.preview-interactive-header > div:first-child { flex: 1 1 10rem; min-width: 0; }
+.preview-interactive-header > .mf-preview-actions { margin-inline-start: auto; flex: 0 1 auto; gap: var(--mf-preview-interactive-action-gap, 0.25rem); }
+.preview-interactive-configuration-panel { min-width: 0; padding: var(--mf-preview-interactive-configuration-padding, 0.75rem 1rem); }
+@container (max-width: 600px) {
+  .preview-interactive-split-group > .mf-resizable-panel { flex: 0 0 auto !important; overflow: visible; }
+  .preview-interactive-split-group > .mf-resizable-panel[hidden] { display: none; }
+  .preview-interactive-split-group > .preview-interactive-split-result { border-top: 1px solid var(--mf-preview-interactive-border); }
+}
