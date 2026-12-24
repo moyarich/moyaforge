@@ -1,8 +1,9 @@
 import { useEffect, useMemo } from "react";
 import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveContent, PreviewInteractiveControls } from "../../../../../src/components/PreviewInteractive/index.js";
 import { ControllerPlaybackControls, createPlaybackController, usePlaybackController } from "../../../../../src/components/PlaybackControls/index.js";
-import { annotatedFiles, operationIds, steps } from "./trace.js";
+import { operationIds, steps } from "./trace.js";
 import "./Example.css";
+import { annotatedFiles } from "./sources.js";
 import { prepareSources } from "../sourceHighlights.js";
 
 const { files, resolveHighlights } = prepareSources(annotatedFiles, operationIds);

@@ -13,12 +13,10 @@ export function prepareSources<Operation extends string>(
   const index = new Map<Operation, SourceRange[]>();
   const allowed = new Set<string>(operations);
   for (const [file, source] of Object.entries(sources)) {
-    const found = new Set<string>();
     files[file] = source.split(/\r?\n/).map((line, offset) =>
       line.replace(/\s*\/\* @step:([\w-]+) \*\//g, (_, marker: string) => {
         if (!allowed.has(marker)) throw new Error(`Unknown source marker: ${file}: ${marker}`);
         const operation = marker as Operation;
-        found.add(operation);
         const ranges = index.get(operation) ?? [];
         const previous = ranges[ranges.length - 1];
         if (previous?.file === file && previous.endLine === offset) {
@@ -30,9 +28,9 @@ export function prepareSources<Operation extends string>(
         return "";
       }),
     ).join("\n");
-    for (const operation of operations) {
-      if (!found.has(operation)) throw new Error(`Missing source marker: ${file}: ${operation}`);
-    }
+  }
+  for (const operation of operations) {
+    if (!index.has(operation)) throw new Error(`Missing source marker: ${operation}`);
   }
   return {
     files,

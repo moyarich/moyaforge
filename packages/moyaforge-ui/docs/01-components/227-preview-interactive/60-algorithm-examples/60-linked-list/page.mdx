@@ -3,6 +3,7 @@ title: Linked List
 ---
 
 import Example from "./Example.tsx";
+import annotatedSource from "./sources.ts?raw";
 import highlightSource from "../sourceHighlights.ts?raw";
 import { PreviewCodeEditor } from "../../../../../src/components/PreviewCodeEditor/index.js";
 import exampleSource from "./Example.tsx?raw";
@@ -16,6 +17,7 @@ Create a node in two steps: assign its value and initialize its next reference. 
 <PreviewCodeEditor
   title="Create a node"
   files={[
+    { name: "sources.ts", language: "typescript", value: annotatedSource, readOnly: true },
     { name: "sourceHighlights.ts", language: "typescript", value: highlightSource, readOnly: true },
     { name: "Example.tsx", language: "typescript", value: exampleSource.replace("../sourceHighlights.js", "./sourceHighlights.js").replace(/(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g, "@/components/ui/$1"), readOnly: true },
     { name: "trace.ts", language: "typescript", value: traceSource, readOnly: true },

@@ -1,8 +1,9 @@
 import { ControllerPlaybackControls, createPlaybackController, usePlaybackController } from "../../../../../src/components/PlaybackControls/index.js";
 import { useEffect, useMemo } from "react";
 import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveSourceFooter, PreviewInteractiveContent } from "../../../../../src/components/PreviewInteractive/index.js";
-import { createTrace, annotatedFiles, operationIds, nums } from "./trace.js";
+import { createTrace, operationIds, nums } from "./trace.js";
 import "./Example.css";
+import { annotatedFiles } from "./sources.js";
 import { prepareSources } from "../sourceHighlights.js";
 
 const steps = createTrace(nums);
