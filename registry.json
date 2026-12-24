@@ -1107,9 +1107,15 @@
       "dependencies": [
         "@monaco-editor/react@>=4",
         "lucide-react@^1.56.0",
+        "monaco-editor@>=0.58.0",
         "react@>=18"
       ],
       "files": [
+        {
+          "path": "packages/moyaforge-monaco/src/components/MonacoEditorReact/MonacoDecorations.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/MonacoEditorReact/MonacoDecorations.css"
+        },
         {
           "path": "packages/moyaforge-monaco/src/components/MonacoEditorReact/MonacoEditorReact.tsx",
           "type": "registry:file",
@@ -1119,6 +1125,11 @@
           "path": "packages/moyaforge-monaco/src/components/MonacoEditorReact/ReactMonacoSourceEditor.tsx",
           "type": "registry:file",
           "target": "~/src/components/ui/MonacoEditorReact/ReactMonacoSourceEditor.tsx"
+        },
+        {
+          "path": "packages/moyaforge-monaco/src/components/MonacoEditorReact/decorations.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/MonacoEditorReact/decorations.ts"
         },
         {
           "path": "packages/moyaforge-monaco/src/components/MonacoEditorReact/index.ts",
@@ -1180,6 +1191,11 @@
         "react@>=18"
       ],
       "files": [
+        {
+          "path": "packages/moyaforge-monaco/src/components/MonacoEditorReact/MonacoDecorations.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/MonacoEditorReact/MonacoDecorations.css"
+        },
         {
           "path": "packages/moyaforge-monaco/src/components/MonacoEditorTypeFox/MonacoEditorTypeFox.tsx",
           "type": "registry:file",
@@ -1277,6 +1293,35 @@
           "path": "packages/moyaforge-ui/src/components/Page/index.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/Page/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "playback-controls",
+      "type": "registry:component",
+      "title": "Playback Controls",
+      "description": "Editable MoyaForge playback-controls source. Components import their own CSS.",
+      "dependencies": ["lucide-react@^1.56.0", "react@>=18"],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/components/PlaybackControls/PlaybackControls.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/PlaybackControls/PlaybackControls.css"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/PlaybackControls/PlaybackControls.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/PlaybackControls/PlaybackControls.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/PlaybackControls/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/PlaybackControls/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/PreviewInteractive/previewController.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/PreviewInteractive/previewController.ts"
         }
       ]
     },
@@ -2248,6 +2293,16 @@
           "path": "packages/moyaforge-ui/src/components/PreviewInteractive/index.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/PreviewInteractive/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/PreviewInteractive/previewController.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/PreviewInteractive/previewController.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/PreviewInteractive/previewPlaybackTypes.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/PreviewInteractive/previewPlaybackTypes.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ResizablePanel/ResizablePanel.css",
