@@ -1,7 +1,7 @@
 import { realpath } from "node:fs/promises";
 import { relative, resolve } from "node:path";
 import type { BuildRegistryOptions } from "./build-registry.ts";
-import type { BuildContext, RegistryComponentSource, RegistryManifest } from "./registry-types.ts";
+import type { BuildContext, RegistryManifest } from "./registry-types.ts";
 import { isFile, readJson } from "./registry-utils.ts";
 
 export async function createContext(
