@@ -1368,38 +1368,6 @@
           "target": "~/src/components/ui/PlaybackControls/index.ts"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/PreviewInteractive/previewController.ts",
-          "type": "registry:file",
-          "target": "~/src/components/ui/PreviewInteractive/previewController.ts"
-        }
-      ]
-    },
-    {
-      "name": "playback-controls",
-      "type": "registry:component",
-      "title": "Playback Controls",
-      "description": "Editable MoyaForge playback-controls source. Components import their own CSS.",
-      "dependencies": [
-        "lucide-react@^1.56.0",
-        "react@>=18"
-      ],
-      "files": [
-        {
-          "path": "packages/moyaforge-ui/src/components/PlaybackControls/PlaybackControls.css",
-          "type": "registry:file",
-          "target": "~/src/components/ui/PlaybackControls/PlaybackControls.css"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/PlaybackControls/PlaybackControls.tsx",
-          "type": "registry:file",
-          "target": "~/src/components/ui/PlaybackControls/PlaybackControls.tsx"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/components/PlaybackControls/index.ts",
-          "type": "registry:file",
-          "target": "~/src/components/ui/PlaybackControls/index.ts"
-        },
-        {
           "path": "packages/moyaforge-ui/src/components/PlaybackControls/playbackController.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/PlaybackControls/playbackController.ts"
