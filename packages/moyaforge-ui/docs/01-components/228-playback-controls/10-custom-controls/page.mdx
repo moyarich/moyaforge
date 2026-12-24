@@ -3,9 +3,17 @@ title: Custom controls
 ---
 
 import Example from "./Example.tsx";
+import { PreviewCodeEditor } from "../../../../src/components/PreviewCodeEditor/index.js";
+import exampleSource from "./Example.tsx?raw";
 
 # Custom controls
 
 Use the headless controller and subscription hook with your own buttons and fields. No default toolbar or preview workspace is required.
 
-<Example />
+<PreviewCodeEditor
+  title="Custom controls"
+  files={[
+    { name: "Example.tsx", language: "typescript", value: exampleSource, readOnly: true }
+  ]}
+  renderPreview={() => <Example />}
+/>

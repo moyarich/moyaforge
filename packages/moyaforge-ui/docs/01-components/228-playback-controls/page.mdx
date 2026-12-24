@@ -3,12 +3,20 @@ title: Playback Controls
 ---
 
 import Example from "./Example.tsx";
+import { PreviewCodeEditor } from "../../../src/components/PreviewCodeEditor/index.js";
+import exampleSource from "./Example.tsx?raw";
 
 # Playback Controls
 
 A standalone toolbar for navigating a sequence, playing or pausing, seeking and adjusting playback speed. It does not require a preview workspace.
 
-<Example />
+<PreviewCodeEditor
+  title="Playback Controls"
+  files={[
+    { name: "Example.tsx", language: "typescript", value: exampleSource, readOnly: true }
+  ]}
+  renderPreview={() => <Example />}
+/>
 
 ## Installation
 

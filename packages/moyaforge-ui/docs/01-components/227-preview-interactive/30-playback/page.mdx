@@ -3,11 +3,19 @@ title: Interactive preview playback
 ---
 
 import Example from "./Example.tsx";
+import { PreviewCodeEditor } from "../../../../src/components/PreviewCodeEditor/index.js";
+import exampleSource from "./Example.tsx?raw";
 
 # Interactive preview playback
 
 Compose the standalone `PlaybackControls` component with a consumer-owned controller. Pass the current step's highlights and rendered content to `PreviewInteractive` as ordinary reactive props. The preview does not execute source code or inject playback controls.
 
-<Example />
+<PreviewCodeEditor
+  title="Interactive preview playback"
+  files={[
+    { name: "Example.tsx", language: "typescript", value: exampleSource, readOnly: true }
+  ]}
+  renderPreview={() => <Example />}
+/>
 
 Import `PlaybackControls` and `usePlaybackController` from `@/components/ui/PlaybackControls`. Step indices are zero-based; source coordinates are one-based.
