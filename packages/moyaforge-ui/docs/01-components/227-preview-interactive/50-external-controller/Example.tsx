@@ -1,11 +1,10 @@
-import { usePreviewController } from "../../../../src/components/PlaybackControls/index.js";
+import { createPreviewController, usePreviewController } from "../../../../src/components/PlaybackControls/index.js";
 import { useEffect, useMemo, useRef } from "react";
 import mitt from "mitt";
 import {
   PreviewInteractive,
   type PreviewInteractiveHandle,
 } from "../../../../src/components/PreviewInteractive/index.js";
-import { createPreviewController } from "../../../../src/components/PlaybackControls/index.js";
 
 type Events = { next: undefined; reset: undefined; highlight: number };
 const files = { "example.ts": "const value = 1;\nconst doubled = value * 2;" };
