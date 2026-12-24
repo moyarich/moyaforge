@@ -1,8 +1,5 @@
 import "./PreviewInteractive.css";
-import "./PreviewPlayback.css";
-import { PreviewControllerPlayback, PreviewPlayback } from "./PreviewPlayback.js";
-import type { PreviewControllerPlaybackProps, PreviewPlaybackProps } from "./previewPlaybackTypes.js";
-import { forwardRef, useImperativeHandle, useState, type ReactNode, type Ref, type ReactElement } from "react";
+import { forwardRef, useImperativeHandle, useState, type ReactNode, type Ref } from "react";
 import { Settings2, PanelLeft, Code2 } from "lucide-react";
 import {
   Preview,
@@ -34,6 +31,10 @@ export interface PreviewInteractiveProps {
   files: Readonly<Record<string, string>>;
   /** Controlled source highlights keyed by displayed filename. */
   highlights?: readonly CodeHighlight[];
+  onHighlightsChange?: (highlights: readonly CodeHighlight[]) => void;
+  activeFile?: string;
+  defaultActiveFile?: string;
+  onActiveFileChange?: (file: string) => void;
   /** Rendered example supplied by the consumer; source files are not executed. */
   children?: ReactNode;
   /** Configuration controls. Shares a resizable row with metadata when both exist. */
@@ -80,6 +81,9 @@ export function PreviewInteractiveLayout({
   description,
   files,
   highlights = [],
+  activeFile,
+  defaultActiveFile,
+  onActiveFileChange,
   children,
   controls,
   metadata,
@@ -196,7 +200,7 @@ export function PreviewInteractiveLayout({
           <strong>Code</strong>
           <span>{sourceDescription}</span>
         </div>
-        <CodeGroup label={`${title} files`}>
+        <CodeGroup label={`${title} files`} activeTab={activeFile} defaultActiveTab={defaultActiveFile} onActiveTabChange={onActiveFileChange}>
           {orderedFiles.map(([path, code]) => (
             <CodeTab key={path} label={path}>
               <pre>
@@ -218,41 +222,45 @@ export function PreviewInteractiveLayout({
 export interface PreviewInteractiveHandle {
   setHighlights(highlights: readonly CodeHighlight[]): void;
   clearHighlights(): void;
+  setActiveFile(file: string): void;
   showOutput(): void;
   hideOutput(): void;
 }
 
-/** Interactive content with optional host-provided trace playback. */
-function PreviewInteractiveWithRef<T = unknown>(
-  props: PreviewInteractiveProps & { playback?: PreviewPlaybackProps<T> | PreviewControllerPlaybackProps<T> },
+/** Composable workspace; interaction logic is owned by the consumer. */
+export const PreviewInteractive = forwardRef(function PreviewInteractive(
+  props: PreviewInteractiveProps,
   ref: Ref<PreviewInteractiveHandle>,
 ) {
-  const { playback, ...layoutProps } = props;
-  const [localHighlights, setHighlights] = useState<readonly CodeHighlight[]>([]);
-  const [localOutput, setOutput] = useState(false);
+  const [localHighlights, setLocalHighlights] = useState<readonly CodeHighlight[]>([]);
+  const [localOutput, setOutput] = useState<boolean | undefined>(undefined);
+  const [localFile, setFile] = useState(props.defaultActiveFile);
+  const changeHighlights = (ranges: readonly CodeHighlight[]) => {
+    if (props.highlights === undefined) setLocalHighlights(ranges);
+    props.onHighlightsChange?.(ranges);
+  };
   const changeOutput = (visible: boolean) => {
-    setOutput(visible);
+    if (props.showOutput === undefined) setOutput(visible);
     props.onOutputChange?.(visible);
   };
+  const changeFile = (file: string) => {
+    if (!Object.prototype.hasOwnProperty.call(props.files, file)) return;
+    if (props.activeFile === undefined) setFile(file);
+    props.onActiveFileChange?.(file);
+  };
   useImperativeHandle(ref, () => ({
-    setHighlights,
-    clearHighlights: () => setHighlights([]),
+    setHighlights: changeHighlights,
+    clearHighlights: () => changeHighlights([]),
+    setActiveFile: changeFile,
     showOutput: () => changeOutput(true),
     hideOutput: () => changeOutput(false),
   }));
-  const resolved = {
-    ...layoutProps,
-    highlights: props.highlights ?? localHighlights,
-    showOutput: props.showOutput ?? localOutput,
-    onOutputChange: changeOutput,
-  };
-  if (!playback) return <PreviewInteractiveLayout {...resolved} />;
-  if ("controller" in playback) {
-    return <PreviewControllerPlayback {...resolved} {...playback} />;
-  }
-  return <PreviewPlayback {...resolved} {...playback} />;
-}
-
-export const PreviewInteractive = forwardRef(PreviewInteractiveWithRef) as <T = unknown>(
-  props: PreviewInteractiveProps & { playback?: PreviewPlaybackProps<T> | PreviewControllerPlaybackProps<T>; ref?: Ref<PreviewInteractiveHandle> },
-) => ReactElement;
+  return <PreviewInteractiveLayout
+    {...props}
+    highlights={props.highlights ?? localHighlights}
+    activeFile={props.activeFile ?? localFile}
+    onActiveFileChange={changeFile}
+    showOutput={props.showOutput ?? localOutput}
+    onOutputChange={changeOutput}
+  />;
+});
