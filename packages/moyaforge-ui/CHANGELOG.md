@@ -8,7 +8,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Added
 
-- Add standalone `SourceBindings` with pluggable binding providers, explicit bindings, shared range indexing, and dependency-free marker extraction.
+- Add standalone `SourceBindings` with pluggable binding providers, explicit bindings, shared range indexing, and dependency-free native tagged-comment extraction with typed metadata.
 
 - Add controlled, per-file source highlighting to `PreviewCode`, `PreviewCodeEditor`, and `PreviewInteractive`, including whole-line and column-level ranges, custom classes, and reactive updates without changing source text.
 - Support line numbers and shared `--mr-code-highlight-*` CSS properties in highlighted source, with corresponding Monaco highlighting styles.

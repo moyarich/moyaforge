@@ -4,11 +4,11 @@ import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveSourceF
 import { createTrace, operationIds, nums } from "./trace.js";
 import "./Example.css";
 import { annotatedFiles } from "./sources.js";
-import { createSourceIndex, extractMarkerBindings } from "../../../../../src/components/SourceBindings/index.js";
+import { createSourceIndex, extractTaggedCommentBindings } from "../../../../../src/components/SourceBindings/index.js";
 
 const steps = createTrace(nums);
 
-const source = extractMarkerBindings(annotatedFiles, operationIds);
+const source = extractTaggedCommentBindings(annotatedFiles, operationIds);
 const { files, resolveRanges } = createSourceIndex(source.files, source.bindings);
 
 export default function Example() {

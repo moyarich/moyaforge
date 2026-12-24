@@ -7,27 +7,29 @@ export interface SourceRange {
   endColumn?: number;
 }
 
-export interface SourceBinding<Key extends string = string> {
+export interface SourceBinding<Key extends string = string, Metadata = unknown> {
   key: Key;
+  metadata?: Metadata;
   ranges: readonly SourceRange[];
 }
 
 /** Prepared source snapshot with semantic range lookup. */
-export interface SourceIndex<Key extends string = string> {
+export interface SourceIndex<Key extends string = string, Metadata = unknown> {
   readonly files: Readonly<Record<string, string>>;
-  readonly bindings: readonly SourceBinding<Key>[];
+  readonly bindings: readonly SourceBinding<Key, Metadata>[];
+  getBindings(key: Key): readonly SourceBinding<Key, Metadata>[];
   resolveRanges(keys: readonly Key[]): readonly SourceRange[];
 }
 
-export interface SourceBindingResult<Key extends string = string> {
+export interface SourceBindingResult<Key extends string = string, Metadata = unknown> {
   readonly files: Readonly<Record<string, string>>;
-  readonly bindings: readonly SourceBinding<Key>[];
+  readonly bindings: readonly SourceBinding<Key, Metadata>[];
 }
 
 /** Discover bindings without owning indexing or rendering. */
-export interface SourceBindingProvider<Key extends string = string> {
+export interface SourceBindingProvider<Key extends string = string, Metadata = unknown> {
   extract(
     files: Readonly<Record<string, string>>,
     keys: readonly Key[],
-  ): SourceBindingResult<Key> | Promise<SourceBindingResult<Key>>;
+  ): SourceBindingResult<Key, Metadata> | Promise<SourceBindingResult<Key, Metadata>>;
 }
