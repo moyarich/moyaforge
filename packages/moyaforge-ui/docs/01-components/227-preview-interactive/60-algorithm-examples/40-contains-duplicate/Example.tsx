@@ -4,11 +4,11 @@ import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveSourceF
 import { createTrace, operationIds, nums } from "./trace.js";
 import "./Example.css";
 import { annotatedFiles } from "./sources.js";
-import { createMarkerSourceMapper } from "../../../../../src/components/SourceMapping/index.js";
+import { createMarkerSourceIndex } from "../../../../../src/components/SourceMapping/index.js";
 
 const steps = createTrace(nums);
 
-const { files, resolveHighlights } = createMarkerSourceMapper(annotatedFiles, operationIds);
+const { files, resolveRanges } = createMarkerSourceIndex(annotatedFiles, operationIds);
 
 export default function Example() {
   const controller = useMemo(() => createPlaybackController({ steps }), []);
@@ -24,7 +24,7 @@ export default function Example() {
       layout="split"
       description={<span className="mf-duplicate-tracing">Tracing: <code>nums = [{nums.join(", ")}]</code></span>}
     >
-      <PreviewInteractiveSource files={files} lineNumbers highlights={resolveHighlights(step.operations)}>
+      <PreviewInteractiveSource files={files} lineNumbers highlights={resolveRanges(step.operations)}>
         <PreviewInteractiveSourceFooter>
           <ControllerPlaybackControls controller={controller} className="mf-duplicate-playback" />
         </PreviewInteractiveSourceFooter>

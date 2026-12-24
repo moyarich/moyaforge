@@ -4,9 +4,9 @@ import { ControllerPlaybackControls, createPlaybackController, usePlaybackContro
 import { operationIds, steps } from "./trace.js";
 import "./Example.css";
 import { annotatedFiles } from "./sources.js";
-import { createMarkerSourceMapper } from "../../../../../src/components/SourceMapping/index.js";
+import { createMarkerSourceIndex } from "../../../../../src/components/SourceMapping/index.js";
 
-const { files, resolveHighlights } = createMarkerSourceMapper(annotatedFiles, operationIds);
+const { files, resolveRanges } = createMarkerSourceIndex(annotatedFiles, operationIds);
 
 export default function Example() {
   const controller = useMemo(() => createPlaybackController({ steps }), []);
@@ -28,7 +28,7 @@ export default function Example() {
           <p>{step.state === 0 ? "Use red to label the value stored in the first node." : "Initialize the next reference to null."}</p>
         </div>
       </PreviewInteractiveContent>
-      <PreviewInteractiveSource files={files} highlights={resolveHighlights(step.operations)} />
+      <PreviewInteractiveSource files={files} highlights={resolveRanges(step.operations)} />
     </PreviewInteractive>
   );
 }

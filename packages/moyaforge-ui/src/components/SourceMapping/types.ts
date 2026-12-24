@@ -1,24 +1,28 @@
+/** One-based inclusive lines and optional one-based, exclusive-end columns. */
 export interface SourceRange {
   file: string;
   startLine: number;
   endLine: number;
-}
-
-/** One-based inclusive line ranges; optional columns use an exclusive end. */
-export interface SourceLocation extends SourceRange {
   startColumn?: number;
   endColumn?: number;
 }
 
-/** A prepared source snapshot. Adapters may parse asynchronously before returning it. */
-export interface SourceMapper<Operation extends string> {
-  readonly files: Readonly<Record<string, string>>;
-  resolveHighlights(operations: readonly Operation[]): readonly SourceLocation[];
+export interface SourceBinding<Key extends string = string> {
+  key: Key;
+  ranges: readonly SourceRange[];
 }
 
-export interface SourceMappingAdapter<Operation extends string> {
+/** Prepared source snapshot with semantic range lookup. */
+export interface SourceIndex<Key extends string = string> {
+  readonly files: Readonly<Record<string, string>>;
+  readonly bindings: readonly SourceBinding<Key>[];
+  resolveRanges(keys: readonly Key[]): readonly SourceRange[];
+}
+
+/** Extract or obtain bindings using any source analysis strategy. */
+export interface SourceIndexProvider<Key extends string = string> {
   prepare(
-    sources: Readonly<Record<string, string>>,
-    operations: readonly Operation[],
-  ): SourceMapper<Operation> | Promise<SourceMapper<Operation>>;
+    files: Readonly<Record<string, string>>,
+    keys: readonly Key[],
+  ): SourceIndex<Key> | Promise<SourceIndex<Key>>;
 }

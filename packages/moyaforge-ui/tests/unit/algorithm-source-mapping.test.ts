@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createMarkerSourceMapper as prepareSources, createMarkerSourceAdapter, type SourceMappingAdapter } from "../../src/components/SourceMapping/index.js";
+import { createMarkerSourceIndex as prepareSources, createMarkerSourceIndexProvider, type SourceIndexProvider } from "../../src/components/SourceMapping/index.js";
 import { createTrace, operationIds as duplicateOperations } from "../../docs/01-components/227-preview-interactive/60-algorithm-examples/40-contains-duplicate/trace.js";
 import { annotatedFiles as duplicateSources } from "../../docs/01-components/227-preview-interactive/60-algorithm-examples/40-contains-duplicate/sources.js";
 import { steps, operationIds as listOperations } from "../../docs/01-components/227-preview-interactive/60-algorithm-examples/60-linked-list/trace.js";
@@ -9,15 +9,15 @@ describe("semantic algorithm source mapping", () => {
   it("strips markers and preserves line positions after edits", () => {
     const source = prepareSources({ "a.py": "# comment\r\nx = 1 /* @step:set */\r\nx += 1 /* @step:set */" }, ["set"] as const);
     expect(source.files["a.py"]).toBe("# comment\nx = 1\nx += 1");
-    expect(source.resolveHighlights(["set", "set"])).toEqual([{ file: "a.py", startLine: 2, endLine: 3 }]);
+    expect(source.resolveRanges(["set", "set"])).toEqual([{ file: "a.py", startLine: 2, endLine: 3 }]);
   });
 
   it("allows language-specific omissions and protects the index", () => {
     const source = prepareSources({ a: "x /* @step:set */", b: "y /* @step:next */" }, ["set", "next"] as const);
-    const ranges = source.resolveHighlights(["set"]);
+    const ranges = source.resolveRanges(["set"]);
     ranges[0]!.startLine = 99;
-    expect(source.resolveHighlights(["set"])[0]?.startLine).toBe(1);
-    expect(source.resolveHighlights(["next"])[0]?.file).toBe("b");
+    expect(source.resolveRanges(["set"])[0]?.startLine).toBe(1);
+    expect(source.resolveRanges(["next"])[0]?.file).toBe("b");
   });
 
   it("rejects unknown and missing markers", () => {
@@ -31,7 +31,7 @@ describe("semantic algorithm source mapping", () => {
       const trace = createTrace(values);
       expect(trace.at(-1)?.state.result).toBe(result);
       for (const step of trace) {
-        const ranges = source.resolveHighlights(step.operations);
+        const ranges = source.resolveRanges(step.operations);
         expect(ranges.length).toBeGreaterThan(0);
         for (const range of ranges) {
           expect(range.startLine).toBeGreaterThan(0);
@@ -44,19 +44,19 @@ describe("semantic algorithm source mapping", () => {
   it("maps both linked-list steps in every supplied language", () => {
     const source = prepareSources(listSources, listOperations);
     for (const step of steps) {
-      expect(new Set(source.resolveHighlights(step.operations).map(range => range.file))).toEqual(new Set(Object.keys(listSources)));
+      expect(new Set(source.resolveRanges(step.operations).map(range => range.file))).toEqual(new Set(Object.keys(listSources)));
     }
   });
 });
 
 it("supports asynchronous third-party adapters through the same contract", async () => {
-  const adapter: SourceMappingAdapter<"run"> = {
+  const adapter: SourceIndexProvider<"run"> = {
     async prepare(files) {
-      return { files, resolveHighlights: () => [{ file: "a", startLine: 1, endLine: 1, startColumn: 1, endColumn: 2 }] };
+      return { files, bindings: [], resolveRanges: () => [{ file: "a", startLine: 1, endLine: 1, startColumn: 1, endColumn: 2 }] };
     },
   };
   const mapper = await adapter.prepare({ a: "x" }, ["run"]);
-  expect(mapper.resolveHighlights(["run"])[0]?.startColumn).toBe(1);
-  const marker = await createMarkerSourceAdapter<"run">().prepare({ a: "x /* @step:run */" }, ["run"]);
-  expect(marker.resolveHighlights(["run"])[0]?.startLine).toBe(1);
+  expect(mapper.resolveRanges(["run"])[0]?.startColumn).toBe(1);
+  const marker = await createMarkerSourceIndexProvider<"run">().prepare({ a: "x /* @step:run */" }, ["run"]);
+  expect(marker.resolveRanges(["run"])[0]?.startLine).toBe(1);
 });

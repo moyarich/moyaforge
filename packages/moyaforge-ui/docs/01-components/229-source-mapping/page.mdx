@@ -11,19 +11,19 @@ npx @moyarich/moyaforge-cli@latest add source-mapping
 ```
 
 ```ts
-import { createMarkerSourceMapper } from "@/components/ui/SourceMapping";
+import { createMarkerSourceIndex } from "@/components/ui/SourceMapping";
 
-const mapper = createMarkerSourceMapper(
+const mapper = createMarkerSourceIndex(
   { "example.py": "x = 1 /* @step:assign */" },
   ["assign"] as const,
 );
-const highlights = mapper.resolveHighlights(["assign"]);
+const highlights = mapper.resolveRanges(["assign"]);
 ```
 
 The mapper strips authoring markers before displaying or executing source. Lines are one-based and inclusive. Optional columns are one-based with an exclusive end.
 
 ## Custom adapters
 
-Implement `SourceMappingAdapter<Operation>` to prepare a source snapshot using a parser, debugger, or external source map. Preparation may be asynchronous; resolution is synchronous. Reprepare when source changes. Tree-sitter is not bundled.
+Implement `SourceIndexProvider<Operation>` to prepare a source snapshot using a parser, debugger, or external source map. Preparation may be asynchronous; resolution is synchronous. Reprepare when source changes. Tree-sitter is not bundled.
 
 Pass the resulting ranges to a renderer of your choice. Neither playback nor preview components depend on this module.

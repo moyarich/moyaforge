@@ -1,2 +1,3 @@
-export type { SourceRange, SourceLocation, SourceMapper, SourceMappingAdapter } from "./types.js";
-export { createMarkerSourceMapper, createMarkerSourceAdapter } from "./markerSourceMapper.js";
+export type { SourceRange, SourceBinding, SourceIndex, SourceIndexProvider } from "./types.js";
+export { createSourceIndex } from "./createSourceIndex.js";
+export { createMarkerSourceIndex, createMarkerSourceIndexProvider } from "./markerSourceIndex.js";
