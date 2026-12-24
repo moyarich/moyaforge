@@ -90,3 +90,11 @@ export function PreviewSplitToggle({ direction = "horizontal" }: { direction?: "
     </button>
   );
 }
+
+/** Select a single pane without toggling through other views. */
+export function PreviewPaneToggle({ view: target }: { view: "preview" | "code" }) {
+  const { view, setView } = usePreview();
+  const label = target === "code" ? "Editor only" : "Preview only";
+  const Icon = target === "code" ? CodeXml : Eye;
+  return <button type="button" className="mf-preview-toggle" aria-label={label} title={label} aria-pressed={view === target} onClick={() => setView(target)}><Icon size={15} aria-hidden="true" /></button>;
+}

@@ -5,6 +5,9 @@ import {
   Preview,
   PreviewHeader,
   PreviewActions,
+  PreviewPaneToggle,
+  PreviewSplitToggle,
+  type View,
   PreviewContent,
   PreviewOutput,
   PreviewOutputToggle,
@@ -22,7 +25,9 @@ import {
 export interface PreviewInteractiveProps {
   /** Accessible name and visible heading for this example. */
   title: string;
-  layout?: "stacked" | "split";
+  layout?: "stacked" | "split" | "split-vertical";
+  view?: View;
+  onViewChange?: (view: View) => void;
   headerDetails?: ReactNode;
   lineNumbers?: boolean;
   /** Optional introduction beneath the heading. */
@@ -76,6 +81,8 @@ export interface PreviewInteractiveProps {
 export function PreviewInteractiveLayout({
   title,
   layout = "stacked",
+  view: controlledView,
+  onViewChange,
   headerDetails,
   lineNumbers = false,
   description,
@@ -98,6 +105,9 @@ export function PreviewInteractiveLayout({
   onOutputChange,
   resizable = true,
 }: PreviewInteractiveProps) {
+  const [localView, setLocalView] = useState<View | undefined>();
+  const view = controlledView ?? localView ?? (layout === "split" ? "split" : "split-vertical");
+  const changeView = (next: View) => { setLocalView(next); onViewChange?.(next); };
   const orderedFiles = Object.entries(files).sort(
     ([left], [right]) =>
       Number(right === primaryFile) - Number(left === primaryFile),
@@ -195,8 +205,10 @@ export function PreviewInteractiveLayout({
   );
   return (
     <Preview
-      className={["preview-interactive", layout === "split" && "preview-interactive--split", className].filter(Boolean).join(" ")}
+      className={["preview-interactive", (view === "split" || view === "split-vertical") && "preview-interactive--split", className].filter(Boolean).join(" ")}
       title={title}
+      view={view}
+      onViewChange={changeView}
       resizable={resizable}
       outputLabel={outputLabel}
       showOutput={showOutput}
@@ -208,14 +220,16 @@ export function PreviewInteractiveLayout({
           {description != null && <p>{description}</p>}
         </div>
         {headerDetails}
-        {output != null && (
-          <PreviewActions>
-            <PreviewOutputToggle />
-          </PreviewActions>
-        )}
+        <PreviewActions>
+          <PreviewPaneToggle view="code" />
+          <PreviewSplitToggle />
+          <PreviewSplitToggle direction="vertical" />
+          <PreviewPaneToggle view="preview" />
+          {output != null && <PreviewOutputToggle />}
+        </PreviewActions>
       </PreviewHeader>
-      {layout === "split" ? (
-        <ResizablePanelGroup className="preview-interactive-split-group">
+      {view === "split" || view === "split-vertical" ? (
+        <ResizablePanelGroup direction={view === "split-vertical" ? "vertical" : "horizontal"} className="preview-interactive-split-group">
           <ResizablePanel defaultSize={52} minSize={25} className="preview-interactive-split-source">
             {sourceContent}
             {configuration}
@@ -228,8 +242,8 @@ export function PreviewInteractiveLayout({
       ) : (
         <>
           {configuration}
-          {resultContent}
-          {sourceContent}
+          {view !== "code" && resultContent}
+          {view !== "preview" && sourceContent}
         </>
       )}
 

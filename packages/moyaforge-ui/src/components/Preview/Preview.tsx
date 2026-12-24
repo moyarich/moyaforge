@@ -37,6 +37,8 @@ export interface PreviewProps extends Omit<
   language?: string;
   /** Initial live or code view. */
   defaultView?: View;
+  view?: View;
+  onViewChange?: (view: View) => void;
   /** Optional output for the shorthand composition. */
   output?: ReactNode;
   /** Label for the output region and toggle. */
@@ -56,6 +58,8 @@ export function Preview({
   source,
   language = "tsx",
   defaultView = "preview",
+  view: controlledView,
+  onViewChange,
   output,
   outputLabel = "Output",
   showOutput = false,
@@ -64,7 +68,12 @@ export function Preview({
   resizable = true,
   ...props
 }: PreviewProps) {
-  const [view, setView] = useState<View>(defaultView);
+  const [localView, setLocalView] = useState<View>(defaultView);
+  const view = controlledView ?? localView;
+  const setView = (next: View) => {
+    if (controlledView === undefined) setLocalView(next);
+    onViewChange?.(next);
+  };
   const contentId = useId();
   const outputId = useId();
   const [outputOpen, setOutputOpen] = useState(showOutput);
