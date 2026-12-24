@@ -3,6 +3,7 @@ import { useEffect, useMemo } from "react";
 import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveSourceFooter, PreviewInteractiveContent } from "../../../../../src/components/PreviewInteractive/index.js";
 import { createTrace, files, nums } from "./trace.js";
 import "./Example.css";
+import { resolveHighlights } from "./sourceHighlights.js";
 
 const steps = createTrace(nums);
 
@@ -20,7 +21,7 @@ export default function Example() {
       layout="split"
       description={<span className="mf-duplicate-tracing">Tracing: <code>nums = [{nums.join(", ")}]</code></span>}
     >
-      <PreviewInteractiveSource files={files} lineNumbers highlights={step.highlights}>
+      <PreviewInteractiveSource files={files} lineNumbers highlights={resolveHighlights(files, step.operations)}>
         <PreviewInteractiveSourceFooter>
           <ControllerPlaybackControls controller={controller} className="mf-duplicate-playback" />
         </PreviewInteractiveSourceFooter>

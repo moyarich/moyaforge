@@ -8,10 +8,4 @@ export const files = {
   "Kotlin.kt": "class ListNode(value: String) {\n    val value = value\n    var next: ListNode? = null\n}",
   "Swift.swift": "class ListNode {\n    var val: String\n    var next: ListNode?\n    init(_ val: String) {\n        self.val = val\n        self.next = nil\n    }\n}",
 };
-const lines = [3, 4, 4, 3, 4, 6, 2, 5];
-export const steps = [0, 1].map((state) => ({
-  state,
-  highlights: Object.keys(files).map((file, index) => ({
-    file, startLine: lines[index] + state, endLine: lines[index] + state,
-  })),
-}));
+export const steps = [0, 1].map((state) => ({ state, operations: [state === 0 ? "value" : "next"] }));

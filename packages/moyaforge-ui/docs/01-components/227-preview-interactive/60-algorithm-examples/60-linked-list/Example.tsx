@@ -3,6 +3,7 @@ import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveContent
 import { ControllerPlaybackControls, createPlaybackController, usePlaybackController } from "../../../../../src/components/PlaybackControls/index.js";
 import { files, steps } from "./trace.js";
 import "./Example.css";
+import { resolveHighlights } from "./sourceHighlights.js";
 
 export default function Example() {
   const controller = useMemo(() => createPlaybackController({ steps }), []);
@@ -24,7 +25,7 @@ export default function Example() {
           <p>{step.state === 0 ? "Use red to label the value stored in the first node." : "Initialize the next reference to null."}</p>
         </div>
       </PreviewInteractiveContent>
-      <PreviewInteractiveSource files={files} highlights={step.highlights} />
+      <PreviewInteractiveSource files={files} highlights={resolveHighlights(files, step.operations)} />
     </PreviewInteractive>
   );
 }
