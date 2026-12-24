@@ -6,7 +6,7 @@ import Example from "./Example.tsx";
 
 # External controller and events
 
-Supply a consumer-owned controller through `playback.controller`. Steps can be arbitrary values or objects. Map them to rendered content with `renderStep` and optionally to source highlights with `getHighlights`.
+Subscribe to a consumer-owned controller with `usePreviewController`, then pass reactive props and children to `PreviewInteractive`. Steps can be arbitrary values or objects. The workspace does not require a controller or provide automatic playback controls.
 
 <Example />
 

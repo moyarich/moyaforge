@@ -3,6 +3,7 @@ import mitt from "mitt";
 import {
   PreviewInteractive,
   createPreviewController,
+  usePreviewController,
   type PreviewInteractiveHandle,
 } from "../../../../src/components/PreviewInteractive/index.js";
 
@@ -11,6 +12,7 @@ const files = { "example.ts": "const value = 1;\nconst doubled = value * 2;" };
 
 export default function Example() {
   const controller = useMemo(() => createPreviewController({ steps: [1, 2] }), []);
+  const { steps, index } = usePreviewController(controller);
   const events = useMemo(() => mitt<Events>(), []);
   const preview = useRef<PreviewInteractiveHandle>(null);
 
@@ -34,7 +36,7 @@ export default function Example() {
       ref={preview}
       title="External events"
       files={files}
-      playback={{ controller, renderStep: (value) => <output>{value}</output> }}
+
       controls={
         <>
           <button type="button" onClick={() => events.emit("next")}>Advance externally</button>
@@ -42,6 +44,8 @@ export default function Example() {
           <button type="button" onClick={() => events.emit("highlight", 2)}>Highlight line 2</button>
         </>
       }
-    />
+    >
+      <output>{steps[index]}</output>
+    </PreviewInteractive>
   );
 }

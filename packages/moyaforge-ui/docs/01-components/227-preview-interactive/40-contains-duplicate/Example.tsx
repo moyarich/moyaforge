@@ -1,10 +1,16 @@
-import { PreviewInteractive } from "../../../../src/components/PreviewInteractive/index.js";
+import { useEffect, useMemo } from "react";
+import { PreviewInteractive, PreviewPlaybackControls, createPreviewController, usePreviewController } from "../../../../src/components/PreviewInteractive/index.js";
 import { createTrace, files, nums } from "./trace.js";
 import "./Example.css";
 
 const steps = createTrace(nums);
 
 export default function Example() {
+  const controller = useMemo(() => createPreviewController({ steps }), []);
+  const snapshot = usePreviewController(controller);
+  const step = snapshot.steps[snapshot.index];
+  useEffect(() => () => controller.pause(), [controller]);
+  const { state } = step;
   return (
     <PreviewInteractive
       title="Contains Duplicate"
@@ -12,7 +18,11 @@ export default function Example() {
       className="mf-duplicate-example"
       headerDetails={<span className="mf-duplicate-tracing">Tracing: <code>nums = [1, 2, 3, 3]</code></span>}
       resizable={false}
-      playback={{ steps, renderStep: ({ state }) => (
+      layout="split"
+      lineNumbers
+      highlights={step.highlights}
+      controls={<PreviewPlaybackControls controller={controller} />}
+    >
         <div className="mf-duplicate-state">
           <section className="mf-duplicate-card">
             <h4>Current operation</h4>
@@ -38,7 +48,6 @@ export default function Example() {
             </div>
           </section>
         </div>
-      ) }}
-    />
+    </PreviewInteractive>
   );
 }
