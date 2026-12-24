@@ -1,6 +1,6 @@
 import { ControllerPlaybackControls, createPlaybackController, usePlaybackController } from "../../../../src/components/PlaybackControls/index.js";
 import { useEffect, useMemo } from "react";
-import { PreviewInteractive } from "../../../../src/components/PreviewInteractive/index.js";
+import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveSourceFooter, PreviewInteractiveContent } from "../../../../src/components/PreviewInteractive/index.js";
 import { createTrace, files, nums } from "./trace.js";
 import "./Example.css";
 
@@ -15,15 +15,17 @@ export default function Example() {
   return (
     <PreviewInteractive
       title="Contains Duplicate"
-      files={files}
       className="mf-duplicate-example"
       resizable={false}
       layout="split"
-      lineNumbers
-      highlights={step.highlights}
       description={<span className="mf-duplicate-tracing">Tracing: <code>nums = [{nums.join(", ")}]</code></span>}
-      sourceFooter={<ControllerPlaybackControls controller={controller} className="mf-duplicate-playback" />}
     >
+      <PreviewInteractiveSource files={files} lineNumbers highlights={step.highlights}>
+        <PreviewInteractiveSourceFooter>
+          <ControllerPlaybackControls controller={controller} className="mf-duplicate-playback" />
+        </PreviewInteractiveSourceFooter>
+      </PreviewInteractiveSource>
+      <PreviewInteractiveContent>
         <div className="mf-duplicate-state">
           <section className="mf-duplicate-card">
             <h4>Current operation</h4>
@@ -49,6 +51,7 @@ export default function Example() {
             </div>
           </section>
         </div>
+      </PreviewInteractiveContent>
     </PreviewInteractive>
   );
 }

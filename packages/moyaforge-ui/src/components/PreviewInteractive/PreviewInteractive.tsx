@@ -1,5 +1,5 @@
 import "./PreviewInteractive.css";
-import { forwardRef, useImperativeHandle, useState, type ReactNode, type Ref } from "react";
+import { Children, isValidElement, forwardRef, useImperativeHandle, useState, type ReactNode, type Ref } from "react";
 import { Settings2, PanelLeft, Code2 } from "lucide-react";
 import {
   Preview,
@@ -33,7 +33,7 @@ export interface PreviewInteractiveProps {
   /** Optional introduction beneath the heading. */
   description?: ReactNode;
   /** Source text keyed by displayed filename; highlighting follows the extension. */
-  files: Readonly<Record<string, string>>;
+  files?: Readonly<Record<string, string>>;
   /** Controlled source highlights keyed by displayed filename. */
   highlights?: readonly CodeHighlight[];
   onHighlightsChange?: (highlights: readonly CodeHighlight[]) => void;
@@ -88,7 +88,7 @@ export function PreviewInteractiveLayout({
   headerDetails,
   lineNumbers = false,
   description,
-  files,
+  files = {},
   highlights = [],
   activeFile,
   defaultActiveFile,
@@ -254,6 +254,20 @@ export function PreviewInteractiveLayout({
   );
 }
 
+/** Source configuration and optional footer composition. */
+export interface PreviewInteractiveSourceProps {
+  files: Readonly<Record<string, string>>;
+  highlights?: readonly CodeHighlight[];
+  lineNumbers?: boolean;
+  primaryFile?: string;
+  children?: ReactNode;
+}
+export function PreviewInteractiveSource({ children }: PreviewInteractiveSourceProps) { return <>{children}</>; }
+export function PreviewInteractiveSourceFooter({ children }: { children?: ReactNode }) { return <>{children}</>; }
+export function PreviewInteractiveContent({ children }: { children?: ReactNode }) { return <>{children}</>; }
+export function PreviewInteractiveControls({ children }: { children?: ReactNode }) { return <>{children}</>; }
+export function PreviewInteractiveMetadata({ children }: { children?: ReactNode }) { return <>{children}</>; }
+
 export interface PreviewInteractiveHandle {
   setHighlights(highlights: readonly CodeHighlight[]): void;
   clearHighlights(): void;
@@ -264,9 +278,10 @@ export interface PreviewInteractiveHandle {
 
 /** Composable workspace; interaction logic is owned by the consumer. */
 export const PreviewInteractive = forwardRef(function PreviewInteractive(
-  props: PreviewInteractiveProps,
+  input: PreviewInteractiveProps,
   ref: Ref<PreviewInteractiveHandle>,
 ) {
+  const props = resolveInteractiveSlots(input);
   const [localHighlights, setLocalHighlights] = useState<readonly CodeHighlight[]>([]);
   const [localOutput, setOutput] = useState<boolean | undefined>(undefined);
   const [localFile, setFile] = useState(props.defaultActiveFile);
@@ -279,7 +294,7 @@ export const PreviewInteractive = forwardRef(function PreviewInteractive(
     props.onOutputChange?.(visible);
   };
   const changeFile = (file: string) => {
-    if (!Object.prototype.hasOwnProperty.call(props.files, file)) return;
+    if (!Object.prototype.hasOwnProperty.call(props.files ?? {}, file)) return;
     if (props.activeFile === undefined) setFile(file);
     props.onActiveFileChange?.(file);
   };
@@ -299,3 +314,26 @@ export const PreviewInteractive = forwardRef(function PreviewInteractive(
     onOutputChange={changeOutput}
   />;
 });
+
+/** Normalize shorthand and direct compound slots into the same workspace. */
+function resolveInteractiveSlots(input: PreviewInteractiveProps): PreviewInteractiveProps {
+  const props = { ...input };
+  const content: ReactNode[] = [];
+  for (const child of Children.toArray(input.children)) {
+    if (isValidElement<PreviewInteractiveSourceProps>(child) && child.type === PreviewInteractiveSource) {
+      const { children, ...source } = child.props;
+      Object.assign(props, source);
+      props.sourceFooter = Children.toArray(children).map((slot) => isValidElement<{ children?: ReactNode }>(slot) && slot.type === PreviewInteractiveSourceFooter ? slot.props.children : slot);
+    } else if (isValidElement<{ children?: ReactNode }>(child) && child.type === PreviewInteractiveControls) {
+      props.controls = child.props.children;
+    } else if (isValidElement<{ children?: ReactNode }>(child) && child.type === PreviewInteractiveMetadata) {
+      props.metadata = child.props.children;
+    } else if (isValidElement<{ children?: ReactNode }>(child) && child.type === PreviewInteractiveContent) {
+      content.push(child.props.children);
+    } else {
+      content.push(child);
+    }
+  }
+  props.children = content;
+  return props;
+}
