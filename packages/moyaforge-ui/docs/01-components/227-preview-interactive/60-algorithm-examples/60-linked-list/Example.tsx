@@ -1,13 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveContent, PreviewInteractiveControls } from "../../../../../src/components/PreviewInteractive/index.js";
 import { ControllerPlaybackControls, createPlaybackController, usePlaybackController } from "../../../../../src/components/PlaybackControls/index.js";
-import { operationIds, steps } from "./trace.js";
+import { files, steps } from "./trace.js";
 import "./Example.css";
-import { annotatedFiles } from "./sources.js";
-import { createSourceIndex, extractTaggedCommentBindings } from "../../../../../src/components/SourceBindings/index.js";
-
-const source = extractTaggedCommentBindings(annotatedFiles, operationIds);
-const { files, resolveRanges } = createSourceIndex(source.files, source.bindings);
 
 export default function Example() {
   const controller = useMemo(() => createPlaybackController({ steps }), []);
@@ -29,7 +24,7 @@ export default function Example() {
           <p>{step.state === 0 ? "Use red to label the value stored in the first node." : "Initialize the next reference to null."}</p>
         </div>
       </PreviewInteractiveContent>
-      <PreviewInteractiveSource files={files} highlights={resolveRanges(step.operations)} />
+      <PreviewInteractiveSource files={files} highlights={step.highlights} />
     </PreviewInteractive>
   );
 }

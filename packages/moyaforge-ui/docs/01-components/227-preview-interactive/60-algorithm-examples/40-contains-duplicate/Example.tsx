@@ -1,15 +1,10 @@
 import { ControllerPlaybackControls, createPlaybackController, usePlaybackController } from "../../../../../src/components/PlaybackControls/index.js";
 import { useEffect, useMemo } from "react";
 import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveSourceFooter, PreviewInteractiveContent } from "../../../../../src/components/PreviewInteractive/index.js";
-import { createTrace, operationIds, nums } from "./trace.js";
+import { createTrace, files, nums } from "./trace.js";
 import "./Example.css";
-import { annotatedFiles } from "./sources.js";
-import { createSourceIndex, extractTaggedCommentBindings } from "../../../../../src/components/SourceBindings/index.js";
 
 const steps = createTrace(nums);
-
-const source = extractTaggedCommentBindings(annotatedFiles, operationIds);
-const { files, resolveRanges } = createSourceIndex(source.files, source.bindings);
 
 export default function Example() {
   const controller = useMemo(() => createPlaybackController({ steps }), []);
@@ -25,7 +20,7 @@ export default function Example() {
       layout="split"
       description={<span className="mf-duplicate-tracing">Tracing: <code>nums = [{nums.join(", ")}]</code></span>}
     >
-      <PreviewInteractiveSource files={files} lineNumbers highlights={resolveRanges(step.operations)}>
+      <PreviewInteractiveSource files={files} lineNumbers highlights={step.highlights}>
         <PreviewInteractiveSourceFooter>
           <ControllerPlaybackControls controller={controller} className="mf-duplicate-playback" />
         </PreviewInteractiveSourceFooter>

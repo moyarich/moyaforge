@@ -3,8 +3,6 @@ title: Contains Duplicate
 ---
 
 import Example from "./Example.tsx";
-import annotatedSource from "./sources.ts?raw";
-
 import { PreviewCodeEditor } from "../../../../../src/components/PreviewCodeEditor/index.js";
 import exampleSource from "./Example.tsx?raw";
 import sourceFile1 from "./trace.ts?raw";
@@ -17,7 +15,6 @@ Follow a C# HashSet solution step by step. The source and visual state are synch
 <PreviewCodeEditor
   title="Contains Duplicate"
   files={[
-    { name: "sources.ts", language: "typescript", value: annotatedSource, readOnly: true },
     { name: "Example.tsx", language: "typescript", value: exampleSource.replace(/(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g, "@/components/ui/$1"), readOnly: true },
     { name: "Example.css", language: "css", value: sourceFile0, readOnly: true },
     { name: "trace.ts", language: "typescript", value: sourceFile1, readOnly: true }
