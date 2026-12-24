@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from "react";
-import { PlaybackControls, usePreviewController } from "../../../../src/components/PlaybackControls/index.js";
+import { ControllerPlaybackControls, usePreviewController } from "../../../../src/components/PlaybackControls/index.js";
 import { createPreviewController } from "../../../../src/components/PreviewInteractive/index.js";
 import "./Example.css";
 
@@ -10,7 +10,7 @@ export default function Example() {
   return (
     <div>
       <p><output>Frame {steps[index]}</output></p>
-      <PlaybackControls controller={controller} className="playback-example-rounded" />
+      <ControllerPlaybackControls controller={controller} className="playback-example-rounded" />
     </div>
   );
 }

@@ -94,3 +94,18 @@
   flex: 1 1 0;
   width: 0;
 }
+
+.mf-playback-controls--play-first .mf-playback-toggle {
+  order: -1;
+}
+.mf-playback-controls--play-first .mf-playback-position {
+  flex-direction: row-reverse;
+}
+.mf-playback-speed-select {
+  font: inherit;
+  color: inherit;
+  background: var(--mr-playback-controls-control-background, transparent);
+  border: var(--mr-playback-controls-control-border, 1px solid light-dark(#d4d4d8, #52525b));
+  border-radius: var(--_mr-playback-controls-control-radius);
+  padding: var(--_mr-playback-controls-control-padding);
+}

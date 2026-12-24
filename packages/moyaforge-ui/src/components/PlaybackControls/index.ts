@@ -1,1 +1,1 @@
-export { PlaybackControls, usePreviewController } from "./PlaybackControls.js";
+export { PlaybackControls, ControllerPlaybackControls, usePreviewController, type PlaybackControlsProps } from "./PlaybackControls.js";

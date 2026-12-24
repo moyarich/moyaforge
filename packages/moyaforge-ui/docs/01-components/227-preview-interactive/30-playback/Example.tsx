@@ -1,4 +1,4 @@
-import { PlaybackControls, usePreviewController } from "../../../../src/components/PlaybackControls/index.js";
+import { ControllerPlaybackControls, usePreviewController } from "../../../../src/components/PlaybackControls/index.js";
 import { useEffect, useMemo } from "react";
 import { PreviewInteractive, createPreviewController } from "../../../../src/components/PreviewInteractive/index.js";
 
@@ -20,7 +20,7 @@ export default function Example() {
       layout="split"
       lineNumbers
       highlights={step.highlights}
-      controls={<PlaybackControls controller={controller} />}
+      controls={<ControllerPlaybackControls controller={controller} />}
     >
       <output>Sum: {step.state}</output>
     </PreviewInteractive>
