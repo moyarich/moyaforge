@@ -18,7 +18,9 @@ import "@moyarich/moyaforge-ui/components/PlaybackControls/styles.css";
 import { createPreviewController } from "@moyarich/moyaforge-ui/components/PreviewInteractive";
 ```
 
-Pass a controller and optionally a `className`. The consumer owns the controller lifecycle and the rendered content.
+Pass controlled values and callbacks to `PlaybackControls`, or use `ControllerPlaybackControls` with the bundled controller. The consumer owns the controller lifecycle and rendered content.
+
+Use `speedControl` (`buttons`, `select`, or `none`), `speedOptions`, `showBoundaryButtons`, `showPosition`, `showSeek`, and `playFirst` to customize the toolbar.
 
 ## Styling
 

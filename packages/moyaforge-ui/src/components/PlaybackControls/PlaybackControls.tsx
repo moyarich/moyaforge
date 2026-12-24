@@ -44,7 +44,7 @@ export function PlaybackControls({
       </div>
       <div className="mf-playback-position">
         {showPosition && <span role="status">{hasStep ? `${index + 1} / ${stepCount}` : "No steps"}</span>}
-        {showSeek && <input type="range" aria-label="Execution step" min={0} max={last} value={index} disabled={stepCount < 2} onChange={(event) => controller.seek(Number(event.currentTarget.value))} />}
+        {showSeek && <input type="range" aria-label="Execution step" min={0} max={last} value={index} disabled={stepCount < 2} onChange={(event) => onSeek(Number(event.currentTarget.value))} />}
       </div>
       {speedControl === "buttons" && <div className="mf-playback-speeds" role="group" aria-label="Playback speed">
         {speedOptions.map((rate) => (
