@@ -2,16 +2,19 @@ import { describe, expect, it, vi } from "vitest";
 import { createPreviewController } from "../../src/components/PreviewInteractive/previewController.js";
 
 describe("preview controller", () => {
-  it("retains steps and delivers typed custom events", () => {
-    const controller = createPreviewController<number, { custom: number }>();
-    const listener = vi.fn();
-    controller.events.on("custom", listener);
-    controller.events.emit("custom", 2);
-    controller.appendStep({ state: 1 });
-    controller.appendStep({ state: 2 });
-    controller.seek(1);
-    expect(controller.getSnapshot().steps[1]?.state).toBe(2);
-    expect(listener).toHaveBeenCalledWith(2);
+  it("retains arbitrary steps and supports independent subscribers", () => {
+    const controller = createPreviewController<number>();
+    const first = vi.fn();
+    const second = vi.fn();
+    const unsubscribe = controller.subscribe(first);
+    controller.subscribe(second);
+    controller.appendStep(1);
+    unsubscribe();
+    controller.appendStep(2);
+    controller.next();
+    expect(controller.getSnapshot().steps[1]).toBe(2);
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(second).toHaveBeenCalledTimes(3);
     controller.dispose();
   });
 

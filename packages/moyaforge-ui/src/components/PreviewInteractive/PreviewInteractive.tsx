@@ -2,7 +2,7 @@ import "./PreviewInteractive.css";
 import "./PreviewPlayback.css";
 import { PreviewPlayback } from "./PreviewPlayback.js";
 import type { PreviewPlaybackProps } from "./previewPlaybackTypes.js";
-import type { ReactNode } from "react";
+import { forwardRef, useImperativeHandle, useState, type ReactNode, type Ref, type ReactElement } from "react";
 import { Settings2, PanelLeft, Code2 } from "lucide-react";
 import {
   Preview,
@@ -215,8 +215,40 @@ export function PreviewInteractiveLayout({
   );
 }
 
-/** Interactive content with optional host-provided trace playback. */
-export function PreviewInteractive<T = unknown>(props: PreviewInteractiveProps & { playback?: PreviewPlaybackProps<T> }) {
-  const { playback, ...layoutProps } = props;
-  return playback ? <PreviewPlayback {...layoutProps} {...playback} /> : <PreviewInteractiveLayout {...layoutProps} />;
+export interface PreviewInteractiveHandle {
+  setHighlights(highlights: readonly CodeHighlight[]): void;
+  clearHighlights(): void;
+  showOutput(): void;
+  hideOutput(): void;
 }
+
+/** Interactive content with optional host-provided trace playback. */
+function PreviewInteractiveWithRef<T = unknown>(
+  props: PreviewInteractiveProps & { playback?: PreviewPlaybackProps<T> },
+  ref: Ref<PreviewInteractiveHandle>,
+) {
+  const { playback, ...layoutProps } = props;
+  const [localHighlights, setHighlights] = useState<readonly CodeHighlight[]>([]);
+  const [localOutput, setOutput] = useState(false);
+  const changeOutput = (visible: boolean) => {
+    setOutput(visible);
+    props.onOutputChange?.(visible);
+  };
+  useImperativeHandle(ref, () => ({
+    setHighlights,
+    clearHighlights: () => setHighlights([]),
+    showOutput: () => changeOutput(true),
+    hideOutput: () => changeOutput(false),
+  }));
+  const resolved = {
+    ...layoutProps,
+    highlights: props.highlights ?? localHighlights,
+    showOutput: props.showOutput ?? localOutput,
+    onOutputChange: changeOutput,
+  };
+  return playback ? <PreviewPlayback {...resolved} {...playback} /> : <PreviewInteractiveLayout {...resolved} />;
+}
+
+export const PreviewInteractive = forwardRef(PreviewInteractiveWithRef) as <T = unknown>(
+  props: PreviewInteractiveProps & { playback?: PreviewPlaybackProps<T>; ref?: Ref<PreviewInteractiveHandle> },
+) => ReactElement;

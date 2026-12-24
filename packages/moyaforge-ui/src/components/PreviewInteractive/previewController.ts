@@ -1,24 +1,12 @@
-import mitt, { type Emitter } from "mitt";
-import type { PreviewStep } from "./previewPlaybackTypes.js";
 
 export interface PreviewSnapshot<T> {
-  readonly steps: readonly PreviewStep<T>[];
+  readonly steps: readonly T[];
   readonly index: number;
   readonly playing: boolean;
   readonly speed: number;
 }
 
-export type PreviewEvents<T> = {
-  change: PreviewSnapshot<T>;
-  step: PreviewStep<T>;
-};
-
-export function createPreviewController<
-  T,
-  Events extends Record<string | symbol, unknown> = Record<never, never>,
->(options: { steps?: readonly PreviewStep<T>[]; intervalMs?: number } = {}) {
-  const events = mitt<PreviewEvents<T> & Omit<Events, keyof PreviewEvents<T>>>();
-  const internal = events as unknown as Emitter<PreviewEvents<T>>;
+export function createPreviewController<T>(options: { steps?: readonly T[]; intervalMs?: number } = {}) {
   let snapshot: PreviewSnapshot<T> = {
     steps: [...(options.steps ?? [])],
     index: 0,
@@ -32,12 +20,8 @@ export function createPreviewController<
     timer = undefined;
   };
   const update = (next: PreviewSnapshot<T>) => {
-    const previous = snapshot;
     snapshot = next;
     for (const listener of listeners) listener();
-    internal.emit("change", snapshot);
-    const step = snapshot.steps[snapshot.index];
-    if (step && step !== previous.steps[previous.index]) internal.emit("step", step);
   };
   const schedule = () => {
     stopTimer();
@@ -58,20 +42,22 @@ export function createPreviewController<
     update({ ...snapshot, playing: false, index: Math.max(0, Math.min(snapshot.steps.length - 1, Math.trunc(index))) });
   };
   return {
-    events,
     getSnapshot: () => snapshot,
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => { listeners.delete(listener); };
     },
-    appendStep(step: PreviewStep<T>) {
+    appendStep(step: T) {
       update({ ...snapshot, steps: [...snapshot.steps, step] });
     },
-    setSteps(steps: readonly PreviewStep<T>[]) {
+    setSteps(steps: readonly T[]) {
       stopTimer();
       update({ ...snapshot, steps: [...steps], index: Math.max(0, Math.min(snapshot.index, steps.length - 1)), playing: false });
     },
     seek,
+    next: () => seek(snapshot.index + 1),
+    previous: () => seek(snapshot.index - 1),
+    reset: () => seek(0),
     pause,
     play() {
       if (snapshot.steps.length < 2 || snapshot.playing) return;
@@ -87,7 +73,6 @@ export function createPreviewController<
       stopTimer();
       snapshot = { ...snapshot, playing: false };
       listeners.clear();
-      events.all.clear();
     },
   };
 }
