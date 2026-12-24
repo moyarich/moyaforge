@@ -12,14 +12,23 @@ A standalone toolbar for navigating a sequence, playing or pausing, seeking and 
 
 ## Installation
 
+```sh
+npx @moyarich/moyaforge-cli@latest add playback-controls
+```
+
+The installed component imports its own stylesheet. To use the optional bundled sequence controller, also install `preview-interactive`:
+
+```sh
+npx @moyarich/moyaforge-cli@latest add preview-interactive
+```
+
 ```tsx
 import {
   PlaybackControls,
   ControllerPlaybackControls,
   usePreviewController,
-} from "@moyarich/moyaforge-ui/components/PlaybackControls";
-import "@moyarich/moyaforge-ui/components/PlaybackControls/styles.css";
-import { createPreviewController } from "@moyarich/moyaforge-ui/components/PreviewInteractive";
+} from "@/components/ui/PlaybackControls";
+import { createPreviewController } from "@/components/ui/PreviewInteractive";
 ```
 
 `PlaybackControls` accepts consumer-owned state and callbacks. `ControllerPlaybackControls` is an optional adapter for the bundled sequence controller. Neither component requires `PreviewInteractive` to render the toolbar or the content.
