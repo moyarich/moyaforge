@@ -107,8 +107,8 @@ export function PreviewInteractiveLayout({
 }: PreviewInteractiveProps) {
   const [localView, setLocalView] = useState<View | undefined>();
   const view = controlledView ?? localView ?? (layout === "split" ? "split" : "split-vertical");
-  const naturalStack = view === "split-vertical";
-  const changeView = (next: View) => { setLocalView(next); onViewChange?.(next); };
+  const naturalStack = view === "split-vertical" && localView === undefined && controlledView === undefined && layout === "stacked";
+  const changeView = (next: View) => { if (controlledView === undefined) setLocalView(next); onViewChange?.(next); };
   const orderedFiles = Object.entries(files).sort(
     ([left], [right]) =>
       Number(right === primaryFile) - Number(left === primaryFile),
@@ -230,7 +230,7 @@ export function PreviewInteractiveLayout({
         </PreviewActions>
       </PreviewHeader>
       {configuration}
-      <ResizablePanelGroup direction={view === "split" ? "horizontal" : "vertical"} className={view === "split" ? "preview-interactive-split-group" : "preview-interactive-stacked-group"}>
+      <ResizablePanelGroup direction={view === "split" ? "horizontal" : "vertical"} className={naturalStack || view === "preview" || view === "code" ? "preview-interactive-stacked-group" : view === "split-vertical" ? "preview-interactive-vertical-group" : "preview-interactive-split-group"}>
         <ResizablePanel defaultSize={52} minSize={25} className="preview-interactive-split-source" hidden={view === "preview"}>
           {sourceContent}
         </ResizablePanel>

@@ -150,3 +150,14 @@
 .preview-interactive-stacked-group > .mf-resizable-panel[hidden] { display: none; }
 .preview-interactive-header { flex-wrap: wrap; gap: 0.5rem; }
 .preview-interactive-header > .mf-preview-actions { flex-wrap: wrap; }
+
+/* Explicit vertical splits have a definite, customizable block size for percentage resizing. */
+.preview-interactive-vertical-group.mf-resizable-group {
+  --_mf-preview-interactive-split-height: var(--mf-preview-interactive-split-height, 36rem);
+  height: var(--_mf-preview-interactive-split-height);
+  flex: 1 0 auto;
+  min-height: 0;
+  border-top: 1px solid var(--mf-preview-interactive-border);
+}
+.preview-interactive-vertical-group > .mf-resizable-panel { overflow: auto; }
+.preview-interactive-vertical-group > .mf-resizable-handle { flex-shrink: 0; }

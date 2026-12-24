@@ -576,7 +576,7 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 /* Nested interactive workspaces should start at the top and scroll within the preview pane. */
 .mf-preview-code-editor-stage:has(.preview-interactive) { display: block; overflow: auto; min-block-size: 0; padding: var(--mf-preview-code-editor-interactive-padding, 0.75rem); }
 .mf-preview-code-editor-stage .preview-interactive { max-inline-size: 100%; }
-.mf-preview-code-editor-stage .preview-interactive.mf-preview-resizable { resize: none; }
+.mf-preview-code-editor-stage .preview-interactive.mf-preview-resizable { resize: var(--mf-preview-code-editor-nested-resize, none); }
 .mf-preview-code-editor-stage .preview-interactive-row { padding: var(--mf-preview-code-editor-interactive-row-padding, 0.75rem); }
 .mf-preview-code-editor > .mf-preview-toolbar { flex-wrap: wrap; }
 .mf-preview-code-editor > .mf-preview-toolbar .mf-preview-actions { flex-wrap: wrap; }
