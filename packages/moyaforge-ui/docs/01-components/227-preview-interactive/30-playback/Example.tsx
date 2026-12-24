@@ -1,5 +1,6 @@
+import { PlaybackControls, usePreviewController } from "../../../../src/components/PlaybackControls/index.js";
 import { useEffect, useMemo } from "react";
-import { PreviewInteractive, PreviewPlaybackControls, createPreviewController, usePreviewController } from "../../../../src/components/PreviewInteractive/index.js";
+import { PreviewInteractive, createPreviewController } from "../../../../src/components/PreviewInteractive/index.js";
 
 const files = { "sum.ts": "let sum = 0;\nsum += 2;\nsum += 3;" };
 const steps = [0, 2, 5].map((state, index) => ({
@@ -19,7 +20,7 @@ export default function Example() {
       layout="split"
       lineNumbers
       highlights={step.highlights}
-      controls={<PreviewPlaybackControls controller={controller} />}
+      controls={<PlaybackControls controller={controller} />}
     >
       <output>Sum: {step.state}</output>
     </PreviewInteractive>

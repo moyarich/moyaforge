@@ -1,5 +1,6 @@
+import { PlaybackControls, usePreviewController } from "../../../../src/components/PlaybackControls/index.js";
 import { useEffect, useMemo } from "react";
-import { PreviewInteractive, PreviewPlaybackControls, createPreviewController, usePreviewController } from "../../../../src/components/PreviewInteractive/index.js";
+import { PreviewInteractive, createPreviewController } from "../../../../src/components/PreviewInteractive/index.js";
 import { createTrace, files, nums } from "./trace.js";
 import "./Example.css";
 
@@ -21,7 +22,7 @@ export default function Example() {
       layout="split"
       lineNumbers
       highlights={step.highlights}
-      controls={<PreviewPlaybackControls controller={controller} />}
+      controls={<PlaybackControls controller={controller} />}
     >
         <div className="mf-duplicate-state">
           <section className="mf-duplicate-card">

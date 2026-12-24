@@ -1,17 +1,17 @@
-import "./PreviewPlayback.css";
+import "./PlaybackControls.css";
 import { useSyncExternalStore } from "react";
-import type { PreviewController } from "./previewController.js";
+import type { PreviewController } from "../PreviewInteractive/previewController.js";
 
 export function usePreviewController<T>(controller: PreviewController<T>) {
   return useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
 }
 
-export function PreviewPlaybackControls<T>({ controller, className }: { controller: PreviewController<T>; className?: string }) {
+export function PlaybackControls<T>({ controller, className }: { controller: PreviewController<T>; className?: string }) {
   const { steps, index, playing, speed } = usePreviewController(controller);
   const last = Math.max(0, steps.length - 1);
   const hasStep = steps.length > 0;
   return (
-          <div className={["mf-preview-interactive-playback", className].filter(Boolean).join(" ")}>
+          <div className={["mf-playback-controls", className].filter(Boolean).join(" ")}>
             <button type="button" disabled={!hasStep || index === 0} onClick={controller.reset}>Reset</button>
             <button type="button" disabled={!hasStep || index === 0} onClick={controller.previous}>Previous</button>
             <button type="button" disabled={steps.length < 2} onClick={playing ? controller.pause : controller.play}>{playing ? "Pause" : "Play"}</button>

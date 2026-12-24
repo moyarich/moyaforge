@@ -1,9 +1,9 @@
+import { usePreviewController } from "../../../../src/components/PlaybackControls/index.js";
 import { useEffect, useMemo, useRef } from "react";
 import mitt from "mitt";
 import {
   PreviewInteractive,
   createPreviewController,
-  usePreviewController,
   type PreviewInteractiveHandle,
 } from "../../../../src/components/PreviewInteractive/index.js";
 
