@@ -9,6 +9,10 @@ description: Compose a tabbed editor workspace with optional toolbar and breadcr
 
 Use these lightweight layout components with the reusable [Tabs](/ui/components/tabs) primitives. None of them requires Monaco.
 
+```sh
+npx @moyarich/moyaforge-cli@latest add tabs editor-container
+```
+
 ```tsx
 import { FileCode2, Search } from "lucide-react";
 import {
@@ -16,14 +20,14 @@ import {
   TabsList,
   TabsTrigger,
   TabsContent,
-} from "@moyarich/moyaforge-ui/components/Tabs";
+} from "@/components/ui/Tabs";
 import {
   EditorContainer,
   EditorToolbar,
   EditorTools,
   EditorBreadcrumbs,
   EditorContent,
-} from "@moyarich/moyaforge-ui/components/EditorContainer";
+} from "@/components/ui/EditorContainer";
 
 <EditorContainer>
   <Tabs defaultValue="app" className="workspace-tabs">

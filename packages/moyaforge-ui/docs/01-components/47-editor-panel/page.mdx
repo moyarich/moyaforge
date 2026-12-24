@@ -9,8 +9,12 @@ The UI components own tabs, Copy/Save buttons, breadcrumbs and CSS themes. The e
 
 ## React Monaco
 
+```sh
+npx @moyarich/moyaforge-cli@latest add monaco-editor-panel editor-panel
+```
+
 ```tsx
-import { MonacoEditorPanel } from "@moyarich/moyaforge-ui/components/MonacoEditorPanel";
+import { MonacoEditorPanel } from "@/components/ui/MonacoEditorPanel";
 
 const [files, setFiles] = useState([
   { name: "App.tsx", path: "src/App.tsx", value: "export const answer = 42;" },
@@ -33,7 +37,7 @@ const [files, setFiles] = useState([
 ## Custom editor
 
 ```tsx
-import { EditorPanel } from "@moyarich/moyaforge-ui/components/EditorPanel";
+import { EditorPanel } from "@/components/ui/EditorPanel";
 
 <EditorPanel
   files={files}
@@ -56,7 +60,7 @@ Theme styles belong in **your application**, not in the MoyaForge component sour
 
 ```tsx
 import { useState } from "react";
-import { MonacoEditorPanel } from "@moyarich/moyaforge-ui/components/MonacoEditorPanel";
+import { MonacoEditorPanel } from "@/components/ui/MonacoEditorPanel";
 import "./my-editor.css";
 
 export function MyEditor() {

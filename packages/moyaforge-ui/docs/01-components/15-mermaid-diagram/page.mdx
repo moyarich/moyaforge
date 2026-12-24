@@ -30,7 +30,7 @@ export function Provider({ children }) {
 }
 ```
 
-For package consumers, import from `@moyarich/moyaforge-ui/components/MermaidDiagram` and load its `styles.css` entry.
+Install with `npx @moyarich/moyaforge-cli@latest add mermaid-diagram` and import from `@/components/ui/MermaidDiagram`. The component imports its own styles.
 
 The diagram renderer loads Mermaid on demand, uses strict security mode, and keeps the original source available even if rendering fails. Non-Mermaid code fences continue through the ordinary syntax-highlighting pipeline.
 

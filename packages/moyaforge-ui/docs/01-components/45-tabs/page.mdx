@@ -31,13 +31,17 @@ You can customize the controls from your own CSS with `--mf-tabs-scroll-fade-wid
 
 ## Usage
 
+```sh
+npx @moyarich/moyaforge-cli@latest add tabs
+```
+
 ```tsx
 import {
   Tabs,
   TabsList,
   TabsTrigger,
   TabsContent,
-} from "@moyarich/moyaforge-ui/components/Tabs";
+} from "@/components/ui/Tabs";
 
 <Tabs defaultValue="content" className="my-tabs">
   <TabsList aria-label="Panels">

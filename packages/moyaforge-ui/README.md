@@ -25,7 +25,7 @@ See the [CLI guide](https://github.com/moyarich/moyaforge/tree/main/packages/moy
 
 ## Runnable code examples
 
-Install `preview-code-editor` from the registry to get its default runners, or import `PreviewCodeEditor` from `@moyarich/moyaforge-ui/components/PreviewCodeEditor`. Pass editable files with a name, language and source value. The active file selects JavaScript (QuickJS), TypeScript (Sucrase followed by QuickJS), or Python (Pyodide worker). TypeScript execution does not perform full type checking. Python requires access to its distribution and is for trusted programs, not untrusted code isolation.
+Install `preview-code-editor` from the registry to get its default runners and import `PreviewCodeEditor` from `@/components/ui/PreviewCodeEditor`. Pass editable files with a name, language and source value. The active file selects JavaScript (QuickJS), TypeScript (Sucrase followed by QuickJS), or Python (Pyodide worker). TypeScript execution does not perform full type checking. Python requires access to its distribution and is for trusted programs, not untrusted code isolation.
 
 For Markdown authoring and custom runtime registration, see the [PreviewCodeEditor guide](https://github.com/moyarich/moyaforge/blob/main/packages/moyaforge-ui/docs/01-components/225-preview-code-editor/page.mdx). The registry also offers `mermaid-diagram` for Mermaid diagrams.
 
@@ -33,12 +33,15 @@ For Markdown authoring and custom runtime registration, see the [PreviewCodeEdit
 
 JSXGraphBoard combines native JSXGraph rendering and geometry with a React toolbar, expression sidebar and educational tooltips. Configure the board with standard JSXGraph options and create native elements through `onBoardReady` or `useJSXGraphBoard()`.
 
+```sh
+npx @moyarich/moyaforge-cli@latest add jsxgraph-board
+```
+
 ```tsx
 import {
   GraphElement,
   JSXGraphBoard,
-} from "@moyarich/moyaforge-ui/components/JSXGraphBoard";
-import "@moyarich/moyaforge-ui/components/JSXGraphBoard/styles.css";
+} from "@/components/ui/JSXGraphBoard";
 import "katex/dist/katex.min.css";
 
 export default function Example() {
@@ -56,7 +59,7 @@ export default function Example() {
 }
 ```
 
-For editable source, use `npx @moyarich/moyaforge-cli@latest add jsxgraph-board`. See the [JSXGraphBoard guide](docs/01-components/245-jsxgraph-board/page.mdx) for native geometry, controlled state, toolbar and sidebar customization, and styling.
+See the [JSXGraphBoard guide](docs/01-components/245-jsxgraph-board/page.mdx) for native geometry, controlled state, toolbar and sidebar customization, and styling.
 
 ## Upgrading to 0.3.0
 

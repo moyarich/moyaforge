@@ -158,12 +158,16 @@ import { MonacoEditorReact } from "@moyarich/moyaforge-monaco/components/MonacoE
 import { MonacoEditorTypeFox } from "@moyarich/moyaforge-monaco/components/MonacoEditorTypeFox";
 ```
 
-These components render editor content only; they do not provide tabs, a toolbar, Save or Copy controls. Mount them inside `EditorPanel` from `moyaforge-ui`, or import the ready-to-compose `MonacoEditorPanel` and `TypeFoxEditorPanel` wrappers from that package. File selection is controlled with `activeFile`; external updates arrive through the `files` prop and edits through `onFileChange`.
+These components render editor content only; they do not provide tabs, a toolbar, Save or Copy controls. Mount them inside a CLI-installed `EditorPanel`, or use the ready-to-compose `MonacoEditorPanel` and `TypeFoxEditorPanel` registry components. File selection is controlled with `activeFile`; external updates arrive through the `files` prop and edits through `onFileChange`.
 
 For example:
 
+```sh
+npx @moyarich/moyaforge-cli@latest add monaco-editor-panel
+```
+
 ```tsx
-import { MonacoEditorPanel } from "@moyarich/moyaforge-ui/components/MonacoEditorPanel";
+import { MonacoEditorPanel } from "@/components/ui/MonacoEditorPanel";
 
 <MonacoEditorPanel
   files={files}
