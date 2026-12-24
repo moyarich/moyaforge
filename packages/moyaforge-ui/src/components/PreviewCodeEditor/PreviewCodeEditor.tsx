@@ -1,3 +1,5 @@
+import type { CodeHighlight } from "../HighlightedCode/highlightedCodeUtils.js";
+export type { CodeHighlight } from "../HighlightedCode/highlightedCodeUtils.js";
 import {
   Console,
   useConsoleMessages,
@@ -101,6 +103,7 @@ interface PreviewCodeEditorBaseProps {
   options?: MonacoEditorReactProps["options"];
   /** Controlled decorations keyed by file name. */
   decorations?: MonacoEditorReactProps["decorations"];
+  highlights?: readonly CodeHighlight[];
   tools?: ReactNode;
   runtimes?: readonly CodeRuntime[];
   onExecutionEvent?: (event: ExecutionEvent) => void;
@@ -157,6 +160,7 @@ export function PreviewCodeEditor<T = unknown>({
   theme,
   options,
   decorations,
+  highlights = [],
   tools,
   showBreadcrumbs = false,
   renderBreadcrumbs,
@@ -310,7 +314,26 @@ export function PreviewCodeEditor<T = unknown>({
       }}
       height="100%"
       theme={theme}
-      decorations={decorations}
+      decorations={Object.fromEntries(
+        editorFiles.map((file) => [
+          file.name,
+          [
+            ...(decorations?.[file.name] ?? []),
+            ...highlights.filter((range) => range.file === file.name).map((range) => ({
+              range: {
+                startLineNumber: range.startLine,
+                endLineNumber: range.endLine,
+                startColumn: range.startColumn ?? 1,
+                endColumn: range.endColumn ?? 1,
+              },
+              options: {
+                isWholeLine: range.startColumn === undefined && range.endColumn === undefined,
+                className: ["mf-monaco-highlight-line", range.className].filter(Boolean).join(" "),
+              },
+            })),
+          ],
+        ]),
+      )}
       onMount={(instance) => {
         // The model view is replaced on file switches. Its container persists.
         const node = instance.getContainerDomNode();

@@ -65,3 +65,22 @@ export function previewLanguage(label: string): string {
   const dot = label.lastIndexOf(".");
   return dot === -1 ? "text" : label.slice(dot + 1).toLowerCase();
 }
+
+/** One-based source coordinates; columns are optional and end-exclusive. */
+export interface CodeHighlight {
+  file: string;
+  startLine: number;
+  endLine: number;
+  startColumn?: number;
+  endColumn?: number;
+  className?: string;
+}
+
+export function highlightLine(
+  highlights: readonly CodeHighlight[],
+  line: number,
+) {
+  return highlights.filter(
+    (range) => range.startLine <= line && range.endLine >= line,
+  );
+}

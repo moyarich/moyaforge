@@ -8,6 +8,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Added
 
+- Support controlled source highlights in PreviewCode and PreviewCodeEditor with shared theme properties.
+
 - Pass controlled per-file editor decorations through MonacoEditorPanel and PreviewCodeEditor.
 
 ## [0.3.2] - 2026-12-23

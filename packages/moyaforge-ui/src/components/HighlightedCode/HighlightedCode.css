@@ -5,3 +5,14 @@
   );
   color: var(--_mf-preview-syntax-color);
 }
+
+.mf-highlighted-code .mf-code-highlight-line {
+  --_mr-code-highlight-background: var(--mr-code-highlight-background, light-dark(#dbeafe, #1e3a5f));
+  --_mr-code-highlight-color: var(--mr-code-highlight-color, inherit);
+  --_mr-code-highlight-border: var(--mr-code-highlight-border, none);
+  --_mr-code-highlight-radius: var(--mr-code-highlight-border-radius, 0);
+  background: var(--_mr-code-highlight-background);
+  color: var(--_mr-code-highlight-color);
+  border: var(--_mr-code-highlight-border);
+  border-radius: var(--_mr-code-highlight-radius);
+}
