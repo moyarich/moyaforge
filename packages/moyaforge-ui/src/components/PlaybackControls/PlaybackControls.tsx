@@ -1,9 +1,9 @@
 import "./PlaybackControls.css";
 import { useSyncExternalStore, type CSSProperties } from "react";
 import { SkipBack, ChevronLeft, Play, Pause, ChevronRight, SkipForward } from "lucide-react";
-import type { PreviewController } from "./playbackController.js";
+import type { PlaybackController } from "./playbackController.js";
 
-export function usePreviewController<T>(controller: PreviewController<T>) {
+export function usePlaybackController<T>(controller: PlaybackController<T>) {
   return useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
 }
 
@@ -57,7 +57,7 @@ export function PlaybackControls({
 }
 
 /** Optional adapter for the bundled sequence controller. */
-export function ControllerPlaybackControls<T>({ controller, ...props }: Omit<PlaybackControlsProps, "stepCount" | "index" | "playing" | "speed" | "onSeek" | "onPlayingChange" | "onSpeedChange"> & { controller: PreviewController<T> }) {
-  const { steps, index, playing, speed } = usePreviewController(controller);
+export function ControllerPlaybackControls<T>({ controller, ...props }: Omit<PlaybackControlsProps, "stepCount" | "index" | "playing" | "speed" | "onSeek" | "onPlayingChange" | "onSpeedChange"> & { controller: PlaybackController<T> }) {
+  const { steps, index, playing, speed } = usePlaybackController(controller);
   return <PlaybackControls {...props} stepCount={steps.length} index={index} playing={playing} speed={speed} onSeek={controller.seek} onPlayingChange={(next) => next ? controller.play() : controller.pause()} onSpeedChange={controller.setSpeed} />;
 }

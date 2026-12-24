@@ -1,4 +1,4 @@
-import { createPreviewController, usePreviewController } from "../../../../src/components/PlaybackControls/index.js";
+import { createPlaybackController, usePlaybackController } from "../../../../src/components/PlaybackControls/index.js";
 import { useEffect, useMemo, useRef } from "react";
 import mitt from "mitt";
 import {
@@ -10,8 +10,8 @@ type Events = { next: undefined; reset: undefined; highlight: number };
 const files = { "example.ts": "const value = 1;\nconst doubled = value * 2;" };
 
 export default function Example() {
-  const controller = useMemo(() => createPreviewController({ steps: [1, 2] }), []);
-  const { steps, index } = usePreviewController(controller);
+  const controller = useMemo(() => createPlaybackController({ steps: [1, 2] }), []);
+  const { steps, index } = usePlaybackController(controller);
   const events = useMemo(() => mitt<Events>(), []);
   const preview = useRef<PreviewInteractiveHandle>(null);
 

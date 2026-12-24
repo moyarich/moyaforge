@@ -1,12 +1,12 @@
-export interface PreviewSnapshot<T> {
+export interface PlaybackSnapshot<T> {
   readonly steps: readonly T[];
   readonly index: number;
   readonly playing: boolean;
   readonly speed: number;
 }
 
-export function createPreviewController<T>(options: { steps?: readonly T[]; intervalMs?: number } = {}) {
-  let snapshot: PreviewSnapshot<T> = {
+export function createPlaybackController<T>(options: { steps?: readonly T[]; intervalMs?: number } = {}) {
+  let snapshot: PlaybackSnapshot<T> = {
     steps: [...(options.steps ?? [])],
     index: 0,
     playing: false,
@@ -18,7 +18,7 @@ export function createPreviewController<T>(options: { steps?: readonly T[]; inte
     clearTimeout(timer);
     timer = undefined;
   };
-  const update = (next: PreviewSnapshot<T>) => {
+  const update = (next: PlaybackSnapshot<T>) => {
     snapshot = next;
     for (const listener of listeners) listener();
   };
@@ -76,4 +76,4 @@ export function createPreviewController<T>(options: { steps?: readonly T[]; inte
   };
 }
 
-export type PreviewController<T> = ReturnType<typeof createPreviewController<T>>;
+export type PlaybackController<T> = ReturnType<typeof createPlaybackController<T>>;

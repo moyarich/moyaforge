@@ -1,4 +1,4 @@
-import { ControllerPlaybackControls, createPreviewController, usePreviewController } from "../../../../src/components/PlaybackControls/index.js";
+import { ControllerPlaybackControls, createPlaybackController, usePlaybackController } from "../../../../src/components/PlaybackControls/index.js";
 import { useEffect, useMemo } from "react";
 import { PreviewInteractive } from "../../../../src/components/PreviewInteractive/index.js";
 import { createTrace, files, nums } from "./trace.js";
@@ -7,8 +7,8 @@ import "./Example.css";
 const steps = createTrace(nums);
 
 export default function Example() {
-  const controller = useMemo(() => createPreviewController({ steps }), []);
-  const snapshot = usePreviewController(controller);
+  const controller = useMemo(() => createPlaybackController({ steps }), []);
+  const snapshot = usePlaybackController(controller);
   const step = snapshot.steps[snapshot.index];
   useEffect(() => () => controller.pause(), [controller]);
   const { state } = step;

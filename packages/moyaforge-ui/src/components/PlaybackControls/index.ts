@@ -1,16 +1,11 @@
 export {
   PlaybackControls,
   ControllerPlaybackControls,
-  usePreviewController,
+  usePlaybackController,
   type PlaybackControlsProps,
 } from "./PlaybackControls.js";
 export {
-  createPreviewController,
-  type PreviewController,
-  type PreviewSnapshot,
+  createPlaybackController,
+  type PlaybackController,
+  type PlaybackSnapshot,
 } from "./playbackController.js";
-export type {
-  PreviewStep,
-  PreviewPlaybackProps,
-  PreviewControllerPlaybackProps,
-} from "./playbackTypes.js";

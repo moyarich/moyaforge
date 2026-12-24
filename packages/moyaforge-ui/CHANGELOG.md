@@ -11,8 +11,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Add controlled, per-file source highlighting to `PreviewCode`, `PreviewCodeEditor`, and `PreviewInteractive`, including whole-line and column-level ranges, custom classes, and reactive updates without changing source text.
 - Support line numbers and shared `--mr-code-highlight-*` CSS properties in highlighted source, with corresponding Monaco highlighting styles.
 - Forward native per-file Monaco decorations through `MonacoEditorPanel` and `PreviewCodeEditor`.
-- Add standalone `PlaybackControls`, `ControllerPlaybackControls`, and `usePreviewController` for play/pause, step navigation, seeking, and adjustable speed.
-- Add a consumer-owned `createPreviewController` with subscriptions, replaceable/appendable steps, pause/reset/seek, and explicit disposal.
+- Add standalone `PlaybackControls`, `ControllerPlaybackControls`, and `usePlaybackController` for play/pause, step navigation, seeking, and adjustable speed.
+- Add a consumer-owned `createPlaybackController` with subscriptions, replaceable/appendable steps, pause/reset/seek, and explicit disposal.
 - Allow interactive previews to combine externally controlled or imperative source highlights with independent visualization state, source tabs, and playback controls.
 - Add interactive documentation examples for dynamic source highlights, playback customization, external event-driven controls, and a C# Contains Duplicate trace with synchronized source and visual state.
 

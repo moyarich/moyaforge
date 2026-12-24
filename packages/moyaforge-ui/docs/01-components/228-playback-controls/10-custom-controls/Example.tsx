@@ -1,9 +1,9 @@
 import { useEffect, useMemo } from "react";
-import { usePreviewController, createPreviewController } from "../../../../src/components/PlaybackControls/index.js";
+import { usePlaybackController, createPlaybackController } from "../../../../src/components/PlaybackControls/index.js";
 
 export default function Example() {
-  const controller = useMemo(() => createPreviewController({ steps: [0, 25, 50, 75, 100] }), []);
-  const { steps, index, playing, speed } = usePreviewController(controller);
+  const controller = useMemo(() => createPlaybackController({ steps: [0, 25, 50, 75, 100] }), []);
+  const { steps, index, playing, speed } = usePlaybackController(controller);
   useEffect(() => () => controller.pause(), [controller]);
   return (
     <div>
