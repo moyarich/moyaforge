@@ -30,3 +30,7 @@ Implement `SourceBindingProvider<Key>` to extract files and bindings synchronous
 ## Metadata
 
 Use native trailing comments, for example `# @step assign {"label":"Assign value"}` in Python. Configure the tag, comment syntax, and optional metadata parser through `createTaggedCommentBindingProvider`. Retrieve individual metadata using `index.getBindings(key)`. The lightweight scanner is line-based, not a full lexer; use a grammar-aware provider for multiline strings or complex lexical constructs. Metadata objects are consumer-owned; the index freezes ranges and binding wrappers, not nested metadata.
+
+## Tree-sitter provider
+
+Use `createTreeSitterBindingProvider({ parse })` with a consumer-owned initialized Tree-sitter parser and language grammar. The callback returns an owned syntax tree, which the provider deletes after extraction. The default association is the preceding named sibling ending on the comment line; override `resolveTarget` for grammar-specific structures. Override `isComment` for custom grammar node names and `toColumn` if parser columns are byte offsets. No parser or WASM assets are bundled.
