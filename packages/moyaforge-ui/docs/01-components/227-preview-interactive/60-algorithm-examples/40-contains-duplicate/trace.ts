@@ -1,4 +1,4 @@
-import type { CodeHighlight } from "../../../../src/components/PreviewInteractive/index.js";
+import type { CodeHighlight } from "../../../../../src/components/PreviewInteractive/index.js";
 
 interface TraceStep<T> {
   state: T;

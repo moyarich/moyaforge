@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
-import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveContent, PreviewInteractiveControls } from "../../../../src/components/PreviewInteractive/index.js";
-import { ControllerPlaybackControls, createPlaybackController, usePlaybackController } from "../../../../src/components/PlaybackControls/index.js";
+import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveContent, PreviewInteractiveControls } from "../../../../../src/components/PreviewInteractive/index.js";
+import { ControllerPlaybackControls, createPlaybackController, usePlaybackController } from "../../../../../src/components/PlaybackControls/index.js";
 import { files, steps } from "./trace.js";
 import "./Example.css";
 
