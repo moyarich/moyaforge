@@ -93,7 +93,8 @@ export function Preview({
         aria-label={title}
         className={[
           "mf-preview",
-          view === "split" && "mf-preview-split",
+          (view === "split" || view === "split-vertical") && "mf-preview-split",
+          view === "split-vertical" && "mf-preview-split-vertical",
           resizable && "mf-preview-resizable",
           className,
         ]
@@ -113,6 +114,7 @@ export function Preview({
                     <>
                       <PreviewCodeToggle />
                       <PreviewSplitToggle />
+                      <PreviewSplitToggle direction="vertical" />
                       <PreviewCopyButton />
                     </>
                   )}

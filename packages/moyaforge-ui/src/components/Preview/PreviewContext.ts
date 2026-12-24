@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 
 /** Live, code, or side-by-side views. */
-export type View = "preview" | "code" | "split";
+export type View = "preview" | "code" | "split" | "split-vertical";
 /** Shared view, output and source state consumed by preview slots. */
 export interface PreviewState {
   view: View;

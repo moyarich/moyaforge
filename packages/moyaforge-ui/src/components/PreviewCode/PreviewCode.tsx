@@ -124,7 +124,7 @@ export function PreviewCode({
             />
           )}
           <PreviewCodeToggle />
-          {!sourceOnly && <PreviewSplitToggle />}
+          {!sourceOnly && <><PreviewSplitToggle /><PreviewSplitToggle direction="vertical" /></>}
           <PreviewCopyButton />
           {output != null && <PreviewOutputToggle />}
         </PreviewActions>

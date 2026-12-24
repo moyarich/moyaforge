@@ -84,3 +84,8 @@
   .mf-preview-split > .mf-preview-content, .mf-preview-split > .mf-preview-source { grid-column: 1; grid-row: auto; }
   .mf-preview-split > .mf-preview-source { border-inline-start: 0; }
 }
+
+.mf-preview.mf-preview-split-vertical { grid-template-columns: minmax(0, 1fr); }
+.mf-preview-split-vertical > .mf-preview-content,
+.mf-preview-split-vertical > .mf-preview-source { grid-column: 1; grid-row: auto; }
+.mf-preview-split-vertical > .mf-preview-source { border-inline-start: 0; border-block-start: 1px solid var(--_mf-preview-border); }

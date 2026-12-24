@@ -1,4 +1,4 @@
-import { CodeXml, Eye, Columns2 } from "lucide-react";
+import { CodeXml, Eye, Columns2, Rows2 } from "lucide-react";
 import {
   Fragment,
   cloneElement,
@@ -79,11 +79,14 @@ export function PreviewCodeToggle({
 }
 
 /** Toggle simultaneous source and live preview. */
-export function PreviewSplitToggle() {
+export function PreviewSplitToggle({ direction = "horizontal" }: { direction?: "horizontal" | "vertical" }) {
   const { view, setView } = usePreview();
+  const target = direction === "vertical" ? "split-vertical" : "split";
+  const label = direction === "vertical" ? "Vertical split" : "Horizontal split";
+  const Icon = direction === "vertical" ? Rows2 : Columns2;
   return (
-    <button type="button" className="mf-preview-toggle" aria-label="Split view" title="Split view" aria-pressed={view === "split"} onClick={() => setView(view === "split" ? "preview" : "split")}>
-      <Columns2 size={15} aria-hidden="true" />
+    <button type="button" className="mf-preview-toggle" aria-label={label} title={label} aria-pressed={view === target} onClick={() => setView(view === target ? "preview" : target)}>
+      <Icon size={15} aria-hidden="true" />
     </button>
   );
 }
