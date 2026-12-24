@@ -1,0 +1,13 @@
+.mf-highlight-example {
+  --mr-code-highlight-background: light-dark(#dcfce7, #14532d);
+  --mr-code-highlight-gutter-color: light-dark(#15803d, #86efac);
+  --mr-code-highlight-gutter-width: 3px;
+}
+
+.mf-highlight-example-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mr-highlight-example-gap, 8px);
+  margin-block-end: var(--mr-highlight-example-gap, 8px);
+}
