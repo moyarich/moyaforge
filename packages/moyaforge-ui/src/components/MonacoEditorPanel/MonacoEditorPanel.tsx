@@ -17,6 +17,8 @@ export interface MonacoEditorPanelProps extends Omit<
   width?: MonacoEditorReactProps["width"];
   /** Optional Monaco theme; omit for automatic theme. */
   theme?: MonacoEditorReactProps["theme"];
+  /** Controlled decorations keyed by file name. */
+  decorations?: MonacoEditorReactProps["decorations"];
   /** Native Monaco editor options. */
   options?: MonacoEditorReactProps["options"];
   /** Custom loading indicator. */
@@ -34,6 +36,7 @@ export function MonacoEditorPanel({
   width,
   theme,
   options,
+  decorations,
   loading,
   beforeMount,
   onMount,
@@ -58,6 +61,7 @@ export function MonacoEditorPanel({
           width={width}
           theme={theme}
           options={options}
+          decorations={decorations}
           loading={loading}
           beforeMount={beforeMount}
           onMount={onMount}

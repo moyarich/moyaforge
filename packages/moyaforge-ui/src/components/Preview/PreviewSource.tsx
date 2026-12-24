@@ -7,7 +7,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { HighlightedCode } from "../HighlightedCode/HighlightedCode.js";
+import { HighlightedCode, type CodeHighlight } from "../HighlightedCode/HighlightedCode.js";
 import { usePreview } from "./PreviewContext.js";
 
 /** Source slot options, including an optional custom child or raw code string. */
@@ -20,6 +20,7 @@ export interface PreviewSourceProps extends Omit<
   children?: ReactNode;
   code?: string;
   language?: string;
+  highlights?: readonly CodeHighlight[];
 }
 /** Render the Code view, highlighting supplied text when no custom child is provided. */
 export function PreviewSource({
@@ -27,6 +28,7 @@ export function PreviewSource({
   children,
   code,
   language = "tsx",
+  highlights,
   className,
   ...props
 }: PreviewSourceProps) {
@@ -62,7 +64,7 @@ export function PreviewSource({
       hidden={view !== "code"}
       {...props}
     >
-      <HighlightedCode code={displayCode} language={language} />
+      <HighlightedCode code={displayCode} language={language} highlights={highlights} />
     </pre>
   );
 }

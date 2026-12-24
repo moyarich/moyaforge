@@ -200,3 +200,49 @@ Pass `output`, `outputLabel` and `showOutput` to `PreviewCode` in React to displ
 Set `--mf-preview-border`, `--mf-preview-radius`, or `--mf-preview-padding` on a containing element to style the preview frame.
 
 For a custom toolbar or source panel, use the individual [Preview slots](/ui/components/preview) and install them with `add preview`.
+
+## Dynamic source highlighting
+
+Pass a controlled `highlights` array to highlight source without changing its text.
+Use one-based line and column coordinates (UTF-16 columns, exclusive end column).
+Omit both columns for whole-line highlighting. The file identifier matches the
+source tab's label in PreviewCode or the file name in PreviewCodeEditor.
+Ranges refer to the displayed source after any replacements.
+
+```tsx
+const highlights = [
+  { file: "algorithm.ts", startLine: 2, endLine: 2 },
+  {
+    file: "algorithm.ts",
+    startLine: 3,
+    endLine: 3,
+    startColumn: 9,
+    endColumn: 14,
+    className: "active-expression",
+  },
+];
+```
+
+Pass `highlights={highlights}` to the preview and replace the array when the
+active execution step changes. Pass an empty array to clear highlighting.
+The host owns execution steps and source mapping.
+
+### Highlight theme
+
+Set these public properties on a containing element:
+
+```css
+.algorithm-preview {
+  --mr-code-highlight-background: #22c55e20;
+  --mr-code-highlight-inline-background: #22c55e40;
+  --mr-code-highlight-border: none;
+  --mr-code-highlight-border-radius: 4px;
+  --mr-code-highlight-inline-border-radius: 2px;
+  --mr-code-highlight-gutter-color: #22c55e;
+  --mr-code-highlight-gutter-width: 3px;
+}
+```
+
+Optional `--mr-code-highlight-color` and
+`--mr-code-highlight-inline-color` customize highlighted text.
+Custom classes allow additional per-range styling.

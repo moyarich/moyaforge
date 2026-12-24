@@ -1,5 +1,4 @@
 .preview-interactive-controls {
-  container: preview-interactive-controls / inline-size;
   box-sizing: border-box;
   width: 100%;
   min-inline-size: 0;
@@ -29,7 +28,7 @@
 }
 
 .preview-interactive-controls
-  :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;

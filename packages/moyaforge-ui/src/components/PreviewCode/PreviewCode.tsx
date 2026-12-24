@@ -9,6 +9,8 @@ export {
   type Replacement,
 } from "./previewCodeUtils.js";
 import { HighlightedCode } from "../HighlightedCode/HighlightedCode.js";
+import type { CodeHighlight } from "../HighlightedCode/highlightedCodeUtils.js";
+export type { CodeHighlight } from "../HighlightedCode/highlightedCodeUtils.js";
 import { previewLanguage } from "../HighlightedCode/highlightedCodeUtils.js";
 import { useState, type ReactNode } from "react";
 import {
@@ -42,6 +44,7 @@ export type PreviewCodeProps = {
   title?: string;
   /** The first file is the "primary" one used for the copy button. */
   files: readonly PreviewFile[];
+  highlights?: readonly CodeHighlight[];
   /** Applied to every file, in order (e.g. rewrite repo-relative imports). */
   replacements?: readonly Replacement[];
   /** Apply the built-in portable source import replacements. */
@@ -79,6 +82,7 @@ export type PreviewCodeProps = {
 export function PreviewCode({
   title = "Example",
   files,
+  highlights = [],
   replacementPreset,
   replacements = replacementPreset === "portable" ? CODE_REPLACEMENTS : [],
   sourceOnly = false,
@@ -129,6 +133,7 @@ export function PreviewCode({
           <pre>
             <HighlightedCode
               code={primary}
+              highlights={highlights.filter((range) => range.file === processed[0].label)}
               language={
                 processed[0].language ?? previewLanguage(processed[0].label)
               }
@@ -148,6 +153,7 @@ export function PreviewCode({
                   <pre>
                     <HighlightedCode
                       code={file.code}
+                      highlights={highlights.filter((range) => range.file === file.label)}
                       language={file.language ?? previewLanguage(file.label)}
                     />
                   </pre>
@@ -159,9 +165,8 @@ export function PreviewCode({
       ) : (
         <PreviewSource
           code={primary}
-          language={
-            processed[0].language ?? previewLanguage(processed[0].label)
-          }
+          highlights={highlights.filter((range) => range.file === processed[0].label)}
+          language={processed[0].language ?? previewLanguage(processed[0].label)}
         />
       )}
       {output != null && <PreviewOutput>{output}</PreviewOutput>}

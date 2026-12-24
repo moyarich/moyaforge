@@ -3,7 +3,11 @@ import {
   THEMES,
   resolveLanguage,
   sourceSegments,
+  highlightLine,
+  splitHighlightedToken,
+  type CodeHighlight,
 } from "./highlightedCodeUtils.js";
+export type { CodeHighlight } from "./highlightedCodeUtils.js";
 export { previewLanguage } from "./highlightedCodeUtils.js";
 import { Fragment, type CSSProperties } from "react";
 import { createHighlighterCoreSync, type HighlighterCore } from "shiki/core";
@@ -12,6 +16,7 @@ import tsx from "shiki/langs/tsx.mjs";
 import typescript from "shiki/langs/typescript.mjs";
 import javascript from "shiki/langs/javascript.mjs";
 import jsx from "shiki/langs/jsx.mjs";
+import csharp from "shiki/langs/csharp.mjs";
 import css from "shiki/langs/css.mjs";
 import json from "shiki/langs/json.mjs";
 import html from "shiki/langs/html.mjs";
@@ -33,6 +38,7 @@ const DEFAULT_HIGHLIGHTER = /* @__PURE__ */ createHighlighterCoreSync({
     javascript,
     jsx,
     css,
+    csharp,
     json,
     html,
     bash,
@@ -47,6 +53,8 @@ const DEFAULT_HIGHLIGHTER = /* @__PURE__ */ createHighlighterCoreSync({
 /** Source text, grammar selection and optional reusable Shiki highlighter. */
 export interface HighlightedCodeProps {
   code: string;
+  lineNumbers?: boolean;
+  highlights?: readonly CodeHighlight[];
   language?: string;
   /** Optional pre-built highlighter; defaults to a shared lazy instance. */
   highlighter?: HighlighterCore;
@@ -60,13 +68,28 @@ export interface HighlightedCodeProps {
  */
 export function HighlightedCode({
   code,
+  lineNumbers = false,
   language = DEFAULT_LANGUAGE,
   highlighter = DEFAULT_HIGHLIGHTER,
+  highlights = [],
 }: HighlightedCodeProps) {
   const lang = resolveLanguage(language);
 
   if (!highlighter.getLoadedLanguages().includes(lang)) {
-    return <code>{code}</code>;
+    if (!highlights.length) return <code>{code}</code>;
+    return (
+      <code className="mf-highlighted-code">
+        {code.split(/(\r\n|\r|\n)/).map((part, index) =>
+          index % 2 ? part : (
+            <span key={index} className={lineClass(highlights, index / 2 + 1)}>
+              {splitHighlightedToken(part, 1, index / 2 + 1, highlights).map((piece, i) => (
+                <span key={i} className={piece.className}>{piece.text}</span>
+              ))}
+            </span>
+          ),
+        )}
+      </code>
+    );
   }
 
   const highlighted = sourceSegments(code, lang).map((segment) => {
@@ -85,12 +108,13 @@ export function HighlightedCode({
   });
 
   return (
-    <code className="mf-highlighted-code" data-moyaforge-highlighted-code="">
+    <code className={lineNumbers ? "mf-highlighted-code mf-highlighted-code--numbered" : "mf-highlighted-code"} data-moyaforge-highlighted-code="">
       {highlighted.map(({ tokens, lineEndings }, segmentIndex) => (
         <Fragment key={segmentIndex}>
           {tokens.map((line, lineIndex) => (
             <Fragment key={lineIndex}>
               {lineIndex > 0 && lineEndings[lineIndex - 1]}
+              <span className={["mf-highlighted-code-line", lineClass(highlights, 1 + lineIndex + highlighted.slice(0, segmentIndex).reduce((sum, segment) => sum + segment.lineEndings.length, 0))].filter(Boolean).join(" ")}>
               {line.map((token, tokenIndex) => (
                 <span
                   key={tokenIndex}
@@ -102,13 +126,21 @@ export function HighlightedCode({
                       // code styles cannot override embedded CSS/JS grammar.
                       // The public CSS token still takes precedence.
                       color:
-                        "var(--mf-preview-syntax-color, light-dark(var(--shiki-light, inherit), var(--shiki-dark, inherit)))",
+                        "var(--mf-preview-syntax-color, var(--_mr-code-highlight-text, light-dark(var(--shiki-light, inherit), var(--shiki-dark, inherit))))",
                     } as CSSProperties
                   }
                 >
-                  {token.content}
+                  {splitHighlightedToken(
+                    token.content,
+                    1 + line.slice(0, tokenIndex).reduce((sum, previous) => sum + previous.content.length, 0),
+                    1 + lineIndex + highlighted.slice(0, segmentIndex).reduce((sum, segment) => sum + segment.lineEndings.length, 0),
+                    highlights,
+                  ).map((piece, index) => (
+                    <span key={index} className={piece.className}>{piece.text}</span>
+                  ))}
                 </span>
               ))}
+              </span>
             </Fragment>
           ))}
           {lineEndings.slice(Math.max(0, tokens.length - 1)).join("")}
@@ -116,4 +148,15 @@ export function HighlightedCode({
       ))}
     </code>
   );
+}
+
+function lineClass(highlights: readonly CodeHighlight[], line: number) {
+  const ranges = highlightLine(highlights, line).filter(
+    (range) => range.startColumn === undefined && range.endColumn === undefined,
+  );
+  return ranges.length
+    ? ["mf-code-highlight-line", ...ranges.map((range) => range.className)]
+        .filter(Boolean)
+        .join(" ")
+    : undefined;
 }

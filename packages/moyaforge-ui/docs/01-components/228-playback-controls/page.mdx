@@ -1,0 +1,54 @@
+---
+title: Playback Controls
+---
+
+import Example from "./Example.tsx";
+
+# Playback Controls
+
+A standalone toolbar for navigating a sequence, playing or pausing, seeking and adjusting playback speed. It does not require a preview workspace.
+
+<Example />
+
+## Installation
+
+```tsx
+import {
+  PlaybackControls,
+  ControllerPlaybackControls,
+  usePreviewController,
+} from "@moyarich/moyaforge-ui/components/PlaybackControls";
+import "@moyarich/moyaforge-ui/components/PlaybackControls/styles.css";
+import { createPreviewController } from "@moyarich/moyaforge-ui/components/PreviewInteractive";
+```
+
+`PlaybackControls` accepts consumer-owned state and callbacks. `ControllerPlaybackControls` is an optional adapter for the bundled sequence controller. Neither component requires `PreviewInteractive` to render the toolbar or the content.
+
+```tsx
+<PlaybackControls
+  stepCount={steps.length}
+  index={index}
+  playing={playing}
+  speed={speed}
+  onSeek={seek}
+  onPlayingChange={setPlaying}
+  onSpeedChange={setSpeed}
+/>
+```
+
+For a bundled controller, use `<ControllerPlaybackControls controller={controller} />`. The consumer owns the controller lifecycle and rendered content.
+
+Use `speedControl` (`buttons`, `select`, or `none`), `speedOptions`, `showBoundaryButtons`, `showPosition`, `showSeek`, and `playFirst` to customize the toolbar.
+
+## Styling
+
+| CSS variable | Purpose |
+| --- | --- |
+| `--mr-playback-controls-gap` | Spacing between controls |
+| `--mr-playback-controls-control-padding` | Button padding |
+| `--mr-playback-controls-control-radius` | Button corner radius |
+| `--mr-playback-controls-control-background` | Button background |
+| `--mr-playback-controls-control-border` | Button border |
+| `--mr-playback-controls-accent` | Seek slider accent |
+
+Use the custom controls example to build a different toolbar without using the default component.

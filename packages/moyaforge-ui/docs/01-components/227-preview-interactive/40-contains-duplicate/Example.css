@@ -1,0 +1,30 @@
+.mf-duplicate-example {
+  --mr-code-highlight-background: light-dark(#f3e8ff, #3b2058);
+  --mr-code-highlight-gutter-color: #9333ea;
+  --mr-code-highlight-gutter-width: 3px;
+  --mr-algorithm-visualizer-accent: #9333ea;
+  --_mr-duplicate-accent: light-dark(#7e22ce, #d8b4fe);
+  --_mr-duplicate-border: var(--mr-duplicate-border, light-dark(#d4d4d8, #52525b));
+  --_mr-duplicate-surface: var(--mr-duplicate-surface, light-dark(#fff, #18181b));
+  --_mr-duplicate-gap: var(--mr-duplicate-gap, 12px);
+  --_mr-duplicate-radius: var(--mr-duplicate-radius, 10px);
+}
+.mf-duplicate-state { display: grid; gap: var(--_mr-duplicate-gap); }
+.mf-duplicate-card { padding: 16px; border: 1px solid var(--_mr-duplicate-border); border-radius: var(--_mr-duplicate-radius); background: var(--_mr-duplicate-surface); min-width: 0; }
+.mf-duplicate-card h4 { margin: 0 0 12px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--_mr-duplicate-accent); }
+.mf-duplicate-card p { margin: 0; }
+.mf-duplicate-array, .mf-duplicate-set { display: flex; flex-wrap: wrap; gap: 8px; }
+.mf-duplicate-cell { display: grid; justify-items: center; gap: 4px; }
+.mf-duplicate-pointer { height: 1.5rem; color: var(--_mr-duplicate-accent); font-size: 0.75rem; }
+.mf-duplicate-value { display: grid; place-items: center; min-width: 42px; min-height: 42px; border: 1px solid var(--_mr-duplicate-border); border-radius: 8px; color: var(--_mr-duplicate-accent); background: var(--mr-code-highlight-background); font-family: monospace; font-weight: 600; }
+.mf-duplicate-value--active { border-color: var(--_mr-duplicate-accent); outline: 1px solid var(--_mr-duplicate-accent); }
+.mf-duplicate-result { justify-self: start; padding: 4px 8px; border: 1px solid var(--_mr-duplicate-border); border-radius: 6px; }
+.mf-duplicate-tracing { font-size: 0.75rem; }
+
+.mf-duplicate-playback {
+  --mr-playback-controls-accent: light-dark(#7c3aed, #a78bfa);
+  --mr-playback-controls-control-radius: 999px;
+  border: 1px solid var(--mf-preview-interactive-border);
+  border-radius: 999px;
+  padding: 8px;
+}

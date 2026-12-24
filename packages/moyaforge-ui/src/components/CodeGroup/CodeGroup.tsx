@@ -7,6 +7,8 @@ import { CopyButton } from "../CopyButton/CopyButton.js";
 import { CodeGroupContext } from "../CodeBlock/CodeBlock.js";
 import {
   Children,
+  forwardRef,
+  useImperativeHandle,
   isValidElement,
   useId,
   useRef,
@@ -22,16 +24,26 @@ export interface CodeGroupProps {
   children: ReactNode;
   /** Accessible tab list name. @default "Code examples" */
   label?: string;
+  activeTab?: string;
+  defaultActiveTab?: string;
+  onActiveTabChange?: (label: string) => void;
 }
 /**
  * Display alternative code snippets as tabs; copying uses the selected panel.
  * @example
  * <CodeGroup><CodeTab label="npm"><pre>npm install</pre></CodeTab></CodeGroup>
  */
-export function CodeGroup({
+export interface CodeGroupHandle {
+  setActiveTab(label: string): void;
+}
+
+export const CodeGroup = forwardRef<CodeGroupHandle, CodeGroupProps>(function CodeGroup({
   children,
   label = "Code examples",
-}: CodeGroupProps) {
+  activeTab,
+  defaultActiveTab,
+  onActiveTabChange,
+}, ref) {
   const tabs = Children.toArray(children)
     .filter(
       (child): child is ReactElement<CodeTabProps> =>
@@ -41,11 +53,17 @@ export function CodeGroup({
       label: child.props.label,
       content: child.props.children,
     }));
-  const [selected, setSelected] = useState(0);
+  const [selected, setSelected] = useState(defaultActiveTab);
+  const select = (label: string) => {
+    if (!tabs.some((tab) => tab.label === label)) return;
+    if (activeTab === undefined) setSelected(label);
+    onActiveTabChange?.(label);
+  };
+  useImperativeHandle(ref, () => ({ setActiveTab: select }));
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   if (!tabs.length) return null;
-  const active = Math.min(selected, tabs.length - 1);
+  const active = Math.max(0, tabs.findIndex((tab) => tab.label === (activeTab ?? selected)));
   const keyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     const next =
       event.key === "Home"
@@ -59,7 +77,7 @@ export function CodeGroup({
               : -1;
     if (next < 0) return;
     event.preventDefault();
-    setSelected(next);
+    select(tabs[next].label);
     event.currentTarget.parentElement
       ?.querySelectorAll<HTMLButtonElement>('button[role="tab"]')
       [next]?.focus();
@@ -82,7 +100,7 @@ export function CodeGroup({
                   : "mf-code-tab"
               }
               tabIndex={active === index ? 0 : -1}
-              onClick={() => setSelected(index)}
+              onClick={() => select(tab.label)}
               onKeyDown={keyDown}
             >
               {tab.label}
@@ -122,4 +140,4 @@ export function CodeGroup({
       </CodeGroupContext.Provider>
     </div>
   );
-}
+});

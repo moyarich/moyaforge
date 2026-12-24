@@ -1,5 +1,8 @@
 import { useOverflowTheme } from "../../hooks/useOverflowTheme.js";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { editor } from "monaco-editor";
+import { createEditorDecorations } from "./decorations.js";
+import "./MonacoDecorations.css";
 import { editorOptions } from "../editorOptions.js";
 import "../../styles/MonacoLoading.css";
 import "../MonacoFileSession/MonacoFileSession.css";
@@ -7,12 +10,26 @@ import { Editor, type EditorProps } from "@monaco-editor/react";
 import { LoaderCircle } from "lucide-react";
 
 /** Native React Monaco editor options. */
-export type ReactMonacoSourceEditorProps = EditorProps;
+export interface ReactMonacoSourceEditorProps extends EditorProps {
+  decorations?: readonly editor.IModelDeltaDecoration[];
+}
 
 /** Render React Monaco with default options and an accessible loading state. */
-export function ReactMonacoSourceEditor(props: ReactMonacoSourceEditorProps) {
+export function ReactMonacoSourceEditor({ decorations, ...props }: ReactMonacoSourceEditorProps) {
   useOverflowTheme(props.options?.overflowWidgetsDomNode);
   const [mounted, setMounted] = useState(false);
+  const [instance, setInstance] = useState<editor.IStandaloneCodeEditor | null>(null);
+  useEffect(() => {
+    if (!instance) return;
+    const collection = createEditorDecorations(instance);
+    const apply = () => collection.set(decorations ?? []);
+    apply();
+    const subscription = instance.onDidChangeModel(() => collection.clear());
+    return () => {
+      subscription.dispose();
+      collection.clear();
+    };
+  }, [instance, decorations, props.path]);
   return (
     <Editor
       {...props}
@@ -30,6 +47,7 @@ export function ReactMonacoSourceEditor(props: ReactMonacoSourceEditorProps) {
       }
       onMount={(instance, monaco) => {
         setMounted(true);
+        setInstance(instance);
         props.onMount?.(instance, monaco);
       }}
       options={editorOptions(
