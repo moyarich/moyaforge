@@ -205,7 +205,7 @@ export function PreviewInteractiveLayout({
   );
   return (
     <Preview
-      className={["preview-interactive", (view === "split" || view === "split-vertical") && "preview-interactive--split", className].filter(Boolean).join(" ")}
+      className={["preview-interactive", view === "split" && "preview-interactive--split", className].filter(Boolean).join(" ")}
       title={title}
       view={view}
       onViewChange={changeView}
@@ -228,24 +228,16 @@ export function PreviewInteractiveLayout({
           {output != null && <PreviewOutputToggle />}
         </PreviewActions>
       </PreviewHeader>
-      {view === "split" || view === "split-vertical" ? (
-        <ResizablePanelGroup direction={view === "split-vertical" ? "vertical" : "horizontal"} className="preview-interactive-split-group">
-          <ResizablePanel defaultSize={52} minSize={25} className="preview-interactive-split-source">
-            {sourceContent}
-            {configuration}
-          </ResizablePanel>
-          <ResizableHandle aria-label="Resize source and preview" />
-          <ResizablePanel defaultSize={48} minSize={25} className="preview-interactive-split-result">
-            {resultContent}
-          </ResizablePanel>
-        </ResizablePanelGroup>
-      ) : (
-        <>
-          {configuration}
-          {view !== "code" && resultContent}
-          {view !== "preview" && sourceContent}
-        </>
-      )}
+      {configuration}
+      <ResizablePanelGroup direction={view === "split" ? "horizontal" : "vertical"} className={view === "split" ? "preview-interactive-split-group" : "preview-interactive-stacked-group"}>
+        <ResizablePanel defaultSize={52} minSize={25} className="preview-interactive-split-source" hidden={view === "preview"}>
+          {sourceContent}
+        </ResizablePanel>
+        <ResizableHandle aria-label="Resize source and preview" hidden={view === "preview" || view === "code"} />
+        <ResizablePanel defaultSize={48} minSize={25} className="preview-interactive-split-result" hidden={view === "code"}>
+          {resultContent}
+        </ResizablePanel>
+      </ResizablePanelGroup>
 
       {output != null && (
         <PreviewOutput className="preview-interactive-row">

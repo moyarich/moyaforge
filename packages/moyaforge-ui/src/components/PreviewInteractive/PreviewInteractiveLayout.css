@@ -138,3 +138,7 @@
     border-top: 1px solid var(--mf-preview-interactive-border);
   }
 }
+
+.preview-interactive-stacked-group.mf-resizable-group { min-height: 0; height: auto; }
+.preview-interactive-stacked-group > .mf-resizable-panel[hidden],
+.preview-interactive-stacked-group > .mf-resizable-handle[hidden] { display: none; }

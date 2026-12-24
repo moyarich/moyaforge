@@ -598,7 +598,8 @@ function LiveWorkspace({
     if (!outputOpen) setMaximized(false);
   }, [outputOpen]);
   const id = useId();
-  const [splitSizes, setSplitSizes] = useState<Record<string, number>>({});
+  const [splitSizes, setSplitSizes] = useState<Record<"horizontal" | "vertical", Record<string, number>>>({ horizontal: {}, vertical: {} });
+  const splitDirection = layout === "split-vertical" ? "vertical" : "horizontal";
   const [dockSizes, setDockSizes] = useState<
     Record<"horizontal" | "vertical", Record<string, number>>
   >({ horizontal: {}, vertical: {} });
@@ -606,7 +607,7 @@ function LiveWorkspace({
     if (!resetVersion) return;
     setDockDirection(initialDirection);
     setMaximized(false);
-    setSplitSizes({});
+    setSplitSizes({ horizontal: {}, vertical: {} });
     setDockSizes({ horizontal: {}, vertical: {} });
   }, [resetVersion, initialDirection]);
   const outputOnly = outputOpen && maximized;
@@ -692,9 +693,9 @@ function LiveWorkspace({
         hidden={outputOnly}
       >
         <ResizablePanelGroup
-          direction={layout === "split-vertical" ? "vertical" : "horizontal"}
-          sizes={splitSizes}
-          onLayoutChange={setSplitSizes}
+          direction={splitDirection}
+          sizes={splitSizes[splitDirection]}
+          onLayoutChange={(sizes) => setSplitSizes((current) => ({ ...current, [splitDirection]: sizes }))}
         >
           <ResizablePanel
             id={`${id}-editor`}
