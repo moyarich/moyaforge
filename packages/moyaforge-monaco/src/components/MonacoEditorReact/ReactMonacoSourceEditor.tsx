@@ -24,7 +24,7 @@ export function ReactMonacoSourceEditor({ decorations, ...props }: ReactMonacoSo
     const collection = createEditorDecorations(instance);
     const apply = () => collection.set(decorations ?? []);
     apply();
-    const subscription = instance.onDidChangeModel(apply);
+    const subscription = instance.onDidChangeModel(() => collection.clear());
     return () => {
       subscription.dispose();
       collection.clear();

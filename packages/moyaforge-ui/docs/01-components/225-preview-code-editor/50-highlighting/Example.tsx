@@ -16,7 +16,7 @@ export default function Example() {
         <button type="button" onClick={() => setLine(0)}>Clear</button>
         <span role="status">{line ? `Line ${line}` : "No highlight"}</span>
       </div>
-      <PreviewCodeEditor files={files} highlights={highlights} />
+      <PreviewCodeEditor title="Source highlighting" files={files} highlights={highlights} />
     </div>
   );
 }

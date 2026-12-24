@@ -8,6 +8,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Added
 
+- Support controlled per-file decorations in MonacoEditorTypeFox.
+
 - Support controlled per-file Monaco decorations and customizable line and inline highlighting styles.
 
 ## [0.1.5] - 2026-12-23
