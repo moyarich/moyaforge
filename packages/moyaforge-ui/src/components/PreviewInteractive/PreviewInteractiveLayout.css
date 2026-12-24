@@ -142,3 +142,11 @@
 .preview-interactive-stacked-group.mf-resizable-group { min-height: 0; height: auto; }
 .preview-interactive-stacked-group > .mf-resizable-panel[hidden],
 .preview-interactive-stacked-group > .mf-resizable-handle[hidden] { display: none; }
+
+/* Auto-height interactive examples must not distribute an indefinite height using zero flex bases. */
+.preview-interactive-stacked-group.mf-resizable-group { display: flex; flex-direction: column; flex: 0 0 auto; height: auto; }
+.preview-interactive-stacked-group > .mf-resizable-panel { flex: 0 0 auto !important; overflow: visible; }
+.preview-interactive-stacked-group > .preview-interactive-split-result { order: -1; }
+.preview-interactive-stacked-group > .mf-resizable-panel[hidden] { display: none; }
+.preview-interactive-header { flex-wrap: wrap; gap: 0.5rem; }
+.preview-interactive-header > .mf-preview-actions { flex-wrap: wrap; }
