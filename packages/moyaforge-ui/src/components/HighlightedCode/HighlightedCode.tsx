@@ -16,6 +16,7 @@ import tsx from "shiki/langs/tsx.mjs";
 import typescript from "shiki/langs/typescript.mjs";
 import javascript from "shiki/langs/javascript.mjs";
 import jsx from "shiki/langs/jsx.mjs";
+import csharp from "shiki/langs/csharp.mjs";
 import css from "shiki/langs/css.mjs";
 import json from "shiki/langs/json.mjs";
 import html from "shiki/langs/html.mjs";
@@ -37,6 +38,7 @@ const DEFAULT_HIGHLIGHTER = /* @__PURE__ */ createHighlighterCoreSync({
     javascript,
     jsx,
     css,
+    csharp,
     json,
     html,
     bash,
@@ -51,6 +53,7 @@ const DEFAULT_HIGHLIGHTER = /* @__PURE__ */ createHighlighterCoreSync({
 /** Source text, grammar selection and optional reusable Shiki highlighter. */
 export interface HighlightedCodeProps {
   code: string;
+  lineNumbers?: boolean;
   highlights?: readonly CodeHighlight[];
   language?: string;
   /** Optional pre-built highlighter; defaults to a shared lazy instance. */
@@ -65,6 +68,7 @@ export interface HighlightedCodeProps {
  */
 export function HighlightedCode({
   code,
+  lineNumbers = false,
   language = DEFAULT_LANGUAGE,
   highlighter = DEFAULT_HIGHLIGHTER,
   highlights = [],
@@ -104,13 +108,13 @@ export function HighlightedCode({
   });
 
   return (
-    <code className="mf-highlighted-code" data-moyaforge-highlighted-code="">
+    <code className={lineNumbers ? "mf-highlighted-code mf-highlighted-code--numbered" : "mf-highlighted-code"} data-moyaforge-highlighted-code="">
       {highlighted.map(({ tokens, lineEndings }, segmentIndex) => (
         <Fragment key={segmentIndex}>
           {tokens.map((line, lineIndex) => (
             <Fragment key={lineIndex}>
               {lineIndex > 0 && lineEndings[lineIndex - 1]}
-              <span className={lineClass(highlights, 1 + lineIndex + highlighted.slice(0, segmentIndex).reduce((sum, segment) => sum + segment.lineEndings.length, 0))}>
+              <span className={["mf-highlighted-code-line", lineClass(highlights, 1 + lineIndex + highlighted.slice(0, segmentIndex).reduce((sum, segment) => sum + segment.lineEndings.length, 0))].filter(Boolean).join(" ")}>
               {line.map((token, tokenIndex) => (
                 <span
                   key={tokenIndex}

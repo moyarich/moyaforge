@@ -1,5 +1,6 @@
 const LANGUAGE_ALIASES: Readonly<Record<string, string>> = {
   ts: "typescript",
+  cs: "csharp",
   js: "javascript",
   sh: "bash",
   shell: "bash",

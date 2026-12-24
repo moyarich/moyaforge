@@ -34,3 +34,7 @@
   color: var(--mr-code-highlight-inline-color, inherit);
   border-radius: var(--mr-code-highlight-inline-border-radius, 2px);
 }
+
+.mf-highlighted-code--numbered { counter-reset: mf-source-line; }
+.mf-highlighted-code--numbered > .mf-highlighted-code-line { counter-increment: mf-source-line; display: inline-block; min-width: 100%; box-sizing: border-box; }
+.mf-highlighted-code--numbered > .mf-highlighted-code-line::before { content: counter(mf-source-line); display: inline-block; width: 3ch; margin-inline-end: 1ch; text-align: end; color: var(--mr-code-line-number-color, light-dark(#71717a, #a1a1aa)); user-select: none; }

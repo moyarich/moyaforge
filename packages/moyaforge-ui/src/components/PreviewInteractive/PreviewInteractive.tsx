@@ -22,6 +22,9 @@ import {
 export interface PreviewInteractiveProps {
   /** Accessible name and visible heading for this example. */
   title: string;
+  layout?: "stacked" | "split";
+  headerDetails?: ReactNode;
+  lineNumbers?: boolean;
   /** Optional introduction beneath the heading. */
   description?: ReactNode;
   /** Source text keyed by displayed filename; highlighting follows the extension. */
@@ -68,6 +71,9 @@ export interface PreviewInteractiveProps {
  */
 export function PreviewInteractive({
   title,
+  layout = "stacked",
+  headerDetails,
+  lineNumbers = false,
   description,
   files,
   highlights = [],
@@ -113,7 +119,7 @@ export function PreviewInteractive({
     );
   return (
     <Preview
-      className={["preview-interactive", className].filter(Boolean).join(" ")}
+      className={["preview-interactive", layout === "split" && "preview-interactive--split", className].filter(Boolean).join(" ")}
       title={title}
       resizable={resizable}
       outputLabel={outputLabel}
@@ -125,6 +131,7 @@ export function PreviewInteractive({
           <strong>{title}</strong>
           {description != null && <p>{description}</p>}
         </div>
+        {headerDetails}
         {output != null && (
           <PreviewActions>
             <PreviewOutputToggle />
@@ -192,6 +199,7 @@ export function PreviewInteractive({
               <pre>
                 <HighlightedCode
                   code={code}
+                  lineNumbers={lineNumbers}
                   language={previewLanguage(path)}
                   highlights={highlights.filter((range) => range.file === path)}
                 />
