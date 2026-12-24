@@ -1,0 +1,9 @@
+.mf-dynamic-array-example, .mf-dynamic-array { display: grid; gap: .75rem; }
+.mf-dynamic-array-example > label { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.mf-dynamic-array { --_mf-dynamic-array-accent: var(--mf-dynamic-array-accent, #6366f1); padding: var(--mf-dynamic-array-padding, .75rem); min-inline-size: 0; }
+.mf-dynamic-array-stats, .mf-dynamic-array-cells { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mf-dynamic-array-cells > div { display: grid; text-align: center; gap: .25rem; }
+.mf-dynamic-array-cells strong { display: grid; place-items: center; inline-size: var(--mf-dynamic-array-cell-size, 2.75rem); block-size: var(--mf-dynamic-array-cell-size, 2.75rem); border: 1px solid var(--mf-preview-interactive-border, currentColor); border-radius: .375rem; }
+.mf-dynamic-array-active, .mf-dynamic-array-current { background: color-mix(in srgb, var(--_mf-dynamic-array-accent) 18%, transparent); }
+.mf-dynamic-array table { inline-size: 100%; border-collapse: collapse; font-size: .875rem; }
+.mf-dynamic-array td, .mf-dynamic-array th { padding: .375rem; text-align: start; }
