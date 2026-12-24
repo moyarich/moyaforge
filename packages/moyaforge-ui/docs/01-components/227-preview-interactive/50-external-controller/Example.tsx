@@ -3,6 +3,9 @@ import { useEffect, useMemo, useRef } from "react";
 import mitt from "mitt";
 import {
   PreviewInteractive,
+  PreviewInteractiveSource,
+  PreviewInteractiveControls,
+  PreviewInteractiveContent,
   type PreviewInteractiveHandle,
 } from "../../../../src/components/PreviewInteractive/index.js";
 
@@ -34,17 +37,18 @@ export default function Example() {
     <PreviewInteractive
       ref={preview}
       title="External events"
-      files={files}
-
-      controls={
+    >
+      <PreviewInteractiveSource files={files} />
+      <PreviewInteractiveControls>
         <>
           <button type="button" onClick={() => events.emit("next")}>Advance externally</button>
           <button type="button" onClick={() => events.emit("reset")}>Reset externally</button>
           <button type="button" onClick={() => events.emit("highlight", 2)}>Highlight line 2</button>
         </>
-      }
-    >
+      </PreviewInteractiveControls>
+      <PreviewInteractiveContent>
       <output>{steps[index]}</output>
+      </PreviewInteractiveContent>
     </PreviewInteractive>
   );
 }

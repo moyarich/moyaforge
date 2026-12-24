@@ -5,6 +5,7 @@ export {
   PreviewInteractiveContent,
   PreviewInteractiveControls,
   PreviewInteractiveMetadata,
+  PreviewInteractiveOutput,
   type PreviewInteractiveSourceProps,
   type PreviewInteractiveProps,
   type PreviewInteractiveHandle,

@@ -22,7 +22,7 @@ import {
 } from "../ResizablePanel/index.js";
 
 /** Content and layout options for an interactive documentation example. */
-export interface PreviewInteractiveProps {
+interface PreviewInteractiveLayoutProps {
   /** Accessible name and visible heading for this example. */
   title: string;
   layout?: "stacked" | "split" | "split-vertical";
@@ -75,12 +75,13 @@ export interface PreviewInteractiveProps {
  * Source text is displayed rather than evaluated; the caller owns interactive state.
  * @example
  * ```tsx
- * <PreviewInteractive title="Button" files={{ "Example.tsx": "<button>Run</button>" }}>
- *   <button>Run</button>
+ * <PreviewInteractive title="Button">
+ *   <PreviewInteractiveSource files={{ "Example.tsx": "<button>Run</button>" }} />
+ *   <PreviewInteractiveContent><button>Run</button></PreviewInteractiveContent>
  * </PreviewInteractive>
  * ```
  */
-export function PreviewInteractiveLayout({
+function PreviewInteractiveLayout({
   title,
   layout = "stacked",
   view: controlledView,
@@ -107,7 +108,7 @@ export function PreviewInteractiveLayout({
   showOutput,
   onOutputChange,
   resizable = true,
-}: PreviewInteractiveProps) {
+}: PreviewInteractiveLayoutProps) {
   const [localView, setLocalView] = useState<View | undefined>();
   const view = controlledView ?? localView ?? (layout === "split" ? "split" : "split-vertical");
   const naturalStack = view === "split-vertical" && localView === undefined && controlledView === undefined && layout === "stacked";
@@ -270,6 +271,9 @@ export function PreviewInteractiveContent({ children }: { children?: ReactNode }
 export function PreviewInteractiveControls({ children }: { children?: ReactNode }) { return <>{children}</>; }
 export function PreviewInteractiveMetadata({ children }: { children?: ReactNode }) { return <>{children}</>; }
 
+export type PreviewInteractiveProps = Omit<PreviewInteractiveLayoutProps, "files" | "lineNumbers" | "primaryFile" | "highlights" | "controls" | "metadata" | "sourceFooter" | "output">;
+export function PreviewInteractiveOutput({ children }: { children?: ReactNode }) { return <>{children}</>; }
+
 export interface PreviewInteractiveHandle {
   setHighlights(highlights: readonly CodeHighlight[]): void;
   clearHighlights(): void;
@@ -318,8 +322,8 @@ export const PreviewInteractive = forwardRef(function PreviewInteractive(
 });
 
 /** Normalize shorthand and direct compound slots into the same workspace. */
-function resolveInteractiveSlots(input: PreviewInteractiveProps): PreviewInteractiveProps {
-  const props = { ...input };
+function resolveInteractiveSlots(input: PreviewInteractiveProps): PreviewInteractiveLayoutProps {
+  const props: PreviewInteractiveLayoutProps = { ...input };
   const content: ReactNode[] = [];
   for (const child of Children.toArray(input.children)) {
     if (isValidElement<PreviewInteractiveSourceProps>(child) && child.type === PreviewInteractiveSource) {
@@ -331,10 +335,12 @@ function resolveInteractiveSlots(input: PreviewInteractiveProps): PreviewInterac
       props.controls = child.props.children;
     } else if (isValidElement<{ children?: ReactNode }>(child) && child.type === PreviewInteractiveMetadata) {
       props.metadata = child.props.children;
+    } else if (isValidElement<{ children?: ReactNode }>(child) && child.type === PreviewInteractiveOutput) {
+      props.output = child.props.children;
     } else if (isValidElement<{ children?: ReactNode }>(child) && child.type === PreviewInteractiveContent) {
       content.push(child.props.children);
     } else {
-      content.push(child);
+      throw new Error("PreviewInteractive requires compound children.");
     }
   }
   props.children = content;
