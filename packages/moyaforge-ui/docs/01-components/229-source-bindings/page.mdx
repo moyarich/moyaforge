@@ -34,3 +34,11 @@ Use native trailing comments, for example `# @step assign {"label":"Assign value
 ## Tree-sitter provider
 
 Use `createTreeSitterBindingProvider({ parse })` with a consumer-owned initialized Tree-sitter parser and language grammar. The callback returns an owned syntax tree, which the provider deletes after extraction. The default association is the preceding named sibling ending on the comment line; override `resolveTarget` for grammar-specific structures. Override `isComment` for custom grammar node names and `toColumn` if parser columns are byte offsets. No parser or WASM assets are bundled.
+
+## Resolve execution frames
+
+```ts
+const resolved = resolveTraceBindings(trace, index, frame => frame.operations);
+```
+
+The selector adapts any consumer-owned frame format. Each returned frame preserves its state and includes resolved bindings (with metadata) and ranges. Unknown keys fail during resolution, before playback. The parser does not execute source code.
