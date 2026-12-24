@@ -1,0 +1,8 @@
+.mf-monaco-highlight-line {
+  background: var(--mr-monaco-highlight-line-background, light-dark(#dbeafe, #1e3a5f));
+}
+
+.mf-monaco-highlight-inline {
+  background: var(--mr-monaco-highlight-inline-background, light-dark(#bfdbfe, #244b78));
+  border-radius: var(--mr-monaco-highlight-inline-radius, 2px);
+}

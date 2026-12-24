@@ -5,6 +5,7 @@ import {
   MonacoFileSession,
   type MonacoFileSessionProps,
 } from "../MonacoFileSession/MonacoFileSession.js";
+import type { MonacoFileDecorations } from "./decorations.js";
 import { ReactMonacoSourceEditor } from "./ReactMonacoSourceEditor.js";
 
 /**
@@ -24,7 +25,8 @@ export interface MonacoEditorReactProps
       | "defaultLanguage"
       | "keepCurrentModel"
     > {
-  // The file session owns model identity, content, language and disposal.
+  /** Controlled decorations keyed by file name. */
+  decorations?: MonacoFileDecorations;
 }
 
 /**
@@ -44,6 +46,7 @@ export function MonacoEditorReact({
   onMount,
   onChange: onEditorChange,
   files,
+  decorations,
   activeFile,
   onFileChange,
   readOnly: sessionReadOnly,
@@ -99,6 +102,7 @@ export function MonacoEditorReact({
             <ReactMonacoSourceEditor
               {...editorProps}
               path={modelPath}
+              decorations={decorations?.[file.name]}
               language={file.language}
               value={value}
               height={height}

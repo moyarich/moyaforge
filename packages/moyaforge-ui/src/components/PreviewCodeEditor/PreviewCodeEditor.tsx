@@ -99,6 +99,8 @@ interface PreviewCodeEditorBaseProps {
   /** Registered Monaco theme. Defaults to the surrounding color scheme. */
   theme?: string;
   options?: MonacoEditorReactProps["options"];
+  /** Controlled decorations keyed by file name. */
+  decorations?: MonacoEditorReactProps["decorations"];
   tools?: ReactNode;
   runtimes?: readonly CodeRuntime[];
   onExecutionEvent?: (event: ExecutionEvent) => void;
@@ -154,6 +156,7 @@ export function PreviewCodeEditor<T = unknown>({
   resizable = true,
   theme,
   options,
+  decorations,
   tools,
   showBreadcrumbs = false,
   renderBreadcrumbs,
@@ -307,6 +310,7 @@ export function PreviewCodeEditor<T = unknown>({
       }}
       height="100%"
       theme={theme}
+      decorations={decorations}
       onMount={(instance) => {
         // The model view is replaced on file switches. Its container persists.
         const node = instance.getContainerDomNode();
