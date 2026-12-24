@@ -84,3 +84,31 @@ export function highlightLine(
     (range) => range.startLine <= line && range.endLine >= line,
   );
 }
+
+/** Split a token at every intersecting inline highlight boundary. */
+export function splitHighlightedToken(
+  text: string,
+  column: number,
+  line: number,
+  highlights: readonly CodeHighlight[],
+) {
+  const ranges = highlightLine(highlights, line)
+    .filter((range) => range.startColumn !== undefined || range.endColumn !== undefined)
+    .map((range) => ({
+      start: Math.max(0, Math.min(text.length, (line === range.startLine ? range.startColumn ?? 1 : 1) - column)),
+      end: Math.max(0, Math.min(text.length, line === range.endLine && range.endColumn !== undefined ? range.endColumn - column : text.length)),
+      className: range.className,
+    }))
+    .filter((range) => range.start < range.end);
+  const boundaries = [...new Set([0, text.length, ...ranges.flatMap((range) => [range.start, range.end])])].sort((a, b) => a - b);
+  return boundaries.slice(0, -1).map((start, index) => {
+    const end = boundaries[index + 1];
+    const active = ranges.filter((range) => range.start <= start && range.end >= end);
+    return {
+      text: text.slice(start, end),
+      className: active.length
+        ? ["mf-code-highlight-inline", ...active.map((range) => range.className)].filter(Boolean).join(" ")
+        : undefined,
+    };
+  });
+}

@@ -324,11 +324,13 @@ export function PreviewCodeEditor<T = unknown>({
                 startLineNumber: range.startLine,
                 endLineNumber: range.endLine,
                 startColumn: range.startColumn ?? 1,
-                endColumn: range.endColumn ?? 1,
+                endColumn: range.endColumn ?? ((file.value.split(/\r\n|\r|\n/)[range.endLine - 1]?.length ?? 0) + 1),
               },
               options: {
                 isWholeLine: range.startColumn === undefined && range.endColumn === undefined,
-                className: ["mf-monaco-highlight-line", range.className].filter(Boolean).join(" "),
+                ...(range.startColumn === undefined && range.endColumn === undefined
+                  ? { className: ["mf-monaco-highlight-line", range.className].filter(Boolean).join(" "), linesDecorationsClassName: "mf-monaco-highlight-gutter" }
+                  : { inlineClassName: ["mf-monaco-highlight-inline", range.className].filter(Boolean).join(" ") }),
               },
             })),
           ],

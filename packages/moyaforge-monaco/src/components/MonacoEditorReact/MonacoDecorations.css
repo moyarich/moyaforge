@@ -12,3 +12,7 @@
   color: var(--mr-code-highlight-inline-color, inherit);
   border-radius: var(--mr-monaco-highlight-inline-radius, var(--mr-code-highlight-inline-border-radius, 2px));
 }
+
+.mf-monaco-highlight-gutter {
+  border-inline-start: var(--mr-code-highlight-gutter-width, 0px) solid var(--mr-code-highlight-gutter-color, transparent);
+}

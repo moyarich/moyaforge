@@ -16,3 +16,21 @@
   border: var(--_mr-code-highlight-border);
   border-radius: var(--_mr-code-highlight-radius);
 }
+
+.mf-highlighted-code .mf-code-highlight-line {
+  display: inline-block;
+  min-width: 100%;
+  box-sizing: border-box;
+  box-shadow: inset var(--mr-code-highlight-gutter-width, 0px) 0 var(--mr-code-highlight-gutter-color, transparent);
+}
+
+.mf-highlighted-code .mf-code-highlight-line span {
+  color: var(--mr-code-highlight-color, revert-layer);
+}
+
+.mf-highlighted-code .mf-code-highlight-inline {
+  --_mr-code-highlight-inline-background: var(--mr-code-highlight-inline-background, light-dark(#bfdbfe, #244b78));
+  background: var(--_mr-code-highlight-inline-background);
+  color: var(--mr-code-highlight-inline-color, inherit);
+  border-radius: var(--mr-code-highlight-inline-border-radius, 2px);
+}

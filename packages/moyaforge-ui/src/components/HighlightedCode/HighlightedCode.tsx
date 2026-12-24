@@ -4,6 +4,7 @@ import {
   resolveLanguage,
   sourceSegments,
   highlightLine,
+  splitHighlightedToken,
   type CodeHighlight,
 } from "./highlightedCodeUtils.js";
 export type { CodeHighlight } from "./highlightedCodeUtils.js";
@@ -76,7 +77,9 @@ export function HighlightedCode({
         {code.split(/(\r\n|\r|\n)/).map((part, index) =>
           index % 2 ? part : (
             <span key={index} className={lineClass(highlights, index / 2 + 1)}>
-              {part}
+              {splitHighlightedToken(part, 1, index / 2 + 1, highlights).map((piece, i) => (
+                <span key={i} className={piece.className}>{piece.text}</span>
+              ))}
             </span>
           ),
         )}
@@ -122,7 +125,14 @@ export function HighlightedCode({
                     } as CSSProperties
                   }
                 >
-                  {token.content}
+                  {splitHighlightedToken(
+                    token.content,
+                    1 + line.slice(0, tokenIndex).reduce((sum, previous) => sum + previous.content.length, 0),
+                    1 + lineIndex + highlighted.slice(0, segmentIndex).reduce((sum, segment) => sum + segment.lineEndings.length, 0),
+                    highlights,
+                  ).map((piece, index) => (
+                    <span key={index} className={piece.className}>{piece.text}</span>
+                  ))}
                 </span>
               ))}
               </span>
@@ -136,7 +146,9 @@ export function HighlightedCode({
 }
 
 function lineClass(highlights: readonly CodeHighlight[], line: number) {
-  const ranges = highlightLine(highlights, line);
+  const ranges = highlightLine(highlights, line).filter(
+    (range) => range.startColumn === undefined && range.endColumn === undefined,
+  );
   return ranges.length
     ? ["mf-code-highlight-line", ...ranges.map((range) => range.className)]
         .filter(Boolean)
