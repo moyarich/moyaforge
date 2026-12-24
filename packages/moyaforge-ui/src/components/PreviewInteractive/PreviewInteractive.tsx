@@ -52,6 +52,8 @@ export interface PreviewInteractiveProps {
   previewDescription?: ReactNode;
   /** Description alongside the source row title. @default "Source files" */
   sourceDescription?: ReactNode;
+  /** Optional content beneath the source files, such as playback or navigation. */
+  sourceFooter?: ReactNode;
   /** Filename to place first in the source tabs. */
   primaryFile?: string;
   /** Additional root class for instance styling. */
@@ -97,6 +99,7 @@ export function PreviewInteractiveLayout({
   metadataTitle = "Resolved metadata",
   previewDescription,
   sourceDescription = "Source files",
+  sourceFooter,
   primaryFile,
   className,
   output,
@@ -187,6 +190,7 @@ export function PreviewInteractiveLayout({
             </CodeTab>
           ))}
         </CodeGroup>
+        {sourceFooter != null && <div className="preview-interactive-source-footer">{sourceFooter}</div>}
       </section>
   );
   const resultContent = (

@@ -29,5 +29,4 @@
   padding: 8px;
 }
 
-.mf-duplicate-controls { display: grid; gap: 0.625rem; min-width: 0; }
 .mf-duplicate-tracing { overflow-wrap: anywhere; }

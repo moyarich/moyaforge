@@ -21,7 +21,8 @@ export default function Example() {
       layout="split"
       lineNumbers
       highlights={step.highlights}
-      controls={<div className="mf-duplicate-controls"><span className="mf-duplicate-tracing">Tracing: <code>nums = [{nums.join(", ")}]</code></span><ControllerPlaybackControls controller={controller} className="mf-duplicate-playback" /></div>}
+      description={<span className="mf-duplicate-tracing">Tracing: <code>nums = [{nums.join(", ")}]</code></span>}
+      sourceFooter={<ControllerPlaybackControls controller={controller} className="mf-duplicate-playback" />}
     >
         <div className="mf-duplicate-state">
           <section className="mf-duplicate-card">

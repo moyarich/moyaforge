@@ -172,3 +172,12 @@
   .preview-interactive-split-group > .mf-resizable-panel[hidden] { display: none; }
   .preview-interactive-split-group > .preview-interactive-split-result { border-top: 1px solid var(--mf-preview-interactive-border); }
 }
+
+.preview-interactive-source-footer {
+  --_mf-preview-interactive-source-footer-gap: var(--mf-preview-interactive-source-footer-gap, 0.75rem);
+  margin-block-start: var(--_mf-preview-interactive-source-footer-gap);
+  min-inline-size: 0;
+}
+.preview-interactive-code { display: flex; flex-direction: column; gap: 0; }
+.preview-interactive-code > .mf-code-group { min-inline-size: 0; }
+.preview-interactive-header > div:first-child { flex: 1 1 12rem; }
