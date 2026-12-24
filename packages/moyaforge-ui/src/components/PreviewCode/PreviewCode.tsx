@@ -19,6 +19,7 @@ import {
   PreviewTitle,
   PreviewActions,
   PreviewCodeToggle,
+  PreviewPaneToggle,
   PreviewSplitToggle,
   PreviewCopyButton,
   PreviewRefreshButton,
@@ -123,7 +124,7 @@ export function PreviewCode({
               onRefresh={() => setRevision((value) => value + 1)}
             />
           )}
-          <PreviewCodeToggle />
+          {sourceOnly ? <PreviewCodeToggle /> : <><PreviewPaneToggle view="preview" /><PreviewPaneToggle view="code" /></>}
           {!sourceOnly && <><PreviewSplitToggle /><PreviewSplitToggle direction="vertical" /></>}
           <PreviewCopyButton />
           {output != null && <PreviewOutputToggle />}

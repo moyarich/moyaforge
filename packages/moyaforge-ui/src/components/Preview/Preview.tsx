@@ -12,7 +12,7 @@ import {
   type View,
 } from "./PreviewContext.js";
 import { PreviewActions } from "./PreviewActions.js";
-import { PreviewSplitToggle, PreviewCodeToggle } from "./PreviewCodeToggle.js";
+import { PreviewSplitToggle, PreviewPaneToggle } from "./PreviewCodeToggle.js";
 import { PreviewContent } from "./PreviewContent.js";
 import { PreviewCopyButton } from "./PreviewCopyButton.js";
 import { isPreviewSlot } from "./previewUtils.js";
@@ -121,7 +121,8 @@ export function Preview({
                 <PreviewActions>
                   {source !== undefined && (
                     <>
-                      <PreviewCodeToggle />
+                      <PreviewPaneToggle view="preview" />
+                      <PreviewPaneToggle view="code" />
                       <PreviewSplitToggle />
                       <PreviewSplitToggle direction="vertical" />
                       <PreviewCopyButton />
