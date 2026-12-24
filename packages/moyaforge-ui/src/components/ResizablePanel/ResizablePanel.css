@@ -46,3 +46,25 @@
 .mf-resizable-group-vertical > .mf-resizable-handle::before {
   inset: -4px 0;
 }
+
+.mf-resizable-panel {
+  box-sizing: border-box;
+  flex-shrink: 1;
+}
+.mf-resizable-handle {
+  flex-basis: var(--mr-resizable-handle-size, 6px);
+  background: transparent;
+}
+.mf-resizable-handle::after {
+  content: "";
+  position: absolute;
+  inset: 0 50% 0 auto;
+  width: 1px;
+  background: var(--_mf-resizable-border);
+  pointer-events: none;
+}
+.mf-resizable-group-vertical > .mf-resizable-handle::after {
+  inset: 50% 0 auto;
+  width: auto;
+  height: 1px;
+}

@@ -124,28 +124,7 @@ export function PreviewInteractiveLayout({
         {metadata}
       </section>
     );
-  return (
-    <Preview
-      className={["preview-interactive", layout === "split" && "preview-interactive--split", className].filter(Boolean).join(" ")}
-      title={title}
-      resizable={resizable}
-      outputLabel={outputLabel}
-      showOutput={showOutput}
-      onOutputChange={onOutputChange}
-    >
-      <PreviewHeader className="preview-interactive-header">
-        <div>
-          <strong>{title}</strong>
-          {description != null && <p>{description}</p>}
-        </div>
-        {headerDetails}
-        {output != null && (
-          <PreviewActions>
-            <PreviewOutputToggle />
-          </PreviewActions>
-        )}
-      </PreviewHeader>
-      {(controlsContent || metadataContent) && (
+  const configuration = (controlsContent || metadataContent) && (
         <div className="preview-interactive-configuration">
           {controlsContent && metadataContent ? (
             <ResizablePanelGroup>
@@ -172,26 +151,9 @@ export function PreviewInteractiveLayout({
             </div>
           )}
         </div>
-      )}
-      <PreviewContent asChild>
-        <section
-          className="preview-interactive-row"
-          aria-label={`${title} result`}
-        >
-          <div className="preview-interactive-row-title">
-            <PanelLeft aria-hidden="true" />
-            <strong>Preview</strong>
-            {previewDescription != null && <span>{previewDescription}</span>}
-          </div>
-          {children}
-        </section>
-      </PreviewContent>
-      {output != null && (
-        <PreviewOutput className="preview-interactive-row">
-          {output}
-        </PreviewOutput>
-      )}
-      <section
+  );
+  const sourceContent = (
+    <section
         className="preview-interactive-row preview-interactive-code"
         aria-label={`${title} source`}
       >
@@ -215,6 +177,68 @@ export function PreviewInteractiveLayout({
           ))}
         </CodeGroup>
       </section>
+  );
+  const resultContent = (
+    <PreviewContent asChild>
+        <section
+          className="preview-interactive-row"
+          aria-label={`${title} result`}
+        >
+          <div className="preview-interactive-row-title">
+            <PanelLeft aria-hidden="true" />
+            <strong>Preview</strong>
+            {previewDescription != null && <span>{previewDescription}</span>}
+          </div>
+          {children}
+        </section>
+      </PreviewContent>
+  );
+  return (
+    <Preview
+      className={["preview-interactive", layout === "split" && "preview-interactive--split", className].filter(Boolean).join(" ")}
+      title={title}
+      resizable={resizable}
+      outputLabel={outputLabel}
+      showOutput={showOutput}
+      onOutputChange={onOutputChange}
+    >
+      <PreviewHeader className="preview-interactive-header">
+        <div>
+          <strong>{title}</strong>
+          {description != null && <p>{description}</p>}
+        </div>
+        {headerDetails}
+        {output != null && (
+          <PreviewActions>
+            <PreviewOutputToggle />
+          </PreviewActions>
+        )}
+      </PreviewHeader>
+      {layout === "split" ? (
+        <ResizablePanelGroup className="preview-interactive-split-group">
+          <ResizablePanel defaultSize={52} minSize={25} className="preview-interactive-split-source">
+            {sourceContent}
+            {configuration}
+          </ResizablePanel>
+          <ResizableHandle aria-label="Resize source and preview" />
+          <ResizablePanel defaultSize={48} minSize={25} className="preview-interactive-split-result">
+            {resultContent}
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      ) : (
+        <>
+          {configuration}
+          {resultContent}
+          {sourceContent}
+        </>
+      )}
+
+      {output != null && (
+        <PreviewOutput className="preview-interactive-row">
+          {output}
+        </PreviewOutput>
+      )}
+
     </Preview>
   );
 }

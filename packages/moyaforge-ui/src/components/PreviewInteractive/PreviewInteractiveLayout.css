@@ -103,51 +103,38 @@
 }
 
 .mf-preview.preview-interactive--split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  grid-template-areas:
-    "header header"
-    "source result"
-    "controls result"
-    "output output";
-  grid-template-rows: auto auto 1fr auto;
-  align-items: stretch;
-  gap: var(--mr-preview-interactive-split-gap, 0px);
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
 }
-
-.mf-preview.preview-interactive--split > .preview-interactive-header {
-  grid-area: header;
+.preview-interactive-split-group.mf-resizable-group {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  border-top: 1px solid var(--mf-preview-interactive-border);
 }
-.mf-preview.preview-interactive--split > .preview-interactive-configuration {
-  grid-area: controls;
-  min-width: 0;
+.preview-interactive-split-source,
+.preview-interactive-split-result {
+  display: flex;
+  flex-direction: column;
 }
-.mf-preview.preview-interactive--split > .preview-interactive-code {
-  grid-area: source;
-}
-.mf-preview.preview-interactive--split > .mf-preview-content {
-  grid-area: result;
-  border-inline-start: 1px solid var(--mf-preview-interactive-border);
-}
-.mf-preview.preview-interactive--split > .mf-preview-output {
-  grid-area: output;
-}
-.mf-preview.preview-interactive--split > .preview-interactive-row,
-.mf-preview.preview-interactive--split > .preview-interactive-configuration {
-  min-inline-size: 0;
-  box-sizing: border-box;
+.preview-interactive-split-source > .preview-interactive-code,
+.preview-interactive-split-result > .preview-interactive-row {
+  border-top: 0;
+  flex: 1 1 auto;
 }
 .preview-interactive-code .mf-code-group {
   width: 100%;
   min-width: 0;
 }
-@media (max-width: 760px) {
-  .mf-preview.preview-interactive--split {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "header" "source" "controls" "result" "output";
-    grid-template-rows: auto;
+@container (max-width: 600px) {
+  .preview-interactive-split-group.mf-resizable-group {
+    display: block;
   }
-  .mf-preview.preview-interactive--split > .mf-preview-content {
-    border-inline-start: 0;
+  .preview-interactive-split-group > .mf-resizable-handle {
+    display: none;
+  }
+  .preview-interactive-split-result {
+    border-top: 1px solid var(--mf-preview-interactive-border);
   }
 }
