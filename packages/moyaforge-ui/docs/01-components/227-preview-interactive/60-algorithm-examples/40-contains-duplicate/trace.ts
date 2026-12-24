@@ -1,7 +1,9 @@
+export const operationIds = ["guard","initialize","iterate","add","duplicate","unique"] as const;
+export type Operation = (typeof operationIds)[number];
 
 interface TraceStep<T> {
   state: T;
-  operations: readonly string[];
+  operations: readonly Operation[];
 }
 
 export const nums = [1, 2, 3, 3] as const;
@@ -30,7 +32,7 @@ export interface DuplicateState {
 }
 
 export function createTrace(values: readonly number[]): TraceStep<DuplicateState>[] {
-  const frame = (state: DuplicateState, operations: string[]): TraceStep<DuplicateState> => ({
+  const frame = (state: DuplicateState, operations: Operation[]): TraceStep<DuplicateState> => ({
     state,
     operations,
   });

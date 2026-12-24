@@ -1,11 +1,11 @@
 import { useEffect, useMemo } from "react";
 import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveContent, PreviewInteractiveControls } from "../../../../../src/components/PreviewInteractive/index.js";
 import { ControllerPlaybackControls, createPlaybackController, usePlaybackController } from "../../../../../src/components/PlaybackControls/index.js";
-import { annotatedFiles, steps } from "./trace.js";
+import { annotatedFiles, operationIds, steps } from "./trace.js";
 import "./Example.css";
-import { prepareSources } from "./sourceHighlights.js";
+import { prepareSources } from "../sourceHighlights.js";
 
-const { files, resolveHighlights } = prepareSources(annotatedFiles);
+const { files, resolveHighlights } = prepareSources(annotatedFiles, operationIds);
 
 export default function Example() {
   const controller = useMemo(() => createPlaybackController({ steps }), []);

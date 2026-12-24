@@ -1,3 +1,5 @@
+export const operationIds = ["value","next"] as const;
+export type Operation = (typeof operationIds)[number];
 export const annotatedFiles = {
   "Python.py": "class ListNode:\n    def __init__(self, val):\n        self.val = val /* @step:value */\n        self.next = None /* @step:next */",
   "Java.java": "class ListNode {\n    String val; ListNode next;\n    ListNode(String val) {\n        this.val = val; /* @step:value */\n        this.next = null; /* @step:next */\n    }\n}",
@@ -8,4 +10,4 @@ export const annotatedFiles = {
   "Kotlin.kt": "class ListNode(value: String) {\n    val value = value /* @step:value */\n    var next: ListNode? = null /* @step:next */\n}",
   "Swift.swift": "class ListNode {\n    var val: String\n    var next: ListNode?\n    init(_ val: String) {\n        self.val = val /* @step:value */\n        self.next = nil /* @step:next */\n    }\n}",
 };
-export const steps = [0, 1].map((state) => ({ state, operations: [state === 0 ? "value" : "next"] }));
+export const steps = [0, 1].map((state) => ({ state, operations: [state === 0 ? "value" : "next"] as Operation[] }));
