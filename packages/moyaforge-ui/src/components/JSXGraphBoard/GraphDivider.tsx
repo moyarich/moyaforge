@@ -60,7 +60,7 @@ export function GraphDivider({
 }) {
   return (
     <div
-      className="jsxgraph-board-divider"
+      className="jsxgraph-board-divider mf-resizable-handle"
       role="separator"
       tabIndex={0}
       aria-label="Resize graph sidebar"
@@ -117,8 +117,6 @@ export function GraphDivider({
           setSidebarSize(event.key === "Home" ? 15 : 60);
         }
       }}
-    >
-      <span aria-hidden="true" />
-    </div>
+    />
   );
 }

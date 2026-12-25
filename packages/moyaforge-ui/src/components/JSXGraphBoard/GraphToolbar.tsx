@@ -278,7 +278,7 @@ export function GraphToolbar({
 
   const resizeEdge = showResize && (
     <div
-      className="jsxgraph-board-controls-resize"
+      className="jsxgraph-board-controls-resize mf-resizable-handle"
       role="separator"
       tabIndex={0}
       aria-orientation="vertical"

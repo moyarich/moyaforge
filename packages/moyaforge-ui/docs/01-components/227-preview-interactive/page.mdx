@@ -9,6 +9,10 @@ Use `PreviewInteractive` to document how changing an input affects a rendered
 component. Supply the controls, resolved values, and live result from your
 React state. The source panel shows the text you pass in `files`.
 
+Use `<PreviewInteractiveHeader placement="left" resizable toggleable>` to put controls in a resizable column. Open **⋯** and choose a **Header position** to move the header without resetting the example. Omit `toggleable` to hide the menu. Below 44rem, side columns stack above or below the panels. The outer frame’s `resizable` prop works independently.
+
+Add `scrollToLine` to `PreviewInteractiveSource` to follow the first highlighted line in the active file during playback. Use `scrollToLine={12}` to reveal a specific line instead. Omit the prop to keep scrolling manual. Custom renderers receive the resolved one-based line number as `scrollToLine` and handle scrolling themselves.
+
 ## Installation
 
 <CodeGroup label="Install Preview Interactive">
@@ -40,6 +44,8 @@ component works without a preview-specific Vite plugin.
 
 ## Content and layout
 
+With `layout="split-vertical"`, use `verticalSourceSize` to set the initial percentage of space for source code. The default is 52. Choose a value from 25 to 75 to leave room for both panes.
+
 | Prop                                      | What to pass                                                           |
 | ----------------------------------------- | ---------------------------------------------------------------------- |
 | `title`, `description`                    | A heading and an optional introduction.                                |
@@ -69,3 +75,34 @@ to customize an instance.
 ## Playback
 
 Compose the optional standalone `PlaybackControls` component with your own state or controller. Pass highlights, controls and rendered content as reactive props. The workspace does not require playback.
+
+## Custom source renderer
+
+Pass a stable React component to the source slot's `renderer` prop. The default remains HighlightedCode. The component receives file, code, language, lineNumbers and file-local highlights; it owns its own editor lifecycle and rendering. File tabs and playback remain independent.
+
+```tsx
+import type { PreviewInteractiveSourceRendererProps } from "@/components/ui/PreviewInteractive";
+
+function PlainSource({ code, file }: PreviewInteractiveSourceRendererProps) {
+  return <pre aria-label={file}>{code}</pre>;
+}
+
+<PreviewInteractiveSource files={files} highlights={ranges} renderer={PlainSource} />
+```
+
+For Monaco, adapt the supplied highlights using the native decoration API in your renderer and use a read-only editor when displaying a fixed trace. Keep the renderer component identity stable between frames.
+
+## Workspace header and footer
+
+Use these full-width slots immediately before and after the source/preview panel group. They remain visible in every view and are independent of the source-only footer and the optional output panel.
+
+```tsx
+<PreviewInteractive title="Example">
+  <PreviewInteractiveHeader>Current operation</PreviewInteractiveHeader>
+  <PreviewInteractiveSource files={files} />
+  <PreviewInteractiveContent>Result</PreviewInteractiveContent>
+  <PreviewInteractiveFooter>Playback controls</PreviewInteractiveFooter>
+</PreviewInteractive>
+```
+
+Customize the slot padding and separator with `--mf-preview-interactive-slot-padding` and `--mf-preview-interactive-slot-border`.

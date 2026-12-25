@@ -1,7 +1,7 @@
 import "../../../10-markdown-and-mdx/examples/FrontmatterDemos.css";
 import "./PreviewRegistryViews.css";
 import { useState, type ChangeEvent } from "react";
-import { PreviewInteractive } from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
+import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveMetadata, PreviewInteractiveControls, PreviewInteractiveContent } from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
 import { createVirtualRegistry } from "../../../../_shared/virtual-mdx/virtual-registry.js";
 import { createFrontmatterFiles } from "../../../10-markdown-and-mdx/examples/frontmatter-demo.js";
 import { PreviewFrontmatterSite } from "../../../10-markdown-and-mdx/examples/PreviewFrontmatterSite.js";
@@ -29,12 +29,25 @@ export default function PreviewRegistryViews() {
       className="frontmatter-demo"
       title="Files, routes, and navigation"
       description="One virtual source, three documents, and the registry views used by your app."
-      files={files}
-      primaryFile={`${source}/01-installation/page.md`}
       sourceDescription="Example source files"
       previewDescription="Registry output and working sidebar"
-      controls={
-        <div className="frontmatter-fields">
+    >
+      <PreviewInteractiveSource files={files} primaryFile={`${source}/01-installation/page.md`} />
+      <PreviewInteractiveMetadata>        <div className="frontmatter-metadata">
+          <dl>
+            <dt>pages</dt>
+            <dd>{registry.pages.length} discovered documents</dd>
+            <dt>routes</dt>
+            <dd>{registry.routes.length} routable pages</dd>
+            <dt>navigation</dt>
+            <dd>{registry.navigation.length} visible pages</dd>
+          </dl>
+          <p className="frontmatter-caption">
+            The source key changes the route prefix. Visibility changes
+            inventory membership, not the source filename.
+          </p>
+        </div></PreviewInteractiveMetadata>
+      <PreviewInteractiveControls>        <div className="frontmatter-fields">
           <label>
             Source key
             <select value={source} onChange={updateSource}>
@@ -50,25 +63,8 @@ export default function PreviewRegistryViews() {
               <option>disabled</option>
             </select>
           </label>
-        </div>
-      }
-      metadata={
-        <div className="frontmatter-metadata">
-          <dl>
-            <dt>pages</dt>
-            <dd>{registry.pages.length} discovered documents</dd>
-            <dt>routes</dt>
-            <dd>{registry.routes.length} routable pages</dd>
-            <dt>navigation</dt>
-            <dd>{registry.navigation.length} visible pages</dd>
-          </dl>
-          <p className="frontmatter-caption">
-            The source key changes the route prefix. Visibility changes
-            inventory membership, not the source filename.
-          </p>
-        </div>
-      }
-    >
+        </div></PreviewInteractiveControls>
+      <PreviewInteractiveContent>
       <div className="registry-views-table">
         <table>
           <caption>Generated page records</caption>
@@ -97,6 +93,7 @@ export default function PreviewRegistryViews() {
         </table>
       </div>
       <PreviewFrontmatterSite files={files} registry={registry} />
+      </PreviewInteractiveContent>
     </PreviewInteractive>
   );
 }

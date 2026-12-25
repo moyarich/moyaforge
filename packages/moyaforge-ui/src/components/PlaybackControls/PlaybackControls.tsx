@@ -1,6 +1,6 @@
 import "./PlaybackControls.css";
-import { useSyncExternalStore, type CSSProperties } from "react";
-import { SkipBack, ChevronLeft, Play, Pause, ChevronRight, SkipForward } from "lucide-react";
+import { useId, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { ChevronDown, SkipBack, ChevronLeft, Play, Pause, ChevronRight, SkipForward } from "lucide-react";
 import type { PlaybackController } from "./playbackController.js";
 
 export function usePlaybackController<T>(controller: PlaybackController<T>) {
@@ -15,8 +15,11 @@ export interface PlaybackControlsProps {
   onSeek: (index: number) => void;
   onPlayingChange: (playing: boolean) => void;
   onSpeedChange: (speed: number) => void;
+  /** Preset rates for buttons and select mode. */
   speedOptions?: readonly number[];
-  speedControl?: "buttons" | "select" | "none";
+  /** Increment for the speed slider and number input. Defaults to 0.05. */
+  speedStep?: number;
+  speedControl?: "buttons" | "select" | "slider" | "none";
   showBoundaryButtons?: boolean;
   showPosition?: boolean;
   showSeek?: boolean;
@@ -27,12 +30,15 @@ export interface PlaybackControlsProps {
 
 export function PlaybackControls({
   stepCount, index, playing, speed, onSeek, onPlayingChange, onSpeedChange,
-  speedOptions = [0.5, 1, 2], speedControl = "buttons",
+  speedControl = "buttons", speedOptions = [0.5, 1, 2], speedStep = 0.05,
   showBoundaryButtons = true, showPosition = true, showSeek = true,
   playFirst = false, className, style,
 }: PlaybackControlsProps) {
+  const speedId = useId();
   const last = Math.max(0, stepCount - 1);
   const hasStep = stepCount > 0;
+  const [draftSpeed, setDraftSpeed] = useState<string>();
+  const speedRange = { min: 0.1, max: 3, step: speedStep };
   return (
     <div className={["mf-playback-controls", playFirst && "mf-playback-controls--play-first", className].filter(Boolean).join(" ")} style={style}>
       <div className="mf-playback-navigation" role="group" aria-label="Playback navigation">
@@ -51,7 +57,63 @@ export function PlaybackControls({
           <button key={rate} type="button" aria-pressed={speed === rate} onClick={() => onSpeedChange(rate)}>{rate}x</button>
         ))}
       </div>}
-      {speedControl === "select" && <select className="mf-playback-speed-select" aria-label="Playback speed" value={speed} onChange={(event) => onSpeedChange(Number(event.currentTarget.value))}>{speedOptions.map((rate) => <option key={rate} value={rate}>{rate}x</option>)}</select>}
+      {speedControl === "select" && (
+        <select
+          className="mf-playback-speed-select"
+          aria-label="Playback speed"
+          value={speed}
+          onChange={event => onSpeedChange(Number(event.currentTarget.value))}
+        >
+          {speedOptions.map(rate => <option key={rate} value={rate}>{rate}x</option>)}
+        </select>
+      )}
+      {speedControl === "slider" && (
+        <>
+          <button
+            type="button"
+            className="mf-playback-speed-trigger"
+            popoverTarget={speedId}
+            title="Playback speed"
+            aria-label={`Playback speed, ${speed}×`}
+          >
+            {speed}× <ChevronDown size={13} aria-hidden="true" />
+          </button>
+          <div id={speedId} popover="auto" className="mf-playback-speed-slider">
+            <label>
+              Speed
+              <input
+                type="range"
+                aria-label="Playback speed"
+                aria-valuetext={`${speed}×`}
+                {...speedRange}
+                value={speed}
+                onChange={event => onSpeedChange(event.currentTarget.valueAsNumber)}
+              />
+            </label>
+            <input
+              type="number"
+              inputMode="decimal"
+              aria-label="Exact playback speed"
+              {...speedRange}
+              value={draftSpeed ?? speed}
+              onChange={event => {
+                const input = event.currentTarget;
+                setDraftSpeed(input.value);
+                if (input.validity.valid && Number.isFinite(input.valueAsNumber)) {
+                  onSpeedChange(input.valueAsNumber);
+                }
+              }}
+              onBlur={() => setDraftSpeed(undefined)}
+              onKeyDown={event => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  event.currentTarget.blur();
+                }
+              }}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }

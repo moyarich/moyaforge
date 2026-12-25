@@ -112,7 +112,6 @@ export function ResizablePanel({
         {
           ...style,
           flexGrow: context.sizes[panelId] ?? defaultSize,
-          flexBasis: 0,
         } as CSSProperties
       }
     />

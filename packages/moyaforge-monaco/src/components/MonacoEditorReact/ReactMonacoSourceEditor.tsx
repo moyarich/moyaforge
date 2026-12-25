@@ -70,6 +70,9 @@ export function ReactMonacoSourceEditor({ decorations, ...props }: ReactMonacoSo
           detectIndentation: false,
           wordWrap: "on",
           smoothScrolling: true,
+          // Avoid forcing the text layer onto a separate compositor layer.
+          // Consumers can restore native layer hinting through editor options.
+          disableLayerHinting: true,
           folding: true,
           glyphMargin: false,
           stickyScroll: { enabled: false },

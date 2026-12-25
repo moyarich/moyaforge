@@ -209,7 +209,6 @@
   color: var(--_mf-jsxgraph-board-foreground);
 }
 .jsxgraph-board .jsxgraph-board-button:focus-visible,
-.jsxgraph-board-divider:focus-visible,
 .jsxgraph-board-tooltip-trigger:focus-visible {
   outline: 2px solid var(--_mf-jsxgraph-board-ring);
   outline-offset: -2px;
@@ -240,7 +239,7 @@
   grid-template-columns: minmax(
       0,
       calc(var(--_mf-jsxgraph-board-sidebar-size, 30%) - 4px)
-    ) 8px minmax(0, 1fr);
+    ) var(--mr-resizable-handle-size, 8px) minmax(0, 1fr);
 }
 .jsxgraph-board-resizable .jsxgraph-board-sidebar {
   border: 0;
@@ -260,7 +259,7 @@
   grid-template-rows: minmax(
       0,
       calc(var(--_mf-jsxgraph-board-sidebar-size, 30%) - 4px)
-    ) 8px minmax(0, 1fr);
+    ) var(--mr-resizable-handle-size, 8px) minmax(0, 1fr);
 }
 .jsxgraph-board-stacked .jsxgraph-board-sidebar {
   border-inline-end: 0;

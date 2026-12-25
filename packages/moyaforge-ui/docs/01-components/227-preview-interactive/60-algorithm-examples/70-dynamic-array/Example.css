@@ -1,0 +1,182 @@
+/* Size the workspace from the rendered example. Keep long source files scrollable. */
+.mf-dynamic-array-example .preview-interactive-header-group {
+  flex-shrink: 1;
+}
+.mf-dynamic-array-example .preview-interactive-vertical-group {
+  block-size: auto;
+  min-block-size: var(--mf-preview-interactive-split-height);
+  flex: 1 1 0%;
+}
+.mf-dynamic-array-example .mf-resizable-group-vertical > .mf-resizable-panel {
+  flex-basis: 0%;
+}
+.mf-dynamic-array-example .preview-interactive-vertical-group > .preview-interactive-split-source {
+  contain: size;
+  contain-intrinsic-block-size: 12rem;
+}
+@container interactive-workspace (max-width: 46rem) {
+  .mf-dynamic-array-example .preview-interactive-vertical-group > .preview-interactive-split-source {
+    contain-intrinsic-block-size: 18rem;
+  }
+}
+
+.mf-dynamic-array-example {
+  --_mf-dynamic-array-accent: var(--mf-dynamic-array-accent, #6366f1);
+  --_mf-dynamic-array-border: var(--mf-dynamic-array-border, color-mix(in srgb, currentColor 16%, transparent));
+  --_mf-dynamic-array-surface: var(--mf-dynamic-array-surface, color-mix(in srgb, currentColor 4%, transparent));
+  --_mf-dynamic-array-muted: var(--mf-dynamic-array-muted, color-mix(in srgb, currentColor 70%, transparent));
+  --_mf-dynamic-array-radius: var(--mf-dynamic-array-radius, .5rem);
+  --_mf-dynamic-array-gap: var(--mf-dynamic-array-gap, .75rem);
+  --_mf-dynamic-array-cell-size: var(--mf-dynamic-array-cell-size, 2.75rem);
+  --_mf-dynamic-array-success: var(--mf-dynamic-array-success, #15803d);
+  --_mf-dynamic-array-error: var(--mf-dynamic-array-error, #dc2626);
+  min-inline-size: 0;
+  container: dynamic-array / inline-size;
+  --mf-preview-interactive-split-height: 24rem;
+}
+.mf-dynamic-array { display: grid; gap: var(--_mf-dynamic-array-gap); padding: var(--mf-dynamic-array-padding, .75rem); min-inline-size: 0; }
+.mf-dynamic-array-example .preview-interactive-workspace-header {
+  container: array-toolbar / inline-size;
+}
+.mf-dynamic-array-toolbar {
+  --mr-playback-controls-button-size: 2.125rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--_mf-dynamic-array-gap);
+  font-size: var(--mr-playback-controls-font-size, .8125rem);
+  line-height: 1.4;
+}
+.mf-dynamic-array-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .375rem;
+}
+.mf-dynamic-array-toolbar select {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  block-size: var(--mr-playback-controls-button-size);
+  font: inherit;
+  color: inherit;
+  background: var(--_mf-dynamic-array-surface);
+  border: 1px solid var(--_mf-dynamic-array-border);
+  border-radius: var(--_mf-dynamic-array-radius);
+  padding-inline: .5rem;
+  cursor: pointer;
+}
+.mf-dynamic-array-toolbar .mf-playback-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.mf-dynamic-array-toolbar .mf-playback-navigation {
+  grid-column: 1 / -1;
+  justify-content: space-between;
+}
+.mf-dynamic-array-toolbar input[type="range"] { block-size: 1.5rem; margin: 0; }
+@container array-toolbar (min-width: 26rem) {
+  .mf-dynamic-array-toolbar .mf-playback-controls {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .mf-dynamic-array-toolbar .mf-playback-navigation { grid-column: auto; }
+}
+@container array-toolbar (min-width: 39rem) {
+  .mf-dynamic-array-toolbar {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    column-gap: 1.25rem;
+    row-gap: .25rem;
+  }
+  .mf-dynamic-array-toolbar .mf-playback-controls { grid-area: 1 / 2 / 3 / 3; }
+}
+.mf-dynamic-array-field select:focus-visible { outline: 2px solid var(--_mf-dynamic-array-accent); outline-offset: 2px; }
+.mf-dynamic-array-progress { color: var(--_mf-dynamic-array-muted); }
+.mf-dynamic-array-muted, .mf-dynamic-array small { color: var(--_mf-dynamic-array-muted); font-size: .75rem; }
+.mf-dynamic-array-operation, .mf-dynamic-array-buffer, .mf-dynamic-array-results { border: 1px solid var(--_mf-dynamic-array-border); border-radius: var(--_mf-dynamic-array-radius); padding: .75rem; min-inline-size: 0; }
+.mf-dynamic-array-operation { display: grid; gap: .25rem; background: var(--_mf-dynamic-array-surface); }
+.mf-dynamic-array-operation p, .mf-dynamic-array h4 { margin: 0; }
+.mf-dynamic-array-operation p { font-size: .875rem; }
+.mf-dynamic-array-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.mf-dynamic-array-stats > div { display: grid; gap: .25rem; padding: .5rem; border: 1px solid var(--_mf-dynamic-array-border); border-radius: var(--_mf-dynamic-array-radius); }
+.mf-dynamic-array-stats strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.mf-dynamic-array-utilization { inline-size: 100%; block-size: .5rem; accent-color: var(--_mf-dynamic-array-accent); }
+.mf-dynamic-array-buffer h4 { display: flex; justify-content: space-between; gap: .5rem; margin-block-end: .75rem; font-size: .875rem; }
+.mf-dynamic-array-cells { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mf-dynamic-array-cells > div { display: grid; text-align: center; gap: .25rem; }
+.mf-dynamic-array-cell { display: grid; place-items: center; inline-size: var(--_mf-dynamic-array-cell-size); block-size: var(--_mf-dynamic-array-cell-size); border: 1px solid var(--_mf-dynamic-array-border); border-radius: var(--_mf-dynamic-array-radius); font-variant-numeric: tabular-nums; }
+.mf-dynamic-array-empty { border-style: dashed; color: var(--_mf-dynamic-array-muted); }
+.mf-dynamic-array-filled { background: color-mix(in srgb, var(--_mf-dynamic-array-accent) 12%, transparent); }
+.mf-dynamic-array-active { outline: 2px solid var(--_mf-dynamic-array-accent); outline-offset: 2px; }
+.mf-dynamic-array-legend { display: flex; flex-wrap: wrap; gap: .75rem; font-size: .75rem; color: var(--_mf-dynamic-array-muted); }
+.mf-dynamic-array-table-scroll { overflow-x: auto; }
+.mf-dynamic-array table { inline-size: 100%; border-collapse: collapse; font-size: .8125rem; }
+.mf-dynamic-array td, .mf-dynamic-array th { padding: .5rem .375rem; text-align: start; border-block-end: 1px solid var(--_mf-dynamic-array-border); white-space: nowrap; }
+.mf-dynamic-array-current { background: color-mix(in srgb, var(--_mf-dynamic-array-accent) 12%, transparent); }
+.mf-dynamic-array-pass { color: var(--_mf-dynamic-array-success); font-weight: 600; }
+.mf-dynamic-array-fail { color: var(--_mf-dynamic-array-error); font-weight: 600; }
+
+/* Fill the available preview pane while keeping both rows usable when resized. */
+.mf-dynamic-array-example:has(.preview-interactive-vertical-group) {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+.mf-dynamic-array-example .preview-interactive:has(.preview-interactive-vertical-group) {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+.mf-dynamic-array-example .preview-interactive-split-result {
+  container: array-result / inline-size;
+}
+@container array-result (min-width: 44rem) {
+  .mf-dynamic-array {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    padding: 0;
+  }
+  .mf-dynamic-array-buffer, .mf-dynamic-array-results { min-inline-size: 0; }
+  .mf-dynamic-array-results { grid-column: 2; grid-row: 1 / span 6; }
+  .mf-dynamic-array > :not(.mf-dynamic-array-results) { grid-column: 1; }
+}
+.mf-dynamic-array-stats > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.mf-dynamic-array-operation {
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: 0.75rem;
+}
+.mf-dynamic-array-operation p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+@container dynamic-array (max-width: 34rem) {
+  .mf-dynamic-array-stats > div, .mf-dynamic-array-operation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}
+
+@container interactive-workspace (min-width: 44rem) {
+  .mf-dynamic-array-example .mf-resizable-group-horizontal > .preview-interactive-header-pane {
+    min-inline-size: 15rem;
+  }
+  .mf-dynamic-array-example .mf-resizable-group-horizontal > .preview-interactive-header-pane .preview-interactive-workspace-header {
+    padding: .75rem;
+    border-block-start: 1px solid var(--_mf-dynamic-array-border);
+    border-block-end: 0;
+  }
+}
+
+@container array-result (max-width: 44rem) {
+  .mf-dynamic-array {
+    --_mf-dynamic-array-gap: 0.5rem;
+    --_mf-dynamic-array-cell-size: 2rem;
+    padding: 0;
+  }
+  .mf-dynamic-array td, .mf-dynamic-array th { padding-block: 0.25rem; }
+  .mf-dynamic-array-buffer h4, .mf-dynamic-array-results h4 { margin: 0 0 0.5rem; }
+}

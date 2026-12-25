@@ -1,0 +1,32 @@
+.mf-encode-decode {
+  --_mf-encode-decode-accent: var(--mr-encode-decode-accent, #8b5cf6);
+  --_mf-encode-decode-gap: var(--mr-encode-decode-gap, 0.5rem);
+  display: grid;
+  gap: var(--_mf-encode-decode-gap);
+  min-width: 0;
+}
+.mf-encode-decode section {
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+}
+.mf-encode-decode form, .mf-encode-decode-cells {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--_mf-encode-decode-gap);
+}
+.mf-encode-decode-cells > div {
+  display: grid;
+  text-align: center;
+  gap: 0.25rem;
+}
+.mf-encode-decode-cells code {
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 0.375rem;
+  padding: 0.5rem;
+}
+.mf-encode-decode-cells .mf-encode-decode-active {
+  border-color: var(--_mf-encode-decode-accent);
+  background: color-mix(in srgb, var(--_mf-encode-decode-accent) 15%, transparent);
+}

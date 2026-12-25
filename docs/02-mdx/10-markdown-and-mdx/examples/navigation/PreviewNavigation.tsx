@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent } from "react";
 import type { NavigationMode } from "../../../../../packages/moyaforge-mdx/src/registry/index.js";
-import { PreviewInteractive } from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
+import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveMetadata, PreviewInteractiveControls, PreviewInteractiveContent } from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
 import { createFrontmatterDemo } from "../frontmatter-demo.js";
 import { PreviewFrontmatterSite } from "../PreviewFrontmatterSite.js";
 
@@ -26,9 +26,11 @@ export default function PreviewNavigation() {
       className="frontmatter-demo"
       title="Navigation from frontmatter"
       description="Change Installation’s visibility and order relative to Authoring (order 2)."
-      files={files}
-      metadata={
-        <div className="frontmatter-metadata">
+      previewDescription="Rendered sidebar and page"
+      sourceDescription="Example source files"
+    >
+      <PreviewInteractiveSource files={files} primaryFile="docs/01-installation/page.md" />
+      <PreviewInteractiveMetadata>        <div className="frontmatter-metadata">
           <p>
             <strong>Installation</strong>
           </p>
@@ -44,13 +46,8 @@ export default function PreviewNavigation() {
             Hidden pages remain routable. Disabled pages are excluded from
             routes. Neither appears in the sidebar.
           </p>
-        </div>
-      }
-      primaryFile="docs/01-installation/page.md"
-      previewDescription="Rendered sidebar and page"
-      sourceDescription="Example source files"
-      controls={
-        <div className="frontmatter-fields">
+        </div></PreviewInteractiveMetadata>
+      <PreviewInteractiveControls>        <div className="frontmatter-fields">
           <label>
             Navigation
             <select value={navigation} onChange={updateNavigation}>
@@ -67,12 +64,12 @@ export default function PreviewNavigation() {
               <option value={1}>1 — filename default</option>
             </select>
           </label>
-        </div>
-      }
-    >
+        </div></PreviewInteractiveControls>
+      <PreviewInteractiveContent>
       <div className="frontmatter-stage">
         <PreviewFrontmatterSite files={files} registry={registry} />
       </div>
+      </PreviewInteractiveContent>
     </PreviewInteractive>
   );
 }

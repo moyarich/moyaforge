@@ -155,7 +155,7 @@
 .preview-interactive-vertical-group.mf-resizable-group {
   --_mf-preview-interactive-split-height: var(--mf-preview-interactive-split-height, 36rem);
   height: var(--_mf-preview-interactive-split-height);
-  flex: 1 0 auto;
+  flex: 1 1 auto;
   min-height: 0;
   border-top: 1px solid var(--mf-preview-interactive-border);
 }
@@ -187,3 +187,114 @@
 .preview-interactive-vertical-group > .preview-interactive-split-source > .preview-interactive-code { flex: 1 1 0; min-block-size: 0; border-top: 0; }
 .preview-interactive-vertical-group .preview-interactive-source-scroll { flex: 1 1 auto; overflow: auto; }
 .preview-interactive-source-footer { flex: 0 0 auto; }
+
+.preview-interactive-workspace-header,
+.preview-interactive-workspace-footer {
+  flex: none;
+  min-inline-size: 0;
+  padding: var(--mf-preview-interactive-slot-padding, 0.5rem);
+}
+.preview-interactive-workspace-header {
+  border-block-end: 1px solid var(--mf-preview-interactive-slot-border, color-mix(in srgb, currentColor 15%, transparent));
+}
+.preview-interactive-workspace-footer {
+  border-block-start: 1px solid var(--mf-preview-interactive-slot-border, color-mix(in srgb, currentColor 15%, transparent));
+}
+
+.preview-interactive:has(> .preview-interactive-header-group) {
+  container: interactive-workspace / inline-size;
+  display: flex;
+  flex-direction: column;
+}
+.preview-interactive-header-group.mf-resizable-group {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  height: auto;
+}
+.preview-interactive-header-group.mf-resizable-group-horizontal > .preview-interactive-header-pane {
+  min-inline-size: 13rem;
+}
+.preview-interactive-content-pane {
+  display: flex;
+  flex-direction: column;
+}
+.preview-interactive-header-group.mf-resizable-group-vertical {
+  min-block-size: var(--mf-preview-interactive-split-height, 36rem);
+}
+/* Start at the toolbar's natural height and let the separator provide the border. */
+.preview-interactive-header-group.mf-resizable-group-vertical > .preview-interactive-header-pane {
+  min-block-size: min-content;
+}
+.preview-interactive-header-group.mf-resizable-group-vertical:has(> .mf-resizable-handle)
+  > .preview-interactive-header-pane > .preview-interactive-workspace-header {
+  border-block-end: 0;
+}
+.preview-interactive-header-group--top > .mf-resizable-handle
+  + .preview-interactive-content-pane > .mf-resizable-group {
+  border-block-start: 0;
+}
+.preview-interactive-header-group.mf-resizable-group-vertical:not(:has(> .mf-resizable-handle)) > .preview-interactive-header-pane {
+  flex: none !important;
+}
+@container interactive-workspace (max-width: 43.99rem) {
+  .preview-interactive-header-group.mf-resizable-group-horizontal { flex-direction: column; }
+  .preview-interactive-header-group.mf-resizable-group-horizontal > .mf-resizable-handle { display: none; }
+  .preview-interactive-header-group.mf-resizable-group-horizontal > .preview-interactive-header-pane {
+    min-inline-size: 0;
+    flex: none !important;
+  }
+  .preview-interactive-content-pane {
+    min-block-size: var(--mf-preview-interactive-split-height, 36rem);
+  }
+}
+
+.preview-interactive-placement {
+  box-sizing: border-box;
+  width: min(16rem, 95vw);
+  padding: 0.375rem;
+  border: 1px solid var(--mf-preview-interactive-border);
+  border-radius: 0.625rem;
+  background: var(--mf-color-surface, light-dark(white, #202023));
+  color: inherit;
+  font: inherit;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 15%);
+}
+@supports (position-area: bottom span-left) {
+  .preview-interactive-placement {
+    inset: auto;
+    margin: 0.375rem 0;
+    position-area: bottom span-left;
+    justify-self: end;
+    position-try-fallbacks: flip-block, flip-inline;
+  }
+}
+.preview-interactive-placement strong,
+.preview-interactive-placement small {
+  display: block;
+  padding: 0.5rem;
+}
+.preview-interactive-placement small {
+  display: none;
+  color: var(--mf-preview-interactive-muted);
+}
+@container interactive-workspace (max-width: 43.99rem) {
+  .preview-interactive-placement small { display: block; }
+}
+.preview-interactive-placement button {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr 1rem;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.625rem 0.5rem;
+  border: 0;
+  border-radius: var(--_mf-preview-button-radius);
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  cursor: pointer;
+}
+.preview-interactive-placement button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background: var(--_mf-preview-button-hover);
+}

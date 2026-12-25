@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent, type ReactNode } from "react";
-import { PreviewInteractive } from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
+import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveMetadata, PreviewInteractiveControls, PreviewInteractiveContent } from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
 import {
   buildFrontmatterRegistry,
   createFrontmatterFiles,
@@ -67,13 +67,12 @@ export default function PreviewPageMetadata() {
       className="frontmatter-demo"
       title="Page metadata from frontmatter"
       description="Change the title, summary, or icon. Compare the resolved metadata with the rendered sidebar."
-      files={files}
-      primaryFile="docs/01-installation/page.md"
-      metadata={resolvedMetadata}
       previewDescription="Rendered sidebar and page"
       sourceDescription="Example source files"
-      controls={
-        <div className="frontmatter-fields">
+    >
+      <PreviewInteractiveSource files={files} primaryFile="docs/01-installation/page.md" />
+      <PreviewInteractiveMetadata>{resolvedMetadata}</PreviewInteractiveMetadata>
+      <PreviewInteractiveControls>        <div className="frontmatter-fields">
           <label>
             Title
             <input
@@ -98,10 +97,10 @@ export default function PreviewPageMetadata() {
               <option value="folder-open">folder-open</option>
             </select>
           </label>
-        </div>
-      }
-    >
+        </div></PreviewInteractiveControls>
+      <PreviewInteractiveContent>
       {preview}
+      </PreviewInteractiveContent>
     </PreviewInteractive>
   );
 }

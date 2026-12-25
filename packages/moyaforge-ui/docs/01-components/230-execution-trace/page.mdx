@@ -1,0 +1,15 @@
+---
+title: Execution Trace
+---
+
+# Execution Trace
+
+Resolve consumer-owned execution frames against SourceBindings. Frames may contain state, multiple source references, and invocation or thread context. This module does not execute code or schedule threads.
+
+```ts
+import { resolveTraceBindings } from "@/components/ui/ExecutionTrace";
+
+const frames = resolveTraceBindings(trace, sourceIndex, frame => frame.references);
+```
+
+Execution context is generic and consumer-owned. For real debugging, use an external Debug Adapter Protocol client and normalize its source locations before passing them to the editor. No custom breakpoint, stack, thread or stepping protocol is defined here.

@@ -1,0 +1,49 @@
+---
+title: Source Bindings
+---
+
+Associate semantic keys with source ranges independently of rendering and execution.
+
+## Installation
+
+```bash
+npx @moyarich/moyaforge-cli@latest add source-bindings
+```
+
+```ts
+import { extractTaggedCommentBindings, createSourceIndex } from "@/components/ui/SourceBindings";
+
+const source = extractTaggedCommentBindings(
+  { "example.py": "x = 1 # @step assign" },
+  ["assign"] as const,
+);
+const index = createSourceIndex(source.files, source.bindings);
+const ranges = index.resolveRanges(["assign"]);
+```
+
+Tagged comments are authoring metadata and are removed before display or execution. Lines are one-based and inclusive; optional columns are one-based with an exclusive end.
+
+## Custom providers
+
+Implement `SourceBindingProvider<Key>` to extract files and bindings synchronously or asynchronously. Pass the result to `createSourceIndex` for shared validation and lookup. Tree-sitter is not bundled. Preview and playback components do not depend on this module.
+
+## Metadata
+
+Use native trailing comments, for example `# @step assign {"label":"Assign value"}` in Python. Configure the tag, comment syntax, and optional metadata parser through `createTaggedCommentBindingProvider`. Retrieve individual metadata using `index.getBindings(key)`. The lightweight scanner is line-based, not a full lexer; use a grammar-aware provider for multiline strings or complex lexical constructs. Metadata objects are consumer-owned; the index freezes ranges and binding wrappers, not nested metadata.
+
+## Tree-sitter provider
+
+Use `createTreeSitterBindingProvider({ parse })` with a consumer-owned initialized Tree-sitter parser and language grammar. The callback returns an owned syntax tree, which the provider deletes after extraction. The default association is the preceding named sibling ending on the comment line; override `resolveTarget` for grammar-specific structures. Override `isComment` for custom grammar node names and `toColumn` if parser columns are byte offsets. No parser or WASM assets are bundled.
+
+## Resolve execution frames
+
+```ts
+import { resolveTraceBindings } from "@/components/ui/ExecutionTrace";
+const resolved = resolveTraceBindings(trace, index, frame => frame.operations);
+```
+
+The selector adapts any consumer-owned frame format. Each returned frame preserves its state and includes resolved bindings (with metadata) and ranges. Unknown keys fail during resolution, before playback. The parser does not execute source code.
+
+## Precise references
+
+Use `# @step swap {"id":"save"}` to identify a binding. IDs are unique per key and file. Resolve all occurrences with a string key or select a subset with `index.resolveReferences([{ key: "swap", file: "Solution.py", bindingId: "save" }])`. Overlapping selections deduplicate identical ranges, not distinct metadata. ExecutionTrace is a separate headless module; invocation and thread identities belong to consumer frames.

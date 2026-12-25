@@ -95,8 +95,10 @@ interface PreviewCodeEditorBaseProps {
   files: readonly MonacoFile[];
   usageSource?: string;
   usageFileName?: string;
-  /** Initial requested editor height; the editor fills its pane when resized. */
+  /** Initial editor height. Use "auto" to size the workspace from the preview content. */
   height?: number | string;
+  /** Initial editor share of a vertical live split, in percent (20–80). */
+  verticalEditorSize?: number;
   /** Allow resizing the outer preview frame. @default true */
   resizable?: boolean;
   /** Registered Monaco theme. Defaults to the surrounding color scheme. */
@@ -125,10 +127,13 @@ export type PreviewCodeEditorProps<T = unknown> = PreviewCodeEditorBaseProps &
         ) => ReactNode;
         runSource?: never;
         renderOutput?: () => ReactNode;
+        /** Initial live preview layout, also used when resetting the workspace. */
+        layout?: View;
         direction?: never;
       }
     | {
         renderPreview?: never;
+        layout?: never;
         runSource: (
           files: readonly MonacoFile[],
           signal: AbortSignal,
@@ -138,6 +143,7 @@ export type PreviewCodeEditorProps<T = unknown> = PreviewCodeEditorBaseProps &
       }
     | {
         renderPreview?: never;
+        layout?: never;
         runSource?: never;
         renderOutput?: (props: PreviewExecutionOutputProps<T>) => ReactNode;
         direction?: "horizontal" | "vertical";
@@ -154,9 +160,11 @@ export function PreviewCodeEditor<T = unknown>({
   runtimes = [],
   onExecutionEvent,
   direction = "horizontal",
+  layout: initialLayout = "split",
   usageSource,
   usageFileName = "PreviewCodeEditor.tsx",
   height = 320,
+  verticalEditorSize = 50,
   resizable = true,
   theme,
   options,
@@ -169,7 +177,7 @@ export function PreviewCodeEditor<T = unknown>({
   showOutput,
   onOutputChange,
 }: PreviewCodeEditorProps<T>) {
-  const [layout, setLayout] = useState<View>("split");
+  const [layout, setLayout] = useState<View>(initialLayout);
   const [expanded, setExpanded] = useState(false);
   const workspaceDialog = useRef<HTMLDialogElement>(null);
   const [overlayHost, setOverlayHost] = useState<HTMLDivElement | null>(null);
@@ -413,8 +421,9 @@ export function PreviewCodeEditor<T = unknown>({
         resizable={resizable && !expanded}
         style={
           {
-            "--_mf-preview-code-editor-requested-height":
-              typeof height === "number" ? `${height}px` : height,
+            ...(height === "auto"
+              ? { "--mf-preview-code-editor-workspace-height": "auto" }
+              : { "--_mf-preview-code-editor-requested-height": typeof height === "number" ? `${height}px` : height }),
           } as CSSProperties
         }
         source={usageSource ?? currentFiles[0]?.value}
@@ -464,7 +473,7 @@ export function PreviewCodeEditor<T = unknown>({
                   event.currentTarget.closest<HTMLElement>(".mf-preview");
                 frame?.style.removeProperty("width");
                 frame?.style.removeProperty("height");
-                setLayout("split");
+                setLayout(initialLayout);
                 setExpanded(false);
                 setLayoutReset((value) => value + 1);
               }}
@@ -551,6 +560,7 @@ export function PreviewCodeEditor<T = unknown>({
               <LiveWorkspace
                 resetVersion={layoutReset}
                 layout={layout}
+                verticalEditorSize={verticalEditorSize}
                 editor={editor}
                 preview={renderPreview?.(currentFiles, outputConsole)}
                 onClearOutput={renderOutput ? undefined : clearMessages}
@@ -569,6 +579,7 @@ export function PreviewCodeEditor<T = unknown>({
 /** Keep the editor, preview and output mounted when switching workspace layouts. */
 /** Workspace chrome belongs to moyaforge-ui; Console addons own output controls. */
 function LiveWorkspace({
+  verticalEditorSize = 50,
   layout,
   editor,
   preview,
@@ -579,6 +590,7 @@ function LiveWorkspace({
   busy = false,
   resetVersion,
 }: {
+  verticalEditorSize?: number;
   layout: View;
   editor: ReactNode;
   preview: ReactNode;
@@ -599,6 +611,7 @@ function LiveWorkspace({
   }, [outputOpen]);
   const id = useId();
   const [splitSizes, setSplitSizes] = useState<Record<"horizontal" | "vertical", Record<string, number>>>({ horizontal: {}, vertical: {} });
+  const editorSize = layout === "split-vertical" ? verticalEditorSize : 50;
   const splitDirection = layout === "split-vertical" ? "vertical" : "horizontal";
   const [dockSizes, setDockSizes] = useState<
     Record<"horizontal" | "vertical", Record<string, number>>
@@ -699,7 +712,7 @@ function LiveWorkspace({
         >
           <ResizablePanel
             id={`${id}-editor`}
-            defaultSize={50}
+            defaultSize={editorSize}
             minSize={20}
             hidden={layout === "preview"}
           >
@@ -711,7 +724,7 @@ function LiveWorkspace({
           />
           <ResizablePanel
             id={`${id}-preview`}
-            defaultSize={50}
+            defaultSize={100 - editorSize}
             minSize={20}
             hidden={layout === "code"}
           >
