@@ -173,32 +173,36 @@ test("modifier keys do not blank the source editor in vertical split", async ({ 
 });
 
 
-test("Command over a Dynamic Array import preserves Monaco source rendering", async ({ page }) => {
-  const errors: string[] = [];
-  page.on("pageerror", error => errors.push(error.message));
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/#/ui/components/preview-interactive/algorithm-examples/dynamic-array");
-  const dialog = page.locator(".mf-preview-code-editor-dialog").first();
-  const lines = dialog.locator(".mf-preview-code-editor-source .view-lines").first();
-  await expect(lines).toBeVisible({ timeout: 30000 });
-  await dialog.locator(".mf-preview-code-editor > .mf-preview-toolbar").getByRole("button", { name: "Vertical split", exact: true }).click();
-  const identifier = lines.getByText("ControllerPlaybackControls", { exact: true }).first();
-  await expect(identifier).toBeVisible();
-  await identifier.click();
-  const before = await lines.innerText();
-  for (const modifier of ["Meta", "Control"]) {
-    await page.keyboard.down(modifier);
-    try {
-      // Allow the asynchronous definition-link provider to resolve while the
-      // pointer remains on the identifier, as in the reported reproduction.
-      await page.waitForTimeout(1000);
-      await expect(identifier).toBeVisible();
-      await expect.poll(() => lines.innerText()).toBe(before);
-    } finally {
-      await page.keyboard.up(modifier);
+for (const layout of ["default", "vertical"]) {
+  test(`Command over a Dynamic Array import preserves Monaco source in ${layout} layout`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/#/ui/components/preview-interactive/algorithm-examples/dynamic-array");
+    const dialog = page.locator(".mf-preview-code-editor-dialog").first();
+    const lines = dialog.locator(".mf-preview-code-editor-source .view-lines").first();
+    await expect(lines).toBeVisible({ timeout: 30000 });
+    if (layout === "vertical") {
+      await dialog.locator(".mf-preview-code-editor > .mf-preview-toolbar").getByRole("button", { name: "Vertical split", exact: true }).click();
     }
-    await expect.poll(() => lines.innerText()).toBe(before);
+    const identifier = lines.getByText("ControllerPlaybackControls", { exact: true }).first();
     await expect(identifier).toBeVisible();
-  }
-  expect(errors).toEqual([]);
-});
+    await identifier.click();
+    const before = await lines.innerText();
+    for (const modifier of ["Meta", "Control"]) {
+      await page.keyboard.down(modifier);
+      try {
+        // Allow the asynchronous definition-link provider to resolve while the
+        // pointer remains on the identifier, as in the reported reproduction.
+        await page.waitForTimeout(1000);
+        await expect(identifier).toBeVisible();
+        await expect.poll(() => lines.innerText()).toBe(before);
+      } finally {
+        await page.keyboard.up(modifier);
+      }
+      await expect.poll(() => lines.innerText()).toBe(before);
+      await expect(identifier).toBeVisible();
+    }
+    expect(errors).toEqual([]);
+  });
+}

@@ -1,5 +1,6 @@
 import { useEditorTheme } from "../../hooks/useEditorTheme.js";
 import { useEffect, useId, useRef } from "react";
+import type { Uri, IDisposable } from "monaco-editor";
 import type { EditorProps, OnMount } from "@monaco-editor/react";
 import {
   MonacoFileSession,
@@ -63,15 +64,26 @@ export function MonacoEditorReact({
   const root = useRef<HTMLDivElement>(null);
   const runtime = useRef<Parameters<OnMount>[1] | null>(null);
   const mountedEditor = useRef<Parameters<OnMount>[0] | null>(null);
+  const references = useRef(
+    new Map<string, Promise<IDisposable | undefined>>(),
+  );
   const automaticTheme = useEditorTheme(root, theme ?? options?.theme);
   useEffect(
     () => () => {
       // Let the child editor detach before disposing all owned models, including
       // inactive tabs. Disposing a model still attached to an editor cancels work.
       const monaco = runtime.current;
+      const retained = references.current;
+      references.current = new Map();
       queueMicrotask(() => {
+        for (const reference of retained.values())
+          void reference.then((handle) => handle?.dispose());
         for (const model of monaco?.editor.getModels() ?? [])
-          if (model.uri.toString().startsWith(prefix) && !model.isDisposed())
+          if (
+            model.uri.toString().startsWith(prefix) &&
+            !retained.has(model.uri.toString()) &&
+            !model.isDisposed()
+          )
             model.dispose();
       });
     },
@@ -113,6 +125,35 @@ export function MonacoEditorReact({
               onMount={(editor, monaco) => {
                 runtime.current = monaco;
                 mountedEditor.current = editor;
+                // VS Code releases temporary definition references on modifier
+                // hover. Keep each visited tab alive until the workspace closes.
+                const api = monaco.editor as {
+                  createModelReference?: (uri: Uri) => Promise<IDisposable>;
+                };
+                const retainModel = () => {
+                  const model = editor.getModel();
+                  const key = model?.uri.toString();
+                  const owned = references.current;
+                  if (
+                    !model ||
+                    !key?.startsWith(prefix) ||
+                    owned.has(key) ||
+                    !api.createModelReference
+                  )
+                    return;
+                  owned.set(
+                    key,
+                    api.createModelReference(model.uri).catch((error) => {
+                      owned.delete(key);
+                      if (owned !== references.current) model.dispose();
+                      else
+                        console.error("Could not retain Monaco model", error);
+                      return undefined;
+                    }),
+                  );
+                };
+                retainModel();
+                editor.onDidChangeModel(retainModel);
                 onMount?.(editor, monaco);
               }}
               onChange={(next, event) => {
