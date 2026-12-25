@@ -162,12 +162,12 @@ test("modifier keys do not blank the source editor in vertical split", async ({ 
   for (const modifier of ["Meta", "Control"]) {
     await page.keyboard.down(modifier);
     try {
-      await expect(lines).toHaveText(before);
+      await expect.poll(() => lines.innerText()).toBe(before);
       await expect(lines).toBeVisible();
     } finally {
       await page.keyboard.up(modifier);
     }
-    await expect(lines).toHaveText(before);
+    await expect.poll(() => lines.innerText()).toBe(before);
     await expect(lines).toBeVisible();
   }
 });
@@ -193,11 +193,11 @@ test("Command over a Dynamic Array import preserves Monaco source rendering", as
       // pointer remains on the identifier, as in the reported reproduction.
       await page.waitForTimeout(1000);
       await expect(identifier).toBeVisible();
-      await expect(lines).toHaveText(before);
+      await expect.poll(() => lines.innerText()).toBe(before);
     } finally {
       await page.keyboard.up(modifier);
     }
-    await expect(lines).toHaveText(before);
+    await expect.poll(() => lines.innerText()).toBe(before);
     await expect(identifier).toBeVisible();
   }
   expect(errors).toEqual([]);
