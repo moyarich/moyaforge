@@ -82,6 +82,8 @@
   align-items: center;
   gap: 0.375rem;
   flex: none;
+  border-left: 1px solid var(--mf-editor-tools-border-color, color-mix(in srgb, currentColor 15%, transparent));
+  padding-inline-start: 0.5rem;
 }
 
 .mf-editor-tools button {
