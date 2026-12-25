@@ -7,7 +7,7 @@ export interface TreeSitterBindingNode {
   readonly text: string;
   readonly startPosition: { row: number; column: number };
   readonly endPosition: { row: number; column: number };
-  readonly namedChildren: readonly TreeSitterBindingNode[];
+  readonly namedChildren: readonly (TreeSitterBindingNode | null)[];
   readonly previousNamedSibling: TreeSitterBindingNode | null;
 }
 
@@ -49,7 +49,10 @@ export function createTreeSitterBindingProvider<Key extends string, Metadata = u
           while (stack.length) {
             const node = stack.pop()!;
             if (!(options.isComment?.(node, file) ?? /(?:^|_)comment$/.test(node.type))) {
-              stack.push(...[...node.namedChildren].reverse());
+              for (let i = node.namedChildren.length - 1; i >= 0; i--) {
+                const child = node.namedChildren[i];
+                if (child) stack.push(child);
+              }
               continue;
             }
             const annotation = parseTaggedComment(commentBody(node.text), options);
