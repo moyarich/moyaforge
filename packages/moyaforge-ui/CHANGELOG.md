@@ -9,7 +9,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 ### Added
 
 - Add standalone `SourceBindings` with pluggable binding providers, explicit bindings, shared range indexing, and dependency-free native tagged-comment extraction with typed metadata and an optional consumer-supplied Tree-sitter parser provider.
-
+- Add `resolveTraceBindings` to map execution frames to source ranges, including file-specific references and individual binding occurrences, while preserving execution state and metadata.
+- Add custom source renderers and workspace header/footer slots to `PreviewInteractive`, with configurable header placement and independent resizing.
+- Add a playback speed slider and exact numeric input with configurable `speedStep`.
 - Add controlled, per-file source highlighting to `PreviewCode`, `PreviewCodeEditor`, and `PreviewInteractive`, including whole-line and column-level ranges, custom classes, and reactive updates without changing source text.
 - Support line numbers and shared `--mr-code-highlight-*` CSS properties in highlighted source, with corresponding Monaco highlighting styles.
 - Forward native per-file Monaco decorations through `MonacoEditorPanel` and `PreviewCodeEditor`.
@@ -23,6 +25,14 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Make `PlaybackControls` independently installable: its optional controller, adapter and associated types live in the `PlaybackControls` module instead of importing or re-exporting them through `PreviewInteractive`. Move playback-related imports to `@moyarich/moyaforge-ui/components/PlaybackControls` (or the CLI-installed local component).
 - Remove the `PreviewInteractive` styling token fallback from playback speed controls; use `--mr-playback-controls-speed-border`.
 - Keep execution, trace generation, and playback state separate from the source display components; visualizers and code highlighting can be composed independently.
+
+- Expand multilingual Contains Duplicate, Linked List, and Dynamic Array examples with independent traces and annotated source mappings.
+- Refine responsive workspace sizing, compact playback controls, and editor and graph resize grips.
+
+### Fixed
+
+- Use class-based header placement styling to preserve stylesheet architecture conventions.
+- Improve interactive workspace sizing and narrow-screen header stacking.
 
 ## [0.3.2] - 2026-12-23
 
