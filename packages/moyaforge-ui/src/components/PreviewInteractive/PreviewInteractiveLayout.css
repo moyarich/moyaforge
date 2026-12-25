@@ -155,7 +155,7 @@
 .preview-interactive-vertical-group.mf-resizable-group {
   --_mf-preview-interactive-split-height: var(--mf-preview-interactive-split-height, 36rem);
   height: var(--_mf-preview-interactive-split-height);
-  flex: 1 0 auto;
+  flex: 1 1 auto;
   min-height: 0;
   border-top: 1px solid var(--mf-preview-interactive-border);
 }
@@ -207,7 +207,8 @@
   flex-direction: column;
 }
 .preview-interactive-header-group.mf-resizable-group {
-  flex: 1 0 auto;
+  flex: 1 1 auto;
+  min-block-size: 0;
   height: auto;
 }
 .preview-interactive-header-group.mf-resizable-group-horizontal > .preview-interactive-header-pane {
