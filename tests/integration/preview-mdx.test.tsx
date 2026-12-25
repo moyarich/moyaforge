@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { createVirtualRegistry } from "../../docs/_shared/virtual-mdx/virtual-registry.js";
-import { PreviewInteractive } from "../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
+import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveControls, PreviewInteractiveContent, PreviewInteractiveMetadata } from "../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
 
 test("virtual registries support multiple sources and source-relative documents", () => {
   const { registry, files } = createVirtualRegistry({
@@ -40,10 +40,12 @@ test("metadata shares resizable configuration with controls and stays outside th
   const markup = renderToStaticMarkup(
     createElement(PreviewInteractive, {
       title: "Reusable demo",
-      files: { "example.ts": "const value = 1;" },
-      controls: createElement("input", { "aria-label": "Setting" }),
-      metadata: createElement("p", null, "Derived data"),
-      children: createElement("p", null, "Rendered UI"),
+      children: [
+        createElement(PreviewInteractiveSource, { key: "source", files: { "example.ts": "const value = 1;" } }),
+        createElement(PreviewInteractiveControls, { key: "controls" }, createElement("input", { "aria-label": "Setting" })),
+        createElement(PreviewInteractiveMetadata, { key: "metadata" }, createElement("p", null, "Derived data")),
+        createElement(PreviewInteractiveContent, { key: "content" }, createElement("p", null, "Rendered UI")),
+      ],
     }),
   );
   expect(markup).toContain('aria-label="Resize preview controls"');
