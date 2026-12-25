@@ -28,6 +28,7 @@ function TestRun({ test, selected, onSelect }: { test: TestCase; selected: numbe
               {cases.map((item, i) => <option key={item.name} value={i}>{item.name}</option>)}
             </select>
           </label>
+          <ControllerPlaybackControls controller={controller} />
           <span className="mf-dynamic-array-progress">{state.outputs.length} / {test.commands.length} operations</span>
         </div>
       </PreviewInteractiveHeader>
@@ -68,7 +69,6 @@ function TestRun({ test, selected, onSelect }: { test: TestCase; selected: numbe
       </PreviewInteractiveContent>
       <PreviewInteractiveFooter>
         <div className="mf-dynamic-array-toolbar">
-          <ControllerPlaybackControls controller={controller} />
           <output className={complete ? passed ? "mf-dynamic-array-pass" : "mf-dynamic-array-fail" : "mf-dynamic-array-muted"}>{complete ? passed ? "All tests passed" : "Test failed" : "Test in progress"}</output>
         </div>
       </PreviewInteractiveFooter>
