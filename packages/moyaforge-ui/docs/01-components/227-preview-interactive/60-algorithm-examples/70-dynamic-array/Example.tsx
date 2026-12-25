@@ -19,7 +19,7 @@ function TestRun({ test, selected, onSelect }: { test: TestCase; selected: numbe
   const complete = snapshot.index === snapshot.steps.length - 1;
   const passed = JSON.stringify(state.outputs) === JSON.stringify(test.expected);
   return (
-    <PreviewInteractive title="Dynamic Array" layout="split" resizable={false}>
+    <PreviewInteractive title="Dynamic Array" layout="split-vertical" resizable={false}>
       <PreviewInteractiveHeader>
         <div className="mf-dynamic-array-toolbar">
           <label className="mf-dynamic-array-field">
