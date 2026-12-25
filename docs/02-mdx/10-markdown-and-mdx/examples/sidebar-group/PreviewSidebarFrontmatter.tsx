@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent } from "react";
-import { PreviewInteractive } from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
+import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveMetadata, PreviewInteractiveControls, PreviewInteractiveContent } from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
 import { PreviewFrontmatterSite } from "../PreviewFrontmatterSite.js";
 import {
   createFrontmatterDemo,
@@ -26,12 +26,11 @@ export default function PreviewSidebarFrontmatter() {
       className="frontmatter-demo"
       title="Sidebar group from frontmatter"
       description="Change the settings to update the sidebar and its Markdown source."
-      files={files}
-      primaryFile="docs/page.md"
       previewDescription="Rendered sidebar and page"
       sourceDescription="Example source files"
-      metadata={
-        <div className="frontmatter-metadata">
+    >
+      <PreviewInteractiveSource files={files} primaryFile="docs/page.md" />
+      <PreviewInteractiveMetadata>        <div className="frontmatter-metadata">
           <dl>
             <dt>Source title</dt>
             <dd>Guide</dd>
@@ -42,10 +41,8 @@ export default function PreviewSidebarFrontmatter() {
             <dt>Initial state</dt>
             <dd>{settings.defaultOpen ? "Expanded" : "Collapsed"}</dd>
           </dl>
-        </div>
-      }
-      controls={
-        <>
+        </div></PreviewInteractiveMetadata>
+      <PreviewInteractiveControls>        <>
           <div className="frontmatter-options">
             <label>
               <span>
@@ -93,9 +90,8 @@ export default function PreviewSidebarFrontmatter() {
             Without promotion, Documentation is the source label and Guide
             remains a page beneath it.
           </p>
-        </>
-      }
-    >
+        </></PreviewInteractiveControls>
+      <PreviewInteractiveContent>
       <div className="frontmatter-stage">
         <PreviewFrontmatterSite
           key={JSON.stringify(settings)}
@@ -104,6 +100,7 @@ export default function PreviewSidebarFrontmatter() {
           registry={registry}
         />
       </div>
+      </PreviewInteractiveContent>
     </PreviewInteractive>
   );
 }

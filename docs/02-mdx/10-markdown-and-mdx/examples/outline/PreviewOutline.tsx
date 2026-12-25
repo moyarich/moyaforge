@@ -20,7 +20,7 @@ import {
   TableOfContents,
   type TableOfContentsItem,
 } from "../../../../../packages/moyaforge-ui/src/components/TableOfContents/index.js";
-import { PreviewInteractive } from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
+import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveMetadata, PreviewInteractiveControls, PreviewInteractiveContent } from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
 import { createFrontmatterDemo } from "../frontmatter-demo.js";
 import { extractPageHeadings } from "../../../../../packages/moyaforge-mdx/src/content/headings.js";
 
@@ -161,12 +161,11 @@ export default function PreviewOutline() {
       className="frontmatter-demo"
       title="Outline from frontmatter"
       description="Controls configure Installation. Use the sidebar to view each virtual page and its own outline settings."
-      files={files}
-      primaryFile={filename}
       previewDescription="Rendered article and outline"
       sourceDescription="Example source files"
-      metadata={
-        <div className="frontmatter-metadata">
+    >
+      <PreviewInteractiveSource files={files} primaryFile={filename} />
+      <PreviewInteractiveMetadata>        <div className="frontmatter-metadata">
           <dl>
             <dt>Placement</dt>
             <dd>{placement}</dd>
@@ -181,10 +180,8 @@ export default function PreviewOutline() {
             <dt>Initially open</dt>
             <dd>{resolved.options.defaultOpen ? "Yes" : "No"}</dd>
           </dl>
-        </div>
-      }
-      controls={
-        <>
+        </div></PreviewInteractiveMetadata>
+      <PreviewInteractiveControls>        <>
           <div className="frontmatter-fields">
             <label>
               TOC setting
@@ -266,9 +263,8 @@ export default function PreviewOutline() {
               Start expanded
             </label>
           </fieldset>
-        </>
-      }
-    >
+        </></PreviewInteractiveControls>
+      <PreviewInteractiveContent>
       {placement === "none" && (
         <p className="frontmatter-caption" role="status">
           {mode === "disabled" ||
@@ -304,6 +300,7 @@ export default function PreviewOutline() {
           <aside className="frontmatter-outline-rail">{outline}</aside>
         )}
       </div>
+      </PreviewInteractiveContent>
     </PreviewInteractive>
   );
 }
