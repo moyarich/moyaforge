@@ -31,7 +31,6 @@ export function createSourceDecorations(
         endColumn: source.endColumn ?? Number.MAX_SAFE_INTEGER,
       };
       const options: editor.IModelDecorationOptions = {
-        description: "source-annotation",
         ...(wholeLine ? { isWholeLine: true, className: "mf-monaco-highlight-line" } : { inlineClassName: "mf-monaco-highlight-inline" }),
         ...defaults,
         ...annotation.options,
