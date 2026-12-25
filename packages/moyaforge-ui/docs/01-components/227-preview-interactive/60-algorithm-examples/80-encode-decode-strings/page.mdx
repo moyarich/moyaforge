@@ -3,12 +3,24 @@ title: Encode and Decode Strings
 ---
 
 import Example from "./Example.tsx";
+import { PreviewCodeEditor } from "../../../../../src/components/PreviewCodeEditor/index.js";
+import exampleSource from "./Example.tsx?raw";
+import styles from "./Example.css?raw";
+import annotatedSource from "./sources.ts?raw";
+import traceSource from "./trace.ts?raw";
+import treeSitterSource from "./treeSitter.ts?raw";
 
 # Encode and Decode Strings
 
 Play through length-prefixed encoding and decoding with real Tree-sitter WASM source bindings for C#, TypeScript and Python. All implementations use UTF-16 code units for interoperable lengths. The independent trace simulates the algorithm; Tree-sitter parses source, not runtime execution.
 
-<Example />
+<PreviewCodeEditor title="Encode and Decode Strings" height="auto" layout="split-vertical" verticalEditorSize={20} files={[
+  { name: "Example.tsx", language: "typescript", value: exampleSource, readOnly: true },
+  { name: "Example.css", language: "css", value: styles, readOnly: true },
+  { name: "sources.ts", language: "typescript", value: annotatedSource, readOnly: true },
+  { name: "trace.ts", language: "typescript", value: traceSource, readOnly: true },
+  { name: "treeSitter.ts", language: "typescript", value: treeSitterSource, readOnly: true }
+]} renderPreview={() => <Example />} />
 
 The playground bundles pinned parser and grammar WASM assets locally through Vite. Grammars are loaded on demand and cached. The reusable SourceBindings module does not depend on Tree-sitter.
 
