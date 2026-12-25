@@ -1,6 +1,8 @@
 export {
   PreviewInteractive,
   PreviewInteractiveSource,
+  PreviewInteractiveHeader,
+  PreviewInteractiveFooter,
   PreviewInteractiveSourceFooter,
   PreviewInteractiveContent,
   PreviewInteractiveControls,

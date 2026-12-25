@@ -187,3 +187,16 @@
 .preview-interactive-vertical-group > .preview-interactive-split-source > .preview-interactive-code { flex: 1 1 0; min-block-size: 0; border-top: 0; }
 .preview-interactive-vertical-group .preview-interactive-source-scroll { flex: 1 1 auto; overflow: auto; }
 .preview-interactive-source-footer { flex: 0 0 auto; }
+
+.preview-interactive-workspace-header,
+.preview-interactive-workspace-footer {
+  flex: none;
+  min-inline-size: 0;
+  padding: var(--mf-preview-interactive-slot-padding, 0.5rem);
+}
+.preview-interactive-workspace-header {
+  border-block-end: 1px solid var(--mf-preview-interactive-slot-border, color-mix(in srgb, currentColor 15%, transparent));
+}
+.preview-interactive-workspace-footer {
+  border-block-start: 1px solid var(--mf-preview-interactive-slot-border, color-mix(in srgb, currentColor 15%, transparent));
+}

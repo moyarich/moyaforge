@@ -85,3 +85,18 @@ function PlainSource({ code, file }: PreviewInteractiveSourceRendererProps) {
 ```
 
 For Monaco, adapt the supplied highlights using the native decoration API in your renderer and use a read-only editor when displaying a fixed trace. Keep the renderer component identity stable between frames.
+
+## Workspace header and footer
+
+Use these full-width slots immediately before and after the source/preview panel group. They remain visible in every view and are independent of the source-only footer and the optional output panel.
+
+```tsx
+<PreviewInteractive title="Example">
+  <PreviewInteractiveHeader>Current operation</PreviewInteractiveHeader>
+  <PreviewInteractiveSource files={files} />
+  <PreviewInteractiveContent>Result</PreviewInteractiveContent>
+  <PreviewInteractiveFooter>Playback controls</PreviewInteractiveFooter>
+</PreviewInteractive>
+```
+
+Customize the slot padding and separator with `--mf-preview-interactive-slot-padding` and `--mf-preview-interactive-slot-border`.

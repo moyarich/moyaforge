@@ -29,6 +29,8 @@ interface PreviewInteractiveLayoutProps {
   view?: View;
   onViewChange?: (view: View) => void;
   headerDetails?: ReactNode;
+  workspaceHeader?: ReactNode;
+  workspaceFooter?: ReactNode;
   lineNumbers?: boolean;
   renderer?: ComponentType<PreviewInteractiveSourceRendererProps>;
   /** Optional introduction beneath the heading. */
@@ -88,6 +90,8 @@ function PreviewInteractiveLayout({
   view: controlledView,
   onViewChange,
   headerDetails,
+  workspaceHeader,
+  workspaceFooter,
   lineNumbers = false,
   renderer: SourceRenderer = DefaultSourceRenderer,
   description,
@@ -238,6 +242,7 @@ function PreviewInteractiveLayout({
         </PreviewActions>
       </PreviewHeader>
       {configuration}
+      {workspaceHeader != null && <div className="preview-interactive-workspace-header">{workspaceHeader}</div>}
       <ResizablePanelGroup direction={view === "split" ? "horizontal" : "vertical"} className={naturalStack || view === "preview" || view === "code" ? "preview-interactive-stacked-group" : view === "split-vertical" ? "preview-interactive-vertical-group" : "preview-interactive-split-group"}>
         <ResizablePanel defaultSize={52} minSize={25} className="preview-interactive-split-source" hidden={view === "preview"}>
           {sourceContent}
@@ -247,6 +252,7 @@ function PreviewInteractiveLayout({
           {resultContent}
         </ResizablePanel>
       </ResizablePanelGroup>
+      {workspaceFooter != null && <div className="preview-interactive-workspace-footer">{workspaceFooter}</div>}
 
       {output != null && (
         <PreviewOutput className="preview-interactive-row">
@@ -282,11 +288,13 @@ export interface PreviewInteractiveSourceProps {
 }
 export function PreviewInteractiveSource({ children }: PreviewInteractiveSourceProps) { return <>{children}</>; }
 export function PreviewInteractiveSourceFooter({ children }: { children?: ReactNode }) { return <>{children}</>; }
+export function PreviewInteractiveHeader({ children }: { children?: ReactNode }) { return <>{children}</>; }
+export function PreviewInteractiveFooter({ children }: { children?: ReactNode }) { return <>{children}</>; }
 export function PreviewInteractiveContent({ children }: { children?: ReactNode }) { return <>{children}</>; }
 export function PreviewInteractiveControls({ children }: { children?: ReactNode }) { return <>{children}</>; }
 export function PreviewInteractiveMetadata({ children }: { children?: ReactNode }) { return <>{children}</>; }
 
-export type PreviewInteractiveProps = Omit<PreviewInteractiveLayoutProps, "files" | "renderer" | "lineNumbers" | "primaryFile" | "highlights" | "controls" | "metadata" | "sourceFooter" | "output">;
+export type PreviewInteractiveProps = Omit<PreviewInteractiveLayoutProps, "files" | "renderer" | "lineNumbers" | "primaryFile" | "highlights" | "controls" | "metadata" | "sourceFooter" | "output" | "workspaceHeader" | "workspaceFooter">;
 export function PreviewInteractiveOutput({ children }: { children?: ReactNode }) { return <>{children}</>; }
 
 export interface PreviewInteractiveHandle {
@@ -346,6 +354,10 @@ function resolveInteractiveSlots(input: PreviewInteractiveProps): PreviewInterac
       Object.assign(props, source);
       const footer = Children.toArray(children).flatMap((slot) => isValidElement<{ children?: ReactNode }>(slot) && slot.type === PreviewInteractiveSourceFooter ? [slot.props.children] : [slot]);
       if (footer.length > 0) props.sourceFooter = footer;
+    } else if (isValidElement<{ children?: ReactNode }>(child) && child.type === PreviewInteractiveHeader) {
+      props.workspaceHeader = child.props.children;
+    } else if (isValidElement<{ children?: ReactNode }>(child) && child.type === PreviewInteractiveFooter) {
+      props.workspaceFooter = child.props.children;
     } else if (isValidElement<{ children?: ReactNode }>(child) && child.type === PreviewInteractiveControls) {
       props.controls = child.props.children;
     } else if (isValidElement<{ children?: ReactNode }>(child) && child.type === PreviewInteractiveMetadata) {
