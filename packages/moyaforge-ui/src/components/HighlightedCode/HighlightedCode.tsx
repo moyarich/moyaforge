@@ -54,6 +54,8 @@ const DEFAULT_HIGHLIGHTER = /* @__PURE__ */ createHighlighterCoreSync({
 export interface HighlightedCodeProps {
   code: string;
   lineNumbers?: boolean;
+  /** Emit one-based data-line attributes, including for plain text. */
+  lineAnchors?: boolean;
   highlights?: readonly CodeHighlight[];
   language?: string;
   /** Optional pre-built highlighter; defaults to a shared lazy instance. */
@@ -69,6 +71,7 @@ export interface HighlightedCodeProps {
 export function HighlightedCode({
   code,
   lineNumbers = false,
+  lineAnchors = false,
   language = DEFAULT_LANGUAGE,
   highlighter = DEFAULT_HIGHLIGHTER,
   highlights = [],
@@ -76,12 +79,12 @@ export function HighlightedCode({
   const lang = resolveLanguage(language);
 
   if (!highlighter.getLoadedLanguages().includes(lang)) {
-    if (!highlights.length) return <code>{code}</code>;
+    if (!highlights.length && !lineAnchors) return <code>{code}</code>;
     return (
       <code className="mf-highlighted-code">
         {code.split(/(\r\n|\r|\n)/).map((part, index) =>
           index % 2 ? part : (
-            <span key={index} className={lineClass(highlights, index / 2 + 1)}>
+            <span key={index} data-line={lineAnchors ? index / 2 + 1 : undefined} className={lineClass(highlights, index / 2 + 1)}>
               {splitHighlightedToken(part, 1, index / 2 + 1, highlights).map((piece, i) => (
                 <span key={i} className={piece.className}>{piece.text}</span>
               ))}
@@ -111,38 +114,41 @@ export function HighlightedCode({
     <code className={lineNumbers ? "mf-highlighted-code mf-highlighted-code--numbered" : "mf-highlighted-code"} data-moyaforge-highlighted-code="">
       {highlighted.map(({ tokens, lineEndings }, segmentIndex) => (
         <Fragment key={segmentIndex}>
-          {tokens.map((line, lineIndex) => (
-            <Fragment key={lineIndex}>
-              {lineIndex > 0 && lineEndings[lineIndex - 1]}
-              <span className={["mf-highlighted-code-line", lineClass(highlights, 1 + lineIndex + highlighted.slice(0, segmentIndex).reduce((sum, segment) => sum + segment.lineEndings.length, 0))].filter(Boolean).join(" ")}>
-              {line.map((token, tokenIndex) => (
-                <span
-                  key={tokenIndex}
-                  style={
-                    {
-                      "--shiki-light": token.htmlStyle?.color,
-                      "--shiki-dark": token.htmlStyle?.["--shiki-dark"],
-                      // Apply token colors directly so host documentation
-                      // code styles cannot override embedded CSS/JS grammar.
-                      // The public CSS token still takes precedence.
-                      color:
-                        "var(--mf-preview-syntax-color, var(--_mr-code-highlight-text, light-dark(var(--shiki-light, inherit), var(--shiki-dark, inherit))))",
-                    } as CSSProperties
-                  }
-                >
-                  {splitHighlightedToken(
-                    token.content,
-                    1 + line.slice(0, tokenIndex).reduce((sum, previous) => sum + previous.content.length, 0),
-                    1 + lineIndex + highlighted.slice(0, segmentIndex).reduce((sum, segment) => sum + segment.lineEndings.length, 0),
-                    highlights,
-                  ).map((piece, index) => (
-                    <span key={index} className={piece.className}>{piece.text}</span>
+          {tokens.map((line, lineIndex) => {
+            const lineNumber = 1 + lineIndex + highlighted.slice(0, segmentIndex).reduce((sum, segment) => sum + segment.lineEndings.length, 0);
+            return (
+              <Fragment key={lineIndex}>
+                {lineIndex > 0 && lineEndings[lineIndex - 1]}
+                <span data-line={lineAnchors ? lineNumber : undefined} className={["mf-highlighted-code-line", lineClass(highlights, lineNumber)].filter(Boolean).join(" ")}>
+                  {line.map((token, tokenIndex) => (
+                    <span
+                      key={tokenIndex}
+                      style={
+                        {
+                          "--shiki-light": token.htmlStyle?.color,
+                          "--shiki-dark": token.htmlStyle?.["--shiki-dark"],
+                          // Apply token colors directly so host documentation
+                          // code styles cannot override embedded CSS/JS grammar.
+                          // The public CSS token still takes precedence.
+                          color:
+                            "var(--mf-preview-syntax-color, var(--_mr-code-highlight-text, light-dark(var(--shiki-light, inherit), var(--shiki-dark, inherit))))",
+                        } as CSSProperties
+                      }
+                    >
+                      {splitHighlightedToken(
+                        token.content,
+                        1 + line.slice(0, tokenIndex).reduce((sum, previous) => sum + previous.content.length, 0),
+                        lineNumber,
+                        highlights,
+                      ).map((piece, index) => (
+                        <span key={index} className={piece.className}>{piece.text}</span>
+                      ))}
+                    </span>
                   ))}
                 </span>
-              ))}
-              </span>
-            </Fragment>
-          ))}
+              </Fragment>
+            );
+          })}
           {lineEndings.slice(Math.max(0, tokens.length - 1)).join("")}
         </Fragment>
       ))}

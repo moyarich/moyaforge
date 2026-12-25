@@ -19,8 +19,8 @@ function TestRun({ test, selected, onSelect }: { test: TestCase; selected: numbe
   const complete = snapshot.index === snapshot.steps.length - 1;
   const passed = JSON.stringify(state.outputs) === JSON.stringify(test.expected);
   return (
-    <PreviewInteractive title="Dynamic Array" layout="split-vertical" resizable={false}>
-      <PreviewInteractiveHeader>
+    <PreviewInteractive title="Dynamic Array" layout="split-vertical" verticalSourceSize={25} resizable={false}>
+      <PreviewInteractiveHeader placement="top" resizable toggleable>
         <div className="mf-dynamic-array-toolbar">
           <label className="mf-dynamic-array-field">
             Test case
@@ -28,11 +28,11 @@ function TestRun({ test, selected, onSelect }: { test: TestCase; selected: numbe
               {cases.map((item, i) => <option key={item.name} value={i}>{item.name}</option>)}
             </select>
           </label>
-          <ControllerPlaybackControls controller={controller} />
+          <ControllerPlaybackControls controller={controller} speedControl="slider" />
           <span className="mf-dynamic-array-progress">{state.outputs.length} / {test.commands.length} operations</span>
         </div>
       </PreviewInteractiveHeader>
-      <PreviewInteractiveSource files={index.files} highlights={step.ranges} lineNumbers />
+      <PreviewInteractiveSource files={index.files} highlights={step.ranges} scrollToLine lineNumbers />
       <PreviewInteractiveContent>
         <div className="mf-dynamic-array">
           <section className="mf-dynamic-array-operation">
@@ -87,5 +87,5 @@ function ArrayCells({ label, values, active }: { label: string; values: readonly
 
 export default function Example() {
   const [selected, setSelected] = useState(0);
-  return <div className="mf-dynamic-array-example"><TestRun key={selected} test={cases[selected]!} selected={selected} onSelect={setSelected} /></div>;
+  return <div className="mf-dynamic-array-example"><TestRun test={cases[selected]!} selected={selected} onSelect={setSelected} /></div>;
 }

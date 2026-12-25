@@ -28,6 +28,8 @@
 }
 
 .mf-preview-code-editor-source {
+  contain: size;
+  contain-intrinsic-block-size: var(--_mf-preview-code-editor-requested-height, 320px);
   min-inline-size: 0;
   block-size: 100%;
   /* The preview already owns the frame; keep the tab and panel styling. */
@@ -64,6 +66,9 @@
   flex: none;
 }
 .mf-preview-code-editor-workspace {
+  /* Resolve an intrinsic workspace height before distributing the split percentages. */
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   min-inline-size: 0;
 }
 .mf-preview-code-editor > .mf-preview-code-editor-live {
@@ -95,12 +100,18 @@
 .mf-preview-code-editor-live {
   --mf-preview-output-padding: 0;
   block-size: var(
-    --mf-preview-code-editor-live-height,
-    max(
-      32rem,
-      calc(var(--_mf-preview-code-editor-requested-height, 320px) + 3rem)
+    --mf-preview-code-editor-workspace-height,
+    var(
+      --mf-preview-code-editor-live-height,
+      max(32rem, calc(var(--_mf-preview-code-editor-requested-height, 320px) + 3rem))
     )
   );
+}
+/* During intrinsic sizing 0% lets the preview contribute its content height.
+   Once the grid resolves, the panels divide that height by their flex weights. */
+.mf-preview-code-editor-workspace > .mf-resizable-group-vertical > .mf-resizable-panel,
+.mf-preview-code-editor-workspace > .mf-resizable-group > .mf-resizable-panel > .mf-resizable-group-vertical > .mf-resizable-panel {
+  flex-basis: 0%;
 }
 .mf-preview-code-editor-live > .mf-resizable-group {
   block-size: 100%;
@@ -438,7 +449,6 @@ html:has(.mf-preview-code-editor-dialog:modal) {
   --_mf-preview-background: var(--mf-preview-background, var(--_mf-preview-code-editor-surface));
   --_mf-preview-border: var(--mf-preview-border, var(--_mf-preview-code-editor-line));
   --_mf-preview-toolbar-background: var(--mf-preview-toolbar-background, var(--_mf-preview-code-editor-chrome));
-  --mf-resizable-border: var(--_mf-preview-code-editor-line);
 }
 .mf-preview-code-editor > .mf-preview-toolbar {
   padding: var(--_mf-preview-code-editor-chrome-padding);
@@ -483,22 +493,6 @@ html:has(.mf-preview-code-editor-dialog:modal) {
   font-size: var(--_mf-preview-code-editor-chrome-font);
   font-weight: 400;
 }
-.mf-preview-code-editor .mf-resizable-handle::after {
-  content: "";
-  position: absolute;
-  inset: 50% auto auto 50%;
-  translate: -50% -50%;
-  inline-size: var(--mf-preview-code-editor-grip-width, 0.375rem);
-  block-size: var(--mf-preview-code-editor-grip-length, 1rem);
-  border: 1px solid var(--_mf-preview-code-editor-line);
-  border-radius: 0.25rem;
-  background: var(--_mf-preview-code-editor-chrome);
-  pointer-events: none;
-}
-.mf-preview-code-editor .mf-resizable-group-vertical > .mf-resizable-handle::after {
-  rotate: 90deg;
-}
-
 .mf-preview-code-editor-source .mf-editor-toolbar,
 .mf-preview-code-editor-dock-bar {
   align-items: center;

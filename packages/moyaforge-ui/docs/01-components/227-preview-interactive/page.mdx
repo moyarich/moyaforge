@@ -9,6 +9,10 @@ Use `PreviewInteractive` to document how changing an input affects a rendered
 component. Supply the controls, resolved values, and live result from your
 React state. The source panel shows the text you pass in `files`.
 
+Use `<PreviewInteractiveHeader placement="left" resizable toggleable>` to put controls in a resizable column. Open **⋯** and choose a **Header position** to move the header without resetting the example. Omit `toggleable` to hide the menu. Below 44rem, side columns stack above or below the panels. The outer frame’s `resizable` prop works independently.
+
+Add `scrollToLine` to `PreviewInteractiveSource` to follow the first highlighted line in the active file during playback. Use `scrollToLine={12}` to reveal a specific line instead. Omit the prop to keep scrolling manual. Custom renderers receive the resolved one-based line number as `scrollToLine` and handle scrolling themselves.
+
 ## Installation
 
 <CodeGroup label="Install Preview Interactive">
@@ -39,6 +43,8 @@ The copied component imports its styles. Use your existing React setup; the
 component works without a preview-specific Vite plugin.
 
 ## Content and layout
+
+With `layout="split-vertical"`, use `verticalSourceSize` to set the initial percentage of space for source code. The default is 52. Choose a value from 25 to 75 to leave room for both panes.
 
 | Prop                                      | What to pass                                                           |
 | ----------------------------------------- | ---------------------------------------------------------------------- |

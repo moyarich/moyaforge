@@ -1,0 +1,53 @@
+/* The separator orientation describes the line, not the drag direction. */
+.mf-resizable-handle {
+  --_mf-resizable-border: var(--mf-resizable-border, light-dark(#e9e9ed, #303039));
+  --_mf-resizable-accent: var(--mf-resizable-accent, light-dark(#a3a3a3, #737373));
+  position: relative;
+  flex: 0 0 var(--mr-resizable-handle-size, 8px);
+  background: transparent;
+  touch-action: none;
+  user-select: none;
+  cursor: col-resize;
+  z-index: 1;
+}
+.mf-resizable-handle::before,
+.mf-resizable-handle::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.mf-resizable-handle::after {
+  inset: 0 50% 0 auto;
+  width: 1px;
+  background: var(--_mf-resizable-border);
+}
+.mf-resizable-handle::before {
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: var(--mr-resizable-grip-color, var(--_mf-resizable-accent));
+  z-index: 1;
+}
+.mf-resizable-handle[aria-orientation="horizontal"] {
+  cursor: row-resize;
+}
+.mf-resizable-handle[aria-orientation="horizontal"]::after {
+  inset: 50% 0 auto;
+  width: auto;
+  height: 1px;
+}
+.mf-resizable-handle[aria-orientation="horizontal"]::before {
+  width: 24px;
+  height: 3px;
+}
+.mf-resizable-handle:hover,
+.mf-resizable-handle:focus-visible {
+  background: var(--mr-resizable-handle-hover, color-mix(in srgb, currentColor 6%, transparent));
+}
+.mf-resizable-handle:focus-visible {
+  outline: 2px solid var(--_mf-resizable-accent);
+  outline-offset: -2px;
+}

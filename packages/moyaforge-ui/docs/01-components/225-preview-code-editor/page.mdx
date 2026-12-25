@@ -7,6 +7,8 @@ description: Edit and run programs or pair a live React preview with Monaco file
 
 Use `PreviewCodeEditor` to edit and run standalone programs with console output, or show a live React preview beside editable Monaco source files. It owns the file state and reset action; your `renderPreview` callback decides how edited files become a preview.
 
+Set `height="auto"` to let the workspace grow or shrink with the preview content. The editor and preview still share the available space when you drag a divider or resize the frame. Reset the workspace layout to return to automatic sizing.
+
 ## Installation
 
 <CodeGroup label="Install PreviewCodeEditor">
@@ -45,6 +47,8 @@ Pass the editable files and a renderer that consumes their current values:
 ```
 
 Provide `usageSource` when the Code view should include a read-only tab with the integration code. The editor displays that snippet first and uses it for the Preview copy action.
+
+For live previews, set `layout="split-vertical"` to place the editor above the preview. Use `verticalEditorSize={28}` to give the editor 28% of the vertical split. The initial share defaults to 50% and accepts values from 20 to 80. The default `"split"` places them side by side. You can also start with `"code"` or `"preview"`. The toolbar switches views, and **Reset workspace layout** restores the initial layout.
 
 ## Run programs in multiple languages
 

@@ -545,6 +545,9 @@
   }
 }
 
+.mf-docs .mf-resizable-handle {
+  color: var(--_mf-text);
+}
 .mf-docs-sidebar-handle {
   --mf-resizable-border: var(--_mr-sidebar-resize-border);
   --mf-resizable-accent: var(--_mr-sidebar-resize-hover);

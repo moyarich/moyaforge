@@ -51,7 +51,7 @@ import {
 
 For a bundled controller, use `<ControllerPlaybackControls controller={controller} />`. The consumer owns the controller lifecycle and rendered content.
 
-Use `speedControl` (`buttons`, `select`, or `none`), `speedOptions`, `showBoundaryButtons`, `showPosition`, `showSeek`, and `playFirst` to customize the toolbar.
+Use `speedControl` (`buttons`, `select`, `slider`, or `none`), `speedOptions`, `showBoundaryButtons`, `showPosition`, `showSeek`, and `playFirst` to customize the toolbar.
 
 ## Styling
 
@@ -65,3 +65,13 @@ Use `speedControl` (`buttons`, `select`, or `none`), `speedOptions`, `showBounda
 | `--mr-playback-controls-accent` | Seek slider accent |
 
 Use the custom controls example to build a different toolbar without using the default component.
+
+### Fine playback speed
+
+With `speedControl="slider"`, select the current speed (initially **1×**) to open the slider and number input. Type a speed or use the arrow keys to adjust it from 0.1× to 3× in 0.05× increments. With the default 600 ms interval, 0.1× takes six seconds per step and 3× takes 200 ms.
+
+Set `speedStep` to change the increment for both inputs. Choose an increment that divides the range evenly.
+
+```tsx
+<ControllerPlaybackControls controller={controller} speedControl="slider" speedStep={0.1} />
+```
