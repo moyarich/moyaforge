@@ -30,31 +30,6 @@ export function ReactMonacoSourceEditor({ decorations, ...props }: ReactMonacoSo
       collection.clear();
     };
   }, [instance, decorations, props.path]);
-  useEffect(() => {
-    if (!instance) return;
-    const win = instance.getDomNode()?.ownerDocument.defaultView;
-    if (!win) return;
-    let frame: number | undefined;
-    const repaint = () => {
-      if (frame !== undefined) win.cancelAnimationFrame(frame);
-      frame = win.requestAnimationFrame(() => {
-        frame = undefined;
-        // Refresh the native view without replacing the model, cursor or selection.
-        instance.render(true);
-      });
-    };
-    const onModifier = (event: KeyboardEvent) => {
-      if (event.key === "Meta" || event.key === "Control") repaint();
-    };
-    const node = instance.getDomNode();
-    node?.addEventListener("keydown", onModifier);
-    node?.addEventListener("keyup", onModifier);
-    return () => {
-      node?.removeEventListener("keydown", onModifier);
-      node?.removeEventListener("keyup", onModifier);
-      if (frame !== undefined) win.cancelAnimationFrame(frame);
-    };
-  }, [instance]);
   return (
     <Editor
       {...props}
@@ -95,6 +70,9 @@ export function ReactMonacoSourceEditor({ decorations, ...props }: ReactMonacoSo
           detectIndentation: false,
           wordWrap: "on",
           smoothScrolling: true,
+          // Avoid forcing the text layer onto a separate compositor layer.
+          // Consumers can restore native layer hinting through editor options.
+          disableLayerHinting: true,
           folding: true,
           glyphMargin: false,
           stickyScroll: { enabled: false },
