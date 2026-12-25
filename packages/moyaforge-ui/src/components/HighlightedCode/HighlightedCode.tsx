@@ -17,6 +17,7 @@ import typescript from "shiki/langs/typescript.mjs";
 import javascript from "shiki/langs/javascript.mjs";
 import jsx from "shiki/langs/jsx.mjs";
 import csharp from "shiki/langs/csharp.mjs";
+import python from "shiki/langs/python.mjs";
 import css from "shiki/langs/css.mjs";
 import json from "shiki/langs/json.mjs";
 import html from "shiki/langs/html.mjs";
@@ -39,6 +40,7 @@ const DEFAULT_HIGHLIGHTER = /* @__PURE__ */ createHighlighterCoreSync({
     jsx,
     css,
     csharp,
+    python,
     json,
     html,
     bash,
@@ -79,12 +81,12 @@ export function HighlightedCode({
   const lang = resolveLanguage(language);
 
   if (!highlighter.getLoadedLanguages().includes(lang)) {
-    if (!highlights.length && !lineAnchors) return <code>{code}</code>;
+    if (!highlights.length && !lineAnchors && !lineNumbers) return <code>{code}</code>;
     return (
-      <code className="mf-highlighted-code">
+      <code className={lineNumbers ? "mf-highlighted-code mf-highlighted-code--numbered" : "mf-highlighted-code"}>
         {code.split(/(\r\n|\r|\n)/).map((part, index) =>
           index % 2 ? part : (
-            <span key={index} data-line={lineAnchors ? index / 2 + 1 : undefined} className={lineClass(highlights, index / 2 + 1)}>
+            <span key={index} data-line={lineAnchors ? index / 2 + 1 : undefined} className={["mf-highlighted-code-line", lineClass(highlights, index / 2 + 1)].filter(Boolean).join(" ")}>
               {splitHighlightedToken(part, 1, index / 2 + 1, highlights).map((piece, i) => (
                 <span key={i} className={piece.className}>{piece.text}</span>
               ))}
