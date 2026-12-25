@@ -347,7 +347,8 @@ export function PreviewCodeEditor<T = unknown>({
       options={{
         // Fixed shadow menus escape the modal into Monaco's window container.
         fixedOverflowWidgets: false,
-        useShadowDOM: true,
+        // Use the shared Monaco default; detached widgets use the document theme.
+        useShadowDOM: false,
         automaticLayout: true,
         ...options,
         // A detached hover may be separated from its color swatch by other

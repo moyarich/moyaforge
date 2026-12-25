@@ -147,3 +147,27 @@ test("Big O color picker stays open while moving the mouse from the swatch into 
   await page.keyboard.press("Escape");
   await expect(picker).toBeHidden();
 });
+
+
+test("modifier keys do not blank the source editor in vertical split", async ({ page }) => {
+  await page.goto("/#/ui/components/preview-code-editor/editable-source-with-monaco");
+  const dialog = page.locator(".mf-preview-code-editor-dialog").first();
+  const lines = dialog.locator(".mf-preview-code-editor-source .view-lines").first();
+  await expect(lines).toBeVisible({ timeout: 30000 });
+  const toolbar = dialog.locator(".mf-preview-code-editor > .mf-preview-toolbar");
+  await toolbar.getByRole("button", { name: /vertical/i }).click();
+  await lines.click({ position: { x: 8, y: 10 } });
+  const before = await lines.innerText();
+  expect(before.trim()).not.toBe("");
+  for (const modifier of ["Meta", "Control"]) {
+    await page.keyboard.down(modifier);
+    try {
+      await expect(lines).toHaveText(before);
+      await expect(lines).toBeVisible();
+    } finally {
+      await page.keyboard.up(modifier);
+    }
+    await expect(lines).toHaveText(before);
+    await expect(lines).toBeVisible();
+  }
+});
