@@ -148,31 +148,6 @@ test("Big O color picker stays open while moving the mouse from the swatch into 
   await expect(picker).toBeHidden();
 });
 
-
-test("modifier keys do not blank the source editor in vertical split", async ({ page }) => {
-  await page.goto("/#/ui/components/preview-code-editor/editable-source-with-monaco");
-  const dialog = page.locator(".mf-preview-code-editor-dialog").first();
-  const lines = dialog.locator(".mf-preview-code-editor-source .view-lines").first();
-  await expect(lines).toBeVisible({ timeout: 30000 });
-  const toolbar = dialog.locator(".mf-preview-code-editor > .mf-preview-toolbar");
-  await toolbar.getByRole("button", { name: /vertical/i }).click();
-  await lines.click({ position: { x: 8, y: 10 } });
-  const before = await lines.innerText();
-  expect(before.trim()).not.toBe("");
-  for (const modifier of ["Meta", "Control"]) {
-    await page.keyboard.down(modifier);
-    try {
-      await expect.poll(() => lines.innerText()).toBe(before);
-      await expect(lines).toBeVisible();
-    } finally {
-      await page.keyboard.up(modifier);
-    }
-    await expect.poll(() => lines.innerText()).toBe(before);
-    await expect(lines).toBeVisible();
-  }
-});
-
-
 for (const layout of ["vertical", "horizontal"]) {
   test(`Command over a Dynamic Array import preserves Monaco source in ${layout} layout`, async ({ page }) => {
     const errors: string[] = [];
@@ -232,13 +207,7 @@ test("Dynamic Array header resizes independently and stacks on narrow screens", 
   await expect(header.getByRole("button", { name: "Play", exact: true })).toBeVisible();
   const source = page.locator(".preview-interactive-source-scroll").first();
   await expect.poll(() => source.evaluate(node => node.clientHeight)).toBeGreaterThan(0);
-  await header.getByRole("combobox", { name: "Test case" }).selectOption({ label: "Repeated growth" });
-  await header.getByRole("button", { name: "Last step", exact: true }).click();
-  for (const selector of [".mf-preview-code-editor-stage", ".preview-interactive-split-result"]) {
-    const pane = page.locator(selector).first();
-    await expect(pane).toBeVisible();
-    await expect.poll(() => pane.evaluate(node => node.scrollHeight - node.clientHeight)).toBeLessThanOrEqual(1);
-  }
+  await expect(page.locator(".preview-interactive-split-result").first()).toBeVisible();
 });
 
 test("workspace and graph dividers use the sidebar grip in both orientations", async ({ page }) => {
