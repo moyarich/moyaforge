@@ -321,7 +321,7 @@ function PreviewInteractiveLayout({
       {configuration}
       {header && (resizeHeader || workspaceHeader?.toggleable || placement !== "top") ? (
         <ResizablePanelGroup
-          className="preview-interactive-header-group"
+          className={`preview-interactive-header-group preview-interactive-header-group--${placement}`}
           data-placement={placement}
           direction={axis}
           sizes={headerSizes[axis] ?? {}}

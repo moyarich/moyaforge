@@ -228,7 +228,7 @@
   > .preview-interactive-header-pane > .preview-interactive-workspace-header {
   border-block-end: 0;
 }
-.preview-interactive-header-group[data-placement="top"] > .mf-resizable-handle
+.preview-interactive-header-group--top > .mf-resizable-handle
   + .preview-interactive-content-pane > .mf-resizable-group {
   border-block-start: 0;
 }
