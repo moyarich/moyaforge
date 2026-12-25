@@ -18,7 +18,7 @@ function Run({ index, values }: { index: Index; values: string[] }) {
     <PreviewInteractiveSource files={index.files} highlights={step.ranges} scrollToLine lineNumbers />
     <PreviewInteractiveContent>
       <div className="mf-encode-decode">
-        <section><small>Current operation · {state.phase}</small><p aria-live="polite">{state.message}</p><code>i = {state.cursor}</code></section>
+        <section><small>{state.phase === "encode" ? "Encode" : "Decode"} · {step.operations.join(", ")}</small><p aria-live="polite">{state.message}</p>{state.phase === "decode" && step.operations[0] !== "start" && <code>i = {state.cursor}</code>}</section>
         <section><h4>Encoded string (UTF-16 units)</h4><div className="mf-encode-decode-cells">{state.encoded.split("").map((value, i) => <div key={i}><code className={i >= state.active[0] && i < state.active[1] ? "mf-encode-decode-active" : undefined}>{value.charCodeAt(0) >= 0xd800 && value.charCodeAt(0) <= 0xdfff ? value.charCodeAt(0).toString(16) : value === " " ? "␣" : value}</code><small>{i}</small></div>)}</div></section>
         <section><h4>Decoded list</h4><div className="mf-encode-decode-cells">{state.result.map((value, i) => <div key={i}><code>{JSON.stringify(value)}</code><small>{i}</small></div>)}</div></section>
         <details><summary>Tree-sitter source ranges</summary><pre>{JSON.stringify(step.ranges, null, 2)}</pre></details>

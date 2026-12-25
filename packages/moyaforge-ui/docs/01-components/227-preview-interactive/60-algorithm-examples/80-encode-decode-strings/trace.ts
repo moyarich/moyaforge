@@ -13,7 +13,8 @@ export function createTrace(values: readonly string[]) {
   }
   emit("encoded", "Return the encoded string.");
   phase = "decode";
-  emit("start", "Initialize the decoded list and cursor.");
+  emit("start", "Initialize the decoded list.");
+  emit("cursor", "Initialize the decoding cursor to zero.");
   while (i < encoded.length) {
     const delimiter = encoded.indexOf("#", i);
     emit("delimiter", "Find the next delimiter at " + delimiter, i, delimiter + 1);
