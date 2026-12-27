@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseExpression } from "@babel/parser";
-import { createAstExpressionProvider, evaluateRegistryEntry, testRegistry, validateRegistry, type BindingContext } from "../src/components/ExecutionBindings/index.js";
+import { createTraceSerializer, createAstExpressionProvider, evaluateRegistryEntry, testRegistry, validateRegistry, type BindingContext } from "../src/components/ExecutionBindings/index.js";
 
 describe("standalone registry testing", () => {
   const provider = createAstExpressionProvider<BindingContext>({ parse: parseExpression });
@@ -36,5 +36,18 @@ describe("expression capability validation", () => {
   it("distinguishes missing properties from undefined values", () => {
     expect(provider.evaluate('has($variables, "present")', { variables: { present: undefined } })).toBe(true);
     expect(provider.evaluate('has($variables, "missing")', { variables: {} })).toBe(false);
+  });
+});
+
+describe("graph registry fixtures", () => {
+  const registry = { graph: { expr: "$variables.graph" } };
+  it("compares circular graphs and detects differing collection values", () => {
+    const graph: { self?: unknown; distances: Map<string, number> } = { distances: new Map([["A", 3]]) };
+    graph.self = graph;
+    const serializer = createTraceSerializer();
+    const context = { variables: { graph } };
+    const fixture = { name: "cycle", registryKey: "graph", context, expected: graph, contextSnapshot: serializer.capture(context), expectedSnapshot: serializer.capture(graph) };
+    expect(testRegistry(registry, [fixture])[0].passed).toBe(true);
+    expect(testRegistry(registry, [{ ...fixture, expectedSnapshot: serializer.capture({ distances: new Map([["A", 4]]) }) }])[0].passed).toBe(false);
   });
 });
