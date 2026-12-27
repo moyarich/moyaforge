@@ -1,20 +1,21 @@
 import { describe, expect, it } from "vitest";
-import * as ts from "typescript";
+import { parse } from "@babel/parser";
+import { transform } from "sucrase";
 import { instrumentTypeScript } from "../src/components/ExecutionInstrumentation/index.js";
 import {
   createExecution,
   restoreTraceSnapshot,
 } from "../src/components/ExecutionBindings/index.js";
 
+const parseTypeScript = (source: string) => parse(source, { sourceType: "module", plugins: ["typescript"] });
+
 function load<T>(source: string, exportName: string, execution: ReturnType<typeof createExecution>): {
   implementation: T;
   lines: number[];
   code: string;
 } {
-  const result = instrumentTypeScript({ source, compiler: ts, fileName: "example.ts" });
-  const compiled = ts.transpileModule(result.code, {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-  }).outputText;
+  const result = instrumentTypeScript({ source, parse: parseTypeScript, fileName: "example.ts" });
+  const compiled = transform(result.code, { transforms: ["typescript", "imports"] }).code;
   const exports: Record<string, unknown> = {};
   // Only locally controlled fixtures are evaluated. The instrumenter itself
   // does not execute code, and production consumers must use their own sandbox.
@@ -95,7 +96,8 @@ export function mergeSort(arr: number[]): number[] {
     const source = `
 class Node {
   next: Node;
-  constructor(public value: number) { this.next = this; }
+  value: number;
+  constructor(value: number) { this.value = value; this.next = this; }
 }
 export class CircularList {
   head: Node | null = null;
@@ -183,7 +185,7 @@ export function dijkstra(graph: Graph, start: string) {
 
   it("ignores strings resembling directive comments", () => {
     const source = 'const value = "// @emit(\\\"trace\\\", $registry.fake)";';
-    const result = instrumentTypeScript({ source, compiler: ts });
+    const result = instrumentTypeScript({ source, parse: parseTypeScript });
     expect(result.directives).toHaveLength(0);
   });
 });
