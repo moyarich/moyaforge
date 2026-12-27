@@ -195,6 +195,15 @@ export function instrumentTypeScript({
     return [...names];
   };
 
+  // A closure can run before an outer lexical declaration initializes.
+  // Omit unavailable bindings rather than changing the program's behavior.
+  let captureName = "__moyaCaptured";
+  while (source.includes(captureName) || captureName === runtimeIdentifier) captureName += "_";
+  const captureVariables = (names: readonly string[]): string =>
+    "(() => { const " + captureName + " = { __proto__: null }; " + names.map(name =>
+      "try { " + captureName + "[" + JSON.stringify(name) + "] = " + name + "; } catch {}"
+    ).join(" ") + " return " + captureName + "; })()";
+
   const explicitSites = new Set<number>();
   if (mode !== "automatic") for (const comment of comments) {
     if (comment.type !== "CommentLine" || typeof comment.value !== "string"
@@ -243,14 +252,12 @@ export function instrumentTypeScript({
 
     explicitSites.add(insertAt);
     const identifiers = namesAt(owner, offset);
-    const variables = identifiers.map(name => name === "this"
-      ? "this: this"
-      : JSON.stringify(name) + ": " + name).join(", ");
+    const variables = captureVariables(identifiers);
     const emitted = "\n" + runtimeIdentifier + ".emit({ emitter: " + JSON.stringify(directive.emitter)
       + ", event: " + JSON.stringify(directive.registryKey)
       + ", registryKey: " + JSON.stringify(directive.registryKey)
       + ", source: { file: " + JSON.stringify(fileName) + ", line: " + line + ", column: " + column
-      + " }, variables: { " + variables + " } });\n";
+      + " }, variables: " + variables + " });\n";
     insertions.push({ index: insertAt, offset, code: emitted });
     directives.push(directive);
   }
@@ -268,11 +275,10 @@ export function instrumentTypeScript({
         const line = source.slice(0, offset).split("\n").length;
         const column = offset - source.lastIndexOf("\n", offset - 1);
         if (shouldTrace && !shouldTrace({ type: statement.type, line, column })) continue;
-        const variables = namesAt(owner, offset).map(name =>
-          JSON.stringify(name) + ": " + name).join(", ");
+        const variables = captureVariables(namesAt(owner, offset));
         const code = "\n" + runtimeIdentifier + ".emit({ event: \"statement\", source: { file: "
           + JSON.stringify(fileName) + ", line: " + line + ", column: " + column
-          + " }, variables: { " + variables + " } });\n";
+          + " }, variables: " + variables + " });\n";
         insertions.push({ index: offset, offset, code });
       }
     }
@@ -287,10 +293,10 @@ export function instrumentTypeScript({
       const line = source.slice(0, offset).split("\n").length;
       const column = offset - source.lastIndexOf("\n", offset - 1);
       if (shouldTrace && !shouldTrace({ type: statement.type, line, column })) continue;
-      const variables = namesAt(statement, offset).map(name => JSON.stringify(name) + ": " + name).join(", ");
+      const variables = captureVariables(namesAt(statement, offset));
       insertions.push({ index: offset, offset, code: "{\n" + runtimeIdentifier + ".emit({ event: \"statement\", source: { file: "
         + JSON.stringify(fileName) + ", line: " + line + ", column: " + column
-        + " }, variables: { " + variables + " } });\n" });
+        + " }, variables: " + variables + " });\n" });
       insertions.push({ index: end, offset: -2, code: "\n}" });
     }
   }
