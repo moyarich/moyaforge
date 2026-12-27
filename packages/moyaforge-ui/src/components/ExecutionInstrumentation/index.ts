@@ -277,3 +277,5 @@ export function instrumentTypeScript({
   }
   return { code, directives };
 }
+
+export { recordSourceExecution, type SourceExecutionOptions } from "./recordSourceExecution.js";
