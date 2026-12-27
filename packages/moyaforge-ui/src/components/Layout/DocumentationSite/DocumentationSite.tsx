@@ -45,18 +45,18 @@ export function DocumentationSite({
   onNavigate,
 }: DocumentationSiteProps) {
   const layoutId = useId();
-  const { menu, setMenu, menuButton, closeMenu, closeAfterNavigation } =
-    useMobileNavigation(currentPath);
-  const [appearance, setAppearance] = useState<boolean | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
+  const { menu, setMenu, menuButton, closeMenu, closeAfterNavigation } =
+    useMobileNavigation(currentPath, fullscreen);
+  const [appearance, setAppearance] = useState<boolean | null>(null);
   useEffect(() => {
     if (!fullscreen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setFullscreen(false);
+      if (event.key === "Escape" && !menu) setFullscreen(false);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [fullscreen]);
+  }, [fullscreen, menu]);
   const [systemDark, setSystemDark] = useState(false);
   useEffect(() => {
     if (appearance !== null || !window.matchMedia) return;
