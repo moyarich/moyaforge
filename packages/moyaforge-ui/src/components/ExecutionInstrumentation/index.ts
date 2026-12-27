@@ -216,6 +216,30 @@ export function instrumentTypeScript({
       "try { " + captureName + "[" + JSON.stringify(name) + "] = " + name + "; } catch {}"
     ).join(" ") + " return " + captureName + "; })()";
 
+  const asyncContexts = new WeakMap<SyntaxNode, string>();
+  if (trackCalls) {
+    let sequence = 0;
+    for (const body of containers) {
+      const fn = parents.get(body);
+      if (body.type !== "BlockStatement" || !fn || fn.body !== body || !functionTypes.has(fn.type) || !(fn.async || fn.generator)) continue;
+      let local: string;
+      do { local = "__moyaContext" + sequence++; } while (source.includes(local) || local === runtimeIdentifier);
+      asyncContexts.set(fn, local);
+      const entry = nodesOf(body.directives).at(-1)?.end ?? body.start! + 1;
+      const name = nodeOf(fn.id)?.name ?? nodeOf(fn.key)?.name;
+      insertions.push({ index: entry, offset: -1, code: "\nconst " + local + " = " + runtimeIdentifier + ".createCallContext(" + JSON.stringify(typeof name === "string" ? name : "<anonymous>") + ");\n" });
+    }
+  }
+  const contextField = (owner: SyntaxNode): string => {
+    for (let current: SyntaxNode | undefined = owner; current; current = parents.get(current)) {
+      if (functionTypes.has(current.type)) {
+        const local = asyncContexts.get(current);
+        return local ? "callContext: " + local + ", " : "";
+      }
+    }
+    return "";
+  };
+
   const explicitSites = new Set<number>();
   if (mode !== "automatic") for (const comment of comments) {
     if (comment.type !== "CommentLine" || typeof comment.value !== "string"
@@ -265,7 +289,7 @@ export function instrumentTypeScript({
     explicitSites.add(insertAt);
     const identifiers = namesAt(owner, offset);
     const variables = captureVariables(identifiers);
-    const emitted = "\n" + runtimeIdentifier + ".emit({ emitter: " + JSON.stringify(directive.emitter)
+    const emitted = "\n" + runtimeIdentifier + ".emit({ " + contextField(owner) + "emitter: " + JSON.stringify(directive.emitter)
       + ", event: " + JSON.stringify(directive.registryKey)
       + ", registryKey: " + JSON.stringify(directive.registryKey)
       + ", source: { file: " + JSON.stringify(fileName) + ", line: " + line + ", column: " + column
@@ -288,7 +312,7 @@ export function instrumentTypeScript({
         const column = offset - source.lastIndexOf("\n", offset - 1);
         if (shouldTrace && !shouldTrace({ type: statement.type, line, column })) continue;
         const variables = captureVariables(namesAt(owner, offset));
-        const code = "\n" + runtimeIdentifier + ".emit({ event: \"statement\", source: { file: "
+        const code = "\n" + runtimeIdentifier + ".emit({ " + contextField(owner) + "event: \"statement\", source: { file: "
           + JSON.stringify(fileName) + ", line: " + line + ", column: " + column
           + " }, variables: " + variables + " });\n";
         insertions.push({ index: offset, offset, code });
@@ -306,7 +330,7 @@ export function instrumentTypeScript({
       const column = offset - source.lastIndexOf("\n", offset - 1);
       if (shouldTrace && !shouldTrace({ type: statement.type, line, column })) continue;
       const variables = captureVariables(namesAt(statement, offset));
-      insertions.push({ index: offset, offset, code: "{\n" + runtimeIdentifier + ".emit({ event: \"statement\", source: { file: "
+      insertions.push({ index: offset, offset, code: "{\n" + runtimeIdentifier + ".emit({ " + contextField(statement) + "event: \"statement\", source: { file: "
         + JSON.stringify(fileName) + ", line: " + line + ", column: " + column
         + " }, variables: " + variables + " });\n" });
       insertions.push({ index: end, offset: -2, code: "\n}" });
