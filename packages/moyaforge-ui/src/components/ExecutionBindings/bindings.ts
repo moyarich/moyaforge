@@ -28,15 +28,15 @@ export interface ExpressionBindingsOptions<C, T> {
   validate?: (value: unknown) => T;
 }
 
-function resolve<C>(value: unknown, context: C, provider?: ExpressionProvider<C>): unknown {
-  if (Array.isArray(value)) return value.map(item => resolve(item, context, provider));
+export function resolveBindingDefinition<C>(value: unknown, context: C, provider?: ExpressionProvider<C>): unknown {
+  if (Array.isArray(value)) return value.map(item => resolveBindingDefinition(item, context, provider));
   if (value !== null && typeof value === "object") {
     const entries = Object.entries(value);
     if (entries.length === 1 && entries[0][0] === "expr" && typeof entries[0][1] === "string") {
       if (!provider) throw new Error("An expression provider is required");
       return provider.evaluate(entries[0][1], context);
     }
-    return Object.fromEntries(entries.map(([key, item]) => [key, resolve(item, context, provider)]));
+    return Object.fromEntries(entries.map(([key, item]) => [key, resolveBindingDefinition(item, context, provider)]));
   }
   return value;
 }
@@ -72,7 +72,7 @@ export function createExpressionBindings<C, T>(options: ExpressionBindingsOption
       const context = options.source.getSnapshot();
       const value = typeof options.bindings === "function"
         ? options.bindings(context)
-        : resolve(options.bindings, context, options.expressionProvider);
+        : resolveBindingDefinition(options.bindings, context, options.expressionProvider);
       return { status: "ready", props: options.validate ? options.validate(value) : value as T };
     } catch (error) {
       return { status: "error", error };
