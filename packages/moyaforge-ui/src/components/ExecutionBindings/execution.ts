@@ -217,15 +217,23 @@ export function createExecution(options: ExecutionOptions = {}) {
   let disposed = false;
   const stack: ExecutionCall[] = [];
   let nextCallId = 0;
+  let pendingParent: ExecutionCallContext | undefined;
 
   return {
     controller,
     /** Explicit immutable context, safe to retain across await and yield. */
     createCallContext(name: string, parent?: ExecutionCallContext): ExecutionCallContext {
       if (disposed) throw new Error("Execution has been disposed");
-      const ancestors = parent?.stack ?? [];
+      const ancestors = parent?.stack ?? pendingParent?.stack ?? stack.slice();
       const call = Object.freeze({ id: nextCallId++, name, parentId: ancestors.at(-1)?.id });
       return Object.freeze({ stack: Object.freeze([...ancestors, call]) });
+    },
+    /** Propagate a parent only during synchronous invocation, never across suspension. */
+    invokeWithContext<T>(parent: ExecutionCallContext, invoke: () => T): T {
+      if (disposed) throw new Error("Execution has been disposed");
+      const previous = pendingParent;
+      pendingParent = parent;
+      try { return invoke(); } finally { pendingParent = previous; }
     },
     enterCall(name: string): number {
       if (disposed) throw new Error("Execution has been disposed");
