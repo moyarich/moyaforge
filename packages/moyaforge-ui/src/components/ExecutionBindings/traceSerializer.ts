@@ -16,6 +16,14 @@ export interface SerializedSnapshot {
   readonly heap: Readonly<Record<string, TraceNode>>;
 }
 
+function freezeSerialized<T>(value: T): T {
+  if (value !== null && typeof value === "object" && !Object.isFrozen(value)) {
+    for (const nested of Object.values(value)) freezeSerialized(nested);
+    Object.freeze(value);
+  }
+  return value;
+}
+
 /**
  * Tracks object identities across captures; each capture contains a self-contained
  * heap representing values at that moment, not references to mutable live objects.
@@ -81,7 +89,7 @@ export function createTraceSerializer() {
       return { $ref: id };
     };
 
-    return { root: visit(input), heap };
+    return freezeSerialized({ root: visit(input), heap });
   };
   return { capture };
 }
