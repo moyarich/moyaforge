@@ -223,3 +223,41 @@ describe("automatic and hybrid instrumentation", () => {
     execution.dispose();
   });
 });
+
+describe("call tracking and lexical shadowing", () => {
+  it("tracks recursive calls and unwinds on exceptions", () => {
+    const source = `export function run(n: number): number {
+      // @emit("trace", $registry.enter)
+      if (n === 0) throw new Error("base");
+      return run(n - 1);
+    }`;
+    const execution = createExecution();
+    const result = instrumentTypeScript({ source, parse: parseTypeScript, trackCalls: true });
+    const exports: Record<string, unknown> = {};
+    new Function("exports", "__moyaTrace", transform(result.code, { transforms: ["typescript", "imports"] }).code)(exports, execution);
+    expect(() => (exports.run as (n: number) => number)(2)).toThrow("base");
+    const frames = execution.getRecording().frames;
+    expect(frames.map(frame => frame.stack?.length)).toEqual([1, 2, 3]);
+    expect(frames[2].stack?.[2].parentId).toBe(frames[1].stack?.[1].id);
+    execution.emit({ event: "outside", variables: {} });
+    expect(execution.getRecording().frames.at(-1)?.stack).toEqual([]);
+    execution.dispose();
+  });
+  it("does not read an outer binding shadowed by a later local declaration", () => {
+    const source = `export function run(n: number) {
+      {
+        // @emit("trace", $registry.before)
+        const n = 2;
+        // @emit("trace", $registry.after)
+        return n;
+      }
+    }`;
+    const execution = createExecution();
+    const { implementation } = load<(n: number) => number>(source, "run", execution);
+    expect(implementation(9)).toBe(2);
+    const frames = execution.getRecording().frames;
+    expect(restoreTraceSnapshot(frames[0].variables)).not.toHaveProperty("n");
+    expect(restoreTraceSnapshot(frames[1].variables)).toMatchObject({ n: 2 });
+    execution.dispose();
+  });
+});
