@@ -2,7 +2,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { parse, parseExpression } from "@babel/parser";
 import { transform } from "sucrase";
 import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveHeader, PreviewInteractiveContent } from "../../../../../src/components/PreviewInteractive/index.js";
-import { createAstExpressionProvider, restoreTraceSnapshot } from "../../../../../src/components/ExecutionBindings/index.js";
+import { createAstExpressionProvider, createVisualizerBindings, restoreTraceSnapshot } from "../../../../../src/components/ExecutionBindings/index.js";
+import { useExecutionFrameBindings } from "../../../../../src/components/ExecutionBindingsReact/index.js";
 import { recordSourceExecution } from "../../../../../src/components/ExecutionInstrumentation/index.js";
 
 const examples = [
@@ -89,13 +90,17 @@ async function record(example: typeof examples[number]) {
 }
 type Recording = Awaited<ReturnType<typeof record>>;
 
+const arrayBindings = createVisualizerBindings("array", {
+  active: { expr: "$variables.j" },
+});
 function Visualizer({ recording, selected }: { recording: Recording; selected: number }) {
   const controller = recording.execution.controller;
   const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
   const frame = snapshot.frame;
   const variables = frame ? restoreTraceSnapshot(frame.variables) as Record<string, unknown> : {};
-  const values = Array.isArray(variables.arr) ? variables.arr : [];
-  const active = typeof variables.j === "number" ? variables.j : -1;
+  const bound = useExecutionFrameBindings<{ values?: number[]; active?: number }>({ controller, bindings: arrayBindings, expressionProvider });
+  const values = bound.status === "ready" ? bound.props.values ?? [] : [];
+  const active = bound.status === "ready" ? bound.props.active ?? -1 : -1;
   const nodes: number[] = [];
   const seen = new Set<object>();
   let node = variables.head as { value: number; next?: unknown } | undefined;
@@ -123,7 +128,7 @@ function Visualizer({ recording, selected }: { recording: Recording; selected: n
 
 export default function Example() {
   const [selected, setSelected] = useState(0);
-  const [recording, setRecording] = useState<Recording>();
+  const [recording, setRecording] = useState<{ selected: number; value: Recording }>();
   const [error, setError] = useState("");
   useEffect(() => {
     let cancelled = false;
@@ -131,11 +136,11 @@ export default function Example() {
     setRecording(undefined); setError("");
     void record(examples[selected]).then(result => {
       if (cancelled) result.execution.dispose();
-      else { owned = result; setRecording(result); }
+      else { owned = result; setRecording({ selected, value: result }); }
     }, reason => { if (!cancelled) setError(String(reason)); });
     return () => { cancelled = true; owned?.execution.dispose(); };
   }, [selected]);
   return <div><label>Algorithm <select value={selected} onChange={e => setSelected(Number(e.target.value))}>{examples.map((example, i) => <option key={example.name} value={i}>{example.name}</option>)}</select></label>
-    {error ? <p role="alert">{error}</p> : recording ? <Visualizer recording={recording} selected={selected} /> : <p>Recording execution…</p>}
+    {error ? <p role="alert">{error}</p> : recording?.selected === selected ? <Visualizer recording={recording.value} selected={selected} /> : <p>Recording execution…</p>}
   </div>;
 }
