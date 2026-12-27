@@ -1,5 +1,5 @@
 import "./DocumentationSite.css";
-import { PanelLeft } from "lucide-react";
+import { Maximize2, Minimize2, PanelLeft } from "lucide-react";
 import {
   ResizablePanelGroup,
   ResizablePanel,
@@ -48,6 +48,15 @@ export function DocumentationSite({
   const { menu, setMenu, menuButton, closeMenu, closeAfterNavigation } =
     useMobileNavigation(currentPath);
   const [appearance, setAppearance] = useState<boolean | null>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFullscreen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [fullscreen]);
   const [systemDark, setSystemDark] = useState(false);
   useEffect(() => {
     if (appearance !== null || !window.matchMedia) return;
@@ -130,7 +139,7 @@ export function DocumentationSite({
       </Sidebar>
     );
   return (
-    <div className={`mf-docs${dark ? " mf-docs-dark" : ""}`}>
+    <div className={`mf-docs${dark ? " mf-docs-dark" : ""}${fullscreen ? " mf-docs-fullscreen" : ""}`}>
       <a className="mf-skip mf-docs-focus-ring" href="#main">
         Skip to content
       </a>
@@ -158,6 +167,19 @@ export function DocumentationSite({
           />
         )}
         <nav aria-label="Main navigation">
+          <button
+            type="button"
+            className="mf-docs-focus-ring mf-docs-fullscreen-toggle"
+            onClick={() => {
+              setMenu(false);
+              setFullscreen((value) => !value);
+            }}
+            aria-label={fullscreen ? "Exit full screen" : "Full screen"}
+            title={fullscreen ? "Exit full screen (Esc)" : "Full screen"}
+            aria-pressed={fullscreen}
+          >
+            {fullscreen ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
+          </button>
           {visiblePages[0] ? link(visiblePages[0], "Guide") : null}
           {repository ? (
             <a className="mf-docs-focus-ring" href={repository}>
