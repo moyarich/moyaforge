@@ -26,6 +26,10 @@ export interface ExecutionCall {
   readonly parentId?: number;
 }
 
+export interface ExecutionCallContext {
+  readonly stack: readonly ExecutionCall[];
+}
+
 export interface TraceFrame {
   readonly id: number;
   readonly event: string;
@@ -216,6 +220,13 @@ export function createExecution(options: ExecutionOptions = {}) {
 
   return {
     controller,
+    /** Explicit immutable context, safe to retain across await and yield. */
+    createCallContext(name: string, parent?: ExecutionCallContext): ExecutionCallContext {
+      if (disposed) throw new Error("Execution has been disposed");
+      const ancestors = parent?.stack ?? [];
+      const call = Object.freeze({ id: nextCallId++, name, parentId: ancestors.at(-1)?.id });
+      return Object.freeze({ stack: Object.freeze([...ancestors, call]) });
+    },
     enterCall(name: string): number {
       if (disposed) throw new Error("Execution has been disposed");
       const id = nextCallId++;
@@ -227,7 +238,7 @@ export function createExecution(options: ExecutionOptions = {}) {
       stack.pop();
     },
     recorder,
-    emit(input: EmitEvent & { readonly emitter?: string }) {
+    emit(input: EmitEvent & { readonly emitter?: string; readonly callContext?: ExecutionCallContext }) {
       if (disposed) throw new Error("Execution has been disposed");
       const name = input.emitter ?? "trace";
       const registry = options.registry;
@@ -235,7 +246,8 @@ export function createExecution(options: ExecutionOptions = {}) {
       const entry = key !== undefined && registry && Object.hasOwn(registry, key)
         ? Object.getOwnPropertyDescriptor(registry, key) : undefined;
       if (entry && !("value" in entry)) throw new Error("Registry accessors are not supported");
-      const captured = { ...input, stack: stack.slice() };
+      const { callContext, ...event } = input;
+      const captured = { ...event, stack: callContext?.stack ?? input.stack ?? stack.slice() };
       const resolved = entry ? {
         ...captured,
         payload: resolveBindingDefinition(entry.value, {
