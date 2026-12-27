@@ -27,10 +27,51 @@ function number(value: unknown): number {
 }
 
 /** Evaluates an allowlisted expression AST, never JavaScript source or arbitrary calls. */
-export function createAstExpressionProvider<C extends object>(options: AstExpressionOptions): ExpressionProvider<C> {
+export function createAstExpressionProvider<C extends object>(options: AstExpressionOptions): ExpressionProvider<C> & { validate(expression: string): void } {
   const maxNodes = options.maxNodes ?? 256;
   if (!Number.isSafeInteger(maxNodes) || maxNodes < 1) throw new RangeError("Invalid expression budget");
+  function validate(expression: string): void {
+    if (expression.length > 8192) throw new Error("Expression too long");
+    let remaining = maxNodes;
+    function visit(input: unknown, depth = 0): void {
+      if (--remaining < 0 || depth > 64) throw new Error("Expression budget exceeded");
+      const n = node(input);
+      const child = (value: unknown) => visit(value, depth + 1);
+      switch (n.type) {
+        case "Identifier":
+          if (typeof n.name !== "string" || !n.name.startsWith("$")) throw new Error("Unknown identifier");
+          return;
+        case "NumericLiteral": case "StringLiteral": case "BooleanLiteral": case "NullLiteral": return;
+        case "MemberExpression": case "OptionalMemberExpression":
+          child(n.object);
+          if (n.computed) child(n.property);
+          else if (["constructor", "prototype", "__proto__"].includes(String(node(n.property).name))) throw new Error("Unsafe property");
+          return;
+        case "CallExpression": {
+          const callee = node(n.callee);
+          const arity = callee.name === "size" ? 1 : callee.name === "get" || callee.name === "has" ? 2 : 0;
+          if (callee.type !== "Identifier" || !arity || !Array.isArray(n.arguments) || n.arguments.length !== arity) throw new Error("Unsupported expression call or arity");
+          n.arguments.forEach(child); return;
+        }
+        case "ArrayExpression":
+          if (!Array.isArray(n.elements)) throw new Error("Invalid array");
+          n.elements.forEach(child); return;
+        case "ConditionalExpression": child(n.test); child(n.consequent); child(n.alternate); return;
+        case "LogicalExpression": case "BinaryExpression": {
+          const allowed = n.type === "LogicalExpression" ? ["&&", "||", "??"] : ["==", "===", "!=", "!==", "+", "-", "*", "/", "%", "<", "<=", ">", ">="];
+          if (!allowed.includes(String(n.operator))) throw new Error("Unsupported operator");
+          child(n.left); child(n.right); return;
+        }
+        case "UnaryExpression":
+          if (!["!", "-", "+"].includes(String(n.operator))) throw new Error("Unsupported unary operator");
+          child(n.argument); return;
+        default: throw new Error("Unsupported expression node: " + String(n.type));
+      }
+    }
+    visit(options.parse(expression));
+  }
   return {
+    validate,
     evaluate(expression, context) {
       if (expression.length > 8192) throw new Error("Expression too long");
       let remaining = maxNodes;
