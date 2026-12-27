@@ -231,7 +231,7 @@ export function createExecution(options: ExecutionOptions = {}) {
       if (disposed) throw new Error("Execution has been disposed");
       const name = input.emitter ?? "trace";
       const registry = options.registry;
-      const key = input.registryKey;
+      const key = input.registryKey ?? input.event;
       const entry = key !== undefined && registry && Object.hasOwn(registry, key)
         ? Object.getOwnPropertyDescriptor(registry, key) : undefined;
       if (entry && !("value" in entry)) throw new Error("Registry accessors are not supported");
