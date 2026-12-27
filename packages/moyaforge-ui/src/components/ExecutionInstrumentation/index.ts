@@ -117,6 +117,13 @@ export function instrumentTypeScript({
     return declarations;
   };
 
+  const crossesFunction = (owner: SyntaxNode, ancestor: SyntaxNode): boolean => {
+    for (let current: SyntaxNode | undefined = owner; current && current !== ancestor; current = parents.get(current)) {
+      if (functionTypes.has(current.type)) return true;
+    }
+    return false;
+  };
+
   const namesAt = (owner: SyntaxNode, offset: number): string[] => {
     const names = new Set<string>();
     const shadowed = new Set<string>();
@@ -154,7 +161,7 @@ export function instrumentTypeScript({
           const declaration = statement.type === "ExportNamedDeclaration"
             ? nodeOf(statement.declaration) : statement;
           if (!declaration || declaration.type !== "VariableDeclaration") continue;
-          if (declaration.kind === "var" || (typeof statement.end === "number" && statement.end <= offset)) {
+          if (declaration.kind === "var" || (typeof statement.end === "number" && statement.end <= offset) || current !== owner && crossesFunction(owner, current)) {
             addVariables(declaration);
           } else if (declaration.kind !== "var") {
             const saved = pending;
