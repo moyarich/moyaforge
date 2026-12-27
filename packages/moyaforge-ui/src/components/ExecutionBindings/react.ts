@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { createExecutionFrameBindings, type ExecutionBindingsOptions } from "./execution.js";
 import type { BindingResult } from "./bindings.js";
 
@@ -9,7 +9,7 @@ import type { BindingResult } from "./bindings.js";
  */
 export function useExecutionFrameBindings<T>(options: ExecutionBindingsOptions<T>): BindingResult<T> {
   const store = useMemo(
-    () => createExecutionFrameBindings<T>(options),
+    () => createExecutionFrameBindings<T>({ ...options, lazy: true }),
     [
       options.controller,
       options.bindings,
@@ -19,6 +19,5 @@ export function useExecutionFrameBindings<T>(options: ExecutionBindingsOptions<T
       options.validate,
     ],
   );
-  useEffect(() => () => store.dispose(), [store]);
   return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
 }
