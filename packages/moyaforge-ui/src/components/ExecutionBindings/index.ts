@@ -29,3 +29,5 @@ export {
   type ExecutionOptions,
   type ExecutionBindingsOptions,
 } from "./execution.js";
+
+export { createAstExpressionProvider, type AstExpressionOptions } from "./astExpressionProvider.js";
