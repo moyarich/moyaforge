@@ -12,6 +12,7 @@ export {
   createTraceSerializer,
   restoreTraceSnapshot,
   type TraceValue,
+  type TraceCaptureOptions,
   type TraceNode,
   type SerializedSnapshot,
 } from "./traceSerializer.js";
