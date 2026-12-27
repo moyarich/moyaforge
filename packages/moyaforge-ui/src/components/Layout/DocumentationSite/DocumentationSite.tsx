@@ -45,6 +45,14 @@ export function DocumentationSite({
   onNavigate,
 }: DocumentationSiteProps) {
   const layoutId = useId();
+  const [navigationSize, setNavigationSize] = useState(50);
+  useEffect(() => {
+    const update = () =>
+      setNavigationSize(Math.min(75, (280 / window.innerWidth) * 100));
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
   const [fullscreen, setFullscreen] = useState(false);
   const { menu, setMenu, menuButton, closeMenu, closeAfterNavigation } =
     useMobileNavigation(currentPath, fullscreen);
@@ -211,8 +219,8 @@ export function DocumentationSite({
       {sidebar !== null && (
         <ResizablePanelGroup className="mf-mobile-navigation" hidden={!menu}>
           <ResizablePanel
-            defaultSize={80}
-            minSize={40}
+            defaultSize={navigationSize}
+            minSize={Math.min(20, navigationSize)}
             maxSize={95}
             className="mf-mobile-sidebar-panel"
             onClickCapture={closeAfterNavigation}
@@ -237,7 +245,7 @@ export function DocumentationSite({
             className="mf-mobile-sidebar-handle"
           />
           <ResizablePanel
-            defaultSize={20}
+            defaultSize={100 - navigationSize}
             minSize={5}
             className="mf-mobile-dismiss-panel"
           >
