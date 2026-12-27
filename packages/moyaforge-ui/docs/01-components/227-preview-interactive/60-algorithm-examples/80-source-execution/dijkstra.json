@@ -1,0 +1,35 @@
+{
+  "settle": {
+    "message": "Settle shortest distance",
+    "distances": {
+      "expr": "$variables.dist"
+    },
+    "current": {
+      "expr": "$variables.current"
+    }
+  },
+  "relax": {
+    "message": "Relax edge",
+    "distances": {
+      "expr": "$variables.dist"
+    },
+    "current": {
+      "expr": "$variables.current"
+    },
+    "neighbor": {
+      "expr": "$variables.neighbor"
+    }
+  },
+  "statement": {
+    "message": "Execute graph statement",
+    "distances": {
+      "expr": "$variables.dist"
+    },
+    "current": {
+      "expr": "$variables.current"
+    },
+    "neighbor": {
+      "expr": "$variables.neighbor"
+    }
+  }
+}
