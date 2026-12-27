@@ -202,3 +202,24 @@ it("resolves registry expressions for trace and custom emitters", () => {
   bindings.dispose();
   execution.dispose();
 });
+
+it("resolves developer JSON for automatic frames and preserves payloads across seeks", () => {
+  const execution = createExecution({ registry: {
+    statement: { message: "Inspect array", values: { expr: "$variables.arr" } },
+  } });
+  const arr = [2, 1];
+  execution.emit({ event: "statement", variables: { arr } });
+  arr.reverse();
+  execution.emit({ event: "statement", variables: { arr } });
+  const bindings = createExecutionFrameBindings({
+    controller: execution.controller,
+    bindings: { values: { expr: "$frame.payload.values" }, message: { expr: "$frame.payload.message" } },
+  });
+  expect(bindings.getSnapshot()).toEqual({ status: "ready", props: { values: [2, 1], message: "Inspect array" } });
+  execution.controller.next();
+  expect(bindings.getSnapshot()).toEqual({ status: "ready", props: { values: [1, 2], message: "Inspect array" } });
+  execution.controller.seek(0);
+  expect(bindings.getSnapshot()).toEqual({ status: "ready", props: { values: [2, 1], message: "Inspect array" } });
+  bindings.dispose();
+  execution.dispose();
+});
