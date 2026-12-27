@@ -665,3 +665,39 @@
     height: 0;
   }
 }
+
+/* Full-screen reading mode keeps the documentation mounted while hiding side panels. */
+.mf-docs-fullscreen .mf-docs-grid.mf-docs-resizable {
+  max-width: none;
+  width: 100%;
+  border-inline: 0;
+}
+.mf-docs-fullscreen .mf-docs-grid > .mf-docs-sidebar-panel,
+.mf-docs-fullscreen .mf-docs-grid > .mf-docs-sidebar-handle,
+.mf-docs-fullscreen .mf-docs-content-grid > .mf-outline {
+  display: none;
+}
+.mf-docs-fullscreen .mf-docs-grid > .mf-docs-content-panel {
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+.mf-docs-fullscreen .mf-docs-content-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mf-docs-fullscreen .mf-article {
+  width: 100%;
+  max-width: none;
+}
+.mf-docs-fullscreen .mf-header > .mf-menu {
+  display: none;
+}
+.mf-docs-fullscreen-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mf-docs-fullscreen-toggle > svg {
+  width: 1rem;
+  height: 1rem;
+}
