@@ -6,10 +6,18 @@
     },
     "current": {
       "expr": "$variables.current"
+    },
+    "visitedCount": {
+      "expr": "size($variables.visited)"
+    },
+    "vertexCount": {
+      "expr": "size($variables.graph)"
     }
   },
   "relax": {
-    "message": "Relax edge",
+    "message": {
+      "expr": "'Relax edge to ' + $variables.neighbor"
+    },
     "distances": {
       "expr": "$variables.dist"
     },
@@ -18,6 +26,18 @@
     },
     "neighbor": {
       "expr": "$variables.neighbor"
+    },
+    "visitedCount": {
+      "expr": "size($variables.visited)"
+    },
+    "vertexCount": {
+      "expr": "size($variables.graph)"
+    },
+    "distance": {
+      "expr": "get($variables.dist, $variables.neighbor)"
+    },
+    "isVisited": {
+      "expr": "has($variables.visited, $variables.neighbor)"
     }
   },
   "statement": {
@@ -30,6 +50,12 @@
     },
     "neighbor": {
       "expr": "$variables.neighbor"
+    },
+    "visitedCount": {
+      "expr": "size($variables.visited)"
+    },
+    "vertexCount": {
+      "expr": "size($variables.graph)"
     }
   }
 }
