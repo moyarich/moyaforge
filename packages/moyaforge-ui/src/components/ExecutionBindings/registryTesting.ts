@@ -32,3 +32,39 @@ export function testRegistry(registry: Readonly<Record<string, unknown>>, tests:
     }
   });
 }
+
+export interface RegistryDiagnostic {
+  readonly path: string;
+  readonly message: string;
+}
+
+/** Validates JSON structure without executing expressions or invoking accessors. */
+export function validateRegistry(registry: unknown): readonly RegistryDiagnostic[] {
+  const errors: RegistryDiagnostic[] = [];
+  const active = new WeakSet<object>();
+  const visit = (value: unknown, path: string, depth: number): void => {
+    if (depth > 64) { errors.push({ path, message: "Registry nesting limit exceeded" }); return; }
+    if (value === null || typeof value === "string" || typeof value === "boolean" || (typeof value === "number" && Number.isFinite(value))) return;
+    if (!value || typeof value !== "object") { errors.push({ path, message: "Expected JSON-compatible value" }); return; }
+    if (active.has(value)) { errors.push({ path, message: "Circular registry definition" }); return; }
+    active.add(value);
+    const descriptors = Object.getOwnPropertyDescriptors(value);
+    if (!Array.isArray(value) && Object.hasOwn(descriptors, "expr")) {
+      const expr = descriptors.expr;
+      if (Object.keys(descriptors).length !== 1 || !("value" in expr) || typeof expr.value !== "string" || !expr.value.trim()) errors.push({ path, message: "Expression wrapper must contain only a nonempty expr string" });
+    } else {
+      for (const [key, descriptor] of Object.entries(descriptors)) {
+        if (Array.isArray(value) && key === "length") continue;
+        if (!("value" in descriptor)) errors.push({ path: path + "." + key, message: "Accessors are not supported" });
+        else visit(descriptor.value, path + "." + key, depth + 1);
+      }
+    }
+    active.delete(value);
+  };
+  if (!registry || typeof registry !== "object" || Array.isArray(registry)) return [{ path: "$", message: "Registry must be a JSON object" }];
+  for (const [key, descriptor] of Object.entries(Object.getOwnPropertyDescriptors(registry))) {
+    if (!("value" in descriptor)) errors.push({ path: "$." + key, message: "Accessors are not supported" });
+    else visit(descriptor.value, "$." + key, 0);
+  }
+  return errors;
+}
