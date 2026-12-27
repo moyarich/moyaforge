@@ -189,3 +189,37 @@ export function dijkstra(graph: Graph, start: string) {
     expect(result.directives).toHaveLength(0);
   });
 });
+
+describe("automatic and hybrid instrumentation", () => {
+  it("records supported statements without annotations and filters by statement type", () => {
+    const source = "export function run(n: number) { const x = n + 1; return x; }";
+    const execution = createExecution();
+    const result = instrumentTypeScript({
+      source, parse: parseTypeScript, mode: "automatic",
+      shouldTrace: statement => statement.type === "ReturnStatement",
+    });
+    const exports: Record<string, unknown> = {};
+    new Function("exports", "__moyaTrace", transform(result.code, { transforms: ["typescript", "imports"] }).code)(exports, execution);
+    expect((exports.run as (n: number) => number)(4)).toBe(5);
+    const frames = execution.getRecording().frames;
+    expect(frames).toHaveLength(1);
+    expect(frames[0].event).toBe("statement");
+    expect(restoreTraceSnapshot(frames[0].variables)).toMatchObject({ n: 4, x: 5 });
+    execution.dispose();
+  });
+
+  it("uses explicit events instead of duplicate automatic hooks", () => {
+    const source = `export function run(n: number) {
+      // @emit("trace", $registry.increment)
+      n++;
+      return n;
+    }`;
+    const execution = createExecution();
+    const result = instrumentTypeScript({ source, parse: parseTypeScript, mode: "hybrid" });
+    const exports: Record<string, unknown> = {};
+    new Function("exports", "__moyaTrace", transform(result.code, { transforms: ["typescript", "imports"] }).code)(exports, execution);
+    expect((exports.run as (n: number) => number)(4)).toBe(5);
+    expect(execution.getRecording().frames.map(frame => frame.event)).toEqual(["increment", "statement"]);
+    execution.dispose();
+  });
+});
