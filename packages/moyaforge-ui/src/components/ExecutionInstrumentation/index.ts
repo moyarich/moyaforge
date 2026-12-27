@@ -73,11 +73,15 @@ export function instrumentTypeScript({
 
   const parents = new WeakMap<object, SyntaxNode>();
   const containers: SyntaxNode[] = [];
+  const singleBodies: SyntaxNode[] = [];
   const visited = new WeakSet<object>();
   const walk = (node: SyntaxNode, parent?: SyntaxNode): void => {
     if (visited.has(node)) return;
     visited.add(node);
-    if (parent) parents.set(node, parent);
+    if (parent) {
+      parents.set(node, parent);
+      if (node.type !== "BlockStatement" && ((parent.type === "IfStatement" && (parent.consequent === node || parent.alternate === node)) || (["ForStatement", "ForOfStatement", "ForInStatement", "WhileStatement", "DoWhileStatement"].includes(parent.type) && parent.body === node))) singleBodies.push(node);
+    }
     if (node.type === "Program" || node.type === "BlockStatement") containers.push(node);
     for (const [key, value] of Object.entries(node)) {
       if (["loc", "comments", "tokens", "extra", "leadingComments", "trailingComments", "innerComments"].includes(key)) continue;
@@ -230,7 +234,7 @@ export function instrumentTypeScript({
   if (mode !== "explicit") {
     const supported = new Set(["VariableDeclaration", "ExpressionStatement", "ReturnStatement",
       "ThrowStatement", "IfStatement", "ForStatement", "ForOfStatement", "ForInStatement",
-      "WhileStatement", "DoWhileStatement", "SwitchStatement", "TryStatement"]);
+      "WhileStatement", "DoWhileStatement", "SwitchStatement", "TryStatement", "BreakStatement", "ContinueStatement", "DebuggerStatement"]);
     for (const owner of containers) {
       // Avoid module initialization and preserve directive prologues.
       if (owner.type !== "BlockStatement") continue;
@@ -250,12 +254,29 @@ export function instrumentTypeScript({
     }
   }
 
+  if (mode !== "explicit") {
+    const safeBodies = new Set(["ExpressionStatement", "ReturnStatement", "ThrowStatement", "BreakStatement", "ContinueStatement", "EmptyStatement"]);
+    for (const statement of singleBodies) {
+      const offset = statement.start;
+      const end = statement.end;
+      if (typeof offset !== "number" || typeof end !== "number" || !safeBodies.has(statement.type)) continue;
+      const line = source.slice(0, offset).split("\n").length;
+      const column = offset - source.lastIndexOf("\n", offset - 1);
+      if (shouldTrace && !shouldTrace({ type: statement.type, line, column })) continue;
+      const variables = namesAt(statement, offset).map(name => JSON.stringify(name) + ": " + name).join(", ");
+      insertions.push({ index: offset, offset, code: "{\n" + runtimeIdentifier + ".emit({ event: \"statement\", source: { file: "
+        + JSON.stringify(fileName) + ", line: " + line + ", column: " + column
+        + " }, variables: { " + variables + " } });\n" });
+      insertions.push({ index: end, offset: -2, code: "\n}" });
+    }
+  }
+
   if (trackCalls) {
     let sequence = 0;
     for (const body of containers) {
       const fn = parents.get(body);
       if (body.type !== "BlockStatement" || !fn || fn.body !== body ||
-          !["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"].includes(fn.type) ||
+          !["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression", "ObjectMethod", "ClassMethod", "ClassPrivateMethod"].includes(fn.type) || fn.kind === "constructor" ||
           fn.async || fn.generator) continue;
       const start = body.start! + 1;
       const end = body.end! - 1;
@@ -263,7 +284,7 @@ export function instrumentTypeScript({
       const entry = prologue.at(-1)?.end ?? start;
       let local: string;
       do { local = "__moyaCall" + sequence++; } while (source.includes(local) || local === runtimeIdentifier);
-      const name = nodeOf(fn.id)?.name;
+      const name = nodeOf(fn.id)?.name ?? nodeOf(fn.key)?.name;
       const label = typeof name === "string" ? name : "<anonymous>";
       insertions.push({ index: entry, offset: -1, code: "\nconst " + local + " = " + runtimeIdentifier
         + ".enterCall(" + JSON.stringify(label) + ");\ntry {\n" });
