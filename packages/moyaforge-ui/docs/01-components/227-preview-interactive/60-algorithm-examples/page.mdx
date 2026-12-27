@@ -8,35 +8,24 @@ Explore consumer-owned playback traces, synchronized source highlighting, and in
 
 ## Source execution architecture
 
-```text
- Original TypeScript source
-           |
-           v
- Instrumentation provider
- (explicit / automatic / hybrid)
-           |
-           v
- Runtime event + captured variables + source location
-           |
-           v
- Expression evaluator <----- Developer-authored JSON registry
-           |
-           v
- Registered emitter(s) ----> Custom consumers
-           |
-       Trace emitter
-           |
-           v
- Recorded frames (variables, source, resolved payload)
-           |
-           v
- Execution controller (selected frame, playback, seeking)
-           |
-           +----> Source location ----> Source highlighting
-           |
-           +----> Captured variables -> Variable inspector
-           |
-           +----> Expression bindings -> Visualizer props
+```mermaid
+flowchart TD
+    Source["Original TypeScript source"] --> Provider["Instrumentation provider"]
+    Modes["Explicit / Automatic / Hybrid"] -.-> Provider
+    Provider --> Event["Runtime event + captured variables + source location"]
+    Event --> Eval["Expression evaluator"]
+    Registry["Developer-authored JSON registry"] --> Eval
+    Eval --> Emitters["Registered emitters"]
+    Emitters --> Custom["Custom consumers"]
+    Emitters --> Trace["Trace emitter"]
+    Trace --> Frames["Recorded frames: variables, source, resolved payload"]
+    Frames --> Controller["Execution controller: selected frame, playback, seeking"]
+    Controller --> Location["Source location"]
+    Location --> Highlight["Source highlighting"]
+    Controller --> Variables["Captured variables"]
+    Variables --> Inspector["Variable inspector"]
+    Controller --> Bindings["Expression bindings"]
+    Bindings --> Props["Visualizer props"]
 ```
 
 The instrumentation provider determines when to capture execution. The JSON registry determines what additional information a consumer needs. The expression provider resolves that information using actual runtime variables. The trace emitter records snapshots; the controller selects a frame without rerunning the algorithm. Source highlighting and visualizers are independent consumers of the same selected frame.
