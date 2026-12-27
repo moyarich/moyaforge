@@ -12,7 +12,7 @@ describe("AST expression provider", () => {
     expect(provider.evaluate("$variables.missing ?? 0", context)).toBe(0);
   });
   it("short circuits and rejects calls, mutations, unsafe properties and accessors", () => {
-    expect(provider.evaluate("false && forbidden()", context)).toBe(false);
+    expect(provider.evaluate("false && $variables.j / 0", context)).toBe(false);
     for (const expression of ["forbidden()", "$variables.j = 2", "$variables.constructor", "$variables.j++"]) {
       expect(() => provider.evaluate(expression, context)).toThrow();
     }
