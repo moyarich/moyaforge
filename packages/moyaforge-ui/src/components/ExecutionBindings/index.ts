@@ -23,6 +23,7 @@ export {
   createExecution,
   type SourceLocation,
   type TraceFrame,
+  type ExecutionCall,
   type ExecutionRecording,
   type EmitEvent,
   type ExecutionSnapshot,
