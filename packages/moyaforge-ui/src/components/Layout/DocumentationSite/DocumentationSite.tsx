@@ -1,5 +1,5 @@
 import "./DocumentationSite.css";
-import { PanelLeft } from "lucide-react";
+import { Maximize2, Minimize2, PanelLeft } from "lucide-react";
 import {
   ResizablePanelGroup,
   ResizablePanel,
@@ -45,9 +45,26 @@ export function DocumentationSite({
   onNavigate,
 }: DocumentationSiteProps) {
   const layoutId = useId();
+  const [navigationSize, setNavigationSize] = useState(50);
+  useEffect(() => {
+    const update = () =>
+      setNavigationSize(Math.min(75, (280 / window.innerWidth) * 100));
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  const [fullscreen, setFullscreen] = useState(false);
   const { menu, setMenu, menuButton, closeMenu, closeAfterNavigation } =
-    useMobileNavigation(currentPath);
+    useMobileNavigation(currentPath, fullscreen);
   const [appearance, setAppearance] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !menu) setFullscreen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [fullscreen, menu]);
   const [systemDark, setSystemDark] = useState(false);
   useEffect(() => {
     if (appearance !== null || !window.matchMedia) return;
@@ -130,7 +147,7 @@ export function DocumentationSite({
       </Sidebar>
     );
   return (
-    <div className={`mf-docs${dark ? " mf-docs-dark" : ""}`}>
+    <div className={`mf-docs${dark ? " mf-docs-dark" : ""}${fullscreen ? " mf-docs-fullscreen" : ""}`}>
       <a className="mf-skip mf-docs-focus-ring" href="#main">
         Skip to content
       </a>
@@ -158,6 +175,19 @@ export function DocumentationSite({
           />
         )}
         <nav aria-label="Main navigation">
+          <button
+            type="button"
+            className="mf-docs-focus-ring mf-docs-fullscreen-toggle"
+            onClick={() => {
+              setMenu(false);
+              setFullscreen((value) => !value);
+            }}
+            aria-label={fullscreen ? "Exit full screen" : "Full screen"}
+            title={fullscreen ? "Exit full screen (Esc)" : "Full screen"}
+            aria-pressed={fullscreen}
+          >
+            {fullscreen ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
+          </button>
           {visiblePages[0] ? link(visiblePages[0], "Guide") : null}
           {repository ? (
             <a className="mf-docs-focus-ring" href={repository}>
@@ -189,8 +219,8 @@ export function DocumentationSite({
       {sidebar !== null && (
         <ResizablePanelGroup className="mf-mobile-navigation" hidden={!menu}>
           <ResizablePanel
-            defaultSize={80}
-            minSize={40}
+            defaultSize={navigationSize}
+            minSize={Math.min(20, navigationSize)}
             maxSize={95}
             className="mf-mobile-sidebar-panel"
             onClickCapture={closeAfterNavigation}
@@ -215,7 +245,7 @@ export function DocumentationSite({
             className="mf-mobile-sidebar-handle"
           />
           <ResizablePanel
-            defaultSize={20}
+            defaultSize={100 - navigationSize}
             minSize={5}
             className="mf-mobile-dismiss-panel"
           >
