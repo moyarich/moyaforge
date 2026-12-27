@@ -289,3 +289,17 @@ export function run() {
     execution.dispose();
   });
 });
+
+it("discovers value imports but excludes type-only imports", () => {
+  const { code } = instrumentTypeScript({ parse: parseTypeScript, source: `
+import { compare as cmp, type Options } from "./utils";
+import type { Config } from "./config";
+export function run() {
+  // @emit("trace", $registry.start)
+  return cmp(1, 2);
+}
+` });
+  expect(code).toContain('["cmp"] = cmp');
+  expect(code).not.toContain('["Options"] = Options');
+  expect(code).not.toContain('["Config"] = Config');
+});
