@@ -35,6 +35,9 @@ export interface InstrumentTypeScriptOptions {
   readonly fileName?: string;
   /** The execution host supplies this variable at runtime. */
   readonly runtimeIdentifier?: string;
+  /** Explicit comments by default; automatic hooks run before supported statements. */
+  readonly mode?: "explicit" | "automatic" | "hybrid";
+  readonly shouldTrace?: (statement: { readonly type: string; readonly line: number; readonly column: number }) => boolean;
 }
 
 export interface InstrumentedTypeScript {
@@ -52,6 +55,8 @@ export function instrumentTypeScript({
   parse,
   fileName = "algorithm.ts",
   runtimeIdentifier = "__moyaTrace",
+  mode = "explicit",
+  shouldTrace,
 }: InstrumentTypeScriptOptions): InstrumentedTypeScript {
   if (!/^[A-Za-z_$][\w$]*$/.test(runtimeIdentifier)) throw new Error("Invalid runtime identifier");
 
@@ -145,7 +150,8 @@ export function instrumentTypeScript({
     return [...names];
   };
 
-  for (const comment of comments) {
+  const explicitSites = new Set<number>();
+  if (mode !== "automatic") for (const comment of comments) {
     if (comment.type !== "CommentLine" || typeof comment.value !== "string"
         || typeof comment.start !== "number") continue;
     const match = directivePattern.exec(comment.value);
@@ -190,6 +196,7 @@ export function instrumentTypeScript({
     }
     if (insertAt === undefined) throw new Error("Unable to place directive at line " + line);
 
+    explicitSites.add(insertAt);
     const identifiers = namesAt(owner, offset);
     const variables = identifiers.map(name => name === "this"
       ? "this: this"
@@ -201,6 +208,29 @@ export function instrumentTypeScript({
       + " }, variables: { " + variables + " } });\n";
     insertions.push({ index: insertAt, offset, code: emitted });
     directives.push(directive);
+  }
+
+  if (mode !== "explicit") {
+    const supported = new Set(["VariableDeclaration", "ExpressionStatement", "ReturnStatement",
+      "ThrowStatement", "IfStatement", "ForStatement", "ForOfStatement", "ForInStatement",
+      "WhileStatement", "DoWhileStatement", "SwitchStatement", "TryStatement"]);
+    for (const owner of containers) {
+      // Avoid module initialization and preserve directive prologues.
+      if (owner.type !== "BlockStatement") continue;
+      for (const statement of nodesOf(owner.body)) {
+        const offset = statement.start;
+        if (typeof offset !== "number" || !supported.has(statement.type) || explicitSites.has(offset)) continue;
+        const line = source.slice(0, offset).split("\n").length;
+        const column = offset - source.lastIndexOf("\n", offset - 1);
+        if (shouldTrace && !shouldTrace({ type: statement.type, line, column })) continue;
+        const variables = namesAt(owner, offset).map(name =>
+          JSON.stringify(name) + ": " + name).join(", ");
+        const code = "\n" + runtimeIdentifier + ".emit({ event: \"statement\", source: { file: "
+          + JSON.stringify(fileName) + ", line: " + line + ", column: " + column
+          + " }, variables: { " + variables + " } });\n";
+        insertions.push({ index: offset, offset, code });
+      }
+    }
   }
 
   let code = source;
