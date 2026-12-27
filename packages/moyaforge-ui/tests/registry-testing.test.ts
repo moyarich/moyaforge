@@ -24,3 +24,17 @@ describe("standalone registry testing", () => {
     expect(provider.evaluate("size($variables.visited)", context)).toBe(1);
   });
 });
+
+describe("expression capability validation", () => {
+  const provider = createAstExpressionProvider<BindingContext>({ parse: parseExpression });
+  it("rejects unsupported operations even in unreachable branches", () => {
+    const expression = "true ? 1 : $variables.arr.push(2)";
+    expect(() => provider.validate(expression)).toThrow();
+    expect(() => provider.evaluate(expression, { variables: {} })).toThrow();
+    expect(validateRegistry({ unused: { expr: expression } }, { parseExpression: provider.validate })[0].path).toBe("$.unused.expr");
+  });
+  it("distinguishes missing properties from undefined values", () => {
+    expect(provider.evaluate('has($variables, "present")', { variables: { present: undefined } })).toBe(true);
+    expect(provider.evaluate('has($variables, "missing")', { variables: {} })).toBe(false);
+  });
+});
