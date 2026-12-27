@@ -2,6 +2,7 @@ import {
   createTraceSerializer,
   restoreTraceSnapshot,
   type SerializedSnapshot,
+  type TraceCaptureOptions,
 } from "./traceSerializer.js";
 import {
   createExpressionBindings,
@@ -48,8 +49,8 @@ export interface ExecutionSnapshot {
 }
 
 /** Records snapshots rather than retaining references to mutable algorithm values. */
-export function createTraceRecorder(startId = 0) {
-  const serializer = createTraceSerializer();
+export function createTraceRecorder(startId = 0, capture?: TraceCaptureOptions) {
+  const serializer = createTraceSerializer(capture);
   const frames: TraceFrame[] = [];
   const listeners = new Set<(frame: TraceFrame) => void>();
   return {
@@ -180,6 +181,7 @@ export function createExecutionController(
 
 export interface ExecutionOptions {
   readonly recording?: ExecutionRecording;
+  readonly capture?: TraceCaptureOptions;
   readonly intervalMs?: number;
 }
 
@@ -189,7 +191,7 @@ export interface ExecutionOptions {
  */
 export function createExecution(options: ExecutionOptions = {}) {
   if (options.recording && options.recording.version !== 1) throw new Error("Unsupported recording version");
-  const recorder = createTraceRecorder(options.recording?.frames.length ?? 0);
+  const recorder = createTraceRecorder(options.recording?.frames.length ?? 0, options.capture);
   const controller = createExecutionController(options.recording?.frames ?? [], { intervalMs: options.intervalMs });
   const forward = recorder.subscribe(frame => controller.append(frame));
   const emitters = new Map<string, (input: EmitEvent) => void>();
