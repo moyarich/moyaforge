@@ -156,3 +156,31 @@ describe("execution composition", () => {
     execution.dispose();
   });
 });
+
+describe("capture policies", () => {
+  it("redacts nested keys without reading accessors and limits collections", () => {
+    const execution = createExecution({ capture: { redactKeys: ["secret"], maxEntries: 3, maxStringLength: 5 } });
+    execution.emit({ event: "step", variables: {
+      nested: { get secret(): string { throw new Error("must not read"); }, visible: "ok" },
+      values: [1, 2, 3, 4],
+      text: "too long",
+    } });
+    const snapshot = execution.getRecording().frames[0].variables;
+    expect(JSON.stringify(snapshot)).toContain("redacted");
+    expect(JSON.stringify(snapshot)).toContain("truncated");
+    expect(restoreTraceSnapshot(snapshot)).toMatchObject({
+      nested: { secret: undefined, visible: "ok" }, values: [1, 2, 3], text: undefined,
+    });
+    execution.dispose();
+  });
+
+  it("bounds object depth and preserves already captured circular references", () => {
+    const root: Record<string, unknown> = {};
+    root.self = root;
+    root.child = { value: 1 };
+    const result = restoreTraceSnapshot(createTraceSerializer({ maxDepth: 0 }).capture(root)) as typeof root;
+    expect(result.self).toBe(result);
+    expect(result.child).toBeUndefined();
+    expect(() => createTraceSerializer({ maxDepth: -1 })).toThrow(RangeError);
+  });
+});
