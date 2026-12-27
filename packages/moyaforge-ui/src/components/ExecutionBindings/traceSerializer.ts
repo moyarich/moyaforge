@@ -2,7 +2,7 @@
 export type TraceValue =
   | null | string | number | boolean
   | { readonly $ref: string }
-  | { readonly $type: "undefined" | "nan" | "infinity" | "-infinity" | "-zero" | "bigint" | "accessor" | "truncated" | "redacted"; readonly value?: string };
+  | { readonly $type: "undefined" | "nan" | "infinity" | "-infinity" | "-zero" | "bigint" | "accessor" | "truncated" | "redacted" | "function" | "symbol"; readonly value?: string };
 
 export type TraceNode =
   | { readonly kind: "array"; readonly items: readonly TraceValue[] }
@@ -35,6 +35,8 @@ export interface TraceCaptureOptions {
   readonly maxStringLength?: number;
   /** Property names omitted at every object level, without reading their values. */
   readonly redactKeys?: readonly string[];
+  /** Represent non-serializable callable and symbol values as opaque markers. */
+  readonly opaqueValues?: boolean;
 }
 
 export function createTraceSerializer(options: TraceCaptureOptions = {}) {
@@ -70,6 +72,8 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
       }
       if (typeof value === "undefined") return { $type: "undefined" };
       if (typeof value === "bigint") return { $type: "bigint", value: String(value) };
+      if (options.opaqueValues && typeof value === "function") return { $type: "function" };
+      if (options.opaqueValues && typeof value === "symbol") return { $type: "symbol" };
       if (typeof value !== "object") {
         throw new TypeError("Cannot capture functions or symbols in a trace");
       }
@@ -152,6 +156,8 @@ export function restoreTraceSnapshot(snapshot: SerializedSnapshot): unknown {
       case "-infinity": return -Infinity;
       case "-zero": return -0;
       case "bigint": return BigInt(value.value ?? "");
+      case "function":
+      case "symbol":
       case "accessor":
       case "truncated":
       case "redacted": return undefined;
