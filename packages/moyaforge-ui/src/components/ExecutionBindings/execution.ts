@@ -216,6 +216,7 @@ export function createExecution(options: ExecutionOptions = {}) {
   const emitters = new Map<string, (input: EmitEvent) => void>();
   let disposed = false;
   const stack: ExecutionCall[] = [];
+  const synchronousParents: (ExecutionCallContext | undefined)[] = [];
   let nextCallId = 0;
   let pendingParent: ExecutionCallContext | undefined;
 
@@ -224,7 +225,7 @@ export function createExecution(options: ExecutionOptions = {}) {
     /** Explicit immutable context, safe to retain across await and yield. */
     createCallContext(name: string, parent?: ExecutionCallContext): ExecutionCallContext {
       if (disposed) throw new Error("Execution has been disposed");
-      const ancestors = parent?.stack ?? pendingParent?.stack ?? stack.slice();
+      const ancestors = parent?.stack ?? (stack.length ? [...(synchronousParents.at(-1)?.stack ?? []), ...stack] : pendingParent?.stack ?? []);
       const call = Object.freeze({ id: nextCallId++, name, parentId: ancestors.at(-1)?.id });
       return Object.freeze({ stack: Object.freeze([...ancestors, call]) });
     },
@@ -238,12 +239,15 @@ export function createExecution(options: ExecutionOptions = {}) {
     enterCall(name: string): number {
       if (disposed) throw new Error("Execution has been disposed");
       const id = nextCallId++;
-      stack.push({ id, name, parentId: stack.at(-1)?.id });
+      const inherited = stack.length ? synchronousParents.at(-1) : pendingParent;
+      synchronousParents.push(inherited);
+      stack.push({ id, name, parentId: stack.at(-1)?.id ?? inherited?.stack.at(-1)?.id });
       return id;
     },
     exitCall(id: number): void {
       if (stack.at(-1)?.id !== id) throw new Error("Unbalanced execution call stack");
       stack.pop();
+      synchronousParents.pop();
     },
     recorder,
     emit(input: EmitEvent & { readonly emitter?: string; readonly callContext?: ExecutionCallContext }) {
@@ -255,7 +259,7 @@ export function createExecution(options: ExecutionOptions = {}) {
         ? Object.getOwnPropertyDescriptor(registry, key) : undefined;
       if (entry && !("value" in entry)) throw new Error("Registry accessors are not supported");
       const { callContext, ...event } = input;
-      const captured = { ...event, stack: callContext?.stack ?? input.stack ?? stack.slice() };
+      const captured = { ...event, stack: callContext?.stack ?? input.stack ?? [...(synchronousParents.at(-1)?.stack ?? pendingParent?.stack ?? []), ...stack] };
       const resolved = entry ? {
         ...captured,
         payload: resolveBindingDefinition(entry.value, {
