@@ -96,6 +96,27 @@ export function instrumentTypeScript({
   const directives: InstrumentationDirective[] = [];
   const insertions: { readonly index: number; readonly offset: number; readonly code: string }[] = [];
 
+  const functionTypes = new Set(["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression", "ClassMethod", "ClassPrivateMethod", "ObjectMethod"]);
+  const hoisted = new WeakMap<SyntaxNode, SyntaxNode[]>();
+  const collectHoisted = (scope: SyntaxNode): SyntaxNode[] => {
+    const cached = hoisted.get(scope);
+    if (cached) return cached;
+    const declarations: SyntaxNode[] = [];
+    const scan = (n: SyntaxNode): void => {
+      if (n !== scope && (functionTypes.has(n.type) || n.type === "StaticBlock" || n.type === "ClassDeclaration" || n.type === "ClassExpression")) return;
+      if (n.type === "VariableDeclaration" && n.kind === "var") declarations.push(n);
+      for (const [key, value] of Object.entries(n)) {
+        if (["loc", "comments", "tokens", "extra", "leadingComments", "trailingComments", "innerComments"].includes(key)) continue;
+        const child = nodeOf(value);
+        if (child) scan(child);
+        else for (const nested of nodesOf(value)) scan(nested);
+      }
+    };
+    scan(scope);
+    hoisted.set(scope, declarations);
+    return declarations;
+  };
+
   const namesAt = (owner: SyntaxNode, offset: number): string[] => {
     const names = new Set<string>();
     const shadowed = new Set<string>();
@@ -133,7 +154,7 @@ export function instrumentTypeScript({
           const declaration = statement.type === "ExportNamedDeclaration"
             ? nodeOf(statement.declaration) : statement;
           if (!declaration || declaration.type !== "VariableDeclaration") continue;
-          if (typeof statement.end === "number" && statement.end <= offset) {
+          if (declaration.kind === "var" || (typeof statement.end === "number" && statement.end <= offset)) {
             addVariables(declaration);
           } else if (declaration.kind !== "var") {
             const saved = pending;
@@ -142,6 +163,9 @@ export function instrumentTypeScript({
             pending = saved;
           }
         }
+      }
+      if (current.type === "Program" || functionTypes.has(current.type)) {
+        for (const declaration of collectHoisted(current)) addVariables(declaration);
       }
       if (current.type === "ForStatement") {
         const init = nodeOf(current.init);
