@@ -158,6 +158,11 @@ export function instrumentTypeScript({
       const unavailable = new Set<string>();
       if (current.type === "BlockStatement" || current.type === "Program") {
         for (const statement of nodesOf(current.body)) {
+          if (statement.type === "ImportDeclaration" && statement.importKind !== "type") {
+            for (const specifier of nodesOf(statement.specifiers)) {
+              if (specifier.importKind !== "type") addPattern(specifier.local);
+            }
+          }
           const declaration = statement.type === "ExportNamedDeclaration"
             ? nodeOf(statement.declaration) : statement;
           if (!declaration || declaration.type !== "VariableDeclaration") continue;
