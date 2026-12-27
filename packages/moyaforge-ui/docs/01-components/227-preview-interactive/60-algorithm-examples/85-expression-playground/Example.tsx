@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { parseExpression } from "@babel/parser";
-import { createAstExpressionProvider, evaluateRegistryEntry, testRegistry, type BindingContext, type RegistryTestCase } from "../../../../../src/components/ExecutionBindings/index.js";
+import { createAstExpressionProvider, evaluateRegistryEntry, testRegistry, validateRegistry, type BindingContext, type RegistryTestCase } from "../../../../../src/components/ExecutionBindings/index.js";
 import bubble from "../80-source-execution/bubble-sort.json";
 import merge from "../80-source-execution/merge-sort.json";
 import list from "../80-source-execution/circular-list.json";
@@ -26,6 +26,8 @@ export default function Example() {
   let result: ReturnType<typeof testRegistry>[number] | undefined;
   try {
     const definition = JSON.parse(registry) as Record<string, unknown>;
+    const diagnostics = validateRegistry(definition);
+    if (diagnostics.length) throw new Error(diagnostics.map(item => item.path + ': ' + item.message).join('\n'));
     const mock = JSON.parse(context) as BindingContext;
     output = evaluateRegistryEntry(definition, key, mock, provider);
     if (expected.trim()) {
