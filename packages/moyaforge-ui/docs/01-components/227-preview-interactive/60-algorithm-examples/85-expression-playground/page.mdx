@@ -27,4 +27,4 @@ The playground uses the same expression provider as the execution runtime. No al
 
 <Example />
 
-The presets use JSON-compatible mock values. The linked list mock is acyclic and the graph mock uses an object and array rather than native Map and Set. The execution evaluator also supports native collections when supplied programmatically.
+Use ordinary JSON for simple fixtures or enable Serialized graph fixture to edit the trace snapshot root and heap. The circular list preset contains a real cycle, and Dijkstra uses native Map and Set values. Resolved and expected payloads use the same snapshot format in graph mode.
