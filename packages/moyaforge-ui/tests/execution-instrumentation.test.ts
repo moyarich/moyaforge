@@ -1,0 +1,189 @@
+import { describe, expect, it } from "vitest";
+import * as ts from "typescript";
+import { instrumentTypeScript } from "../src/components/ExecutionInstrumentation/index.js";
+import {
+  createExecution,
+  restoreTraceSnapshot,
+} from "../src/components/ExecutionBindings/index.js";
+
+function load<T>(source: string, exportName: string, execution: ReturnType<typeof createExecution>): {
+  implementation: T;
+  lines: number[];
+  code: string;
+} {
+  const result = instrumentTypeScript({ source, compiler: ts, fileName: "example.ts" });
+  const compiled = ts.transpileModule(result.code, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const exports: Record<string, unknown> = {};
+  // Only locally controlled fixtures are evaluated. The instrumenter itself
+  // does not execute code, and production consumers must use their own sandbox.
+  const evaluate = new Function("exports", "__moyaTrace", compiled);
+  evaluate(exports, execution);
+  return {
+    implementation: exports[exportName] as T,
+    lines: result.directives.map(directive => directive.line),
+    code: result.code,
+  };
+}
+
+describe("TypeScript instrumentation", () => {
+  it("traces actual bubble sort comparisons and post-mutation swaps", () => {
+    const execution = createExecution();
+    const source = `
+export function bubbleSort(arr: number[]): number[] {
+  for (let i = 0; i < arr.length - 1; i++) {
+    for (let j = 0; j < arr.length - i - 1; j++) {
+      // @emit("trace", $registry.compare)
+      if (arr[j] > arr[j + 1]) {
+        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+        // @emit("trace", $registry.swap)
+      }
+    }
+  }
+  return arr;
+}`;
+    const { implementation: sort, lines } = load<(arr: number[]) => number[]>(source, "bubbleSort", execution);
+    expect(sort([3, 1, 2])).toEqual([1, 2, 3]);
+    const frames = execution.getRecording().frames;
+    expect(frames.filter(frame => frame.event === "compare").length).toBeGreaterThan(0);
+    const swap = frames.find(frame => frame.event === "swap");
+    expect(swap).toBeDefined();
+    const variables = restoreTraceSnapshot(swap!.variables) as { arr: number[]; j: number };
+    expect(variables.arr).toEqual([1, 3, 2]);
+    expect(variables.j).toBe(0);
+    expect(swap!.source?.line).toBe(lines[1]);
+    execution.dispose();
+  });
+
+  it("isolates recursive merge sort call scopes while using the same recorder", () => {
+    const execution = createExecution();
+    const source = `
+export function mergeSort(arr: number[]): number[] {
+  // @emit("trace", $registry.enter)
+  if (arr.length <= 1) return arr.slice();
+  const middle = Math.floor(arr.length / 2);
+  const left = mergeSort(arr.slice(0, middle));
+  const right = mergeSort(arr.slice(middle));
+  const merged: number[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < left.length && j < right.length) {
+    // @emit("trace", $registry.compare)
+    merged.push(left[i] <= right[j] ? left[i++] : right[j++]);
+    // @emit("trace", $registry.append)
+  }
+  while (i < left.length) merged.push(left[i++]);
+  while (j < right.length) merged.push(right[j++]);
+  // @emit("trace", $registry.merge)
+  return merged;
+}`;
+    const { implementation: sort } = load<(arr: number[]) => number[]>(source, "mergeSort", execution);
+    expect(sort([7, 3, 5, 1, 2])).toEqual([1, 2, 3, 5, 7]);
+    const enters = execution.getRecording().frames.filter(frame => frame.event === "enter");
+    expect(enters.length).toBeGreaterThan(3);
+    const sizes = enters.map(frame =>
+      (restoreTraceSnapshot(frame.variables) as { arr: number[] }).arr.length,
+    );
+    expect(sizes).toContain(1);
+    expect(sizes).toContain(5);
+    execution.dispose();
+  });
+
+  it("captures a circular linked list's this reference and cycles", () => {
+    const execution = createExecution();
+    const source = `
+class Node {
+  next: Node;
+  constructor(public value: number) { this.next = this; }
+}
+export class CircularList {
+  head: Node | null = null;
+  tail: Node | null = null;
+  append(value: number) {
+    const node = new Node(value);
+    // @emit("trace", $registry.allocate)
+    if (!this.head || !this.tail) {
+      this.head = this.tail = node;
+    } else {
+      node.next = this.head;
+      this.tail.next = node;
+      this.tail = node;
+    }
+    // @emit("trace", $registry.link)
+  }
+}`;
+    const { implementation: List } = load<new () => {
+      append(value: number): void;
+      head: { value: number; next: unknown };
+      tail: { value: number; next: unknown };
+    }>(source, "CircularList", execution);
+    const list = new List();
+    list.append(10);
+    list.append(20);
+    expect(list.tail.next).toBe(list.head);
+    const links = execution.getRecording().frames.filter(frame => frame.event === "link");
+    expect(links).toHaveLength(2);
+    const state = restoreTraceSnapshot(links[1].variables) as { this: { head: { value: number; next: unknown }; tail: { next: unknown } } };
+    expect(state.this.head.value).toBe(10);
+    expect(state.this.tail.next).toBe(state.this.head);
+    execution.dispose();
+  });
+
+  it("captures Dijkstra's graph, Map/Set and relaxation events", () => {
+    const execution = createExecution();
+    const source = `
+type Graph = Record<string, Array<{ to: string; weight: number }>>;
+export function dijkstra(graph: Graph, start: string) {
+  const vertices = Object.keys(graph);
+  const dist = new Map(vertices.map(v => [v, Infinity]));
+  const visited = new Set<string>();
+  dist.set(start, 0);
+  while (visited.size < vertices.length) {
+    let current: string | undefined;
+    let minimum = Infinity;
+    for (const vertex of vertices) {
+      const distance = dist.get(vertex)!;
+      if (!visited.has(vertex) && distance < minimum) {
+        minimum = distance;
+        current = vertex;
+      }
+    }
+    if (current === undefined) break;
+    visited.add(current);
+    // @emit("trace", $registry.settle)
+    for (const edge of graph[current]) {
+      const candidate = minimum + edge.weight;
+      if (!visited.has(edge.to) && candidate < dist.get(edge.to)!) {
+        dist.set(edge.to, candidate);
+        // @emit("trace", $registry.relax)
+      }
+    }
+  }
+  return dist;
+}`;
+    const { implementation: shortest } = load<
+      (graph: Record<string, Array<{ to: string; weight: number }>>, start: string) => Map<string, number>
+    >(source, "dijkstra", execution);
+    const graph = {
+      A: [{ to: "B", weight: 2 }, { to: "C", weight: 8 }],
+      B: [{ to: "C", weight: 3 }],
+      C: [],
+      D: [],
+    };
+    const dist = shortest(graph, "A");
+    expect(Object.fromEntries(dist)).toEqual({ A: 0, B: 2, C: 5, D: Infinity });
+    const relax = execution.getRecording().frames.filter(frame => frame.event === "relax");
+    expect(relax.length).toBeGreaterThan(1);
+    const last = restoreTraceSnapshot(relax[relax.length - 1].variables) as { dist: Map<string, number>; visited: Set<string> };
+    expect(last.dist.get("C")).toBe(5);
+    expect(last.visited.has("A")).toBe(true);
+    execution.dispose();
+  });
+
+  it("ignores strings resembling directive comments", () => {
+    const source = 'const value = "// @emit(\\\"trace\\\", $registry.fake)";';
+    const result = instrumentTypeScript({ source, compiler: ts });
+    expect(result.directives).toHaveLength(0);
+  });
+});
