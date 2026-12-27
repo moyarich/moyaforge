@@ -36,6 +36,7 @@ export interface InstrumentTypeScriptOptions {
   /** The execution host supplies this variable at runtime. */
   readonly runtimeIdentifier?: string;
   /** Explicit comments by default; automatic hooks run before supported statements. */
+  readonly trackCalls?: boolean;
   readonly mode?: "explicit" | "automatic" | "hybrid";
   readonly shouldTrace?: (statement: { readonly type: string; readonly line: number; readonly column: number }) => boolean;
 }
@@ -56,6 +57,7 @@ export function instrumentTypeScript({
   fileName = "algorithm.ts",
   runtimeIdentifier = "__moyaTrace",
   mode = "explicit",
+  trackCalls = false,
   shouldTrace,
 }: InstrumentTypeScriptOptions): InstrumentedTypeScript {
   if (!/^[A-Za-z_$][\w$]*$/.test(runtimeIdentifier)) throw new Error("Invalid runtime identifier");
@@ -245,6 +247,27 @@ export function instrumentTypeScript({
           + " }, variables: { " + variables + " } });\n";
         insertions.push({ index: offset, offset, code });
       }
+    }
+  }
+
+  if (trackCalls) {
+    let sequence = 0;
+    for (const body of containers) {
+      const fn = parents.get(body);
+      if (body.type !== "BlockStatement" || !fn || fn.body !== body ||
+          !["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"].includes(fn.type) ||
+          fn.async || fn.generator) continue;
+      const start = body.start! + 1;
+      const end = body.end! - 1;
+      const prologue = nodesOf(body.directives);
+      const entry = prologue.at(-1)?.end ?? start;
+      let local: string;
+      do { local = "__moyaCall" + sequence++; } while (source.includes(local) || local === runtimeIdentifier);
+      const name = nodeOf(fn.id)?.name;
+      const label = typeof name === "string" ? name : "<anonymous>";
+      insertions.push({ index: entry, offset: -1, code: "\nconst " + local + " = " + runtimeIdentifier
+        + ".enterCall(" + JSON.stringify(label) + ");\ntry {\n" });
+      insertions.push({ index: end, offset: Number.MAX_SAFE_INTEGER, code: "\n} finally { "\n        + runtimeIdentifier + ".exitCall(" + local + "); }\n" });
     }
   }
 
