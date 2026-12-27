@@ -1,0 +1,31 @@
+.mf-expression-playground {
+  display: grid;
+  gap: var(--mf-expression-playground-gap, 0.75rem);
+  min-width: 0;
+}
+.mf-expression-playground p,
+.mf-expression-playground h3 {
+  margin: 0;
+}
+.mf-expression-playground textarea,
+.mf-expression-playground pre {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--mf-expression-playground-padding, 0.75rem);
+  border: 1px solid var(--mf-expression-playground-border, currentColor);
+  border-radius: var(--mf-expression-playground-radius, 0.375rem);
+  background: var(--mf-expression-playground-surface, transparent);
+  color: inherit;
+  font-family: var(--mf-expression-playground-font, monospace);
+}
+.mf-expression-playground textarea {
+  resize: vertical;
+}
+.mf-expression-playground pre {
+  overflow: auto;
+  max-height: var(--mf-expression-playground-output-height, 24rem);
+}
+.mf-expression-playground-status {
+  font-weight: 600;
+}
