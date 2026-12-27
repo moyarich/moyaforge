@@ -92,12 +92,14 @@ export function instrumentTypeScript({
 
   const namesAt = (owner: SyntaxNode, offset: number): string[] => {
     const names = new Set<string>();
+    const shadowed = new Set<string>();
+    let pending = new Set<string>();
     const addPattern = (value: unknown): void => {
       const n = nodeOf(value);
       if (!n) return;
       switch (n.type) {
         case "Identifier":
-          if (typeof n.name === "string" && n.name !== runtimeIdentifier) names.add(n.name);
+          if (typeof n.name === "string" && n.name !== runtimeIdentifier) pending.add(n.name);
           break;
         case "AssignmentPattern": addPattern(n.left); break;
         case "RestElement": addPattern(n.argument); break;
@@ -118,12 +120,20 @@ export function instrumentTypeScript({
     let resolvedThis = false;
     let sawNonArrowFunction = false;
     for (let current: SyntaxNode | undefined = owner; current; current = parents.get(current)) {
+      pending = new Set<string>();
+      const unavailable = new Set<string>();
       if (current.type === "BlockStatement" || current.type === "Program") {
         for (const statement of nodesOf(current.body)) {
+          const declaration = statement.type === "ExportNamedDeclaration"
+            ? nodeOf(statement.declaration) : statement;
+          if (!declaration || declaration.type !== "VariableDeclaration") continue;
           if (typeof statement.end === "number" && statement.end <= offset) {
-            const declaration = statement.type === "ExportNamedDeclaration"
-              ? nodeOf(statement.declaration) : statement;
-            if (declaration) addVariables(declaration);
+            addVariables(declaration);
+          } else if (declaration.kind !== "var") {
+            const saved = pending;
+            pending = unavailable;
+            addVariables(declaration);
+            pending = saved;
           }
         }
       }
@@ -144,6 +154,11 @@ export function instrumentTypeScript({
             || current.type === "ObjectMethod";
           sawNonArrowFunction = true;
         }
+      }
+      for (const name of unavailable) shadowed.add(name);
+      for (const name of pending) {
+        if (!shadowed.has(name)) names.add(name);
+        shadowed.add(name);
       }
     }
     if (resolvedThis) names.add("this");
