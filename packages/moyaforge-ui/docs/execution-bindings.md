@@ -5,13 +5,13 @@ This is an opt-in, incremental implementation of [issue #370](https://github.com
 ## Existing APIs
 
 - `@moyarich/moyaforge-ui/components/ExecutionBindings`: headless recorder, serializer, playback controller, expression bindings and `createExecution`.
-- `@moyarich/moyaforge-ui/components/ExecutionInstrumentation`: opt-in TypeScript AST source transformation; the caller supplies the TypeScript compiler.
+- `@moyarich/moyaforge-ui/components/ExecutionInstrumentation`: opt-in TypeScript AST source transformation; the caller supplies a TypeScript-capable AST parser.
 - `@moyarich/moyaforge-ui/components/ExecutionBindingsReact`: optional React hook. The headless exports do not import React.
 
 ## End-to-end integration
 
 ```ts
-import * as ts from "typescript";
+import { parse } from "@babel/parser";
 import { createExecution, createExecutionFrameBindings } from
   "@moyarich/moyaforge-ui/components/ExecutionBindings";
 import { instrumentTypeScript } from
@@ -36,10 +36,10 @@ const execution = createExecution();
 const instrumented = instrumentTypeScript({
   source,
   fileName: "bubbleSort.ts",
-  compiler: ts,
+  parse: input => parse(input, { sourceType: "module", plugins: ["typescript"] }),
 });
 
-// The execution host compiles and executes instrumented.code, injecting
+// The execution host compiles (e.g. with Sucrase) and executes instrumented.code, injecting
 // '__moyaTrace' as execution. This library deliberately does NOT execute
 // arbitrary source or provide a sandbox. See the controlled test fixtures.
 const bindings = createExecutionFrameBindings({
@@ -82,6 +82,6 @@ The path evaluator deliberately supports only safe property lookup expressions (
 
 This initial transformer supports standalone single-line `@emit` comments inside statement blocks. It captures syntactically visible parameters, previously declared variables, loop variables and method `this`. It does not provide full compiler-checked lexical capture, exception/finally instrumentation, automatic statement tracing, async ordering, redaction/capture limits, or a production sandbox.
 
-A production integration must choose its own trusted execution environment and avoid running arbitrary third-party source in the application process. The TypeScript compiler is caller-provided, not loaded by the headless core.
+A production integration must choose its own trusted execution environment and avoid running arbitrary third-party source in the application process. The TypeScript-capable AST parser is caller-provided (the examples use Babel parser), not loaded by the headless core. TypeScript 7 does not expose the older JavaScript compiler API, so this integration intentionally does not rely on it.
 
 The same controller can be used with manually emitted frames or imported `ExecutionRecording` JSON. Serializers and expression providers are extensible through separate contracts; more advanced implementations can be added without changing visualizer props.
