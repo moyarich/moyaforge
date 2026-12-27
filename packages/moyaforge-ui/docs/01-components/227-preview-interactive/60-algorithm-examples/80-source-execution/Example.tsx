@@ -74,9 +74,14 @@ export function run(values: number[]) {
 ];
 
 const expressionProvider = createAstExpressionProvider({ parse: parseExpression });
-async function record(example: typeof examples[number]) {
+type Mode = "explicit" | "automatic" | "hybrid";
+const modes: readonly Mode[] = ["explicit", "automatic", "hybrid"];
+function sourceFor(example: typeof examples[number], mode: Mode) {
+  return mode === "automatic" ? example.source.replace(/^\s*\/\/ @emit[^\n]*\n/gm, "") : example.source;
+}
+async function record(example: typeof examples[number], mode: Mode) {
   return recordSourceExecution({
-    source: example.source, fileName: "algorithm.ts",
+    source: sourceFor(example, mode), mode, fileName: "algorithm.ts",
     parse: source => parse(source, { sourceType: "module", plugins: ["typescript"] }),
     trackCalls: true,
     execution: { expressionProvider },
@@ -93,7 +98,7 @@ type Recording = Awaited<ReturnType<typeof record>>;
 const arrayBindings = createVisualizerBindings("array", {
   active: { expr: "$variables.j" },
 });
-function Visualizer({ recording, selected }: { recording: Recording; selected: number }) {
+function Visualizer({ recording, selected, mode }: { recording: Recording; selected: number; mode: Mode }) {
   const controller = recording.execution.controller;
   const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
   const frame = snapshot.frame;
@@ -107,7 +112,7 @@ function Visualizer({ recording, selected }: { recording: Recording; selected: n
   while (node && !seen.has(node)) {
     seen.add(node); nodes.push(node.value); node = node.next as typeof node;
   }
-  return <PreviewInteractive title={examples[selected].name} layout="split-vertical">
+  return <PreviewInteractive title={examples[selected].name + " — " + mode} layout="split-vertical">
     <PreviewInteractiveHeader placement="top">
       <button type="button" onClick={() => controller.previous()} disabled={snapshot.index <= 0}>Previous</button>
       <button type="button" onClick={() => snapshot.playing ? controller.pause() : controller.play()}>{snapshot.playing ? "Pause" : "Play"}</button>
@@ -115,7 +120,7 @@ function Visualizer({ recording, selected }: { recording: Recording; selected: n
       <input aria-label="Execution step" type="range" min={0} max={Math.max(0, snapshot.frameCount - 1)} value={Math.max(0, snapshot.index)} onChange={e => controller.seek(Number(e.target.value))} />
       <output>{snapshot.index + 1} / {snapshot.frameCount}</output>
     </PreviewInteractiveHeader>
-    <PreviewInteractiveSource files={{ "algorithm.ts": examples[selected].source }} highlights={frame?.source ? [{ file: frame.source.file, startLine: frame.source.line, endLine: frame.source.line }] : []} lineNumbers scrollToLine />
+    <PreviewInteractiveSource files={{ "algorithm.ts": sourceFor(examples[selected], mode) }} highlights={frame?.source ? [{ file: frame.source.file, startLine: frame.source.line, endLine: frame.source.line }] : []} lineNumbers scrollToLine />
     <PreviewInteractiveContent>
       <p aria-live="polite">{frame?.event}</p>
       {selected < 2 && <p>{values.map((value, i) => <span key={i}>{i === active || i === active + 1 && active >= 0 ? <strong>[{String(value)}] </strong> : <span>[{String(value)}] </span>}</span>)}</p>}
@@ -126,21 +131,25 @@ function Visualizer({ recording, selected }: { recording: Recording; selected: n
   </PreviewInteractive>;
 }
 
-export default function Example() {
-  const [selected, setSelected] = useState(0);
-  const [recording, setRecording] = useState<{ selected: number; value: Recording }>();
+function ModeExample({ selected, mode }: { selected: number; mode: Mode }) {
+  const [recording, setRecording] = useState<Recording>();
   const [error, setError] = useState("");
   useEffect(() => {
     let cancelled = false;
     let owned: Recording | undefined;
-    setRecording(undefined); setError("");
-    void record(examples[selected]).then(result => {
+    void record(examples[selected], mode).then(result => {
       if (cancelled) result.execution.dispose();
-      else { owned = result; setRecording({ selected, value: result }); }
+      else { owned = result; setRecording(result); }
     }, reason => { if (!cancelled) setError(String(reason)); });
     return () => { cancelled = true; owned?.execution.dispose(); };
-  }, [selected]);
-  return <div><label>Algorithm <select value={selected} onChange={e => setSelected(Number(e.target.value))}>{examples.map((example, i) => <option key={example.name} value={i}>{example.name}</option>)}</select></label>
-    {error ? <p role="alert">{error}</p> : recording?.selected === selected ? <Visualizer recording={recording.value} selected={selected} /> : <p>Recording execution…</p>}
-  </div>;
+  }, [selected, mode]);
+  return error ? <p role="alert">{error}</p> : recording ? <Visualizer recording={recording} selected={selected} mode={mode} /> : <p>Recording execution…</p>;
+}
+
+export function AlgorithmExamples({ selected }: { selected: number }) {
+  return <>{modes.map(mode => <section key={selected + mode}>
+    <h2>{mode === "explicit" ? "Explicit instrumentation" : mode === "automatic" ? "Automatic instrumentation" : "Hybrid instrumentation"}</h2>
+    <p>{mode === "explicit" ? "Record only annotated semantic events." : mode === "automatic" ? "Record supported statements without annotations." : "Combine semantic events with automatic statement tracing."}</p>
+    <ModeExample selected={selected} mode={mode} />
+  </section>)}</>;
 }
