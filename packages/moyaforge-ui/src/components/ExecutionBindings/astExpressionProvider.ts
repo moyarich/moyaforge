@@ -14,6 +14,7 @@ function node(value: unknown): Node {
 function property(value: unknown, key: unknown): unknown {
   if (typeof key !== "string" && typeof key !== "number") throw new Error("Invalid property key");
   if (["constructor", "prototype", "__proto__"].includes(String(key))) throw new Error("Unsafe property");
+  if (typeof value === "string") return key === "length" ? value.length : /^\d+$/.test(String(key)) ? value[Number(key)] : undefined;
   if (value === null || typeof value !== "object") return undefined;
   const descriptor = Object.getOwnPropertyDescriptor(value, key);
   if (!descriptor) return undefined;
@@ -43,8 +44,33 @@ export function createAstExpressionProvider<C extends object>(options: AstExpres
             return property(context, n.name.slice(1));
           case "NumericLiteral": case "StringLiteral": case "BooleanLiteral": return n.value;
           case "NullLiteral": return null;
+          case "OptionalMemberExpression":
           case "MemberExpression":
             return property(child(n.object), n.computed ? child(n.property) : node(n.property).name);
+          case "CallExpression": {
+            const callee = node(n.callee);
+            if (callee.type !== "Identifier" || !Array.isArray(n.arguments)) throw new Error("Unsupported expression call");
+            const args = n.arguments.map(child);
+            const [value, key] = args;
+            switch (callee.name) {
+              case "size":
+                if (args.length !== 1) throw new Error("size expects one argument");
+                if (typeof value === "string" || Array.isArray(value)) return value.length;
+                if (value instanceof Map) return Object.getOwnPropertyDescriptor(Map.prototype, "size")!.get!.call(value);
+                if (value instanceof Set) return Object.getOwnPropertyDescriptor(Set.prototype, "size")!.get!.call(value);
+                if (value && typeof value === "object") return Object.keys(value).length;
+                return 0;
+              case "get":
+                if (args.length !== 2) throw new Error("get expects two arguments");
+                return value instanceof Map ? Map.prototype.get.call(value, key) : property(value, key);
+              case "has":
+                if (args.length !== 2) throw new Error("has expects two arguments");
+                if (value instanceof Map) return Map.prototype.has.call(value, key);
+                if (value instanceof Set) return Set.prototype.has.call(value, key);
+                return property(value, key) !== undefined;
+              default: throw new Error("Unsupported expression function");
+            }
+          }
           case "ArrayExpression":
             if (!Array.isArray(n.elements)) throw new Error("Invalid array");
             return n.elements.map(child);
@@ -72,7 +98,7 @@ export function createAstExpressionProvider<C extends object>(options: AstExpres
             switch (n.operator) {
               case "==": case "===": return a === b;
               case "!=": case "!==": return a !== b;
-              case "+": return number(a) + number(b);
+              case "+": return typeof a === "string" && typeof b === "string" ? a + b : number(a) + number(b);
               case "-": return number(a) - number(b);
               case "*": return number(a) * number(b);
               case "/": return number(a) / number(b);
