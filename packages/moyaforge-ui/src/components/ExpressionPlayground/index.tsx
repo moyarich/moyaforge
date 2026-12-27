@@ -25,6 +25,7 @@ export function ExpressionPlayground({ presets, provider, renderPreview }: Expre
   const [expected, setExpected] = useState("");
   let output: unknown;
   let error = "";
+  let outputText = "";
   let result: ReturnType<typeof testRegistry>[number] | undefined;
   try {
     const definition = JSON.parse(registry) as Record<string, unknown>;
@@ -32,13 +33,14 @@ export function ExpressionPlayground({ presets, provider, renderPreview }: Expre
     if (diagnostics.length) throw new Error(diagnostics.map(item => item.path + ': ' + item.message).join('\n'));
     const mock = (snapshotMode ? restoreTraceSnapshot(JSON.parse(context) as SerializedSnapshot) : JSON.parse(context)) as BindingContext;
     output = evaluateRegistryEntry(definition, key, mock, provider);
+    outputText = snapshotMode ? snapshotText(output) : pretty(output);
     if (expected.trim()) {
       const fixture: RegistryTestCase = { name: key, registryKey: key, context: mock, expected: snapshotMode ? restoreTraceSnapshot(JSON.parse(expected) as SerializedSnapshot) : JSON.parse(expected) };
       result = testRegistry(definition, [fixture], provider)[0];
     }
   } catch (reason) { error = String(reason); }
-  return <section>
-    <label>Algorithm preset <select value={selected} onChange={event => {
+  return <section className="mf-expression-playground">
+    <label>Preset <select value={selected} onChange={event => {
       const index = Number(event.target.value), preset = presets[index];
       setSelected(index); setRegistry(pretty(preset.registry)); setKey(preset.key);
       const useSnapshot = !!preset.snapshotMode;
@@ -50,11 +52,11 @@ export function ExpressionPlayground({ presets, provider, renderPreview }: Expre
     <p><label><input type="checkbox" checked={snapshotMode} onChange={event => { const enabled = event.target.checked; setSnapshotMode(enabled); setContext(enabled ? snapshotText({ variables: presets[selected].variables }) : pretty({ variables: {} })); setExpected(""); }} /> Serialized graph fixture</label></p>
     <p><label>Mock execution context<br /><textarea rows={10} cols={60} value={context} onChange={event => setContext(event.target.value)} /></label></p>
     <h3>Resolved payload</h3>
-    {error ? <p role="alert">{error}</p> : <pre>{snapshotMode ? snapshotText(output) : pretty(output)}</pre>}
+    {error ? <p role="alert">{error}</p> : <pre>{outputText}</pre>}
     {!error && renderPreview && <div>{renderPreview(output)}</div>}
     <h3>Expected output (optional)</h3>
     <textarea aria-label="Expected JSON output" rows={8} cols={60} value={expected} onChange={event => setExpected(event.target.value)} />
-    <button type="button" disabled={!!error} onClick={() => setExpected(snapshotMode ? snapshotText(output) : pretty(output))}>Use resolved output as expected</button>
-    {result && <p role="status">{result.passed ? "Test passed" : "Test failed: output differs from expected"}</p>}
+    <button type="button" disabled={!!error} onClick={() => setExpected(outputText)}>Use resolved output as expected</button>
+    {result && <p className="mf-expression-playground-status" role="status">{result.passed ? "Test passed" : "Test failed: output differs from expected"}</p>}
   </section>;
 }
