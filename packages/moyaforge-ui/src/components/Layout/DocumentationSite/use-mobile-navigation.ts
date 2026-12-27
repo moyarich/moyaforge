@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 /** Keep the mobile drawer, body scroll lock, and focus synchronized with navigation. */
-export function useMobileNavigation(currentPath?: string) {
+export function useMobileNavigation(currentPath?: string, fullscreen = false) {
   const [menu, setMenu] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   useEffect(() => setMenu(false), [currentPath]);
   useEffect(() => {
     if (!menu) return;
     const media = window.matchMedia("(max-width: 720px)");
-    if (!media.matches) {
+    if (!fullscreen && !media.matches) {
       setMenu(false);
       return;
     }
@@ -21,7 +21,7 @@ export function useMobileNavigation(currentPath?: string) {
       }
     };
     const closeOnResize = () => {
-      if (!media.matches) setMenu(false);
+      if (!fullscreen && !media.matches) setMenu(false);
     };
     document.addEventListener("keydown", closeOnEscape);
     media.addEventListener("change", closeOnResize);
@@ -30,7 +30,7 @@ export function useMobileNavigation(currentPath?: string) {
       document.removeEventListener("keydown", closeOnEscape);
       media.removeEventListener("change", closeOnResize);
     };
-  }, [menu]);
+  }, [menu, fullscreen]);
   const closeMenu = () => {
     setMenu(false);
     menuButton.current?.focus();
