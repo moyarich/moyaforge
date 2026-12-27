@@ -184,3 +184,21 @@ describe("capture policies", () => {
     expect(() => createTraceSerializer({ maxDepth: -1 })).toThrow(RangeError);
   });
 });
+
+it("resolves registry expressions for trace and custom emitters", () => {
+  const execution = createExecution({ registry: {
+    compare: { message: "Compare", value: { expr: "$variables.n" } },
+  } });
+  let payload: unknown;
+  execution.registerEmitter("custom", event => { payload = event.payload; });
+  execution.emit({ emitter: "custom", event: "compare", registryKey: "compare", variables: { n: 7 } });
+  expect(payload).toEqual({ message: "Compare", value: 7 });
+  execution.emit({ event: "compare", registryKey: "compare", variables: { n: 8 } });
+  const bindings = createExecutionFrameBindings({
+    controller: execution.controller,
+    bindings: { value: { expr: "$frame.payload.value" } },
+  });
+  expect(bindings.getSnapshot()).toEqual({ status: "ready", props: { value: 8 } });
+  bindings.dispose();
+  execution.dispose();
+});
