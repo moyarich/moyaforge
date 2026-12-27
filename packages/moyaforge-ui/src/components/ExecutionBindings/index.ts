@@ -32,3 +32,5 @@ export {
 } from "./execution.js";
 
 export { createAstExpressionProvider, type AstExpressionOptions } from "./astExpressionProvider.js";
+
+export { visualizerPresets, createVisualizerBindings, type VisualizerPreset, type VisualizerPresetName } from "./visualizerPresets.js";
