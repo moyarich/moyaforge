@@ -267,7 +267,8 @@ export function instrumentTypeScript({
       const label = typeof name === "string" ? name : "<anonymous>";
       insertions.push({ index: entry, offset: -1, code: "\nconst " + local + " = " + runtimeIdentifier
         + ".enterCall(" + JSON.stringify(label) + ");\ntry {\n" });
-      insertions.push({ index: end, offset: Number.MAX_SAFE_INTEGER, code: "\n} finally { "\n        + runtimeIdentifier + ".exitCall(" + local + "); }\n" });
+      insertions.push({ index: end, offset: Number.MAX_SAFE_INTEGER, code: "\n} finally { "
+        + runtimeIdentifier + ".exitCall(" + local + "); }\n" });
     }
   }
 
