@@ -1,3 +1,4 @@
+import { restoreTraceSnapshot, type SerializedSnapshot } from "./traceSerializer.js";
 import { resolveBindingDefinition, createPathExpressionProvider, type BindingContext, type ExpressionProvider } from "./bindings.js";
 
 export function evaluateRegistryEntry(registry: Readonly<Record<string, unknown>>, key: string, context: BindingContext, provider: ExpressionProvider<BindingContext> = createPathExpressionProvider<BindingContext>()): unknown {
@@ -11,22 +12,40 @@ export interface RegistryTestCase {
   readonly registryKey: string;
   readonly context: BindingContext;
   readonly expected: unknown;
+  readonly contextSnapshot?: SerializedSnapshot;
+  readonly expectedSnapshot?: SerializedSnapshot;
 }
 
-function equal(a: unknown, b: unknown): boolean {
+function equal(a: unknown, b: unknown, seen = new Map<object, object>(), reverse = new Map<object, object>()): boolean {
   if (Object.is(a, b)) return true;
   if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+  if (seen.has(a) || reverse.has(b)) return seen.get(a) === b && reverse.get(b) === a;
+  seen.set(a, b); reverse.set(b, a);
+  const compare = (x: unknown, y: unknown) => equal(x, y, seen, reverse);
+  if (a instanceof Date || b instanceof Date) return a instanceof Date && b instanceof Date && Object.is(a.getTime(), b.getTime());
+  if (a instanceof Map || b instanceof Map) {
+    if (!(a instanceof Map) || !(b instanceof Map) || a.size !== b.size) return false;
+    const entries = [...b];
+    return [...a].every(([key, value], i) => compare(key, entries[i][0]) && compare(value, entries[i][1]));
+  }
+  if (a instanceof Set || b instanceof Set) {
+    if (!(a instanceof Set) || !(b instanceof Set) || a.size !== b.size) return false;
+    const values = [...b];
+    return [...a].every((value, i) => compare(value, values[i]));
+  }
   if (Array.isArray(a) && Array.isArray(b) && a.length !== b.length) return false;
   const x = a as Record<string, unknown>, y = b as Record<string, unknown>;
-  return Object.keys(x).length === Object.keys(y).length && Object.keys(x).every(key => Object.hasOwn(y, key) && equal(x[key], y[key]));
+  return Object.keys(x).length === Object.keys(y).length && Object.keys(x).every(key => Object.hasOwn(y, key) && compare(x[key], y[key]));
 }
 
 /** JSON-compatible fixtures; no algorithm execution or controller required. */
 export function testRegistry(registry: Readonly<Record<string, unknown>>, tests: readonly RegistryTestCase[], provider?: ExpressionProvider<BindingContext>) {
   return tests.map(test => {
     try {
-      const actual = evaluateRegistryEntry(registry, test.registryKey, test.context, provider);
-      return { name: test.name, passed: equal(actual, test.expected), actual, expected: test.expected };
+      const context = test.contextSnapshot ? restoreTraceSnapshot(test.contextSnapshot) as BindingContext : test.context;
+      const expected = test.expectedSnapshot ? restoreTraceSnapshot(test.expectedSnapshot) : test.expected;
+      const actual = evaluateRegistryEntry(registry, test.registryKey, context, provider);
+      return { name: test.name, passed: equal(actual, expected), actual, expected };
     } catch (error) {
       return { name: test.name, passed: false, error: String(error), expected: test.expected };
     }
