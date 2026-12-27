@@ -39,7 +39,7 @@ export interface RegistryDiagnostic {
 }
 
 /** Validates JSON structure without executing expressions or invoking accessors. */
-export function validateRegistry(registry: unknown): readonly RegistryDiagnostic[] {
+export function validateRegistry(registry: unknown, options: { readonly parseExpression?: (expression: string) => unknown } = {}): readonly RegistryDiagnostic[] {
   const errors: RegistryDiagnostic[] = [];
   const active = new WeakSet<object>();
   const visit = (value: unknown, path: string, depth: number): void => {
@@ -52,6 +52,10 @@ export function validateRegistry(registry: unknown): readonly RegistryDiagnostic
     if (!Array.isArray(value) && Object.hasOwn(descriptors, "expr")) {
       const expr = descriptors.expr;
       if (Object.keys(descriptors).length !== 1 || !("value" in expr) || typeof expr.value !== "string" || !expr.value.trim()) errors.push({ path, message: "Expression wrapper must contain only a nonempty expr string" });
+      else if (options.parseExpression) {
+        try { options.parseExpression(expr.value); }
+        catch (error) { errors.push({ path: path + ".expr", message: String(error) }); }
+      }
     } else {
       for (const [key, descriptor] of Object.entries(descriptors)) {
         if (Array.isArray(value) && key === "length") continue;
