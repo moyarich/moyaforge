@@ -43,3 +43,43 @@ describe("execution bindings", () => {
     invalid.dispose();
   });
 });
+
+describe("lazy expression bindings", () => {
+  it("shares a source subscription and releases it after the last consumer leaves", () => {
+    let current = { value: 1 };
+    const listeners = new Set<() => void>();
+    const source = {
+      getSnapshot: () => current,
+      subscribe(listener: () => void) {
+        listeners.add(listener);
+        return () => { listeners.delete(listener); };
+      },
+    };
+    const store = createExpressionBindings({
+      source,
+      bindings: ({ value }) => ({ value }),
+      lazy: true,
+    });
+    expect(listeners.size).toBe(0);
+    const first: unknown[] = [];
+    const second: unknown[] = [];
+    const unsubscribeFirst = store.subscribe(() => first.push(store.getSnapshot()));
+    const unsubscribeSecond = store.subscribe(() => second.push(store.getSnapshot()));
+    expect(listeners.size).toBe(1);
+    current = { value: 2 };
+    for (const listener of listeners) listener();
+    expect(first).toEqual([{ status: "ready", props: { value: 2 } }]);
+    expect(second).toEqual(first);
+    unsubscribeFirst();
+    expect(listeners.size).toBe(1);
+    unsubscribeSecond();
+    expect(listeners.size).toBe(0);
+    current = { value: 3 };
+    expect(store.getSnapshot()).toEqual({ status: "ready", props: { value: 3 } });
+    const unsubscribeAgain = store.subscribe(() => {});
+    expect(listeners.size).toBe(1);
+    unsubscribeAgain();
+    store.dispose();
+    expect(listeners.size).toBe(0);
+  });
+});
