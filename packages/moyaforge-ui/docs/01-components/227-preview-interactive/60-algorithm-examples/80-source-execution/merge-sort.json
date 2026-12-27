@@ -1,0 +1,26 @@
+{
+  "enter": {
+    "message": "Enter recursive call",
+    "values": {
+      "expr": "$variables.arr"
+    }
+  },
+  "merge": {
+    "message": "Merge next element",
+    "values": {
+      "expr": "$variables.merged"
+    }
+  },
+  "done": {
+    "message": "Return merged array",
+    "values": {
+      "expr": "$variables.result"
+    }
+  },
+  "statement": {
+    "message": "Execute recursive statement",
+    "values": {
+      "expr": "$variables.merged ?? $variables.arr"
+    }
+  }
+}
