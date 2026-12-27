@@ -223,3 +223,14 @@ it("resolves developer JSON for automatic frames and preserves payloads across s
   bindings.dispose();
   execution.dispose();
 });
+
+it("captures opaque callable and symbol values without invoking them", () => {
+  const callback = vi.fn();
+  const value = { callback, token: Symbol("token") };
+  expect(() => createTraceSerializer().capture(value)).toThrow();
+  const snapshot = createTraceSerializer({ opaqueValues: true }).capture(value);
+  expect(JSON.stringify(snapshot)).toContain('"$type":"function"');
+  expect(JSON.stringify(snapshot)).toContain('"$type":"symbol"');
+  expect(restoreTraceSnapshot(snapshot)).toEqual({ callback: undefined, token: undefined });
+  expect(callback).not.toHaveBeenCalled();
+});
