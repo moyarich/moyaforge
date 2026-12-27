@@ -10,7 +10,7 @@ import {
   type BindingDefinition,
   type ExpressionProvider,
   type ReadableStore,
-} from "./index.js";
+} from "./bindings.js";
 
 export interface SourceLocation {
   readonly file: string;
@@ -48,14 +48,14 @@ export interface ExecutionSnapshot {
 }
 
 /** Records snapshots rather than retaining references to mutable algorithm values. */
-export function createTraceRecorder() {
+export function createTraceRecorder(startId = 0) {
   const serializer = createTraceSerializer();
   const frames: TraceFrame[] = [];
   const listeners = new Set<(frame: TraceFrame) => void>();
   return {
     emit(input: EmitEvent): TraceFrame {
       const frame: TraceFrame = {
-        id: frames.length,
+        id: startId + frames.length,
         event: input.event,
         ...(input.registryKey === undefined ? {} : { registryKey: input.registryKey }),
         ...(input.source === undefined ? {} : { source: { ...input.source } }),
@@ -189,7 +189,7 @@ export interface ExecutionOptions {
  */
 export function createExecution(options: ExecutionOptions = {}) {
   if (options.recording && options.recording.version !== 1) throw new Error("Unsupported recording version");
-  const recorder = createTraceRecorder();
+  const recorder = createTraceRecorder(options.recording?.frames.length ?? 0);
   const controller = createExecutionController(options.recording?.frames ?? [], { intervalMs: options.intervalMs });
   const forward = recorder.subscribe(frame => controller.append(frame));
   const emitters = new Map<string, (input: EmitEvent) => void>();
