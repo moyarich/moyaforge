@@ -26,6 +26,7 @@ export interface ExpressionBindingsOptions<C, T> {
   bindings: BindingDefinition | ((context: C) => T);
   expressionProvider?: ExpressionProvider<C>;
   validate?: (value: unknown) => T;
+  lazy?: boolean;
 }
 
 export function resolveBindingDefinition<C>(value: unknown, context: C, provider?: ExpressionProvider<C>): unknown {
@@ -79,24 +80,34 @@ export function createExpressionBindings<C, T>(options: ExpressionBindingsOption
     }
   };
   let snapshot = compute();
+  let sourceSnapshot = options.source.getSnapshot();
   const refresh = () => {
     if (disposed) return;
+    sourceSnapshot = options.source.getSnapshot();
     snapshot = compute();
     for (const listener of [...listeners]) listener();
   };
-  const unsubscribe = options.source.subscribe(refresh);
+  let unsubscribe = options.lazy ? undefined : options.source.subscribe(refresh);
   return {
-    getSnapshot: () => snapshot,
+    getSnapshot: () => {
+      if (options.lazy && !disposed && sourceSnapshot !== options.source.getSnapshot()) refresh();
+      return snapshot;
+    },
     subscribe(listener: () => void) {
       if (disposed) throw new Error("Bindings have been disposed");
       listeners.add(listener);
-      return () => { listeners.delete(listener); };
+      if (!unsubscribe) unsubscribe = options.source.subscribe(refresh);
+      if (sourceSnapshot !== options.source.getSnapshot()) refresh();
+      return () => {
+        listeners.delete(listener);
+        if (options.lazy && listeners.size === 0) { unsubscribe?.(); unsubscribe = undefined; }
+      };
     },
     refresh,
     dispose() {
       if (disposed) return;
       disposed = true;
-      unsubscribe();
+      unsubscribe?.();
       listeners.clear();
     },
   };
