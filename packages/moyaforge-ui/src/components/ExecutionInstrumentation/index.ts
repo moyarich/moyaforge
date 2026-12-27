@@ -74,6 +74,7 @@ export function instrumentTypeScript({
   const parents = new WeakMap<object, SyntaxNode>();
   const containers: SyntaxNode[] = [];
   const singleBodies: SyntaxNode[] = [];
+  const callSites: SyntaxNode[] = [];
   const visited = new WeakSet<object>();
   const walk = (node: SyntaxNode, parent?: SyntaxNode): void => {
     if (visited.has(node)) return;
@@ -82,6 +83,7 @@ export function instrumentTypeScript({
       parents.set(node, parent);
       if (node.type !== "BlockStatement" && ((parent.type === "IfStatement" && (parent.consequent === node || parent.alternate === node)) || (["ForStatement", "ForOfStatement", "ForInStatement", "WhileStatement", "DoWhileStatement"].includes(parent.type) && parent.body === node))) singleBodies.push(node);
     }
+    if (node.type === "CallExpression") callSites.push(node);
     if (node.type === "Program" || node.type === "BlockStatement") containers.push(node);
     for (const [key, value] of Object.entries(node)) {
       if (["loc", "comments", "tokens", "extra", "leadingComments", "trailingComments", "innerComments"].includes(key)) continue;
@@ -239,6 +241,32 @@ export function instrumentTypeScript({
     }
     return "";
   };
+
+  // Wrap only direct identifier calls with suspension-free arguments.
+  // Preserve member receivers, direct eval, super and optional-call semantics.
+  if (trackCalls) for (const call of callSites) {
+    const callee = nodeOf(call.callee);
+    if (callee?.type !== "Identifier" || callee.name === "eval" || callee.name === runtimeIdentifier || call.optional) continue;
+    if (typeof call.start !== "number" || typeof call.end !== "number") continue;
+    if (!nodesOf(call.arguments).every(argument => ["Identifier", "NumericLiteral", "StringLiteral", "BooleanLiteral", "NullLiteral", "BigIntLiteral"].includes(argument.type))) continue;
+    let context: string | undefined;
+    for (let current = parents.get(call); current; current = parents.get(current)) {
+      if (functionTypes.has(current.type)) {
+        context = asyncContexts.get(current);
+        break;
+      }
+    }
+    if (!context) continue;
+    // Parameter initializers execute before the body-local context exists.
+    let insideBody = false;
+    for (let current = parents.get(call); current; current = parents.get(current)) {
+      const parent = parents.get(current);
+      if (parent && functionTypes.has(parent.type)) { insideBody = parent.body === current; break; }
+    }
+    if (!insideBody) continue;
+    insertions.push({ index: call.start, offset: Number.MAX_SAFE_INTEGER - 1, code: runtimeIdentifier + ".invokeWithContext(" + context + ", () => " });
+    insertions.push({ index: call.end, offset: -3, code: ")" });
+  }
 
   const explicitSites = new Set<number>();
   if (mode !== "automatic") for (const comment of comments) {
