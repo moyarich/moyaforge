@@ -10,7 +10,7 @@ export interface SourceExecutionOptions<T> extends InstrumentTypeScriptOptions {
 /** Compose instrumentation and recording without prescribing a compiler or execution host. */
 export async function recordSourceExecution<T>(options: SourceExecutionOptions<T>) {
   const instrumented = instrumentTypeScript(options);
-  const execution = createExecution(options.execution);
+  const execution = createExecution({ ...options.execution, capture: { opaqueValues: true, ...options.execution?.capture } });
   try {
     const result = await options.run(instrumented.code, execution);
     return {
