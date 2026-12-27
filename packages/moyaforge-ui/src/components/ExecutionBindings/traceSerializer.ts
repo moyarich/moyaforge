@@ -2,7 +2,7 @@
 export type TraceValue =
   | null | string | number | boolean
   | { readonly $ref: string }
-  | { readonly $type: "undefined" | "nan" | "infinity" | "-infinity" | "-zero" | "bigint" | "accessor"; readonly value?: string };
+  | { readonly $type: "undefined" | "nan" | "infinity" | "-infinity" | "-zero" | "bigint" | "accessor" | "truncated" | "redacted"; readonly value?: string };
 
 export type TraceNode =
   | { readonly kind: "array"; readonly items: readonly TraceValue[] }
@@ -28,15 +28,38 @@ function freezeSerialized<T>(value: T): T {
  * Tracks object identities across captures; each capture contains a self-contained
  * heap representing values at that moment, not references to mutable live objects.
  */
-export function createTraceSerializer() {
+export interface TraceCaptureOptions {
+  readonly maxDepth?: number;
+  readonly maxEntries?: number;
+  readonly maxObjects?: number;
+  readonly maxStringLength?: number;
+  /** Property names omitted at every object level, without reading their values. */
+  readonly redactKeys?: readonly string[];
+}
+
+export function createTraceSerializer(options: TraceCaptureOptions = {}) {
+  const limit = (value: number | undefined, fallback: number) => {
+    if (value === undefined) return fallback;
+    if (!Number.isSafeInteger(value) || value < 0) throw new RangeError("Capture limits must be nonnegative safe integers");
+    return value;
+  };
+  const maxDepth = limit(options.maxDepth, 64);
+  const maxEntries = limit(options.maxEntries, 10000);
+  const maxObjects = limit(options.maxObjects, 10000);
+  const maxStringLength = limit(options.maxStringLength, 100000);
+  const redact = new Set(options.redactKeys);
+
   const identities = new WeakMap<object, string>();
   let nextId = 1;
 
   const capture = (input: unknown): SerializedSnapshot => {
     const heap: Record<string, TraceNode> = Object.create(null) as Record<string, TraceNode>;
     const visited = new WeakSet<object>();
+    let objectCount = 0;
+    const truncated = (): TraceValue => ({ $type: "truncated" });
 
-    const visit = (value: unknown): TraceValue => {
+    const visit = (value: unknown, depth = 0): TraceValue => {
+      if (typeof value === "string" && value.length > maxStringLength) return truncated();
       if (value === null || typeof value === "string" || typeof value === "boolean") return value;
       if (typeof value === "number") {
         if (Number.isNaN(value)) return { $type: "nan" };
@@ -51,6 +74,9 @@ export function createTraceSerializer() {
         throw new TypeError("Cannot capture functions or symbols in a trace");
       }
       let id = identities.get(value);
+      if (id && visited.has(value)) return { $ref: id };
+      if (depth > maxDepth || objectCount >= maxObjects) return truncated();
+      objectCount++;
       if (!id) {
         id = "object-" + nextId++;
         identities.set(value, id);
@@ -61,27 +87,32 @@ export function createTraceSerializer() {
       if (Array.isArray(value)) {
         const items: TraceValue[] = [];
         heap[id] = { kind: "array", items };
-        for (let i = 0; i < value.length; i++) {
+        for (let i = 0; i < Math.min(value.length, maxEntries); i++) {
           const descriptor = Object.getOwnPropertyDescriptor(value, String(i));
-          items.push(descriptor ? ("value" in descriptor ? visit(descriptor.value) : { $type: "accessor" }) : { $type: "undefined" });
+          items.push(descriptor ? ("value" in descriptor ? visit(descriptor.value, depth + 1) : { $type: "accessor" }) : { $type: "undefined" });
         }
       } else if (value instanceof Map) {
         const entries: [TraceValue, TraceValue][] = [];
         heap[id] = { kind: "map", entries };
         for (const [key, entryValue] of Map.prototype.entries.call(value) as MapIterator<[unknown, unknown]>) {
-          entries.push([visit(key), visit(entryValue)]);
+          if (entries.length >= maxEntries) break;
+          entries.push([visit(key, depth + 1), typeof key === "string" && redact.has(key) ? { $type: "redacted" } : visit(entryValue, depth + 1)]);
         }
       } else if (value instanceof Set) {
         const values: TraceValue[] = [];
         heap[id] = { kind: "set", values };
-        for (const item of Set.prototype.values.call(value) as SetIterator<unknown>) values.push(visit(item));
+        for (const item of Set.prototype.values.call(value) as SetIterator<unknown>) {
+          if (values.length >= maxEntries) break;
+          values.push(visit(item, depth + 1));
+        }
       } else if (value instanceof Date) {
         const time = Date.prototype.getTime.call(value) as number;
         heap[id] = { kind: "date", time: Number.isNaN(time) ? null : time };
       } else {
         const properties: Record<string, TraceValue> = Object.create(null) as Record<string, TraceValue>;
         heap[id] = { kind: "object", properties };
-        for (const key of Object.keys(value)) {
+        for (const key of Object.keys(value).slice(0, maxEntries)) {
+          if (redact.has(key)) { properties[key] = { $type: "redacted" }; continue; }
           const descriptor = Object.getOwnPropertyDescriptor(value, key);
           if (descriptor) properties[key] = "value" in descriptor ? visit(descriptor.value) : { $type: "accessor" };
         }
@@ -121,7 +152,9 @@ export function restoreTraceSnapshot(snapshot: SerializedSnapshot): unknown {
       case "-infinity": return -Infinity;
       case "-zero": return -0;
       case "bigint": return BigInt(value.value ?? "");
-      case "accessor": return undefined;
+      case "accessor":
+      case "truncated":
+      case "redacted": return undefined;
     }
   };
 
