@@ -303,3 +303,58 @@ export function run() {
   expect(code).not.toContain('["Options"] = Options');
   expect(code).not.toContain('["Config"] = Config');
 });
+
+describe("suspended invocation contexts", () => {
+  function loadTracked(source: string, execution: ReturnType<typeof createExecution>) {
+    const { code } = instrumentTypeScript({ source, parse: parseTypeScript, trackCalls: true });
+    const exports: Record<string, unknown> = {};
+    new Function("exports", "__moyaTrace", transform(code, { transforms: ["typescript", "imports"] }).code)(exports, execution);
+    return exports;
+  }
+  it("keeps overlapping async invocations distinct across await", async () => {
+    const execution = createExecution({ capture: { opaqueValues: true } });
+    const { run } = loadTracked(`
+export async function run(id: number, gate: Promise<void>) {
+  // @emit("trace", $registry.start)
+  await gate;
+  // @emit("trace", $registry.end)
+  return id;
+}
+`, execution) as { run: (id: number, gate: Promise<void>) => Promise<number> };
+    let release!: () => void;
+    const first = run(1, new Promise<void>(resolve => { release = resolve; }));
+    expect(await run(2, Promise.resolve())).toBe(2);
+    release();
+    expect(await first).toBe(1);
+    const frames = execution.getRecording().frames;
+    expect(frames.map(frame => frame.event)).toEqual(["start", "start", "end", "end"]);
+    const ids = frames.map(frame => frame.stack?.at(-1)?.id);
+    expect(ids[0]).toBeDefined();
+    expect(ids[0]).not.toBe(ids[1]);
+    expect(ids[0]).toBe(ids[3]);
+    expect(ids[1]).toBe(ids[2]);
+    execution.dispose();
+  });
+  it("keeps interleaved generators distinct across yield", () => {
+    const execution = createExecution();
+    const { run } = loadTracked(`
+export function* run(id: number) {
+  // @emit("trace", $registry.start)
+  yield id;
+  // @emit("trace", $registry.end)
+  return id;
+}
+`, execution) as { run: (id: number) => Generator<number, number> };
+    const a = run(1), b = run(2);
+    expect(a.next().value).toBe(1);
+    expect(b.next().value).toBe(2);
+    b.next(); a.next();
+    const ids = execution.getRecording().frames.map(frame => frame.stack?.at(-1)?.id);
+    expect(ids).toHaveLength(4);
+    expect(ids[0]).toBeDefined();
+    expect(ids[0]).not.toBe(ids[1]);
+    expect(ids[0]).toBe(ids[3]);
+    expect(ids[1]).toBe(ids[2]);
+    execution.dispose();
+  });
+});
