@@ -2,10 +2,15 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { parse, parseExpression } from "@babel/parser";
 import { transform } from "sucrase";
 import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveHeader, PreviewInteractiveContent } from "../../../../../src/components/PreviewInteractive/index.js";
-import { createAstExpressionProvider, createVisualizerBindings, restoreTraceSnapshot } from "../../../../../src/components/ExecutionBindings/index.js";
+import { createAstExpressionProvider } from "../../../../../src/components/ExecutionBindings/index.js";
 import { useExecutionFrameBindings } from "../../../../../src/components/ExecutionBindingsReact/index.js";
 import { recordSourceExecution } from "../../../../../src/components/ExecutionInstrumentation/index.js";
 
+import bubbleRegistry from "./bubble-sort.json";
+import mergeRegistry from "./merge-sort.json";
+import listRegistry from "./circular-list.json";
+import graphRegistry from "./dijkstra.json";
+const registries = [bubbleRegistry, mergeRegistry, listRegistry, graphRegistry];
 const examples = [
   { name: "Bubble Sort", source: `export function run(arr: number[]) {
   for (let i = 0; i < arr.length - 1; i++) {
@@ -84,7 +89,7 @@ async function record(example: typeof examples[number], mode: Mode) {
     source: sourceFor(example, mode), mode, fileName: "algorithm.ts",
     parse: source => parse(source, { sourceType: "module", plugins: ["typescript"] }),
     trackCalls: true,
-    execution: { expressionProvider },
+    execution: { expressionProvider, registry: registries[examples.indexOf(example)] },
     run(code, runtime) {
       // Only the fixed, bundled examples above are executable, never editor input.
       const exports: Record<string, unknown> = {};
@@ -95,20 +100,27 @@ async function record(example: typeof examples[number], mode: Mode) {
 }
 type Recording = Awaited<ReturnType<typeof record>>;
 
-const arrayBindings = createVisualizerBindings("array", {
-  active: { expr: "$variables.j" },
-});
+const visualizerBindings = {
+  values: { expr: "$frame.payload.values" },
+  active: { expr: "$frame.payload.active" },
+  head: { expr: "$frame.payload.head" },
+  distances: { expr: "$frame.payload.distances" },
+  message: { expr: "$frame.payload.message" },
+  current: { expr: "$frame.payload.current" },
+  neighbor: { expr: "$frame.payload.neighbor" },
+  activeValue: { expr: "$frame.payload.activeValue" },
+  swapping: { expr: "$frame.payload.swapping" },
+};
 function Visualizer({ recording, selected, mode }: { recording: Recording; selected: number; mode: Mode }) {
   const controller = recording.execution.controller;
   const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
   const frame = snapshot.frame;
-  const variables = frame ? restoreTraceSnapshot(frame.variables) as Record<string, unknown> : {};
-  const bound = useExecutionFrameBindings<{ values?: number[]; active?: number }>({ controller, bindings: arrayBindings, expressionProvider });
+  const bound = useExecutionFrameBindings<{ values?: number[]; active?: number; head?: { value: number; next?: unknown }; distances?: Map<string, number>; message?: string; current?: string; neighbor?: string; activeValue?: number; swapping?: boolean }>({ controller, bindings: visualizerBindings, expressionProvider });
   const values = bound.status === "ready" ? bound.props.values ?? [] : [];
   const active = bound.status === "ready" ? bound.props.active ?? -1 : -1;
   const nodes: number[] = [];
   const seen = new Set<object>();
-  let node = variables.head as { value: number; next?: unknown } | undefined;
+  let node = bound.status === "ready" ? bound.props.head : undefined;
   while (node && !seen.has(node)) {
     seen.add(node); nodes.push(node.value); node = node.next as typeof node;
   }
@@ -120,13 +132,14 @@ function Visualizer({ recording, selected, mode }: { recording: Recording; selec
       <input aria-label="Execution step" type="range" min={0} max={Math.max(0, snapshot.frameCount - 1)} value={Math.max(0, snapshot.index)} onChange={e => controller.seek(Number(e.target.value))} />
       <output>{snapshot.index + 1} / {snapshot.frameCount}</output>
     </PreviewInteractiveHeader>
-    <PreviewInteractiveSource files={{ "algorithm.ts": sourceFor(examples[selected], mode) }} highlights={frame?.source ? [{ file: frame.source.file, startLine: frame.source.line, endLine: frame.source.line }] : []} lineNumbers scrollToLine />
+    <PreviewInteractiveSource files={{ "algorithm.ts": sourceFor(examples[selected], mode), "annotations.json": JSON.stringify(registries[selected], null, 2) }} highlights={frame?.source ? [{ file: frame.source.file, startLine: frame.source.line, endLine: frame.source.line }] : []} lineNumbers scrollToLine />
     <PreviewInteractiveContent>
-      <p aria-live="polite">{frame?.event}</p>
+      <p aria-live="polite">{bound.status === "ready" ? bound.props.message : frame?.event}</p>
+      {bound.status === "ready" && bound.props.swapping && <p>Swap completed</p>}
       {selected < 2 && <p>{values.map((value, i) => <span key={i}>{i === active || i === active + 1 && active >= 0 ? <strong>[{String(value)}] </strong> : <span>[{String(value)}] </span>}</span>)}</p>}
       {selected === 1 && <ol aria-label="Call stack">{frame?.stack?.map(call => <li key={call.id}>{call.name} #{call.id}</li>)}</ol>}
-      {selected === 2 && <p>{nodes.join(" → ")}{nodes.length > 0 && " → head"}</p>}
-      {selected === 3 && variables.dist instanceof Map && <table><thead><tr><th>Node</th><th>Distance</th></tr></thead><tbody>{Array.from(variables.dist, ([key, value]) => <tr key={String(key)}><td>{String(key)}</td><td>{String(value)}</td></tr>)}</tbody></table>}
+      {selected === 2 && <p>{nodes.map((value, i) => <span key={i}>{i > 0 && " → "}{bound.status === "ready" && bound.props.activeValue === value ? <strong>{value}</strong> : value}</span>)}{nodes.length > 0 && " → head"}</p>}
+      {selected === 3 && bound.status === "ready" && bound.props.distances instanceof Map && <table><thead><tr><th>Node</th><th>Distance</th></tr></thead><tbody>{Array.from(bound.props.distances, ([key, value]) => <tr key={String(key)}><td>{bound.props.current === key || bound.props.neighbor === key ? <strong>{String(key)}</strong> : String(key)}</td><td>{String(value)}</td></tr>)}</tbody></table>}
     </PreviewInteractiveContent>
   </PreviewInteractive>;
 }
@@ -151,5 +164,6 @@ export function AlgorithmExamples({ selected }: { selected: number }) {
     <h2>{mode === "explicit" ? "Explicit instrumentation" : mode === "automatic" ? "Automatic instrumentation" : "Hybrid instrumentation"}</h2>
     <p>{mode === "explicit" ? "Record only annotated semantic events." : mode === "automatic" ? "Record supported statements without annotations." : "Combine semantic events with automatic statement tracing."}</p>
     <ModeExample selected={selected} mode={mode} />
+    <details><summary>Developer-authored JSON registry</summary><pre>{JSON.stringify(registries[selected], null, 2)}</pre></details>
   </section>)}</>;
 }
