@@ -1,20 +1,39 @@
-import type * as TS from "typescript";
+/** AST node subset shared by TypeScript-capable parsers such as Babel. */
+interface SyntaxNode {
+  readonly type: string;
+  readonly start?: number;
+  readonly end?: number;
+  readonly [key: string]: unknown;
+}
 
-/** Comment directives are deliberately limited to literal emitter and registry names. */
+function nodeOf(value: unknown): SyntaxNode | undefined {
+  if (value === null || typeof value !== "object") return undefined;
+  const item = value as Record<string, unknown>;
+  return typeof item.type === "string" ? item as unknown as SyntaxNode : undefined;
+}
+
+function nodesOf(value: unknown): SyntaxNode[] {
+  return Array.isArray(value) ? value.flatMap(item => {
+    const node = nodeOf(item);
+    return node ? [node] : [];
+  }) : [];
+}
+
 export interface InstrumentationDirective {
   readonly emitter: string;
   readonly registryKey: string;
   readonly offset: number;
-  /** Coordinates refer to the original source (1-based). */
+  /** 1-based original source coordinates. */
   readonly line: number;
   readonly column: number;
 }
 
 export interface InstrumentTypeScriptOptions {
   readonly source: string;
-  readonly compiler: typeof TS;
+  /** Caller-provided TypeScript-capable parser; e.g. Babel with the typescript plugin. */
+  readonly parse: (source: string) => unknown;
   readonly fileName?: string;
-  /** Must be provided by the execution host at runtime. */
+  /** The execution host supplies this variable at runtime. */
   readonly runtimeIdentifier?: string;
 }
 
@@ -24,173 +43,169 @@ export interface InstrumentedTypeScript {
 }
 
 /**
- * Injects runtime emit calls at standalone // @emit("trace", $registry.compare)
- * comments. The compiler is supplied by the caller, not bundled into the UI.
- * This is source-to-source transformation only: it never executes user code.
+ * Uses source AST for lexical placement and variable capture; does not execute
+ * source code or depend on TypeScript 7's unavailable classic compiler API.
+ * Supports standalone // @emit("trace", $registry.compare) comments.
  */
 export function instrumentTypeScript({
   source,
-  compiler: ts,
+  parse,
   fileName = "algorithm.ts",
   runtimeIdentifier = "__moyaTrace",
 }: InstrumentTypeScriptOptions): InstrumentedTypeScript {
   if (!/^[A-Za-z_$][\w$]*$/.test(runtimeIdentifier)) throw new Error("Invalid runtime identifier");
-  const parsed = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-  const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, source);
-  const directives: InstrumentationDirective[] = [];
-  const directivePattern = /^\/\/\s*@emit\(\s*["']([\w-]+)["']\s*,\s*\$registry\.([A-Za-z_$][\w$]*)\s*\)\s*$/;
 
-  let token = scanner.scan();
-  while (token !== ts.SyntaxKind.EndOfFileToken) {
-    if (token === ts.SyntaxKind.SingleLineCommentTrivia) {
-      const match = directivePattern.exec(scanner.getTokenText());
-      if (match) {
-        const offset = scanner.getTokenPos();
-        const position = parsed.getLineAndCharacterOfPosition(offset);
-        directives.push({
-          emitter: match[1],
-          registryKey: match[2],
-          offset,
-          line: position.line + 1,
-          column: position.character + 1,
-        });
-      }
-    }
-    token = scanner.scan();
+  const parsed = parse(source);
+  const file = nodeOf(parsed);
+  if (!file) throw new Error("Parser did not return an AST");
+  const program = nodeOf(file.program) ?? file;
+  const comments = nodesOf(file.comments);
+  if (program.type !== "Program" || typeof program.start !== "number" || typeof program.end !== "number") {
+    throw new Error("Expected a TypeScript-compatible Program AST");
   }
 
-  const namesAt = (node: TS.Node, offset: number): string[] => {
+  const parents = new WeakMap<object, SyntaxNode>();
+  const containers: SyntaxNode[] = [];
+  const visited = new WeakSet<object>();
+  const walk = (node: SyntaxNode, parent?: SyntaxNode): void => {
+    if (visited.has(node)) return;
+    visited.add(node);
+    if (parent) parents.set(node, parent);
+    if (node.type === "Program" || node.type === "BlockStatement") containers.push(node);
+    for (const [key, value] of Object.entries(node)) {
+      if (["loc", "comments", "tokens", "extra", "leadingComments", "trailingComments", "innerComments"].includes(key)) continue;
+      const child = nodeOf(value);
+      if (child) walk(child, node);
+      else for (const nested of nodesOf(value)) walk(nested, node);
+    }
+  };
+  walk(program);
+
+  const directivePattern = /^\s*@emit\(\s*["']([\w-]+)["']\s*,\s*\$registry\.([A-Za-z_$][\w$]*)\s*\)\s*$/;
+  const directives: InstrumentationDirective[] = [];
+  const insertions: { readonly index: number; readonly offset: number; readonly code: string }[] = [];
+
+  const namesAt = (owner: SyntaxNode, offset: number): string[] => {
     const names = new Set<string>();
-    const addBindingName = (name: TS.BindingName): void => {
-      if (ts.isIdentifier(name)) {
-        if (name.text !== runtimeIdentifier) names.add(name.text);
-      } else {
-        for (const element of name.elements) {
-          if (ts.isBindingElement(element)) addBindingName(element.name);
-        }
+    const addPattern = (value: unknown): void => {
+      const n = nodeOf(value);
+      if (!n) return;
+      switch (n.type) {
+        case "Identifier":
+          if (typeof n.name === "string" && n.name !== runtimeIdentifier) names.add(n.name);
+          break;
+        case "AssignmentPattern": addPattern(n.left); break;
+        case "RestElement": addPattern(n.argument); break;
+        case "TSParameterProperty": addPattern(n.parameter); break;
+        case "ObjectPattern":
+          for (const property of nodesOf(n.properties)) addPattern(property.value ?? property.argument);
+          break;
+        case "ArrayPattern":
+          for (const element of nodesOf(n.elements)) addPattern(element);
+          break;
       }
     };
-    const addDeclarations = (list: TS.VariableDeclarationList) => {
-      for (const declaration of list.declarations) addBindingName(declaration.name);
+    const addVariables = (declaration: SyntaxNode) => {
+      if (declaration.type !== "VariableDeclaration") return;
+      for (const item of nodesOf(declaration.declarations)) addPattern(item.id);
     };
-    let includeThis = false;
 
-    for (let current: TS.Node | undefined = node; current; current = current.parent) {
-      if (ts.isBlock(current) || ts.isSourceFile(current)) {
-        for (const statement of current.statements) {
-          if (statement.getEnd() <= offset && ts.isVariableStatement(statement)) {
-            addDeclarations(statement.declarationList);
+    let resolvedThis = false;
+    let sawNonArrowFunction = false;
+    for (let current: SyntaxNode | undefined = owner; current; current = parents.get(current)) {
+      if (current.type === "BlockStatement" || current.type === "Program") {
+        for (const statement of nodesOf(current.body)) {
+          if (typeof statement.end === "number" && statement.end <= offset) {
+            const declaration = statement.type === "ExportNamedDeclaration"
+              ? nodeOf(statement.declaration) : statement;
+            if (declaration) addVariables(declaration);
           }
         }
       }
-      if (ts.isForStatement(current) && current.initializer && ts.isVariableDeclarationList(current.initializer)) {
-        addDeclarations(current.initializer);
+      if (current.type === "ForStatement") {
+        const init = nodeOf(current.init);
+        if (init) addVariables(init);
       }
-      if ((ts.isForOfStatement(current) || ts.isForInStatement(current))
-          && ts.isVariableDeclarationList(current.initializer)) {
-        addDeclarations(current.initializer);
+      if (current.type === "ForOfStatement" || current.type === "ForInStatement") {
+        const left = nodeOf(current.left);
+        if (left) addVariables(left);
       }
-      if (ts.isCatchClause(current) && current.variableDeclaration) {
-        addBindingName(current.variableDeclaration.name);
-      }
-      if (ts.isFunctionDeclaration(current) || ts.isFunctionExpression(current)
-          || ts.isArrowFunction(current) || ts.isMethodDeclaration(current)
-          || ts.isConstructorDeclaration(current) || ts.isGetAccessorDeclaration(current)
-          || ts.isSetAccessorDeclaration(current)) {
-        for (const parameter of current.parameters) addBindingName(parameter.name);
-        if (ts.isMethodDeclaration(current) || ts.isConstructorDeclaration(current)
-            || ts.isGetAccessorDeclaration(current) || ts.isSetAccessorDeclaration(current)) {
-          includeThis = true;
+      if (current.type === "CatchClause") addPattern(current.param);
+      if (["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression",
+        "ClassMethod", "ClassPrivateMethod", "ObjectMethod"].includes(current.type)) {
+        for (const parameter of nodesOf(current.params)) addPattern(parameter);
+        if (current.type !== "ArrowFunctionExpression" && !sawNonArrowFunction) {
+          resolvedThis = current.type === "ClassMethod" || current.type === "ClassPrivateMethod"
+            || current.type === "ObjectMethod";
+          sawNonArrowFunction = true;
         }
       }
     }
-    // Capturing 'this' makes instance-based algorithms (including circular
-    // linked lists) available to registry expressions without a custom hook.
-    if (includeThis) names.add("this");
+    if (resolvedThis) names.add("this");
     return [...names];
   };
 
-  const factory = ts.factory;
-  const makeEmit = (directive: InstrumentationDirective, owner: TS.Node): TS.Statement => {
-    const properties = namesAt(owner, directive.offset).map(name =>
-      name === "this"
-        ? factory.createPropertyAssignment("this", factory.createThis())
-        : factory.createShorthandPropertyAssignment(name),
-    );
-    return factory.createExpressionStatement(factory.createCallExpression(
-      factory.createPropertyAccessExpression(factory.createIdentifier(runtimeIdentifier), "emit"),
-      undefined,
-      [factory.createObjectLiteralExpression([
-        factory.createPropertyAssignment("emitter", factory.createStringLiteral(directive.emitter)),
-        factory.createPropertyAssignment("event", factory.createStringLiteral(directive.registryKey)),
-        factory.createPropertyAssignment("registryKey", factory.createStringLiteral(directive.registryKey)),
-        factory.createPropertyAssignment("source", factory.createObjectLiteralExpression([
-          factory.createPropertyAssignment("file", factory.createStringLiteral(fileName)),
-          factory.createPropertyAssignment("line", factory.createNumericLiteral(directive.line)),
-          factory.createPropertyAssignment("column", factory.createNumericLiteral(directive.column)),
-        ])),
-        factory.createPropertyAssignment("variables", factory.createObjectLiteralExpression(properties)),
-      ])],
-    ));
-  };
+  for (const comment of comments) {
+    if (comment.type !== "CommentLine" || typeof comment.value !== "string"
+        || typeof comment.start !== "number") continue;
+    const match = directivePattern.exec(comment.value);
+    if (!match) continue;
 
-  // Use the innermost statement container so trailing directives before a
-  // closing brace execute after the last statement rather than being lost.
-  const containers: (TS.Block | TS.SourceFile)[] = [];
-  const collect = (node: TS.Node): void => {
-    if (ts.isBlock(node) || ts.isSourceFile(node)) containers.push(node);
-    ts.forEachChild(node, collect);
-  };
-  collect(parsed);
-  const byContainer = new Map<TS.Node, InstrumentationDirective[]>();
-  for (const directive of directives) {
+    const offset = comment.start;
+    const lineStart = source.lastIndexOf("\n", offset - 1) + 1;
+    if (source.slice(lineStart, offset).trim() !== "") {
+      throw new Error("Instrumentation directives must be standalone comments");
+    }
+    const line = source.slice(0, offset).split("\n").length;
+    const column = offset - lineStart + 1;
+    const directive: InstrumentationDirective = {
+      emitter: match[1], registryKey: match[2], offset, line, column,
+    };
+
     const owners = containers.filter(container => {
-      const start = ts.isSourceFile(container) ? 0 : container.getStart(parsed) + 1;
-      const end = ts.isSourceFile(container) ? source.length : container.getEnd() - 1;
-      return directive.offset >= start && directive.offset < end;
+      const start = container.start;
+      const end = container.end;
+      return typeof start === "number" && typeof end === "number"
+        && offset > start && offset < end;
     });
-    const owner = owners.sort((a, b) => (a.getEnd() - a.getStart()) - (b.getEnd() - b.getStart()))[0];
-    if (!owner) throw new Error("Directive is outside a statement block at line " + directive.line);
-    const assigned = byContainer.get(owner) ?? [];
-    assigned.push(directive);
-    byContainer.set(owner, assigned);
+    const owner = owners.sort((a, b) => (a.end! - a.start!) - (b.end! - b.start!))[0];
+    if (!owner) throw new Error("Directive is outside a statement block");
+
+    const statements = nodesOf(owner.body);
+    let previousEnd = owner.type === "BlockStatement" ? owner.start! + 1 : owner.start!;
+    let insertAt: number | undefined;
+    for (const statement of statements) {
+      if (typeof statement.start !== "number" || typeof statement.end !== "number") continue;
+      if (offset >= previousEnd && offset < statement.start) {
+        insertAt = statement.start;
+        break;
+      }
+      if (offset >= statement.start && offset < statement.end) {
+        throw new Error("Directive must appear between statements at line " + line);
+      }
+      previousEnd = statement.end;
+    }
+    if (insertAt === undefined && offset >= previousEnd) {
+      insertAt = owner.type === "BlockStatement" ? owner.end! - 1 : owner.end!;
+    }
+    if (insertAt === undefined) throw new Error("Unable to place directive at line " + line);
+
+    const identifiers = namesAt(owner, offset);
+    const variables = identifiers.map(name => name === "this"
+      ? "this: this"
+      : JSON.stringify(name) + ": " + name).join(", ");
+    const emitted = "\n" + runtimeIdentifier + ".emit({ emitter: " + JSON.stringify(directive.emitter)
+      + ", event: " + JSON.stringify(directive.registryKey)
+      + ", registryKey: " + JSON.stringify(directive.registryKey)
+      + ", source: { file: " + JSON.stringify(fileName) + ", line: " + line + ", column: " + column
+      + " }, variables: { " + variables + " } });\n";
+    insertions.push({ index: insertAt, offset, code: emitted });
+    directives.push(directive);
   }
 
-  const transform: TS.TransformerFactory<TS.SourceFile> = context => {
-    const visit: TS.Visitor = node => {
-      if (ts.isBlock(node) || ts.isSourceFile(node)) {
-        const statements: TS.Statement[] = [];
-        const assigned = byContainer.get(node) ?? [];
-        let position = 0;
-        let previousEnd = ts.isBlock(node) ? node.getStart(parsed) + 1 : 0;
-        for (const statement of node.statements) {
-          const before = statement.getStart(parsed);
-          while (position < assigned.length && assigned[position].offset < before) {
-            const directive = assigned[position++];
-            if (directive.offset >= previousEnd) statements.push(makeEmit(directive, node));
-          }
-          statements.push(ts.visitNode(statement, visit) as TS.Statement);
-          previousEnd = statement.getEnd();
-        }
-        while (position < assigned.length) {
-          const directive = assigned[position++];
-          if (directive.offset >= previousEnd) statements.push(makeEmit(directive, node));
-        }
-        return ts.isBlock(node)
-          ? factory.updateBlock(node, statements)
-          : factory.updateSourceFile(node, statements);
-      }
-      return ts.visitEachChild(node, visit, context);
-    };
-    return root => ts.visitNode(root, visit) as TS.SourceFile;
-  };
-  const transformed = ts.transform(parsed, [transform]);
-  try {
-    return {
-      code: ts.createPrinter({ newLine: ts.NewLineKind.LineFeed }).printFile(transformed.transformed[0]),
-      directives,
-    };
-  } finally {
-    transformed.dispose();
+  let code = source;
+  for (const insertion of insertions.sort((a, b) => b.index - a.index || b.offset - a.offset)) {
+    code = code.slice(0, insertion.index) + insertion.code + code.slice(insertion.index);
   }
+  return { code, directives };
 }
