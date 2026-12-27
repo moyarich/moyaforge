@@ -6,6 +6,7 @@ import {
 } from "./traceSerializer.js";
 import {
   createExpressionBindings,
+  resolveBindingDefinition,
   createPathExpressionProvider,
   type BindingContext,
   type BindingDefinition,
@@ -25,6 +26,7 @@ export interface TraceFrame {
   readonly registryKey?: string;
   readonly source?: SourceLocation;
   readonly variables: SerializedSnapshot;
+  readonly payload?: SerializedSnapshot;
 }
 
 export interface ExecutionRecording {
@@ -35,6 +37,7 @@ export interface ExecutionRecording {
 export interface EmitEvent {
   readonly event: string;
   readonly variables: Readonly<Record<string, unknown>>;
+  readonly payload?: unknown;
   readonly registryKey?: string;
   readonly source?: SourceLocation;
 }
@@ -61,6 +64,7 @@ export function createTraceRecorder(startId = 0, capture?: TraceCaptureOptions) 
         ...(input.registryKey === undefined ? {} : { registryKey: input.registryKey }),
         ...(input.source === undefined ? {} : { source: { ...input.source } }),
         variables: serializer.capture(input.variables),
+        ...(input.payload === undefined ? {} : { payload: serializer.capture(input.payload) }),
       };
       frames.push(frame);
       for (const listener of [...listeners]) listener(frame);
@@ -182,6 +186,8 @@ export function createExecutionController(
 export interface ExecutionOptions {
   readonly recording?: ExecutionRecording;
   readonly capture?: TraceCaptureOptions;
+  readonly registry?: Readonly<Record<string, unknown>>;
+  readonly expressionProvider?: ExpressionProvider<BindingContext>;
   readonly intervalMs?: number;
 }
 
@@ -203,10 +209,21 @@ export function createExecution(options: ExecutionOptions = {}) {
     emit(input: EmitEvent & { readonly emitter?: string }) {
       if (disposed) throw new Error("Execution has been disposed");
       const name = input.emitter ?? "trace";
-      if (name === "trace") return recorder.emit(input);
+      const registry = options.registry;
+      const key = input.registryKey;
+      const entry = key !== undefined && registry && Object.hasOwn(registry, key)
+        ? Object.getOwnPropertyDescriptor(registry, key) : undefined;
+      if (entry && !("value" in entry)) throw new Error("Registry accessors are not supported");
+      const resolved = entry ? {
+        ...input,
+        payload: resolveBindingDefinition(entry.value, {
+          variables: input.variables, registry, frame: input,
+        }, options.expressionProvider ?? createPathExpressionProvider<BindingContext>()),
+      } : input;
+      if (name === "trace") return recorder.emit(resolved);
       const handler = emitters.get(name);
       if (!handler) throw new Error("Unknown emitter: " + name);
-      handler(input);
+      handler(resolved);
       return undefined;
     },
     registerEmitter(name: string, handler: (input: EmitEvent) => void) {
@@ -255,7 +272,7 @@ export function createExecutionFrameBindings<T>(options: ExecutionBindingsOption
         : undefined;
       previousContext = {
         variables,
-        frame: snapshot.frame,
+        frame: snapshot.frame ? { ...snapshot.frame, payload: snapshot.frame.payload ? restoreTraceSnapshot(snapshot.frame.payload) : undefined } : undefined,
         previous: snapshot.previousFrame
           ? { ...snapshot.previousFrame, variables: previousVariables }
           : undefined,
