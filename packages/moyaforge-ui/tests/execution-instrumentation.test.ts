@@ -358,3 +358,28 @@ export function* run(id: number) {
     execution.dispose();
   });
 });
+
+it("propagates ancestry through async and synchronous direct calls", async () => {
+  const execution = createExecution({ capture: { opaqueValues: true } });
+  const { code } = instrumentTypeScript({ parse: parseTypeScript, trackCalls: true, source: `
+export async function run() {
+  await child();
+}
+async function child() {
+  await Promise.resolve();
+  helper(10);
+}
+function helper(value: number) {
+  // @emit("trace", $registry.helper)
+  return value * 2;
+}
+` });
+  const exports: Record<string, unknown> = {};
+  new Function("exports", "__moyaTrace", transform(code, { transforms: ["typescript", "imports"] }).code)(exports, execution);
+  await (exports.run as () => Promise<void>)();
+  const frame = execution.getRecording().frames[0];
+  expect(frame.stack?.map(call => call.name)).toEqual(["run", "child", "helper"]);
+  expect(frame.stack?.[1].parentId).toBe(frame.stack?.[0].id);
+  expect(frame.stack?.[2].parentId).toBe(frame.stack?.[1].id);
+  execution.dispose();
+});
