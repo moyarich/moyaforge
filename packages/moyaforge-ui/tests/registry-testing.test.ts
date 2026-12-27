@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import { parseExpression } from "@babel/parser";
+import { createAstExpressionProvider, evaluateRegistryEntry, testRegistry, validateRegistry, type BindingContext } from "../src/components/ExecutionBindings/index.js";
+
+describe("standalone registry testing", () => {
+  const provider = createAstExpressionProvider<BindingContext>({ parse: parseExpression });
+  const registry = { compare: { count: { expr: "size($variables.arr)" }, active: { expr: "$variables.j + 1" } } };
+  const context = { variables: { arr: [5, 2, 4], j: 1 } };
+  it("evaluates without execution", () => {
+    expect(evaluateRegistryEntry(registry, "compare", context, provider)).toEqual({ count: 3, active: 2 });
+    expect(testRegistry(registry, [{ name: "compare", registryKey: "compare", context, expected: { count: 3, active: 2 } }], provider)[0].passed).toBe(true);
+  });
+  it("reports malformed wrappers and cycles", () => {
+    expect(validateRegistry(registry)).toEqual([]);
+    expect(validateRegistry({ bad: { expr: 2 } })[0].path).toBe("$.bad");
+    const cycle: Record<string, unknown> = {};
+    cycle.self = cycle;
+    expect(validateRegistry({ cycle })).not.toEqual([]);
+  });
+  it("supports native collection queries", () => {
+    const context = { variables: { dist: new Map([["A", 3]]), visited: new Set(["A"]) } };
+    expect(provider.evaluate('get($variables.dist, "A")', context)).toBe(3);
+    expect(provider.evaluate('has($variables.visited, "A")', context)).toBe(true);
+    expect(provider.evaluate("size($variables.visited)", context)).toBe(1);
+  });
+});
