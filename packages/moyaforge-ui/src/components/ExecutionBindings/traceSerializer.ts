@@ -114,7 +114,7 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
         for (const key of Object.keys(value).slice(0, maxEntries)) {
           if (redact.has(key)) { properties[key] = { $type: "redacted" }; continue; }
           const descriptor = Object.getOwnPropertyDescriptor(value, key);
-          if (descriptor) properties[key] = "value" in descriptor ? visit(descriptor.value) : { $type: "accessor" };
+          if (descriptor) properties[key] = "value" in descriptor ? visit(descriptor.value, depth + 1) : { $type: "accessor" };
         }
       }
       return { $ref: id };
