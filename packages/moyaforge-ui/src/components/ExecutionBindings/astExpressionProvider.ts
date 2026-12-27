@@ -30,8 +30,7 @@ function number(value: unknown): number {
 export function createAstExpressionProvider<C extends object>(options: AstExpressionOptions): ExpressionProvider<C> & { validate(expression: string): void } {
   const maxNodes = options.maxNodes ?? 256;
   if (!Number.isSafeInteger(maxNodes) || maxNodes < 1) throw new RangeError("Invalid expression budget");
-  function validate(expression: string): void {
-    if (expression.length > 8192) throw new Error("Expression too long");
+  function validateAst(ast: unknown): void {
     let remaining = maxNodes;
     function visit(input: unknown, depth = 0): void {
       if (--remaining < 0 || depth > 64) throw new Error("Expression budget exceeded");
@@ -68,12 +67,17 @@ export function createAstExpressionProvider<C extends object>(options: AstExpres
         default: throw new Error("Unsupported expression node: " + String(n.type));
       }
     }
-    visit(options.parse(expression));
+    visit(ast);
+  }
+  function parse(expression: string): unknown {
+    if (expression.length > 8192) throw new Error("Expression too long");
+    return options.parse(expression);
   }
   return {
-    validate,
+    validate(expression) { validateAst(parse(expression)); },
     evaluate(expression, context) {
-      if (expression.length > 8192) throw new Error("Expression too long");
+      const ast = parse(expression);
+      validateAst(ast);
       let remaining = maxNodes;
       const visit = (input: unknown, depth = 0): unknown => {
         if (--remaining < 0 || depth > 64) throw new Error("Expression budget exceeded");
@@ -108,7 +112,10 @@ export function createAstExpressionProvider<C extends object>(options: AstExpres
                 if (args.length !== 2) throw new Error("has expects two arguments");
                 if (value instanceof Map) return Map.prototype.has.call(value, key);
                 if (value instanceof Set) return Set.prototype.has.call(value, key);
-                return property(value, key) !== undefined;
+                if (typeof key !== "string" && typeof key !== "number") throw new Error("Invalid property key");
+                if (["constructor", "prototype", "__proto__"].includes(String(key))) throw new Error("Unsafe property");
+                if (typeof value === "string") return Object.hasOwn(Object(value), key);
+                return value !== null && typeof value === "object" && Object.hasOwn(value, key);
               default: throw new Error("Unsupported expression function");
             }
           }
@@ -154,7 +161,7 @@ export function createAstExpressionProvider<C extends object>(options: AstExpres
           default: throw new Error("Unsupported expression node: " + String(n.type));
         }
       };
-      return visit(options.parse(expression));
+      return visit(ast);
     },
   };
 }
