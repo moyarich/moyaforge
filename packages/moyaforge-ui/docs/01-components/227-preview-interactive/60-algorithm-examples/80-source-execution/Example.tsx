@@ -110,12 +110,16 @@ const visualizerBindings = {
   neighbor: { expr: "$frame.payload.neighbor" },
   activeValue: { expr: "$frame.payload.activeValue" },
   swapping: { expr: "$frame.payload.swapping" },
+  visitedCount: { expr: "$frame.payload.visitedCount" },
+  vertexCount: { expr: "$frame.payload.vertexCount" },
+  distance: { expr: "$frame.payload.distance" },
+  isVisited: { expr: "$frame.payload.isVisited" },
 };
 function Visualizer({ recording, selected, mode }: { recording: Recording; selected: number; mode: Mode }) {
   const controller = recording.execution.controller;
   const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
   const frame = snapshot.frame;
-  const bound = useExecutionFrameBindings<{ values?: number[]; active?: number; head?: { value: number; next?: unknown }; distances?: Map<string, number>; message?: string; current?: string; neighbor?: string; activeValue?: number; swapping?: boolean }>({ controller, bindings: visualizerBindings, expressionProvider });
+  const bound = useExecutionFrameBindings<{ values?: number[]; active?: number; head?: { value: number; next?: unknown }; distances?: Map<string, number>; message?: string; current?: string; neighbor?: string; activeValue?: number; swapping?: boolean; visitedCount?: number; vertexCount?: number; distance?: number; isVisited?: boolean }>({ controller, bindings: visualizerBindings, expressionProvider });
   const values = bound.status === "ready" ? bound.props.values ?? [] : [];
   const active = bound.status === "ready" ? bound.props.active ?? -1 : -1;
   const nodes: number[] = [];
@@ -139,6 +143,7 @@ function Visualizer({ recording, selected, mode }: { recording: Recording; selec
       {selected < 2 && <p>{values.map((value, i) => <span key={i}>{i === active || i === active + 1 && active >= 0 ? <strong>[{String(value)}] </strong> : <span>[{String(value)}] </span>}</span>)}</p>}
       {selected === 1 && <ol aria-label="Call stack">{frame?.stack?.map(call => <li key={call.id}>{call.name} #{call.id}</li>)}</ol>}
       {selected === 2 && <p>{nodes.map((value, i) => <span key={i}>{i > 0 && " → "}{bound.status === "ready" && bound.props.activeValue === value ? <strong>{value}</strong> : value}</span>)}{nodes.length > 0 && " → head"}</p>}
+      {selected === 3 && bound.status === "ready" && <p>Visited: {bound.props.visitedCount ?? 0} / {bound.props.vertexCount ?? 0}{bound.props.distance !== undefined && ` · Updated distance: ${bound.props.distance}`}{bound.props.isVisited !== undefined && ` · Neighbor visited: ${bound.props.isVisited ? "yes" : "no"}`}</p>}
       {selected === 3 && bound.status === "ready" && bound.props.distances instanceof Map && <table><thead><tr><th>Node</th><th>Distance</th></tr></thead><tbody>{Array.from(bound.props.distances, ([key, value]) => <tr key={String(key)}><td>{bound.props.current === key || bound.props.neighbor === key ? <strong>{String(key)}</strong> : String(key)}</td><td>{String(value)}</td></tr>)}</tbody></table>}
     </PreviewInteractiveContent>
   </PreviewInteractive>;
