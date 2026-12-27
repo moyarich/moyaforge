@@ -6,10 +6,10 @@ import type {} from "vite/types/metadata.d.ts";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const entry = Object.fromEntries(
-  globSync("src/components/**/index.ts", { cwd: root })
+  globSync("src/components/**/index.{ts,tsx}", { cwd: root })
     .sort()
     .map((file) => [
-      file.replaceAll("\\", "/").slice("src/".length, -".ts".length),
+      file.replaceAll("\\", "/").replace(/^src\//, "").replace(/\.tsx?$/, ""),
       resolve(root, file),
     ]),
 );
