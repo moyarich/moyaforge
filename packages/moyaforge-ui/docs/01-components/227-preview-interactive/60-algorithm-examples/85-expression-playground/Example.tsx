@@ -26,7 +26,7 @@ export default function Example() {
   let result: ReturnType<typeof testRegistry>[number] | undefined;
   try {
     const definition = JSON.parse(registry) as Record<string, unknown>;
-    const diagnostics = validateRegistry(definition, { parseExpression });
+    const diagnostics = validateRegistry(definition, { parseExpression: provider.validate });
     if (diagnostics.length) throw new Error(diagnostics.map(item => item.path + ': ' + item.message).join('\n'));
     const mock = JSON.parse(context) as BindingContext;
     output = evaluateRegistryEntry(definition, key, mock, provider);
