@@ -261,3 +261,31 @@ describe("call tracking and lexical shadowing", () => {
     execution.dispose();
   });
 });
+
+describe("lexical capture", () => {
+  it("captures hoisted var and omits outer lexical bindings until initialized", () => {
+    const execution = createExecution();
+    const { implementation } = load<() => number>(`
+export function run() {
+  inspect();
+  if (true) { var count = 10; }
+  const later = 20;
+  inspect();
+  function inspect() {
+    // @emit("trace", $registry.inspect)
+  }
+  return count + later;
+}
+`, "run", execution);
+    expect(implementation()).toBe(30);
+    const frames = execution.getRecording().frames;
+    const first = restoreTraceSnapshot(frames[0].variables) as Record<string, unknown>;
+    const second = restoreTraceSnapshot(frames[1].variables) as Record<string, unknown>;
+    expect(Object.hasOwn(first, "count")).toBe(true);
+    expect(first.count).toBeUndefined();
+    expect(Object.hasOwn(first, "later")).toBe(false);
+    expect(second.count).toBe(10);
+    expect(second.later).toBe(20);
+    execution.dispose();
+  });
+});
