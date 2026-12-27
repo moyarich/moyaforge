@@ -20,10 +20,17 @@ export interface SourceLocation {
   readonly column: number;
 }
 
+export interface ExecutionCall {
+  readonly id: number;
+  readonly name: string;
+  readonly parentId?: number;
+}
+
 export interface TraceFrame {
   readonly id: number;
   readonly event: string;
   readonly registryKey?: string;
+  readonly stack?: readonly ExecutionCall[];
   readonly source?: SourceLocation;
   readonly variables: SerializedSnapshot;
   readonly payload?: SerializedSnapshot;
@@ -39,6 +46,7 @@ export interface EmitEvent {
   readonly variables: Readonly<Record<string, unknown>>;
   readonly payload?: unknown;
   readonly registryKey?: string;
+  readonly stack?: readonly ExecutionCall[];
   readonly source?: SourceLocation;
 }
 
@@ -61,6 +69,7 @@ export function createTraceRecorder(startId = 0, capture?: TraceCaptureOptions) 
       const frame: TraceFrame = {
         id: startId + frames.length,
         event: input.event,
+        ...(input.stack ? { stack: Object.freeze(input.stack.map(call => Object.freeze({ ...call }))) } : {}),
         ...(input.registryKey === undefined ? {} : { registryKey: input.registryKey }),
         ...(input.source === undefined ? {} : { source: { ...input.source } }),
         variables: serializer.capture(input.variables),
@@ -202,9 +211,21 @@ export function createExecution(options: ExecutionOptions = {}) {
   const forward = recorder.subscribe(frame => controller.append(frame));
   const emitters = new Map<string, (input: EmitEvent) => void>();
   let disposed = false;
+  const stack: ExecutionCall[] = [];
+  let nextCallId = 0;
 
   return {
     controller,
+    enterCall(name: string): number {
+      if (disposed) throw new Error("Execution has been disposed");
+      const id = nextCallId++;
+      stack.push({ id, name, parentId: stack.at(-1)?.id });
+      return id;
+    },
+    exitCall(id: number): void {
+      if (stack.at(-1)?.id !== id) throw new Error("Unbalanced execution call stack");
+      stack.pop();
+    },
     recorder,
     emit(input: EmitEvent & { readonly emitter?: string }) {
       if (disposed) throw new Error("Execution has been disposed");
@@ -214,12 +235,13 @@ export function createExecution(options: ExecutionOptions = {}) {
       const entry = key !== undefined && registry && Object.hasOwn(registry, key)
         ? Object.getOwnPropertyDescriptor(registry, key) : undefined;
       if (entry && !("value" in entry)) throw new Error("Registry accessors are not supported");
+      const captured = { ...input, stack: stack.slice() };
       const resolved = entry ? {
-        ...input,
+        ...captured,
         payload: resolveBindingDefinition(entry.value, {
-          variables: input.variables, registry, frame: input,
+          variables: input.variables, registry, frame: captured,
         }, options.expressionProvider ?? createPathExpressionProvider<BindingContext>()),
-      } : input;
+      } : captured;
       if (name === "trace") return recorder.emit(resolved);
       const handler = emitters.get(name);
       if (!handler) throw new Error("Unknown emitter: " + name);
