@@ -242,11 +242,16 @@ export function instrumentTypeScript({
     return "";
   };
 
-  // Wrap only direct identifier calls with suspension-free arguments.
-  // Preserve member receivers, direct eval, super and optional-call semantics.
+  // Wrap direct calls and simple member calls with suspension-free arguments.
+  // The arrow retains the original receiver; exclude eval, super and optional calls.
   if (trackCalls) for (const call of callSites) {
     const callee = nodeOf(call.callee);
-    if (callee?.type !== "Identifier" || callee.name === "eval" || callee.name === runtimeIdentifier || call.optional) continue;
+    if (!callee || call.optional) continue;
+    const simpleReceiver = callee.type === "MemberExpression" && !callee.computed && !callee.optional
+      && ["Identifier", "ThisExpression"].includes(nodeOf(callee.object)?.type ?? "")
+      && nodeOf(callee.property)?.type === "Identifier";
+    const direct = callee.type === "Identifier" && callee.name !== "eval" && callee.name !== runtimeIdentifier;
+    if (!direct && !simpleReceiver) continue;
     if (typeof call.start !== "number" || typeof call.end !== "number") continue;
     if (!nodesOf(call.arguments).every(argument => ["Identifier", "NumericLiteral", "StringLiteral", "BooleanLiteral", "NullLiteral", "BigIntLiteral"].includes(argument.type))) continue;
     let context: string | undefined;
