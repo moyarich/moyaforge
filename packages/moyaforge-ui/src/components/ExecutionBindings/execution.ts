@@ -66,15 +66,15 @@ export function createTraceRecorder(startId = 0, capture?: TraceCaptureOptions) 
   const listeners = new Set<(frame: TraceFrame) => void>();
   return {
     emit(input: EmitEvent): TraceFrame {
-      const frame: TraceFrame = {
+      const frame: TraceFrame = Object.freeze({
         id: startId + frames.length,
         event: input.event,
         ...(input.stack ? { stack: Object.freeze(input.stack.map(call => Object.freeze({ ...call }))) } : {}),
         ...(input.registryKey === undefined ? {} : { registryKey: input.registryKey }),
-        ...(input.source === undefined ? {} : { source: { ...input.source } }),
+        ...(input.source === undefined ? {} : { source: Object.freeze({ ...input.source }) }),
         variables: serializer.capture(input.variables),
         ...(input.payload === undefined ? {} : { payload: serializer.capture(input.payload) }),
-      };
+      });
       frames.push(frame);
       for (const listener of [...listeners]) listener(frame);
       return frame;
@@ -275,6 +275,7 @@ export interface ExecutionBindingsOptions<T> {
   readonly context?: unknown;
   readonly expressionProvider?: ExpressionProvider<BindingContext>;
   readonly validate?: (value: unknown) => T;
+  readonly lazy?: boolean;
 }
 
 /** Projects the current playback frame into the same context as live bindings. */
@@ -296,7 +297,7 @@ export function createExecutionFrameBindings<T>(options: ExecutionBindingsOption
         variables,
         frame: snapshot.frame ? { ...snapshot.frame, payload: snapshot.frame.payload ? restoreTraceSnapshot(snapshot.frame.payload) : undefined } : undefined,
         previous: snapshot.previousFrame
-          ? { ...snapshot.previousFrame, variables: previousVariables }
+          ? { ...snapshot.previousFrame, variables: previousVariables, payload: snapshot.previousFrame.payload ? restoreTraceSnapshot(snapshot.previousFrame.payload) : undefined }
           : undefined,
         registry: options.registry,
         context: options.context,
@@ -310,5 +311,6 @@ export function createExecutionFrameBindings<T>(options: ExecutionBindingsOption
     bindings: options.bindings,
     expressionProvider: options.expressionProvider ?? createPathExpressionProvider<BindingContext>(),
     validate: options.validate,
+    lazy: options.lazy,
   });
 }
