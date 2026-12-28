@@ -449,6 +449,8 @@ export interface ExecutionBindingsOptions<T> {
 export function createExecutionFrameBindings<T>(
   options: ExecutionBindingsOptions<T>,
 ) {
+  let registry = options.registry;
+  let context = options.context;
   let previousSnapshot: ExecutionSnapshot | undefined;
   let previousContext: BindingContext | undefined;
   const source: ReadableStore<BindingContext> = {
@@ -485,14 +487,14 @@ export function createExecutionFrameBindings<T>(
                 : undefined,
             }
           : undefined,
-        registry: options.registry,
-        context: options.context,
+        registry,
+        context,
       };
       return previousContext;
     },
     subscribe: (listener) => options.controller.subscribe(listener),
   };
-  return createExpressionBindings<BindingContext, T>({
+  const bindings = createExpressionBindings<BindingContext, T>({
     source,
     bindings: options.bindings,
     expressionProvider:
@@ -501,4 +503,18 @@ export function createExecutionFrameBindings<T>(
     validate: options.validate,
     lazy: options.lazy,
   });
+  return {
+    ...bindings,
+    /** Replace playback inputs without changing the selected execution frame. */
+    setRegistry(next: Readonly<Record<string, unknown>> | undefined) {
+      registry = next;
+      previousContext = undefined;
+      bindings.refresh();
+    },
+    setContext(next: unknown) {
+      context = next;
+      previousContext = undefined;
+      bindings.refresh();
+    },
+  };
 }
