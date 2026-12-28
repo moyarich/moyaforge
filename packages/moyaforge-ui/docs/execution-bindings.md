@@ -113,3 +113,7 @@ const bindings = recording.bind({
 ```
 
 Import `recordSourceExecution` from ExecutionInstrumentation and `createAstExpressionProvider` and `createVisualizerBindings` from ExecutionBindings. The host is responsible for compilation and execution. Presets are plain binding definitions; they do not render UI. Dispose bindings and execution when the consumer unmounts.
+
+### Updating playback inputs
+
+Headless bindings returned by `createExecutionFrameBindings` expose `setRegistry(next)` and `setContext(next)`. These replace inputs for that binding instance and reevaluate the selected frame without executing the algorithm, emitting events, or moving the controller. Other bindings sharing the controller retain their own inputs. Replace input objects rather than mutating them in place.
