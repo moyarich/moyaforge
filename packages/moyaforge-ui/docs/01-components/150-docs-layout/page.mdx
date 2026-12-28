@@ -57,3 +57,51 @@ import { DocsLayout } from "@/components/ui/Layout/DocsLayout/DocsLayout";
 ## Styling
 
 Set `--mf-docs-sidebar-width` and `--mf-docs-outline-width` to size the side columns. Set `--mf-docs-header-background` and `--mf-docs-border` for the header and dividers.
+
+## API Reference
+
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `pages` | `readonly DocsLayoutPage[]` | Required | Host-supplied page metadata. |
+| `currentUrl` | `string` | — | Current page URL. |
+| `children` | `ReactNode` | Required | Article content. |
+| `title` | `string` | Documentation | Default header title. |
+| `header` | `ReactNode` | Default header | Replace header content. |
+| `footer` | `ReactNode` | — | Content below article. |
+| `sidebar` | `ReactNode` | Default navigation | Replace sidebar. |
+| `outline` | `ReactNode` | Configured right outline | Replace outline. |
+| `toc` | `false \| object` | — | Configure heading navigation or disable it. |
+| `editLink` | `{ repository: string; branch?: string }` | — | Repository URL and optional edit branch (main by default). |
+
+### toc options
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `placement` | `"right" \| "sidebar" \| "inline" \| "none"` | right | Outline location. |
+| `label` | `string` | On this page | Outline label. |
+| `headings` | `readonly DocsLayoutHeading[]` | Required | Host-supplied heading tree. |
+| `collapsible` | `boolean` | false | Enable disclosure. |
+| `defaultOpen` | `boolean` | true | Initial disclosure state. |
+| `minDepth` | `number` | 2 | Minimum heading depth. |
+| `maxDepth` | `number` | 3 | Maximum heading depth. |
+
+### DocsLayoutPage
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `url` | `string` | Required | Page URL. |
+| `title` | `string` | — | Navigation title. |
+| `label` | `string` | — | Fallback navigation label. |
+| `sourcePath` | `string` | — | Repository-relative source path. |
+| `frontmatter` | `{ navigation?: string; hidden?: boolean }` | — | Hide navigation entries using hidden or disabled navigation, or hidden: true. |
+
+### DocsLayoutHeading
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | Required | Anchor ID. |
+| `text` | `string` | — | Preferred heading text. |
+| `title` | `string` | — | Fallback heading text. |
+| `depth` | `number` | Required | Heading level. |
+| `children` | `readonly DocsLayoutHeading[]` | — | Nested headings. |
