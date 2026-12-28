@@ -200,3 +200,29 @@ Replace the old versioned registry entries with `sidebar`. The former V2 uses th
 | `id` | `string` | — | Selectable ID; omit for non-selectable parent. |
 | `label` | `string` | Required | Item label. |
 | `children` | `readonly SidebarOutlineItem[]` | — | Nested items. |
+
+### `SourcePage`
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `url` | `string` | Yes | Flat page route. |
+| `title` | `string` | Yes | Visible label. |
+
+### `DocumentationGroup`
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `source` | `string` | Yes | Stable group identity. |
+| `label` | `string` | Yes | Group label. |
+| `page` | `{ path: string; title: string; icon?: string }` | No | Optional group link. |
+| `collapsible` | `boolean` | No | Enable disclosure. |
+| `defaultOpen` | `boolean` | No | Initial disclosure state; defaults to true. |
+| `nodes` | `SidebarNavigationNode[]` | Yes | Nested navigation nodes. |
+
+### `SidebarNavigationNode`
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `path` | `string` | Yes | Stable node path. |
+| `page` | `{ path: string; title: string; icon?: string }` | No | Optional page link and Lucide icon name. |
+| `children` | `SidebarNavigationNode[]` | Yes | Nested nodes. |
