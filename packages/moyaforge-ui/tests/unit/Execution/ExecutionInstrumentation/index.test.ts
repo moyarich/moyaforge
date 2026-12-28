@@ -515,3 +515,42 @@ function helper(value: number) {
   expect(frame.stack?.[2].parentId).toBe(frame.stack?.[1].id);
   execution.dispose();
 });
+
+it("captures switch case bindings without reading shadowed outer values", () => {
+  const execution = createExecution();
+  const { code } = instrumentTypeScript({
+    parse: parseTypeScript,
+    mode: "automatic",
+    shouldTrace: (statement) => statement.type === "ReturnStatement",
+    source: `
+export function run(choice: number, value: number) {
+  switch (choice) {
+    case 0:
+      const value = 42;
+      return value;
+    case 1:
+      return choice;
+    default:
+      return choice;
+  }
+}
+`,
+  });
+  const exports: Record<string, unknown> = {};
+  new Function(
+    "exports",
+    "__moyaTrace",
+    transform(code, { transforms: ["typescript", "imports"] }).code,
+  )(exports, execution);
+  const run = exports.run as (choice: number, value: number) => number;
+  expect(run(0, 9)).toBe(42);
+  expect(run(1, 9)).toBe(1);
+  const frames = execution.getRecording().frames;
+  expect(frames).toHaveLength(2);
+  expect(restoreTraceSnapshot(frames[0].variables)).toMatchObject({
+    choice: 0,
+    value: 42,
+  });
+  expect(restoreTraceSnapshot(frames[1].variables)).not.toHaveProperty("value");
+  execution.dispose();
+});
