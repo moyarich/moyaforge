@@ -239,3 +239,35 @@ describe("recording import identity", () => {
     ).toThrow("Recording frame IDs");
   });
 });
+
+it("detaches imported recording frames and freezes nested snapshots", () => {
+  const recorder = createTraceRecorder();
+  recorder.emit({ event: "step", variables: { value: 1 } });
+  const recording = JSON.parse(
+    JSON.stringify(recorder.getRecording()),
+  ) as ReturnType<typeof recorder.getRecording>;
+  const execution = createExecution({ recording });
+  const frame = execution.controller.getSnapshot().frame!;
+  expect(frame).not.toBe(recording.frames[0]);
+  expect(Object.isFrozen(frame)).toBe(true);
+  expect(Object.isFrozen(frame.variables.heap)).toBe(true);
+  expect(Object.isFrozen(Object.values(frame.variables.heap)[0])).toBe(true);
+  Reflect.set(recording.frames[0], "event", "changed");
+  expect(frame.event).toBe("step");
+  execution.dispose();
+});
+
+it("rejects imported snapshots with dangling references", () => {
+  expect(() =>
+    createExecution({
+      recording: {
+        version: 1,
+        frames: [{
+          id: 0,
+          event: "step",
+          variables: { root: { $ref: "missing" }, heap: {} },
+        }],
+      },
+    }),
+  ).toThrow("Unknown trace reference");
+});
