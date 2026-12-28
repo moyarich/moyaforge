@@ -189,8 +189,70 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
   return { capture };
 }
 
+/** Validate the JSON snapshot schema before restoring its object graph. */
+export function validateTraceSnapshot(snapshot: unknown): asserts snapshot is SerializedSnapshot {
+  const record = (value: unknown): value is Record<string, unknown> =>
+    value !== null && typeof value === "object" && !Array.isArray(value);
+  const invalid = (): never => { throw new Error("Invalid trace snapshot"); };
+  if (!record(snapshot) || !record(snapshot.heap) || !Object.hasOwn(snapshot, "root"))
+    return invalid();
+  const heap = snapshot.heap;
+  const tags = new Set([
+    "undefined", "nan", "infinity", "-infinity", "-zero", "bigint",
+    "accessor", "truncated", "redacted", "function", "symbol",
+  ]);
+  const value = (item: unknown): void => {
+    if (item === null || typeof item === "string" || typeof item === "boolean" ||
+      (typeof item === "number" && Number.isFinite(item))) return;
+    if (!record(item)) return invalid();
+    if (Object.hasOwn(item, "$ref")) {
+      if (typeof item.$ref !== "string" || Object.keys(item).length !== 1)
+        return invalid();
+      if (!Object.hasOwn(heap, item.$ref))
+        throw new Error("Unknown trace reference: " + item.$ref);
+      return;
+    }
+    if (typeof item.$type !== "string" || !tags.has(item.$type))
+      return invalid();
+    if (item.$type === "bigint") {
+      if (typeof item.value !== "string" || !/^-?\\d+$/.test(item.value) ||
+        Object.keys(item).length !== 2) return invalid();
+    } else if (Object.keys(item).length !== 1) return invalid();
+  };
+  const values = (items: unknown): void => {
+    if (!Array.isArray(items)) return invalid();
+    for (const item of items) value(item);
+  };
+  value(snapshot.root);
+  for (const node of Object.values(heap)) {
+    if (!record(node)) return invalid();
+    switch (node.kind) {
+      case "array": values(node.items); break;
+      case "set": values(node.values); break;
+      case "object":
+        if (!record(node.properties)) return invalid();
+        for (const item of Object.values(node.properties)) value(item);
+        break;
+      case "map":
+        if (!Array.isArray(node.entries)) return invalid();
+        for (const pair of node.entries) {
+          if (!Array.isArray(pair) || pair.length !== 2) return invalid();
+          values(pair);
+        }
+        break;
+      case "date":
+        if (node.time !== null && (typeof node.time !== "number" ||
+          !Number.isFinite(node.time) || Math.abs(node.time) > 8.64e15))
+          return invalid();
+        break;
+      default: return invalid();
+    }
+  }
+}
+
 /** Restores a disconnected object graph; references within one frame retain identity. */
 export function restoreTraceSnapshot(snapshot: SerializedSnapshot): unknown {
+  validateTraceSnapshot(snapshot);
   const objects: Record<string, unknown> = Object.create(null) as Record<
     string,
     unknown
