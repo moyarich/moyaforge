@@ -118,3 +118,14 @@ If your app already wraps its documentation in an `MDXProvider`, add the compone
 ## Styling
 
 Set `--mf-code-block-background` and `--mf-code-block-color` for the code surface, or `--mf-code-block-padding` and `--mf-code-block-font-size` for a denser block.
+
+## Props
+
+A `?` suffix marks an optional prop.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `language?` | `string` | data-language | Displayed language label. |
+| `data-language?` | `string` | — | Fallback language label and native data attribute. |
+| `data-filename?` | `string` | — | Displayed filename. |
+| `…props` | `ComponentPropsWithoutRef<"pre">` | — | Native pre attributes, including children, forwarded to the source element. |
