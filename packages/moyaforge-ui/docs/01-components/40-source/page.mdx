@@ -47,3 +47,15 @@ import { Source } from "@/components/ui/Source/Source";
 ## Styling
 
 Set `--mf-source-background`, `--mf-source-color`, and `--mf-source-padding` on a wrapper to theme its source panel.
+
+## Props
+
+A `?` suffix marks an optional prop.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `code?` | `ReactNode` | — | Source content when children are absent. |
+| `language?` | `string` | text | Syntax grammar for string content. |
+| `children?` | `ReactNode` | — | Overrides code when non-null. |
+| `className?` | `string` | — | Additional classes on the pre element. |
+| `…props` | `ComponentPropsWithoutRef<"pre">` | — | Remaining native pre attributes. |
