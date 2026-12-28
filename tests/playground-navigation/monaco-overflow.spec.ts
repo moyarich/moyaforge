@@ -242,6 +242,10 @@ for (const layout of ["vertical", "horizontal"]) {
       await horizontal.click();
       await expect(horizontal).toHaveAttribute("aria-pressed", "true");
     }
+    // The outer Monaco editor virtualizes lines; reveal the import before
+    // targeting its token, which may initially be outside the viewport.
+    await lines.click({ position: { x: 8, y: 10 } });
+    await page.keyboard.press("ControlOrMeta+Home");
     const identifier = lines
       .getByText("ControllerPlaybackControls", { exact: true })
       .first();
