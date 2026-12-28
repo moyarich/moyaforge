@@ -56,3 +56,16 @@ on a wrapper or the component. Private variables use the `--_mf-*` prefix.
 For custom links returned by `renderLink`, set `aria-current="location"` on the
 active heading to use the built-in selected styling. The example’s CSS only
 controls its two-column layout and scrollable article.
+
+## API Reference
+
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `readonly TableOfContentsItem[]` | — | Precomputed headings. |
+| `root` | `ParentNode \| null` | document (browser) | DOM discovery root. |
+| `selector` | `string` | h2[id], h3[id] | DOM heading selector. |
+| `renderLink` | `(item: TableOfContentsItem) => ReactNode` | — | Custom heading link. |
+| `…props` | `ComponentPropsWithoutRef<"nav">` | — | Native navigation attributes; component sets accessible label. |
+
+`TableOfContentsItem` contains required `id`, `label` (both strings), and `level` (number).
