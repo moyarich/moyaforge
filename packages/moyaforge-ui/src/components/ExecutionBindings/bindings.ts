@@ -34,28 +34,42 @@ export function resolveBindingDefinition<C>(
   context: C,
   provider?: ExpressionProvider<C>,
 ): unknown {
-  if (Array.isArray(value))
-    return value.map((item) =>
-      resolveBindingDefinition(item, context, provider),
-    );
-  if (value !== null && typeof value === "object") {
-    const entries = Object.entries(value);
-    if (
-      entries.length === 1 &&
-      entries[0][0] === "expr" &&
-      typeof entries[0][1] === "string"
-    ) {
-      if (!provider) throw new Error("An expression provider is required");
-      return provider.evaluate(entries[0][1], context);
+  const active = new WeakSet<object>();
+  const visit = (item: unknown, depth: number): unknown => {
+    if (depth > 128) throw new Error("Binding definition depth exceeded");
+    if (item === null || typeof item !== "object") return item;
+    if (active.has(item)) throw new Error("Circular binding definition");
+    active.add(item);
+    try {
+      const entries = Object.keys(item).map((key) => {
+        const descriptor = Object.getOwnPropertyDescriptor(item, key);
+        if (!descriptor || !("value" in descriptor))
+          throw new Error("Binding accessors are not supported");
+        return [key, descriptor.value] as const;
+      });
+      if (Array.isArray(item)) {
+        const result = new Array(item.length);
+        for (const [key, child] of entries) {
+          if (!/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= item.length)
+            throw new Error("Invalid binding array property");
+          result[Number(key)] = visit(child, depth + 1);
+        }
+        return result;
+      }
+      if (entries.length === 1 && entries[0][0] === "expr") {
+        if (typeof entries[0][1] !== "string")
+          throw new Error("Invalid binding expression");
+        if (!provider) throw new Error("An expression provider is required");
+        return provider.evaluate(entries[0][1], context);
+      }
+      return Object.fromEntries(
+        entries.map(([key, child]) => [key, visit(child, depth + 1)]),
+      );
+    } finally {
+      active.delete(item);
     }
-    return Object.fromEntries(
-      entries.map(([key, item]) => [
-        key,
-        resolveBindingDefinition(item, context, provider),
-      ]),
-    );
-  }
-  return value;
+  };
+  return visit(value, 0);
 }
 
 /** Safe default for simple own-property paths. Complex expressions require an explicit provider. */
