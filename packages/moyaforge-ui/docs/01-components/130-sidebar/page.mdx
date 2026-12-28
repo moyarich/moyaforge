@@ -112,3 +112,91 @@ All variants use public `--mr-sidebar-*` variables; private implementation value
 ## Migration
 
 Replace the old versioned registry entries with `sidebar`. The former V2 uses the default variant. For V1, select `variant="documentation"`, compose `Sidebar.ScrollArea` and pass page or group data to `Sidebar.Navigation`; use explicit header, footer and outline children instead of root slot props.
+
+## API Reference
+
+### Sidebar
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `as` | `ElementType` | nav | Rendered element. |
+| `variant` | `"default" \| "documentation" \| "application"` | default | Visual variant. |
+| `wrapNavigation` | `boolean` | false | Wrap long navigation labels. |
+| `children` | `ReactNode` | — | Compound sidebar content. |
+| `…props` | `PolymorphicProps` | — | Forwarded element attributes. |
+
+### Sidebar.Header / Content / Footer
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `as` | `ElementType` | header / div / footer | Rendered element for each slot. |
+| `children` | `ReactNode` | — | Slot content. |
+| `…props` | `PolymorphicProps` | — | Forwarded attributes. |
+
+### Sidebar.Section
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `as` | `ElementType` | section | Rendered element. |
+| `title` | `ReactNode` | — | Default heading. |
+| `count` | `ReactNode` | — | Heading count. |
+| `header` | `ReactNode` | — | Custom heading; takes precedence when non-null. |
+| `children` | `ReactNode` | — | Section content. |
+| `…props` | `PolymorphicProps` | — | Forwarded attributes. |
+
+### Sidebar.Group
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `ReactNode` | Required | Group heading. |
+| `count` | `ReactNode` | — | Optional count. |
+| `expanded` | `boolean` | true | Controlled disclosure state. |
+| `onToggle` | `() => void` | — | Request disclosure change. |
+| `icon` | `ReactNode` | — | Leading icon. |
+| `indicator` | `ReactNode` | — | Trailing icon. |
+| `renderTrigger` | `(trigger: { label: ReactNode; count?: ReactNode; expanded: boolean; icon?: ReactNode; indicator?: ReactNode; onToggle?: () => void }) => ReactNode` | — | Custom accessible trigger. |
+| `…props` | `ComponentPropsWithoutRef<"div">` | — | Native attributes and group children. |
+
+### Sidebar.Item
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `as` | `ElementType` | button | Rendered element. |
+| `active` | `boolean` | — | Current selection. |
+| `current` | `string` | page | ARIA current token when active. |
+| `onSelect` | `() => void` | — | Default button click callback. |
+| `children` | `ReactNode` | — | Item content. |
+| `…props` | `PolymorphicProps` | — | Forwarded attributes, including href for links. |
+
+### Sidebar.Navigation
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `groups` | `readonly DocumentationGroup[]` | — | Grouped navigation; takes precedence over pages. |
+| `pages` | `readonly SourcePage[]` | [] | Flat page list. |
+| `onNavigate` | `() => void` | — | Navigation click callback. |
+| `currentUrl` | `string` | — | Controlled route selection. |
+
+### Sidebar.ScrollArea
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | Required | Independently scrollable content. |
+
+### Sidebar.Outline
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `readonly SidebarOutlineItem[]` | Required | Nested outline entries. |
+| `value` | `string` | — | Selected ID. |
+| `labelPrefix` | `string` | — | Prefix removed from default labels. |
+| `onChange` | `(id: string) => void` | Required | Selection callback. |
+| `renderLabel` | `(item: SidebarOutlineItem) => ReactNode` | — | Custom label renderer. |
+
+### SidebarOutlineItem
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | — | Selectable ID; omit for non-selectable parent. |
+| `label` | `string` | Required | Item label. |
+| `children` | `readonly SidebarOutlineItem[]` | — | Nested items. |
