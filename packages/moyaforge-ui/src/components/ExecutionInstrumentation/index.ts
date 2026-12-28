@@ -110,7 +110,11 @@ export function instrumentTypeScript({
         singleBodies.push(node);
     }
     if (node.type === "CallExpression") callSites.push(node);
-    if (node.type === "Program" || node.type === "BlockStatement")
+    if (
+      node.type === "Program" ||
+      node.type === "BlockStatement" ||
+      node.type === "SwitchCase"
+    )
       containers.push(node);
     for (const [key, value] of Object.entries(node)) {
       if (
@@ -273,6 +277,16 @@ export function instrumentTypeScript({
             pending = unavailable;
             addVariables(declaration);
             pending = saved;
+          }
+        }
+      }
+      if (current.type === "SwitchStatement") {
+        // All cases share one lexical scope. A declaration in a different
+        // case may be uninitialized even if it precedes this source offset.
+        // Guarded runtime reads distinguish initialized bindings from TDZ.
+        for (const clause of nodesOf(current.cases)) {
+          for (const statement of nodesOf(clause.consequent)) {
+            addVariables(statement);
           }
         }
       }
@@ -495,6 +509,7 @@ export function instrumentTypeScript({
       };
 
       const owners = containers.filter((container) => {
+        if (container.type === "SwitchCase") return false;
         const start = container.start;
         const end = container.end;
         return (
@@ -584,8 +599,11 @@ export function instrumentTypeScript({
     ]);
     for (const owner of containers) {
       // Avoid module initialization and preserve directive prologues.
-      if (owner.type !== "BlockStatement") continue;
-      for (const statement of nodesOf(owner.body)) {
+      if (owner.type !== "BlockStatement" && owner.type !== "SwitchCase")
+        continue;
+      for (const statement of nodesOf(
+        owner.type === "SwitchCase" ? owner.consequent : owner.body,
+      )) {
         const offset = statement.start;
         if (
           typeof offset !== "number" ||
