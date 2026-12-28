@@ -509,9 +509,20 @@ export function instrumentTypeScript({
       };
 
       const owners = containers.filter((container) => {
-        if (container.type === "SwitchCase") return false;
         const start = container.start;
         const end = container.end;
+        if (container.type === "SwitchCase") {
+          const parent = parents.get(container);
+          const cases = nodesOf(parent?.cases);
+          const next = cases[cases.indexOf(container) + 1];
+          const limit = next?.start ?? (parent?.end ?? 0) - 1;
+          const testEnd = nodeOf(container.test)?.end ?? start;
+          if (typeof testEnd !== "number" || offset <= testEnd || offset >= limit)
+            return false;
+          // Only comments after the case label colon belong to its statements.
+          return /^\s*:/.test(source.slice(testEnd, offset)) ||
+            (container.test == null && /^default\s*:/.test(source.slice(testEnd, offset)));
+        }
         return (
           typeof start === "number" &&
           typeof end === "number" &&
@@ -524,7 +535,9 @@ export function instrumentTypeScript({
       )[0];
       if (!owner) throw new Error("Directive is outside a statement block");
 
-      const statements = nodesOf(owner.body);
+      const statements = nodesOf(
+        owner.type === "SwitchCase" ? owner.consequent : owner.body,
+      );
       let previousEnd =
         owner.type === "BlockStatement" ? owner.start! + 1 : owner.start!;
       let insertAt: number | undefined;
@@ -546,8 +559,14 @@ export function instrumentTypeScript({
         previousEnd = statement.end;
       }
       if (insertAt === undefined && offset >= previousEnd) {
-        insertAt =
-          owner.type === "BlockStatement" ? owner.end! - 1 : owner.end!;
+        if (owner.type === "SwitchCase") {
+          const parent = parents.get(owner);
+          const cases = nodesOf(parent?.cases);
+          insertAt = cases[cases.indexOf(owner) + 1]?.start ?? parent!.end! - 1;
+        } else {
+          insertAt =
+            owner.type === "BlockStatement" ? owner.end! - 1 : owner.end!;
+        }
       }
       if (insertAt === undefined)
         throw new Error("Unable to place directive at line " + line);
