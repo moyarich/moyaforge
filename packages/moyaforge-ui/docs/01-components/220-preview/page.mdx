@@ -117,3 +117,95 @@ Use `--mf-preview-background`, `--mf-preview-border`, `--mf-preview-radius`,
 
 - [Counter with source code](/ui/components/preview/counter-with-source-code) uses the standard toolbar and a footer.
 - [Source files in tabs](/ui/components/preview/source-files-in-tabs) shows the React component and stylesheet in separate tabs.
+
+## Props
+
+All props are optional.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | Component preview | Visible shorthand heading and accessible name. |
+| `source` | `string` | — | Source text for code view and copy. |
+| `language` | `string` | tsx | Shorthand syntax grammar. |
+| `defaultView` | `View` | preview | Initial uncontrolled view. |
+| `view` | `View` | — | Controlled view. |
+| `onViewChange` | `(view: View) => void` | — | Reports requested view changes. |
+| `output` | `ReactNode` | — | Shorthand output content. |
+| `outputLabel` | `string` | Output | Output region and toggle label. |
+| `showOutput` | `boolean` | false | Synchronizes output visibility. |
+| `onOutputChange` | `(visible: boolean) => void` | — | Reports user output toggles. |
+| `resizable` | `boolean` | true | Enable outer frame resizing. |
+| `children` | `ReactNode` | — | Live content or compound slots. |
+| `…props` | `ComponentPropsWithoutRef<"section"> except title` | — | Native section attributes. |
+
+`View` accepts `preview`, `code`, `split` and `split-vertical`.
+
+### PreviewHeader / PreviewActions
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `…props` | `ComponentPropsWithoutRef<"div">` | — | Native div attributes, including children and className. |
+
+### PreviewTitle
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `…props` | `ComponentPropsWithoutRef<"span">` | — | Native span attributes, including children. |
+
+### PreviewContent
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `asChild` | `boolean` | false | Merge slot attributes onto a single child. |
+| `…props` | `ComponentPropsWithoutRef<"div">` | — | Native div attributes, including children. |
+
+### PreviewSource
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `asChild` | `boolean` | false | Use one custom child instead of highlighted source. |
+| `children` | `ReactNode` | — | Custom child for asChild mode. |
+| `code` | `string` | Parent source | Override displayed code. |
+| `language` | `string` | tsx | Syntax grammar. |
+| `highlights` | `readonly CodeHighlight[]` | — | Controlled highlighted ranges. |
+| `…props` | `ComponentPropsWithoutRef<"pre">` | — | Remaining native pre attributes. |
+
+### PreviewCodeToggle
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `asChild` | `boolean` | false | Merge trigger behavior onto a single button-like child. |
+| `…props` | `ComponentPropsWithoutRef<"button"> except type` | — | Native button attributes; preventDefault cancels toggling. |
+
+### PreviewSplitToggle
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `direction` | `"horizontal" \| "vertical"` | horizontal | Select split orientation. |
+
+### PreviewPaneToggle
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `view` | `"preview" \| "code"` | Required | Select the target pane. |
+
+### PreviewCopyButton
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `code` | `string` | Parent source | Override copied text. |
+| `children` | `ReactNode` | Copy | Button content. |
+| `icon` | `ReactNode` | Status icons | Override copy status icons. |
+| `…props` | `CopyButton props except value and getValue` | — | Remaining copy button options. |
+
+### PreviewOutput
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `…props` | `ComponentPropsWithoutRef<"section"> except id, hidden and aria-label` | — | Persistent output content and native attributes. |
+
+### PreviewOutputToggle
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `…props` | `ComponentPropsWithoutRef<"button"> except type, aria-controls and aria-expanded` | — | Native button attributes and optional custom children; preventDefault cancels toggling. |
