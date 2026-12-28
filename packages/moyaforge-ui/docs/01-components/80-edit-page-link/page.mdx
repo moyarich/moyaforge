@@ -47,3 +47,15 @@ import { EditPageLink } from "@/components/ui/EditPageLink/EditPageLink";
 ## Styling
 
 Pass a `className` to style the edit link alongside your other article actions. The default stylesheet uses the surrounding text color.
+
+## Props
+
+Only `repository` and `path` are required.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `repository` | `string` | Required | GitHub owner/repo or full GitHub URL. |
+| `path` | `string` | Required | Repository-relative source filename. |
+| `branch` | `string` | main | Branch to edit. |
+| `label` | `string` | Edit this page ↗ | Visible link text. |
+| `…props` | `ComponentPropsWithoutRef<"a"> except href` | — | Native anchor attributes; href is generated. |
