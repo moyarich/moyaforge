@@ -54,3 +54,106 @@ The selector adapts any consumer-owned frame format. Each returned frame preserv
 ## Precise references
 
 Use `# @step swap {"id":"save"}` to identify a binding. IDs are unique per key and file. Resolve all occurrences with a string key or select a subset with `index.resolveReferences([{ key: "swap", file: "Solution.py", bindingId: "save" }])`. Overlapping selections deduplicate identical ranges, not distinct metadata. ExecutionTrace is a separate headless module; invocation and thread identities belong to consumer frames.
+
+## API Reference
+
+### `SourceRange`
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `file` | `string` | Yes | Filename in the source snapshot. |
+| `startLine` | `number` | Yes | One-based inclusive start. |
+| `endLine` | `number` | Yes | One-based inclusive end. |
+| `startColumn` | `number` | No | One-based start column. |
+| `endColumn` | `number` | No | One-based exclusive end column. |
+
+### `SourceBinding<Key, Metadata>`
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `key` | `Key` | Yes | Semantic operation key. |
+| `id` | `string` | No | Stable identity, unique per key and file. |
+| `metadata` | `Metadata` | No | Consumer-owned annotation data. |
+| `ranges` | `readonly SourceRange[]` | Yes | Nonempty source ranges. |
+
+### `SourceBindingReference<Key>`
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `key` | `Key` | Yes | Semantic key. |
+| `file` | `string` | No | Restrict to one file. |
+| `bindingId` | `string` | No | Restrict to a binding identity. |
+
+### `SourceBindingResult / ResolvedSourceReferences`
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `files` | `Readonly<Record<string, string>>` | Yes | Cleaned files; present only in SourceBindingResult. |
+| `bindings` | `readonly SourceBinding<Key, Metadata>[]` | Yes | Extracted or selected bindings. |
+| `ranges` | `readonly SourceRange[]` | Yes | Deduplicated ranges; present only in ResolvedSourceReferences. |
+
+### `TaggedCommentOptions`
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `tag` | `string` | No | Annotation name; defaults to step. |
+| `getBindingId` | `(metadata: Metadata) => string \| undefined` | No | Defaults to reading metadata.id. |
+| `parseMetadata` | `(value: string) => Metadata` | No | Defaults to JSON.parse; must return an object. |
+
+### `TaggedCommentBindingOptions`
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `commentSyntax` | `(file: string) => CommentSyntax` | No | Override extension-based comment syntax. Also accepts all TaggedCommentOptions. |
+
+### `CommentSyntax`
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `open` | `string` | Yes | Opening delimiter. |
+| `close` | `string` | No | Closing delimiter for paired comments. |
+
+### `TreeSitterBindingOptions`
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `parse` | `(file: string, source: string) => TreeSitterBindingTree \| Promise<TreeSitterBindingTree>` | Yes | Return an owned syntax tree. |
+| `isComment` | `(node: TreeSitterBindingNode, file: string) => boolean` | No | Defaults to matching comment node names. |
+| `resolveTarget` | `(comment: TreeSitterBindingNode, file: string) => TreeSitterBindingNode \| null` | No | Defaults to preceding named sibling. |
+| `toColumn` | `(line: string, column: number) => number` | No | Convert parser offsets to UTF-16; identity by default. Also accepts TaggedCommentOptions. |
+
+### `TreeSitterBindingNode`
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `type` | `string` | Yes | Grammar node type. |
+| `text` | `string` | Yes | Node text. |
+| `startPosition` | `{ row: number; column: number }` | Yes | Zero-based start. |
+| `endPosition` | `{ row: number; column: number }` | Yes | Zero-based end. |
+| `namedChildren` | `readonly (TreeSitterBindingNode \| null)[]` | Yes | Named child nodes. |
+| `previousNamedSibling` | `TreeSitterBindingNode \| null` | Yes | Previous named sibling. |
+
+### `TreeSitterBindingTree`
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `rootNode` | `TreeSitterBindingNode` | Yes | Root syntax node. |
+| `delete` | `() => void` | Yes | Release tree; called by provider. |
+
+`SourceReference<Key>` accepts a key string or a `SourceBindingReference<Key>` object.
+
+### Functions and methods
+
+| API | Parameters | Returns / behavior |
+| --- | --- | --- |
+| `createSourceIndex` | `files`, `bindings` | Validated `SourceIndex`; rejects invalid ranges and duplicate identities. |
+| `parseTaggedComment` | `body: string`, optional `TaggedCommentOptions` | Parsed key, optional ID and metadata, or undefined for unrelated comments. |
+| `extractTaggedCommentBindings` | `sources`, `keys`, optional `TaggedCommentBindingOptions` | Synchronous `SourceBindingResult`. |
+| `createTaggedCommentBindingProvider` | Optional `TaggedCommentBindingOptions` | `SourceBindingProvider`. |
+| `createTreeSitterBindingProvider` | Required `TreeSitterBindingOptions` | Asynchronous extraction provider. |
+| `SourceBindingProvider.extract` | `files: Readonly<Record<string, string>>`, `keys: readonly Key[]` | Result or promise of result. |
+| `SourceIndex.getBindings` | `key: Key` | Matching bindings; empty array for unknown key. |
+| `SourceIndex.resolveRanges` | `keys: readonly Key[]` | Deduplicated ranges; rejects unknown keys. |
+| `SourceIndex.resolveReferences` | `references: readonly SourceReference<Key>[]` | Selected bindings and ranges; rejects unmatched references. |
+
+`SourceIndex` also exposes readonly `files` and `bindings` snapshots.
