@@ -47,3 +47,15 @@ import { EmptyState } from "@/components/ui/EmptyState/EmptyState";
 ## Styling
 
 Add a `className` to the root to arrange the icon, title, description, and actions. For a centered stack, use `display: grid`, `justify-items: center`, and a `gap` on that class.
+
+## Props
+
+All props are optional.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `icon` | `ReactNode` | — | Optional visual indicator. |
+| `title` | `ReactNode` | — | Short explanation. |
+| `description` | `ReactNode` | — | Supporting details or next steps. |
+| `children` | `ReactNode` | — | Additional content or actions. |
+| `…props` | `ComponentPropsWithoutRef<"div"> except title` | — | Native div attributes. |
