@@ -271,3 +271,39 @@ it("rejects imported snapshots with dangling references", () => {
     }),
   ).toThrow("Unknown trace reference");
 });
+
+describe("registry definition safety", () => {
+  it("rejects circular registry definitions", () => {
+    const entry: Record<string, unknown> = {};
+    entry.self = entry;
+    const execution = createExecution({ registry: { step: entry } });
+    expect(() => execution.emit({ event: "step", variables: {} })).toThrow(
+      "Circular binding definition",
+    );
+    expect(execution.getRecording().frames).toHaveLength(0);
+    execution.dispose();
+  });
+
+  it("rejects nested accessors without invoking them", () => {
+    const getter = vi.fn(() => 42);
+    const entry = Object.defineProperty({}, "value", {
+      enumerable: true,
+      get: getter,
+    });
+    const execution = createExecution({ registry: { step: entry } });
+    expect(() => execution.emit({ event: "step", variables: {} })).toThrow(
+      "Binding accessors are not supported",
+    );
+    expect(getter).not.toHaveBeenCalled();
+    execution.dispose();
+  });
+
+  it("allows shared acyclic definitions", () => {
+    const shared = { expr: "$variables.value" };
+    const execution = createExecution({
+      registry: { step: { first: shared, second: shared } },
+    });
+    expect(execution.emit({ event: "step", variables: { value: 42 } })).toBeDefined();
+    execution.dispose();
+  });
+});
