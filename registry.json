@@ -788,6 +788,138 @@
       ]
     },
     {
+      "name": "execution-bindings",
+      "type": "registry:component",
+      "title": "Execution Bindings",
+      "description": "Editable MoyaForge execution-bindings source. Components import their own CSS.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/astExpressionProvider.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/astExpressionProvider.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/bindings.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/bindings.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/execution.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/execution.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/registryTesting.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/registryTesting.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/traceSerializer.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/traceSerializer.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/visualizerPresets.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/visualizerPresets.ts"
+        }
+      ]
+    },
+    {
+      "name": "execution-bindings-react",
+      "type": "registry:component",
+      "title": "Execution Bindings React",
+      "description": "Editable MoyaForge execution-bindings-react source. Components import their own CSS.",
+      "dependencies": ["react@>=18"],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/bindings.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/bindings.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/execution.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/execution.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/react.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/react.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/traceSerializer.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/traceSerializer.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindingsReact/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindingsReact/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "execution-instrumentation",
+      "type": "registry:component",
+      "title": "Execution Instrumentation",
+      "description": "Editable MoyaForge execution-instrumentation source. Components import their own CSS.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/astExpressionProvider.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/astExpressionProvider.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/bindings.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/bindings.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/execution.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/execution.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/registryTesting.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/registryTesting.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/traceSerializer.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/traceSerializer.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/visualizerPresets.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/visualizerPresets.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionInstrumentation/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionInstrumentation/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionInstrumentation/recordSourceExecution.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionInstrumentation/recordSourceExecution.ts"
+        }
+      ]
+    },
+    {
       "name": "execution-trace",
       "type": "registry:component",
       "title": "Execution Trace",
@@ -813,6 +945,55 @@
           "path": "packages/moyaforge-ui/src/components/SourceBindings/types.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/SourceBindings/types.ts"
+        }
+      ]
+    },
+    {
+      "name": "expression-playground",
+      "type": "registry:component",
+      "title": "Expression Playground",
+      "description": "Editable MoyaForge expression-playground source. Components import their own CSS.",
+      "dependencies": ["react@>=18"],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/astExpressionProvider.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/astExpressionProvider.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/bindings.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/bindings.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/execution.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/execution.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/index.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/index.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/registryTesting.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/registryTesting.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/traceSerializer.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/traceSerializer.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/visualizerPresets.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/visualizerPresets.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExpressionPlayground/index.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExpressionPlayground/index.tsx"
         }
       ]
     },
