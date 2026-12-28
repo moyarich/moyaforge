@@ -99,3 +99,14 @@ createMdxOptions({
 ## Styling
 
 Override `--mf-card-padding`, `--mf-card-gap`, `--mf-card-radius`, `--mf-card-border`, `--mf-card-background`, `--mf-card-filled-background` or the compact spacing tokens in your CSS. Install with `npx @moyarich/moyaforge-cli@latest add card` and import from `@/components/ui/Card`; its stylesheet is included.
+
+## API Reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `ReactNode` | — | Card heading. |
+| `description` | `ReactNode` | — | Supporting text. |
+| `variant` | `"outline" \| "filled" \| "ghost"` | outline | Visual treatment. |
+| `compact` | `boolean` | false | Reduce spacing. |
+| `children` | `ReactNode` | — | Card body. |
+| `…props` | `ComponentPropsWithoutRef<"div"> except title` | — | Native root attributes. |
