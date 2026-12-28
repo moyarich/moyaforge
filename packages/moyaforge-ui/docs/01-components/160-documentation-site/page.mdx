@@ -74,3 +74,38 @@ import { routes } from "virtual:moyaforge-mdx/metadata";
 ## Styling
 
 Set `--mf-bg`, `--mf-text`, and `--mf-accent` on a wrapper to theme the documentation shell. Use `--mf-nav-font-size` to adjust navigation text.
+
+## API Reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | Required | Site name. |
+| `children` | `ReactNode` | Required | Current article. |
+| `repository` | `string` | — | Repository URL for contribution links. |
+| `repositoryBranch` | `string` | main | Edit branch. |
+| `pages` | `readonly DocumentationSitePage[]` | [] | Registry routes. |
+| `currentPath` | `string` | — | Current route. |
+| `breadcrumbs` | `readonly Pick<DocumentationSitePage, "path" \| "title">[]` | Derived from pages | Override breadcrumb trail. |
+| `sidebar` | `ReactNode` | Default navigation | Replace sidebar; null hides it. |
+| `sidebarHeader` | `ReactNode` | Derived from label and version | Replace default sidebar header. |
+| `sidebarFooter` | `ReactNode` | — | Default sidebar footer. |
+| `sidebarLabel` | `string` | — | Sidebar header label. |
+| `sidebarVersion` | `string` | — | Sidebar header version. |
+| `outline` | `ReactNode` | — | Article outline; null hides its column. |
+| `outlineHeader` | `ReactNode` | — | Content above outline. |
+| `outlineFooter` | `ReactNode` | — | Content below outline. |
+| `onSearch` | `DocumentationSearchProps["search"]` | — | Async search; omit to hide search. |
+| `searchShortcut` | `Pick<DocumentationSearchProps, "hotkey" \| "kbd">` | Meta+K / Ctrl+K | Search shortcut and visible hint. |
+| `onNavigate` | `(path: string) => void` | — | Host routing callback. |
+
+### DocumentationSitePage
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `path` | `string` | Required | Absolute application route. |
+| `title` | `string` | Required | Display name. |
+| `sourcePath` | `string` | — | Repository-relative filename. |
+| `navigation` | `"visible" \| "hidden" \| "disabled"` | visible | Page visibility. |
+| `parentPath` | `string \| null` | — | Immediate ancestor route; null for root. |
+
+Full-screen mode and mobile navigation resizing are managed internally; they do not require additional props.

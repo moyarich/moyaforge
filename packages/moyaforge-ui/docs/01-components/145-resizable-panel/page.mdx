@@ -81,13 +81,33 @@ Keep panels and handles as direct children, alternating between them. Set defaul
 
 Use `direction="vertical"` to stack panels. Nest another group inside a panel for editor and preview layouts. Each group manages its own sizes.
 
-| Component             | Prop                  | Default           | Purpose                                                            |
-| --------------------- | --------------------- | ----------------- | ------------------------------------------------------------------ |
-| `ResizablePanelGroup` | `direction`           | `"horizontal"`    | Choose side-by-side or stacked panels.                             |
-| `ResizablePanelGroup` | `onLayoutChange`      | —                 | Receive a record of panel IDs and percentage sizes while resizing. |
-| `ResizablePanel`      | `defaultSize`         | `50`              | Initial percentage of available space.                             |
-| `ResizablePanel`      | `minSize` / `maxSize` | `0` / `100`       | Constrain resizing.                                                |
-| `ResizablePanel`      | `id`                  | Generated         | Provide a stable ID for layout callbacks.                          |
-| `ResizableHandle`     | `aria-label`          | `"Resize panels"` | Describe the boundary for assistive technology.                    |
 
 Style the boundary with `--mf-resizable-border` and `--mf-resizable-accent`. Each component also accepts HTML attributes, `className`, and `style`.
+
+## API Reference
+
+### ResizablePanelGroup
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `direction` | `"horizontal" \| "vertical"` | horizontal | Panel arrangement. |
+| `sizes` | `Record<string, number>` | — | Controlled percentage sizes by panel ID. |
+| `onLayoutChange` | `(sizes: Record<string, number>) => void` | — | Reports updated sizes. |
+| `…props` | `HTMLAttributes<HTMLDivElement>` | — | Native group attributes and children. |
+
+### ResizablePanel
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `defaultSize` | `number` | 50 | Initial percentage. |
+| `minSize` | `number` | 0 | Minimum percentage. |
+| `maxSize` | `number` | 100 | Maximum percentage. |
+| `id` | `string` | Generated | Stable panel identifier. |
+| `…props` | `HTMLAttributes<HTMLDivElement>` | — | Native panel attributes and children. |
+
+### ResizableHandle
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `aria-label` | `string` | Resize panels | Accessible separator name. |
+| `…props` | `HTMLAttributes<HTMLDivElement>` | — | Native attributes and event callbacks; keyboard and pointer handlers are composed with internal behavior. |

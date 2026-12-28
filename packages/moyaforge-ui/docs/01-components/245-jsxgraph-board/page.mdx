@@ -66,3 +66,33 @@ By default curve inspection uses JSXGraph’s native `board.updateInfobox()` and
 Use `tooltipFields={false}` to disable the inspection tooltip, or `renderInfobox` for custom React content. Use `sidebar.tooltipFields` and `sidebar.renderTooltip` for the sidebar.
 
 Native board options are initialization options. After the board is ready, use its own methods and attributes for runtime changes. No separate native mode or geometry-specific wrapper API is required.
+
+## Props
+
+All JSXGraphBoard props are optional.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | — | Native elements and React controls in graph context. |
+| `toolbar` | `boolean \| GraphToolbarConfig` | `true` | Configure or disable toolbar. |
+| `id` | `string` | — | Root DOM identifier. |
+| `className` | `string` | — | Root CSS classes. |
+| `style` | ``CSSProperties & Record<`--${string}`, string \| number>`` | — | Inline styles and theme variables. |
+| `interaction` | `GraphInteractionConfig` | — | Pointer and selection policies. |
+| `onBoardReady` | `GraphBoardReadyHandler` | — | Access native board once per lifetime; may return cleanup. |
+| `options` | `GraphBoardOptions` | — | Native initialization options. |
+| `onRemoveElement` | `(id: string) => void` | — | Request removal by sidebar ID. |
+| `onResetElements` | `() => void` | — | Request restoration of original constructions. |
+| `resetOptions` | `GraphResetOptions` | `{ view: true }` | Categories reset by toolbar; empty object resets all. |
+| `viewport` | `GraphBounds` | `Initial board bounds` | Controlled viewport. |
+| `onViewportChange` | `(viewport: GraphBounds) => void` | — | Reports requested viewport changes. |
+| `hiddenIds` | `string[]` | `[]` | Controlled hidden IDs. |
+| `onHiddenIdsChange` | `(ids: string[]) => void` | — | Reports hidden ID changes. |
+| `selectedId` | `string \| null` | `null` | Controlled selection. |
+| `onSelectedIdChange` | `(id: string \| null) => void` | — | Reports selection changes. |
+| `sidebar` | `GraphSidebarConfig \| false` | — | Configure or hide sidebar. |
+| `renderSidebar` | `(graph: JSXGraphBoardContextValue) => ReactNode` | — | Replace sidebar content. |
+| `showCoordinates` | `boolean` | `true` | Show coordinates in inspection tooltip. |
+| `tooltipFields` | `readonly GraphTextField[] \| false` | `["label"]` | Ordered tooltip fields; false disables tooltip. |
+| `renderInfobox` | `GraphInfoboxRenderer` | — | Render point or glider infobox; null hides it. |
+| `debugKeepTooltips` | `boolean` | `false` | Retain hovered tooltip until Escape. |

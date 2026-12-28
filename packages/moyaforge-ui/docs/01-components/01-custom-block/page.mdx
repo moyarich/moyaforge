@@ -128,3 +128,14 @@ Your Custom Block use a neutral style until you give them their own colors.
 - [Tip](/ui/components/custom-block/tip)
 - [Custom admonition](/ui/components/custom-block/custom-admonition)
 - [Nested admonitions](/ui/components/custom-block/nested-admonitions)
+
+## API Reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `type` | `string` | — | Semantic admonition type and CSS class. |
+| `title` | `ReactNode` | — | Optional heading. |
+| `data-type` | `string` | type | Override semantic data attribute. |
+| `children` | `ReactNode` | — | Callout body. |
+| `className` | `string` | — | Additional CSS classes. |
+| `…props` | `Omit<HTMLAttributes<HTMLDivElement>, "title">` | — | Remaining native div attributes. |

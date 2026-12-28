@@ -84,3 +84,17 @@ Style your supplied article and actions with your own classes.
 
 Apply these overrides on a wrapper around `DocsShellFocused`. Public variables
 use `--mf-*`; component-private variables use `--_mf-*`.
+
+## API Reference
+
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | Required | Article body. |
+| `title` | `string` | — | Default heading. |
+| `subtitle` | `string` | — | Supporting text. |
+| `backHref` | `string` | — | Default back link destination. |
+| `header` | `ReactNode` | Default heading | Replace heading; null removes it. |
+| `navigation` | `ReactNode` | Default back link | Replace navigation; null removes it. |
+| `articleActions` | `ReactNode` | — | Optional article actions. |
+| `footer` | `ReactNode` | — | Content below article. |

@@ -17,3 +17,31 @@ const frames = resolveTraceBindings(
 ```
 
 Execution context is generic and consumer-owned. For real debugging, use an external Debug Adapter Protocol client and normalize its source locations before passing them to the editor. No custom breakpoint, stack, thread or stepping protocol is defined here.
+
+## API Reference
+
+### `TraceFrame<State, Key, Context>`
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | Yes | Frame identity. |
+| `state` | `State` | Yes | Consumer-owned execution state. |
+| `references` | `readonly SourceReference<Key>[]` | Yes | Semantic source references. |
+| `context` | `Context` | No | Optional execution context. |
+
+### `ResolvedTraceBindings<Key, Metadata>`
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `bindings` | `readonly SourceBinding<Key, Metadata>[]` | Yes | Selected bindings and metadata. |
+| `ranges` | `readonly SourceRange[]` | Yes | Deduplicated source ranges. |
+
+### resolveTraceBindings
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `trace` | `readonly Frame[]` | Yes | Consumer-owned frames. |
+| `index` | `SourceIndex<Key, Metadata>` | Yes | Prepared source index. |
+| `selectKeys` | `(frame: Frame) => readonly SourceReference<Key>[]` | Yes | Select references from each frame. |
+
+Returns `(Frame & ResolvedTraceBindings<Key, Metadata>)[]`, preserving frame fields and adding resolved bindings and ranges. Unknown or unmatched references throw; no source code is executed.

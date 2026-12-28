@@ -54,3 +54,17 @@ import { DocsShellWide } from "@/components/ui/DocsShellWide/DocsShellWide";
 ## Styling
 
 Set `--mf-wide-panel-width` to resize the side panel and `--mf-wide-border` to theme its divider. Use `--mf-wide-min-height` and `--mf-wide-content-min-height` to embed the shell in a smaller region.
+
+## API Reference
+
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | Required | Workspace content. |
+| `header` | `ReactNode` | Default title | Replace header; null hides it. |
+| `toolbar` | `ReactNode` | — | Controls below header. |
+| `navigation` | `ReactNode` | Default navigation list | Replace navigation; null hides it. |
+| `inspector` | `ReactNode` | — | Right-hand inspector. |
+| `footer` | `ReactNode` | — | Content below workspace. |
+| `title` | `string` | — | Default header text. |
+| `navigationItems` | `readonly { label: string; href: string }[]` | [] | Default navigation links. |

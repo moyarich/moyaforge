@@ -50,6 +50,38 @@ Provide `usageSource` when the Code view should include a read-only tab with the
 
 For live previews, set `layout="split-vertical"` to place the editor above the preview. Use `verticalEditorSize={28}` to give the editor 28% of the vertical split. The initial share defaults to 50% and accepts values from 20 to 80. The default `"split"` places them side by side. You can also start with `"code"` or `"preview"`. The toolbar switches views, and **Reset workspace layout** restores the initial layout.
 
+## Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` | — | Yes | Workspace title. |
+| `files` | `readonly MonacoFile[]` | — | Yes | Initial editable or read-only source files. |
+| `usageSource` | `string` | — | No | Read-only integration snippet used for copying. |
+| `usageFileName` | `string` | PreviewCodeEditor.tsx | No | Filename of the integration snippet. |
+| `height` | `number or string` | 320 | No | Initial workspace height; auto follows preview content. |
+| `verticalEditorSize` | `number` | 50 | No | Initial vertical editor share (20–80 percent). |
+| `resizable` | `boolean` | true | No | Allow outer frame resizing. |
+| `theme` | `string` | Surrounding color scheme | No | Registered Monaco theme. |
+| `options` | `MonacoEditorReactProps["options"]` | — | No | Native Monaco editor options. |
+| `decorations` | `MonacoEditorReactProps["decorations"]` | — | No | Controlled native decorations keyed by filename. |
+| `highlights` | `readonly CodeHighlight[]` | [] | No | Controlled source ranges. |
+| `tools` | `ReactNode` | — | No | Additional editor toolbar content. |
+| `runtimes` | `readonly CodeRuntime[]` | [] | No | Local runtime adapters overriding inherited and default adapters. |
+| `onExecutionEvent` | `(event: ExecutionEvent) => void` | — | No | Receives events emitted by registered runtimes. |
+| `outputLabel` | `string` | Output or Console | No | Output panel label; Output when a custom renderer is supplied. |
+| `showOutput` | `boolean` | false | No | Synchronizes output panel visibility. |
+| `onOutputChange` | `(visible: boolean) => void` | — | No | Reports output visibility changes. |
+| `showBreadcrumbs` | `boolean` | false | No | Show editor breadcrumbs. |
+| `renderBreadcrumbs` | `(file: MonacoFile) => ReactNode` | — | No | Custom breadcrumb renderer. |
+| `renderPreview` | `(files: readonly MonacoFile[], console: globalThis.Console) => ReactNode` | — | Live mode | Render current files with a scoped console. |
+| `layout` | `View` | split | No | Live mode initial and reset layout: code, preview, split or split-vertical. |
+| `runSource` | `(files: readonly MonacoFile[], signal: AbortSignal) => T or Promise<T>` | — | Custom execution | Execute a snapshot of the files; honor cancellation. |
+| `renderOutput` | `() => ReactNode or (props: PreviewExecutionOutputProps<T>) => ReactNode` | Built-in console | Custom execution | Render live output or explicit execution state and clear action. |
+| `direction` | `horizontal or vertical` | horizontal | No | Initial explicit execution panel direction. |
+
+Live mode requires `renderPreview` and does not accept `runSource` or `direction`. Custom execution requires both `runSource` and `renderOutput`. Built-in execution needs neither. Execution modes do not accept `layout`.
+
+
 ## Run programs in multiple languages
 
 Install `preview-code-editor` once. JavaScript, TypeScript and Python runners are included and selected automatically by the active file's language or extension. Each file is executed as a standalone program; use `runSource` for multi-file projects.

@@ -78,3 +78,33 @@ or the control. Variables starting with `--_mf-*` are private.
   --mf-search-focus-color: var(--mf-accent);
 }
 ```
+
+## API Reference
+
+### Search
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | — | Controlled query. |
+| `onChange` | `ChangeEventHandler<HTMLInputElement>` | — | Native input change callback. |
+| `icon` | `ReactNode` | Search glyph | Leading icon; null hides it. |
+| `inputProps` | `ComponentPropsWithoutRef<"input">` | — | Native input attributes; applied after value and onChange. |
+| `children` | `ReactNode` | — | Trailing content such as shortcut hint. |
+| `…props` | `ComponentPropsWithoutRef<"label"> except onChange` | — | Native wrapper label attributes. |
+
+### DocumentationSearch
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `search` | `(query: string) => Promise<readonly DocumentationSearchResult[]>` | Required | Async search implementation. |
+| `onNavigate` | `(path: string) => void` | — | Host router callback. |
+| `hotkey` | `string \| readonly string[]` | — | Focus shortcuts. |
+| `kbd` | `string` | — | Visible shortcut hint. |
+| `resultsPosition` | `"overlay" \| "inline"` | overlay | Results layout. |
+
+### DocumentationSearchResult
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `path` | `string` | Required | Destination route. |
+| `label` | `string` | Required | Visible result label. |

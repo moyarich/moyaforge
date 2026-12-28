@@ -79,3 +79,20 @@ Use Left/Right arrow keys, Home, and End to switch tabs from the keyboard. The c
 - [Tabs in Markdown](/ui/components/code-group/tabs-in-markdown) includes the Vite and MDX provider setup for directive syntax.
 - [Tabs in MDX](/ui/components/code-group/tabs-in-mdx)
 - [Tabs in React](/ui/components/code-group/tabs-in-react)
+
+## Props
+
+A `?` suffix marks an optional prop.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | — | Direct CodeTab children in display order. |
+| `label?` | `string` | Code examples | Accessible tab list name. |
+| `activeTab?` | `string` | — | Controlled active tab label. |
+| `defaultActiveTab?` | `string` | First tab | Initial uncontrolled tab label. |
+| `onActiveTabChange?` | `(label: string) => void` | — | Reports tab selection. |
+| `ref?` | `Ref<CodeGroupHandle>` | — | Exposes setActiveTab(label). |
+
+### CodeTab
+
+Each tab accepts a `label` (string) and `children` (React content).

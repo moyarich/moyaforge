@@ -49,3 +49,32 @@ import { NavigationTree } from "@/components/ui/NavigationTree/NavigationTree";
 ## Styling
 
 Set `--mf-navigation-tree-indent` to adjust nesting and `--mf-navigation-tree-gap` to change the space between entries.
+
+## API Reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `NavigationItem[]` | Required | Root nodes rendered recursively. |
+| `renderLink` | `(page: PageDescriptor, item: NavigationItem) => ReactNode` | — | Custom page link; otherwise displays label. |
+| `listProps` | `ComponentPropsWithoutRef<"ul">` | — | Attributes for each nested list. |
+| `itemProps` | `ComponentPropsWithoutRef<"li">` | — | Attributes for each list item. |
+
+### NavigationItem
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | Required | Node label. |
+| `children` | `NavigationItem[]` | Required | Nested nodes. |
+| `page` | `PageDescriptor` | — | Associated page metadata. |
+
+### PageDescriptor
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | Required | Stable page identifier. |
+| `label` | `string` | Required | Page label. |
+| `path` | `string` | Required | Page route. |
+| `navPath` | `string[]` | Required | Navigation hierarchy. |
+| `frontmatter` | `Record<string, unknown>` | Required | Page metadata. |
+| `hidden` | `boolean` | Required | Visibility metadata. |
+| `Component` | `ComponentType` | — | Optional page component. |

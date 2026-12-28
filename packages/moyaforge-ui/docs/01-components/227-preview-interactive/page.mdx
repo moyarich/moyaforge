@@ -110,3 +110,81 @@ Use these full-width slots immediately before and after the source/preview panel
 ```
 
 Customize the slot padding and separator with `--mf-preview-interactive-slot-padding` and `--mf-preview-interactive-slot-border`.
+
+## API Reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | Required | Visible heading and accessible name. |
+| `verticalSourceSize` | `number` | 52 | Vertical source share in percent (25–75). |
+| `layout` | `"stacked" \| "split" \| "split-vertical"` | stacked | Initial layout. |
+| `view` | `View` | — | Controlled view. |
+| `onViewChange` | `(view: View) => void` | — | Reports view changes. |
+| `headerDetails` | `ReactNode` | — | Content in outer header. |
+| `description` | `ReactNode` | — | Introduction below heading. |
+| `onHighlightsChange` | `(highlights: readonly CodeHighlight[]) => void` | — | Reports imperative highlight changes. |
+| `activeFile` | `string` | — | Controlled active filename. |
+| `defaultActiveFile` | `string` | — | Initial active filename. |
+| `onActiveFileChange` | `(file: string) => void` | — | Reports file changes. |
+| `children` | `ReactNode` | — | Direct compound slots. |
+| `metadataTitle` | `string` | Resolved metadata | Metadata heading. |
+| `previewDescription` | `ReactNode` | — | Preview row description. |
+| `sourceDescription` | `ReactNode` | Source files | Source row description. |
+| `className` | `string` | — | Root classes. |
+| `resizable` | `boolean` | true | Enable outer frame resizing. |
+| `outputLabel` | `string` | Output | Output panel label. |
+| `showOutput` | `boolean` | false | Controlled output visibility. |
+| `onOutputChange` | `(visible: boolean) => void` | — | Reports output visibility changes. |
+| `ref` | `Ref<PreviewInteractiveHandle>` | — | Imperative workspace controls. |
+
+### PreviewInteractiveSource
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `files` | `Readonly<Record<string, string>>` | Required | Source text by filename; not executed. |
+| `highlights` | `readonly CodeHighlight[]` | — | Controlled file-specific highlights. |
+| `lineNumbers` | `boolean` | false | Show line numbers. |
+| `scrollToLine` | `boolean \| number` | — | Reveal one-based line or follow first highlight when true. |
+| `primaryFile` | `string` | — | Place filename first. |
+| `renderer` | `ComponentType<PreviewInteractiveSourceRendererProps>` | Default renderer | Custom source renderer. |
+| `children` | `ReactNode` | — | Source footer content. |
+
+### PreviewInteractiveHeader
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `placement` | `"top" \| "left" \| "right" \| "bottom"` | left if resizable, otherwise top | Initial workspace header position. |
+| `toggleable` | `boolean` | false | Show position menu. |
+| `resizable` | `boolean` | false | Resize header independently. |
+| `children` | `ReactNode` | — | Workspace header content. |
+
+### Content slots
+
+`PreviewInteractiveFooter`, `PreviewInteractiveSourceFooter`, `PreviewInteractiveContent`, `PreviewInteractiveControls`, `PreviewInteractiveMetadata` and `PreviewInteractiveOutput` each accept the following prop. Place SourceFooter inside Source and the other slots directly inside PreviewInteractive.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | — | Content for the named slot. |
+
+### PreviewInteractiveSourceRendererProps
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `file` | `string` | Provided | Displayed filename. |
+| `code` | `string` | Provided | Source text. |
+| `language` | `ReturnType<typeof previewLanguage>` | Provided | Language derived from filename. |
+| `lineNumbers` | `boolean` | Provided | Line number visibility. |
+| `highlights` | `readonly CodeHighlight[]` | Provided | File-local ranges. |
+| `scrollToLine` | `number` | — | One-based target for visible file. |
+
+### PreviewInteractiveHandle
+
+| Method | Description |
+| --- | --- |
+| `setHighlights(highlights: readonly CodeHighlight[])` | Request new highlights. |
+| `clearHighlights()` | Clear highlights. |
+| `setActiveFile(file: string)` | Select an existing filename. |
+| `showOutput()` | Request visible output. |
+| `hideOutput()` | Request hidden output. |
+
+All methods return void. Controlled props remain owned by the caller; update them in the corresponding callbacks.
