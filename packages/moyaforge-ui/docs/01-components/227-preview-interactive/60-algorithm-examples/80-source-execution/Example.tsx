@@ -15,86 +15,35 @@ import bubbleRegistry from "./bubble-sort.json";
 import mergeRegistry from "./merge-sort.json";
 import listRegistry from "./circular-list.json";
 import graphRegistry from "./dijkstra.json";
+import algorithm0 from "./sources/bubble-sort.ts?raw";
+import algorithm1 from "./sources/merge-sort.ts?raw";
+import algorithm2 from "./sources/circular-list.ts?raw";
+import algorithm3 from "./sources/dijkstra.ts?raw";
+
 const registries = [bubbleRegistry, mergeRegistry, listRegistry, graphRegistry];
 const examples = [
   {
     name: "Bubble Sort",
-    source: `export function run(arr: number[]) {
-  for (let i = 0; i < arr.length - 1; i++) {
-    for (let j = 0; j < arr.length - i - 1; j++) {
-      // @emit("trace", $registry.compare)
-      if (arr[j] > arr[j + 1]) {
-        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
-        // @emit("trace", $registry.swap)
-      }
-    }
-  }
-  // @emit("trace", $registry.done)
-  return arr;
-}`,
+    fileName: "bubble-sort.ts",
+    source: algorithm0,
     input: () => [5, 2, 4, 1],
   },
   {
     name: "Recursive Merge Sort",
-    source: `export function run(arr: number[]): number[] {
-  // @emit("trace", $registry.enter)
-  if (arr.length < 2) return arr;
-  const mid = Math.floor(arr.length / 2);
-  const left = run(arr.slice(0, mid));
-  const right = run(arr.slice(mid));
-  const merged: number[] = [];
-  while (left.length && right.length) {
-    merged.push((left[0] <= right[0] ? left : right).shift()!);
-    // @emit("trace", $registry.merge)
-  }
-  const result = merged.concat(left, right);
-  // @emit("trace", $registry.done)
-  return result;
-}`,
+    fileName: "merge-sort.ts",
+    source: algorithm1,
     input: () => [5, 2, 4, 1],
   },
   {
     name: "Circular Linked List",
-    source: `type Node = { value: number; next?: Node };
-export function run(values: number[]) {
-  let head: Node | undefined;
-  let tail: Node | undefined;
-  for (const value of values) {
-    const node: Node = { value };
-    if (!head) head = node;
-    if (tail) tail.next = node;
-    tail = node;
-    tail.next = head;
-    // @emit("trace", $registry.link)
-  }
-  return head;
-}`,
+    fileName: "circular-list.ts",
+    source: algorithm2,
     input: () => [10, 20, 30],
   },
   {
     name: "Dijkstra",
-    source: `export function run(graph: Record<string, [string, number][]>) {
-  const dist = new Map(Object.keys(graph).map(v => [v, Infinity]));
-  const visited = new Set<string>();
-  dist.set("A", 0);
-  for (const _ of Object.keys(graph)) {
-    let current: string | undefined;
-    for (const v of Object.keys(graph)) {
-      if (!visited.has(v) && (current === undefined || dist.get(v)! < dist.get(current)!)) current = v;
-    }
-    if (current === undefined || dist.get(current) === Infinity) break;
-    visited.add(current);
-    // @emit("trace", $registry.settle)
-    for (const [neighbor, weight] of graph[current]) {
-      const candidate = dist.get(current)! + weight;
-      if (candidate < dist.get(neighbor)!) {
-        dist.set(neighbor, candidate);
-        // @emit("trace", $registry.relax)
-      }
-    }
-  }
-  return dist;
-}`,
+    fileName: "dijkstra.ts",
+    source: algorithm3,
     input: () => ({
       A: [
         ["B", 4],
@@ -120,7 +69,7 @@ async function record(example: (typeof examples)[number], mode: Mode) {
   return recordSourceExecution({
     source: sourceFor(example, mode),
     mode,
-    fileName: "algorithm.ts",
+    fileName: example.fileName,
     parse: (source) =>
       parse(source, { sourceType: "module", plugins: ["typescript"] }),
     trackCalls: true,
@@ -240,8 +189,8 @@ function Visualizer({
       </PreviewInteractiveHeader>
       <PreviewInteractiveSource
         files={{
-          "algorithm.ts": sourceFor(examples[selected], mode),
-          "annotations.json": JSON.stringify(registries[selected], null, 2),
+          [examples[selected].fileName]: sourceFor(examples[selected], mode),
+          [`${examples[selected].fileName.replace(/\.ts$/, "")}.json`]: JSON.stringify(registries[selected], null, 2),
         }}
         highlights={
           frame?.source

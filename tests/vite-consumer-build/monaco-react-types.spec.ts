@@ -11,7 +11,14 @@ test("standalone Monaco resolves installed React types and reports real type err
     }
   });
   await page.goto("/app/monaco-react-types");
-  await expect(page.locator(".monaco-editor")).toBeVisible();
+  // This fixture is lazy-loaded and Monaco initializes asynchronously.
+  // Wait for its actual editor instead of assuming the chunk loads in 5s.
+  await expect(page.getByRole("heading", { name: "React type checking" })).toBeVisible({
+    timeout: 30000,
+  });
+  await expect(page.locator(".monaco-editor")).toBeVisible({
+    timeout: 30000,
+  });
   const check = page.getByRole("button", { name: "Check types" });
   const diagnostics = page.getByLabel("Diagnostics");
   await expect(async () => {
