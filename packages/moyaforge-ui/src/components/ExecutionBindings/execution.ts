@@ -235,6 +235,34 @@ export function createExecutionController(
   };
 }
 
+/** Detach and freeze JSON recording data before exposing it to playback. */
+function cloneRecordingFrames(frames: readonly TraceFrame[]): TraceFrame[] {
+  if (!Array.isArray(frames)) throw new Error("Invalid recording frames");
+  const clone = JSON.parse(JSON.stringify(frames)) as TraceFrame[];
+  const freeze = (value: unknown): void => {
+    if (value === null || typeof value !== "object") return;
+    for (const child of Object.values(value)) freeze(child);
+    Object.freeze(value);
+  };
+  for (const frame of clone) {
+    if (!frame || typeof frame.event !== "string" || !frame.variables)
+      throw new Error("Invalid recording frame");
+    if (frame.registryKey !== undefined && typeof frame.registryKey !== "string")
+      throw new Error("Invalid recording registry key");
+    if (frame.source && (
+      typeof frame.source.file !== "string" ||
+      !Number.isSafeInteger(frame.source.line) || frame.source.line < 1 ||
+      !Number.isSafeInteger(frame.source.column) || frame.source.column < 1
+    )) throw new Error("Invalid recording source location");
+    if (frame.stack !== undefined && !Array.isArray(frame.stack))
+      throw new Error("Invalid recording stack");
+    restoreTraceSnapshot(frame.variables);
+    if (frame.payload !== undefined) restoreTraceSnapshot(frame.payload);
+    freeze(frame);
+  }
+  return clone;
+}
+
 export interface ExecutionOptions {
   readonly recording?: ExecutionRecording;
   readonly capture?: TraceCaptureOptions;
@@ -250,7 +278,10 @@ export interface ExecutionOptions {
 export function createExecution(options: ExecutionOptions = {}) {
   if (options.recording && options.recording.version !== 1)
     throw new Error("Unsupported recording version");
-  const original = [...(options.recording?.frames ?? [])];
+  // Imported recordings are JSON data, not live caller-owned state.
+  const original = options.recording
+    ? cloneRecordingFrames(options.recording.frames)
+    : [];
   let lastFrameId = -1;
   let lastCallId = -1;
   for (const frame of original) {
