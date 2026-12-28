@@ -242,13 +242,17 @@ for (const layout of ["vertical", "horizontal"]) {
       await horizontal.click();
       await expect(horizontal).toHaveAttribute("aria-pressed", "true");
     }
-    // The outer Monaco editor virtualizes lines; reveal the import before
-    // targeting its token, which may initially be outside the viewport.
     await lines.click({ position: { x: 8, y: 10 } });
     await page.keyboard.press("ControlOrMeta+Home");
     const identifier = lines
       .getByText("ControllerPlaybackControls", { exact: true })
       .first();
+    // Monaco virtualizes lines. In a short split, Home alone leaves later
+    // imports unmounted. Walk the import block so the cursor scrolls it in.
+    for (let step = 0; step < 30; step++) {
+      if (await identifier.isVisible()) break;
+      await page.keyboard.press("ArrowDown");
+    }
     await expect(identifier).toBeVisible();
     await identifier.click();
     const before = await lines.innerText();
