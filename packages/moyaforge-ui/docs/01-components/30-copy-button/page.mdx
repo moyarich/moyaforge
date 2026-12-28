@@ -63,7 +63,7 @@ import { CopyButton } from "@/components/ui/CopyButton";
 
 </div>
 
-Other native button props, including `className` and `aria-label`, are forwarded. The feedback label resets after two seconds. Clipboard access requires HTTPS or localhost.
+Other native button props, including `className` and `aria-label`, are forwarded. Passing `onClick` overrides the built-in clipboard handler; use `onCopy` to observe successful copies without replacing it. Nullish values are copied as empty text. The feedback label resets after two seconds. Clipboard access requires HTTPS or localhost.
 
 ## Styling
 
