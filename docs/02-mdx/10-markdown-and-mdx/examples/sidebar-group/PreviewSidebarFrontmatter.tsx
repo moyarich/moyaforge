@@ -1,5 +1,11 @@
 import { useState, type ChangeEvent } from "react";
-import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveMetadata, PreviewInteractiveControls, PreviewInteractiveContent } from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
+import {
+  PreviewInteractive,
+  PreviewInteractiveSource,
+  PreviewInteractiveMetadata,
+  PreviewInteractiveControls,
+  PreviewInteractiveContent,
+} from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
 import { PreviewFrontmatterSite } from "../PreviewFrontmatterSite.js";
 import {
   createFrontmatterDemo,
@@ -30,7 +36,9 @@ export default function PreviewSidebarFrontmatter() {
       sourceDescription="Example source files"
     >
       <PreviewInteractiveSource files={files} primaryFile="docs/page.md" />
-      <PreviewInteractiveMetadata>        <div className="frontmatter-metadata">
+      <PreviewInteractiveMetadata>
+        {" "}
+        <div className="frontmatter-metadata">
           <dl>
             <dt>Source title</dt>
             <dd>Guide</dd>
@@ -41,8 +49,11 @@ export default function PreviewSidebarFrontmatter() {
             <dt>Initial state</dt>
             <dd>{settings.defaultOpen ? "Expanded" : "Collapsed"}</dd>
           </dl>
-        </div></PreviewInteractiveMetadata>
-      <PreviewInteractiveControls>        <>
+        </div>
+      </PreviewInteractiveMetadata>
+      <PreviewInteractiveControls>
+        {" "}
+        <>
           <div className="frontmatter-options">
             <label>
               <span>
@@ -90,16 +101,17 @@ export default function PreviewSidebarFrontmatter() {
             Without promotion, Documentation is the source label and Guide
             remains a page beneath it.
           </p>
-        </></PreviewInteractiveControls>
+        </>
+      </PreviewInteractiveControls>
       <PreviewInteractiveContent>
-      <div className="frontmatter-stage">
-        <PreviewFrontmatterSite
-          key={JSON.stringify(settings)}
-          files={files}
-          initialFile="page.md"
-          registry={registry}
-        />
-      </div>
+        <div className="frontmatter-stage">
+          <PreviewFrontmatterSite
+            key={JSON.stringify(settings)}
+            files={files}
+            initialFile="page.md"
+            registry={registry}
+          />
+        </div>
       </PreviewInteractiveContent>
     </PreviewInteractive>
   );

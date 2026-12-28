@@ -1,0 +1,38 @@
+{
+  "compare": {
+    "message": "Compare adjacent elements",
+    "active": {
+      "expr": "$variables.j"
+    },
+    "values": {
+      "expr": "$variables.arr"
+    },
+    "swapping": false
+  },
+  "swap": {
+    "message": "Swap completed",
+    "active": {
+      "expr": "$variables.j"
+    },
+    "values": {
+      "expr": "$variables.arr"
+    },
+    "swapping": true
+  },
+  "done": {
+    "message": "Sorted array",
+    "values": {
+      "expr": "$variables.arr"
+    },
+    "active": -1
+  },
+  "statement": {
+    "message": "Execute statement",
+    "values": {
+      "expr": "$variables.arr"
+    },
+    "active": {
+      "expr": "$variables.j ?? -1"
+    }
+  }
+}

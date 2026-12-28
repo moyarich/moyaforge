@@ -1,7 +1,13 @@
 import "../../../10-markdown-and-mdx/examples/FrontmatterDemos.css";
 import "./PreviewRegistryViews.css";
 import { useState, type ChangeEvent } from "react";
-import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveMetadata, PreviewInteractiveControls, PreviewInteractiveContent } from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
+import {
+  PreviewInteractive,
+  PreviewInteractiveSource,
+  PreviewInteractiveMetadata,
+  PreviewInteractiveControls,
+  PreviewInteractiveContent,
+} from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
 import { createVirtualRegistry } from "../../../../_shared/virtual-mdx/virtual-registry.js";
 import { createFrontmatterFiles } from "../../../10-markdown-and-mdx/examples/frontmatter-demo.js";
 import { PreviewFrontmatterSite } from "../../../10-markdown-and-mdx/examples/PreviewFrontmatterSite.js";
@@ -32,8 +38,13 @@ export default function PreviewRegistryViews() {
       sourceDescription="Example source files"
       previewDescription="Registry output and working sidebar"
     >
-      <PreviewInteractiveSource files={files} primaryFile={`${source}/01-installation/page.md`} />
-      <PreviewInteractiveMetadata>        <div className="frontmatter-metadata">
+      <PreviewInteractiveSource
+        files={files}
+        primaryFile={`${source}/01-installation/page.md`}
+      />
+      <PreviewInteractiveMetadata>
+        {" "}
+        <div className="frontmatter-metadata">
           <dl>
             <dt>pages</dt>
             <dd>{registry.pages.length} discovered documents</dd>
@@ -46,8 +57,11 @@ export default function PreviewRegistryViews() {
             The source key changes the route prefix. Visibility changes
             inventory membership, not the source filename.
           </p>
-        </div></PreviewInteractiveMetadata>
-      <PreviewInteractiveControls>        <div className="frontmatter-fields">
+        </div>
+      </PreviewInteractiveMetadata>
+      <PreviewInteractiveControls>
+        {" "}
+        <div className="frontmatter-fields">
           <label>
             Source key
             <select value={source} onChange={updateSource}>
@@ -63,36 +77,37 @@ export default function PreviewRegistryViews() {
               <option>disabled</option>
             </select>
           </label>
-        </div></PreviewInteractiveControls>
+        </div>
+      </PreviewInteractiveControls>
       <PreviewInteractiveContent>
-      <div className="registry-views-table">
-        <table>
-          <caption>Generated page records</caption>
-          <thead>
-            <tr>
-              <th>Source-relative file</th>
-              <th>Route</th>
-              <th>Routable</th>
-              <th>In sidebar</th>
-            </tr>
-          </thead>
-          <tbody>
-            {registry.pages.map((page) => (
-              <tr key={page.path}>
-                <td>
-                  <code>{page.file}</code>
-                </td>
-                <td>
-                  <code>{page.path}</code>
-                </td>
-                <td>{registry.byPath.has(page.path) ? "Yes" : "No"}</td>
-                <td>{registry.navigation.includes(page) ? "Yes" : "No"}</td>
+        <div className="registry-views-table">
+          <table>
+            <caption>Generated page records</caption>
+            <thead>
+              <tr>
+                <th>Source-relative file</th>
+                <th>Route</th>
+                <th>Routable</th>
+                <th>In sidebar</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <PreviewFrontmatterSite files={files} registry={registry} />
+            </thead>
+            <tbody>
+              {registry.pages.map((page) => (
+                <tr key={page.path}>
+                  <td>
+                    <code>{page.file}</code>
+                  </td>
+                  <td>
+                    <code>{page.path}</code>
+                  </td>
+                  <td>{registry.byPath.has(page.path) ? "Yes" : "No"}</td>
+                  <td>{registry.navigation.includes(page) ? "Yes" : "No"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <PreviewFrontmatterSite files={files} registry={registry} />
       </PreviewInteractiveContent>
     </PreviewInteractive>
   );

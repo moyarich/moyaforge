@@ -17,10 +17,28 @@ Create a node in two steps: assign its value and initialize its next reference. 
 <PreviewCodeEditor
   title="Create a node"
   files={[
-    { name: "sources.ts", language: "typescript", value: annotatedSource, readOnly: true },
-    { name: "Example.tsx", language: "typescript", value: exampleSource.replace(/(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g, "@/components/ui/$1"), readOnly: true },
-    { name: "trace.ts", language: "typescript", value: traceSource, readOnly: true },
-    { name: "Example.css", language: "css", value: styles, readOnly: true }
+    {
+      name: "sources.ts",
+      language: "typescript",
+      value: annotatedSource,
+      readOnly: true,
+    },
+    {
+      name: "Example.tsx",
+      language: "typescript",
+      value: exampleSource.replace(
+        /(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g,
+        "@/components/ui/$1",
+      ),
+      readOnly: true,
+    },
+    {
+      name: "trace.ts",
+      language: "typescript",
+      value: traceSource,
+      readOnly: true,
+    },
+    { name: "Example.css", language: "css", value: styles, readOnly: true },
   ]}
   renderPreview={() => <Example />}
 />

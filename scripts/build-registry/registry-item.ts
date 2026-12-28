@@ -1,6 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { basename, dirname, relative, resolve } from "node:path";
-import type { BuildContext, RegistryFile, RegistryItem, RegistrySpec } from "./registry-types.ts";
+import type {
+  BuildContext,
+  RegistryFile,
+  RegistryItem,
+  RegistrySpec,
+} from "./registry-types.ts";
 import { collectGraph } from "./registry-graph.ts";
 import { byCodeUnit, byName, isFile, titleCase } from "./registry-utils.ts";
 

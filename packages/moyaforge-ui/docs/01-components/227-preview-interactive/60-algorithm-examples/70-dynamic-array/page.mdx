@@ -13,12 +13,37 @@ import styles from "./Example.css?raw";
 
 Explore indexed reads and writes, appending, popping, size, capacity and doubling the backing array. Select a test case and play through allocation and copying.
 
-<PreviewCodeEditor title="Dynamic Array" height="auto" layout="split-vertical" verticalEditorSize={20} files={[
-  { name: "Example.tsx", language: "typescript", value: exampleSource.replace(/(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g, "@/components/ui/$1"), readOnly: true },
-  { name: "trace.ts", language: "typescript", value: traceSource, readOnly: true },
-  { name: "sources.ts", language: "typescript", value: annotatedSource, readOnly: true },
-  { name: "Example.css", language: "css", value: styles, readOnly: true }
-]} renderPreview={() => <Example />} />
+<PreviewCodeEditor
+  title="Dynamic Array"
+  height="auto"
+  layout="split-vertical"
+  verticalEditorSize={20}
+  files={[
+    {
+      name: "Example.tsx",
+      language: "typescript",
+      value: exampleSource.replace(
+        /(?:\.\.\/)+src\/components\/([^"\s]+)\/index\.js/g,
+        "@/components/ui/$1",
+      ),
+      readOnly: true,
+    },
+    {
+      name: "trace.ts",
+      language: "typescript",
+      value: traceSource,
+      readOnly: true,
+    },
+    {
+      name: "sources.ts",
+      language: "typescript",
+      value: annotatedSource,
+      readOnly: true,
+    },
+    { name: "Example.css", language: "css", value: styles, readOnly: true },
+  ]}
+  renderPreview={() => <Example />}
+/>
 
 The trace simulates the displayed implementation; it does not execute the displayed source. Appending is amortized O(1), resizing is O(n), and indexed access is O(1). Popping does not shrink capacity.
 

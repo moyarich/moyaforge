@@ -1,4 +1,7 @@
-import { createPlaybackController, usePlaybackController } from "../../../../src/components/PlaybackControls/index.js";
+import {
+  createPlaybackController,
+  usePlaybackController,
+} from "../../../../src/components/PlaybackControls/index.js";
 import { useEffect, useMemo, useRef } from "react";
 import mitt from "mitt";
 import {
@@ -13,15 +16,19 @@ type Events = { next: undefined; reset: undefined; highlight: number };
 const files = { "example.ts": "const value = 1;\nconst doubled = value * 2;" };
 
 export default function Example() {
-  const controller = useMemo(() => createPlaybackController({ steps: [1, 2] }), []);
+  const controller = useMemo(
+    () => createPlaybackController({ steps: [1, 2] }),
+    [],
+  );
   const { steps, index } = usePlaybackController(controller);
   const events = useMemo(() => mitt<Events>(), []);
   const preview = useRef<PreviewInteractiveHandle>(null);
 
   useEffect(() => {
-    const highlight = (line: number) => preview.current?.setHighlights([
-      { file: "example.ts", startLine: line, endLine: line },
-    ]);
+    const highlight = (line: number) =>
+      preview.current?.setHighlights([
+        { file: "example.ts", startLine: line, endLine: line },
+      ]);
     events.on("next", controller.next);
     events.on("reset", controller.reset);
     events.on("highlight", highlight);
@@ -34,20 +41,23 @@ export default function Example() {
   }, [controller, events]);
 
   return (
-    <PreviewInteractive
-      ref={preview}
-      title="External events"
-    >
+    <PreviewInteractive ref={preview} title="External events">
       <PreviewInteractiveSource files={files} />
       <PreviewInteractiveControls>
         <>
-          <button type="button" onClick={() => events.emit("next")}>Advance externally</button>
-          <button type="button" onClick={() => events.emit("reset")}>Reset externally</button>
-          <button type="button" onClick={() => events.emit("highlight", 2)}>Highlight line 2</button>
+          <button type="button" onClick={() => events.emit("next")}>
+            Advance externally
+          </button>
+          <button type="button" onClick={() => events.emit("reset")}>
+            Reset externally
+          </button>
+          <button type="button" onClick={() => events.emit("highlight", 2)}>
+            Highlight line 2
+          </button>
         </>
       </PreviewInteractiveControls>
       <PreviewInteractiveContent>
-      <output>{steps[index]}</output>
+        <output>{steps[index]}</output>
       </PreviewInteractiveContent>
     </PreviewInteractive>
   );

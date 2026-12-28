@@ -5,7 +5,9 @@ export interface PlaybackSnapshot<T> {
   readonly speed: number;
 }
 
-export function createPlaybackController<T>(options: { steps?: readonly T[]; intervalMs?: number } = {}) {
+export function createPlaybackController<T>(
+  options: { steps?: readonly T[]; intervalMs?: number } = {},
+) {
   let snapshot: PlaybackSnapshot<T> = {
     steps: [...(options.steps ?? [])],
     index: 0,
@@ -25,11 +27,18 @@ export function createPlaybackController<T>(options: { steps?: readonly T[]; int
   const schedule = () => {
     stopTimer();
     if (!snapshot.playing) return;
-    timer = setTimeout(() => {
-      const index = snapshot.index + 1;
-      update({ ...snapshot, index, playing: index < snapshot.steps.length - 1 });
-      schedule();
-    }, Math.max(50, (options.intervalMs ?? 600) / snapshot.speed));
+    timer = setTimeout(
+      () => {
+        const index = snapshot.index + 1;
+        update({
+          ...snapshot,
+          index,
+          playing: index < snapshot.steps.length - 1,
+        });
+        schedule();
+      },
+      Math.max(50, (options.intervalMs ?? 600) / snapshot.speed),
+    );
   };
   const pause = () => {
     stopTimer();
@@ -38,20 +47,34 @@ export function createPlaybackController<T>(options: { steps?: readonly T[]; int
   const seek = (index: number) => {
     if (!Number.isFinite(index)) return;
     stopTimer();
-    update({ ...snapshot, playing: false, index: Math.max(0, Math.min(snapshot.steps.length - 1, Math.trunc(index))) });
+    update({
+      ...snapshot,
+      playing: false,
+      index: Math.max(
+        0,
+        Math.min(snapshot.steps.length - 1, Math.trunc(index)),
+      ),
+    });
   };
   return {
     getSnapshot: () => snapshot,
     subscribe(listener: () => void) {
       listeners.add(listener);
-      return () => { listeners.delete(listener); };
+      return () => {
+        listeners.delete(listener);
+      };
     },
     appendStep(step: T) {
       update({ ...snapshot, steps: [...snapshot.steps, step] });
     },
     setSteps(steps: readonly T[]) {
       stopTimer();
-      update({ ...snapshot, steps: [...steps], index: Math.max(0, Math.min(snapshot.index, steps.length - 1)), playing: false });
+      update({
+        ...snapshot,
+        steps: [...steps],
+        index: Math.max(0, Math.min(snapshot.index, steps.length - 1)),
+        playing: false,
+      });
     },
     seek,
     next: () => seek(snapshot.index + 1),
@@ -60,7 +83,11 @@ export function createPlaybackController<T>(options: { steps?: readonly T[]; int
     pause,
     play() {
       if (snapshot.steps.length < 2 || snapshot.playing) return;
-      update({ ...snapshot, index: snapshot.index >= snapshot.steps.length - 1 ? 0 : snapshot.index, playing: true });
+      update({
+        ...snapshot,
+        index: snapshot.index >= snapshot.steps.length - 1 ? 0 : snapshot.index,
+        playing: true,
+      });
       schedule();
     },
     setSpeed(speed: number) {
@@ -76,4 +103,6 @@ export function createPlaybackController<T>(options: { steps?: readonly T[]; int
   };
 }
 
-export type PlaybackController<T> = ReturnType<typeof createPlaybackController<T>>;
+export type PlaybackController<T> = ReturnType<
+  typeof createPlaybackController<T>
+>;

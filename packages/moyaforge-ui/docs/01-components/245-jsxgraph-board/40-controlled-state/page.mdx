@@ -80,10 +80,17 @@ import {
   type GraphElementMetadata,
 } from "../../../../src/components/JSXGraphBoard/index.js";
 
-const initial: {metadata:GraphElementMetadata;geometry:GraphExpression}[] = [
-  {metadata:{ id:"line",label:"Line",color:"#2563eb" }, geometry:{ expression:"x" }},
-  {metadata:{ id:"square",label:"Square",color:"#16a34a" }, geometry:{ expression:"x^2" }},
-];
+const initial: { metadata: GraphElementMetadata; geometry: GraphExpression }[] =
+  [
+    {
+      metadata: { id: "line", label: "Line", color: "#2563eb" },
+      geometry: { expression: "x" },
+    },
+    {
+      metadata: { id: "square", label: "Square", color: "#16a34a" },
+      geometry: { expression: "x^2" },
+    },
+  ];
 
 export default function Functions() {
   const [items, setItems] = useState(initial);
@@ -114,9 +121,7 @@ export default function Functions() {
           sidebar
           metadata={item.metadata}
           data={item.geometry}
-          create={(board, data) =>
-            board.create("mfexpression", [data])
-          }
+          create={(board, data) => board.create("mfexpression", [data])}
         />
       ))}
     </JSXGraphBoard>

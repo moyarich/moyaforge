@@ -16,7 +16,7 @@ test("emits literal editable files", async () => {
   const result = String(
     await compile(
       [
-        ':::preview-code-editor[Programs]',
+        ":::preview-code-editor[Programs]",
         "",
         '```js filename="search.js"',
         'console.log("hello");',
@@ -51,33 +51,43 @@ test.each([
 });
 
 test("normalizes React fence languages for Monaco", async () => {
-  const result = String(await compile([
-    "::::preview-code-editor[React]",
-    "",
-    '```tsx filename="Example.tsx"',
-    "export default () => <div />;",
-    "```",
-    "",
-    '```jsx filename="Other.jsx"',
-    "export default () => <div />;",
-    "```",
-    "",
-    "::::",
-  ].join("\n"), options));
+  const result = String(
+    await compile(
+      [
+        "::::preview-code-editor[React]",
+        "",
+        '```tsx filename="Example.tsx"',
+        "export default () => <div />;",
+        "```",
+        "",
+        '```jsx filename="Other.jsx"',
+        "export default () => <div />;",
+        "```",
+        "",
+        "::::",
+      ].join("\n"),
+      options,
+    ),
+  );
   expect(result).toMatch(/language["']?\]?\s*:\s*"typescript"/);
   expect(result).toMatch(/language["']?\]?\s*:\s*"javascript"/);
 });
 
 test("forwards arbitrary declarative editor props without an allowlist", async () => {
-  const result = String(await compile([
-    ':::preview-code-editor[Example]{direction="vertical" showOutput=false height=440 futureProp="custom" options=\'json:{"minimap":{"enabled":false}}\'}',
-    "",
-    "```tsx",
-    "export default () => null;",
-    "```",
-    "",
-    ":::",
-  ].join("\n"), options));
+  const result = String(
+    await compile(
+      [
+        ':::preview-code-editor[Example]{direction="vertical" showOutput=false height=440 futureProp="custom" options=\'json:{"minimap":{"enabled":false}}\'}',
+        "",
+        "```tsx",
+        "export default () => null;",
+        "```",
+        "",
+        ":::",
+      ].join("\n"),
+      options,
+    ),
+  );
   expect(result).toContain('direction: "vertical"');
   expect(result).toContain("showOutput: false");
   expect(result).toContain("height: 440");

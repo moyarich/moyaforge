@@ -33,9 +33,16 @@ export function collectEditorFiles(
       );
     names.add(name);
     const editorLanguage =
-      language === "tsx" || language === "ts" ? "typescript" :
-      language === "jsx" || language === "js" ? "javascript" : language;
-    return { name, language: editorLanguage, value: named?.code ?? node.value ?? "" };
+      language === "tsx" || language === "ts"
+        ? "typescript"
+        : language === "jsx" || language === "js"
+          ? "javascript"
+          : language;
+    return {
+      name,
+      language: editorLanguage,
+      value: named?.code ?? node.value ?? "",
+    };
   });
   if (attributes.some((attribute) => attribute.name === "files"))
     throw new Error(

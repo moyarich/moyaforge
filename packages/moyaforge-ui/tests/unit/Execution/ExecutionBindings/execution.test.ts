@@ -1,0 +1,201 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  createExecution,
+  createExecutionController,
+  createExecutionFrameBindings,
+  createTraceRecorder,
+} from "../../../../src/components/ExecutionBindings/index.js";
+
+describe("execution controller", () => {
+  it("supports append, seek, previous, reset and stable subscriptions", () => {
+    const recording = createTraceRecorder();
+    const frames = [0, 1, 2].map((i) =>
+      recording.emit({ event: "step", variables: { i } }),
+    );
+    const controller = createExecutionController();
+    let calls = 0;
+    const unsubscribe = controller.subscribe(() => {
+      calls++;
+    });
+    expect(controller.getSnapshot()).toBe(controller.getSnapshot());
+    for (const frame of frames) controller.append(frame);
+    expect(controller.getSnapshot().frameCount).toBe(3);
+    controller.seek(2);
+    expect(controller.getSnapshot().previousFrame?.id).toBe(1);
+    controller.previous();
+    expect(controller.getSnapshot().index).toBe(1);
+    controller.reset();
+    expect(controller.getSnapshot().index).toBe(0);
+    expect(() => controller.seek(100)).toThrow(RangeError);
+    expect(calls).toBeGreaterThan(3);
+    unsubscribe();
+    controller.dispose();
+  });
+
+  it("plays recorded frames without re-running the algorithm", () => {
+    vi.useFakeTimers();
+    try {
+      const recorder = createTraceRecorder();
+      const frames = [0, 1, 2].map((i) =>
+        recorder.emit({ event: "compare", variables: { i } }),
+      );
+      const controller = createExecutionController(frames, { intervalMs: 10 });
+      controller.play();
+      vi.advanceTimersByTime(25);
+      expect(controller.getSnapshot().index).toBe(2);
+      expect(controller.getSnapshot().playing).toBe(false);
+      controller.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("execution composition", () => {
+  it("connects trace recording to the controller and resolves visualizer bindings", () => {
+    const execution = createExecution();
+    const before = [5, 3];
+    execution.emit({
+      event: "compare",
+      variables: { arr: before, index: 0 },
+      registryKey: "compare",
+    });
+    before.reverse();
+    execution.emit({
+      event: "swap",
+      variables: { arr: before, index: 1 },
+      registryKey: "swap",
+    });
+    const bindings = createExecutionFrameBindings<{
+      values: number[];
+      index: number;
+    }>({
+      controller: execution.controller,
+      bindings: {
+        values: { expr: "$variables.arr" },
+        index: { expr: "$variables.index" },
+      },
+    });
+    expect(bindings.getSnapshot()).toEqual({
+      status: "ready",
+      props: { values: [5, 3], index: 0 },
+    });
+    execution.controller.seek(1);
+    expect(bindings.getSnapshot()).toEqual({
+      status: "ready",
+      props: { values: [3, 5], index: 1 },
+    });
+    execution.controller.seek(0);
+    expect(bindings.getSnapshot()).toEqual({
+      status: "ready",
+      props: { values: [5, 3], index: 0 },
+    });
+    expect(execution.getRecording().frames).toHaveLength(2);
+    bindings.dispose();
+    execution.dispose();
+  });
+
+  it("does not redispatch runtime emitters during playback", () => {
+    const execution = createExecution();
+    let metrics = 0;
+    const unregister = execution.registerEmitter("metrics", () => {
+      metrics++;
+    });
+    execution.emit({ emitter: "metrics", event: "count", variables: {} });
+    execution.emit({ event: "step", variables: { i: 1 } });
+    execution.emit({ event: "step", variables: { i: 2 } });
+    execution.controller.seek(1);
+    execution.controller.seek(0);
+    expect(metrics).toBe(1);
+    expect(execution.getRecording().frames).toHaveLength(2);
+    unregister();
+    expect(() =>
+      execution.emit({ emitter: "metrics", event: "count", variables: {} }),
+    ).toThrow("Unknown emitter");
+    execution.dispose();
+  });
+
+  it("can append new frames after an imported recording without duplicate IDs", () => {
+    const recording = createTraceRecorder();
+    recording.emit({ event: "old", variables: {} });
+    const execution = createExecution({ recording: recording.getRecording() });
+    const frame = execution.emit({ event: "new", variables: {} });
+    expect(frame?.id).toBe(1);
+    expect(execution.getRecording().frames.map((entry) => entry.id)).toEqual([
+      0, 1,
+    ]);
+    execution.dispose();
+  });
+});
+
+it("resolves registry expressions for trace and custom emitters", () => {
+  const execution = createExecution({
+    registry: {
+      compare: { message: "Compare", value: { expr: "$variables.n" } },
+    },
+  });
+  let payload: unknown;
+  execution.registerEmitter("custom", (event) => {
+    payload = event.payload;
+  });
+  execution.emit({
+    emitter: "custom",
+    event: "compare",
+    registryKey: "compare",
+    variables: { n: 7 },
+  });
+  expect(payload).toEqual({ message: "Compare", value: 7 });
+  execution.emit({
+    event: "compare",
+    registryKey: "compare",
+    variables: { n: 8 },
+  });
+  const bindings = createExecutionFrameBindings({
+    controller: execution.controller,
+    bindings: { value: { expr: "$frame.payload.value" } },
+  });
+  expect(bindings.getSnapshot()).toEqual({
+    status: "ready",
+    props: { value: 8 },
+  });
+  bindings.dispose();
+  execution.dispose();
+});
+
+it("resolves developer JSON for automatic frames and preserves payloads across seeks", () => {
+  const execution = createExecution({
+    registry: {
+      statement: {
+        message: "Inspect array",
+        values: { expr: "$variables.arr" },
+      },
+    },
+  });
+  const arr = [2, 1];
+  execution.emit({ event: "statement", variables: { arr } });
+  arr.reverse();
+  execution.emit({ event: "statement", variables: { arr } });
+  const bindings = createExecutionFrameBindings({
+    controller: execution.controller,
+    bindings: {
+      values: { expr: "$frame.payload.values" },
+      message: { expr: "$frame.payload.message" },
+    },
+  });
+  expect(bindings.getSnapshot()).toEqual({
+    status: "ready",
+    props: { values: [2, 1], message: "Inspect array" },
+  });
+  execution.controller.next();
+  expect(bindings.getSnapshot()).toEqual({
+    status: "ready",
+    props: { values: [1, 2], message: "Inspect array" },
+  });
+  execution.controller.seek(0);
+  expect(bindings.getSnapshot()).toEqual({
+    status: "ready",
+    props: { values: [2, 1], message: "Inspect array" },
+  });
+  bindings.dispose();
+  execution.dispose();
+});

@@ -173,10 +173,9 @@
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  grid-template-columns: minmax(
-      0,
-      var(--_mf-jsxgraph-board-sidebar-size, 30%)
-    ) minmax(0, 1fr);
+  grid-template-columns:
+    minmax(0, var(--_mf-jsxgraph-board-sidebar-size, 30%))
+    minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   height: var(--_mf-jsxgraph-board-height);
   overflow: hidden;
@@ -236,30 +235,27 @@
   z-index: var(--_mf-jsxgraph-board-fullscreen-z-index);
 }
 .jsxgraph-board-resizable {
-  grid-template-columns: minmax(
-      0,
-      calc(var(--_mf-jsxgraph-board-sidebar-size, 30%) - 4px)
-    ) var(--mr-resizable-handle-size, 8px) minmax(0, 1fr);
+  grid-template-columns:
+    minmax(0, calc(var(--_mf-jsxgraph-board-sidebar-size, 30%) - 4px))
+    var(--mr-resizable-handle-size, 8px) minmax(0, 1fr);
 }
 .jsxgraph-board-resizable .jsxgraph-board-sidebar {
   border: 0;
 }
 .jsxgraph-board-stacked {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(
-      0,
-      var(--_mf-jsxgraph-board-sidebar-size, 30%)
-    ) minmax(0, 1fr);
+  grid-template-rows:
+    minmax(0, var(--_mf-jsxgraph-board-sidebar-size, 30%))
+    minmax(0, 1fr);
   height: var(--_mf-jsxgraph-board-stacked-height);
 }
 .jsxgraph-board-stacked.jsxgraph-board-expanded {
   height: auto;
 }
 .jsxgraph-board-stacked.jsxgraph-board-resizable {
-  grid-template-rows: minmax(
-      0,
-      calc(var(--_mf-jsxgraph-board-sidebar-size, 30%) - 4px)
-    ) var(--mr-resizable-handle-size, 8px) minmax(0, 1fr);
+  grid-template-rows:
+    minmax(0, calc(var(--_mf-jsxgraph-board-sidebar-size, 30%) - 4px))
+    var(--mr-resizable-handle-size, 8px) minmax(0, 1fr);
 }
 .jsxgraph-board-stacked .jsxgraph-board-sidebar {
   border-inline-end: 0;

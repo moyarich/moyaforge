@@ -6,8 +6,12 @@ const hosts = new WeakMap<HTMLElement, number>();
 /** Subscribe dedicated overflow nodes to Monaco's generated theme stylesheet. */
 export function useOverflowTheme(host?: HTMLElement | null) {
   useEffect(() => {
-    if (!host || host === host.ownerDocument?.body ||
-        host === host.ownerDocument?.documentElement) return;
+    if (
+      !host ||
+      host === host.ownerDocument?.body ||
+      host === host.ownerDocument?.documentElement
+    )
+      return;
     const count = hosts.get(host) ?? 0;
     if (!count && host.classList.contains("monaco-component")) return;
     hosts.set(host, count + 1);

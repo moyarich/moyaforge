@@ -1,0 +1,30 @@
+---
+title: Expression Playground
+---
+
+import Example from "./Example.tsx";
+
+# Expression Playground
+
+Evaluate developer-authored JSON against mock execution contexts without executing an algorithm. Select a registry entry, edit the context and inspect the resolved payload. Optionally supply expected JSON to test the result.
+
+## Dataflow
+
+```mermaid
+flowchart TD
+    A["Developer JSON registry"] --> C["Existing expression provider"]
+    B["Mock execution context"] --> C
+    C --> D["Resolved payload"]
+    D --> E["JSON inspector"]
+    D --> F["Expected output comparison"]
+    G["Expected JSON"] --> F
+    F --> H["Pass / Fail"]
+```
+
+The playground uses the same expression provider as the execution runtime. No algorithm, instrumentation provider, trace recorder or playback controller is required.
+
+## Interactive playground
+
+<Example />
+
+Use ordinary JSON for simple fixtures or enable Serialized graph fixture to edit the trace snapshot root and heap. The circular list preset contains a real cycle, and Dijkstra uses native Map and Set values. Resolved and expected payloads use the same snapshot format in graph mode.

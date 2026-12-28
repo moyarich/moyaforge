@@ -1,0 +1,61 @@
+{
+  "settle": {
+    "message": "Settle shortest distance",
+    "distances": {
+      "expr": "$variables.dist"
+    },
+    "current": {
+      "expr": "$variables.current"
+    },
+    "visitedCount": {
+      "expr": "size($variables.visited)"
+    },
+    "vertexCount": {
+      "expr": "size($variables.graph)"
+    }
+  },
+  "relax": {
+    "message": {
+      "expr": "'Relax edge to ' + $variables.neighbor"
+    },
+    "distances": {
+      "expr": "$variables.dist"
+    },
+    "current": {
+      "expr": "$variables.current"
+    },
+    "neighbor": {
+      "expr": "$variables.neighbor"
+    },
+    "visitedCount": {
+      "expr": "size($variables.visited)"
+    },
+    "vertexCount": {
+      "expr": "size($variables.graph)"
+    },
+    "distance": {
+      "expr": "get($variables.dist, $variables.neighbor)"
+    },
+    "isVisited": {
+      "expr": "has($variables.visited, $variables.neighbor)"
+    }
+  },
+  "statement": {
+    "message": "Execute graph statement",
+    "distances": {
+      "expr": "$variables.dist"
+    },
+    "current": {
+      "expr": "$variables.current"
+    },
+    "neighbor": {
+      "expr": "$variables.neighbor"
+    },
+    "visitedCount": {
+      "expr": "size($variables.visited)"
+    },
+    "vertexCount": {
+      "expr": "size($variables.graph)"
+    }
+  }
+}

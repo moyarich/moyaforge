@@ -29,7 +29,10 @@
 
 .mf-preview-code-editor-source {
   contain: size;
-  contain-intrinsic-block-size: var(--_mf-preview-code-editor-requested-height, 320px);
+  contain-intrinsic-block-size: var(
+    --_mf-preview-code-editor-requested-height,
+    320px
+  );
   min-inline-size: 0;
   block-size: 100%;
   /* The preview already owns the frame; keep the tab and panel styling. */
@@ -103,14 +106,23 @@
     --mf-preview-code-editor-workspace-height,
     var(
       --mf-preview-code-editor-live-height,
-      max(32rem, calc(var(--_mf-preview-code-editor-requested-height, 320px) + 3rem))
+      max(
+        32rem,
+        calc(var(--_mf-preview-code-editor-requested-height, 320px) + 3rem)
+      )
     )
   );
 }
 /* During intrinsic sizing 0% lets the preview contribute its content height.
    Once the grid resolves, the panels divide that height by their flex weights. */
-.mf-preview-code-editor-workspace > .mf-resizable-group-vertical > .mf-resizable-panel,
-.mf-preview-code-editor-workspace > .mf-resizable-group > .mf-resizable-panel > .mf-resizable-group-vertical > .mf-resizable-panel {
+.mf-preview-code-editor-workspace
+  > .mf-resizable-group-vertical
+  > .mf-resizable-panel,
+.mf-preview-code-editor-workspace
+  > .mf-resizable-group
+  > .mf-resizable-panel
+  > .mf-resizable-group-vertical
+  > .mf-resizable-panel {
   flex-basis: 0%;
 }
 .mf-preview-code-editor-live > .mf-resizable-group {
@@ -192,8 +204,14 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 }
 
 /* Only the editor's own dock group fills its panel; nested previews own their layout. */
-.mf-preview-code-editor-live > .mf-resizable-group > .mf-resizable-panel > .mf-resizable-group,
-.mf-preview-code-editor-workspace > .mf-resizable-group > .mf-resizable-panel > .mf-resizable-group {
+.mf-preview-code-editor-live
+  > .mf-resizable-group
+  > .mf-resizable-panel
+  > .mf-resizable-group,
+.mf-preview-code-editor-workspace
+  > .mf-resizable-group
+  > .mf-resizable-panel
+  > .mf-resizable-group {
   block-size: 100%;
 }
 .mf-preview-code-editor-dock-shell {
@@ -273,18 +291,26 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 .mf-preview-code-editor-console {
   --mr-console-panel-background-color: var(--_mf-preview-code-editor-surface);
   --mr-console-background-color: var(--_mf-preview-code-editor-surface);
-  --mr-console-panel-header-background-color: var(--_mf-preview-code-editor-chrome);
+  --mr-console-panel-header-background-color: var(
+    --_mf-preview-code-editor-chrome
+  );
   --mr-console-panel-border: 0;
   --mr-console-panel-border-radius: 0;
   --mr-console-panel-box-shadow: none;
   --mr-console-panel-header-padding: 0;
   --mr-console-panel-header-gap: 0;
   --mr-console-panel-header-border-bottom: 0;
-  --mr-console-panel-control-size: var(--_mf-preview-code-editor-dock-control-size);
+  --mr-console-panel-control-size: var(
+    --_mf-preview-code-editor-dock-control-size
+  );
   --mr-console-panel-control-border-radius: 0.375rem;
-  --mr-console-panel-control-background-color: var(--_mf-preview-code-editor-surface);
+  --mr-console-panel-control-background-color: var(
+    --_mf-preview-code-editor-surface
+  );
 
-  --mr-console-filtering-background-color: var(--_mf-preview-code-editor-surface);
+  --mr-console-filtering-background-color: var(
+    --_mf-preview-code-editor-surface
+  );
   --mr-console-filtering-border-color: var(--_mf-preview-code-editor-line);
   --mr-console-search-background-color: var(--_mf-preview-code-editor-surface);
   --mr-console-search-border-color: var(--_mf-preview-code-editor-line);
@@ -299,7 +325,9 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 
 /* Console 0.3.0 does not expose addon sizing tokens yet. Scope its layout
    overrides to this workspace and use the same sizing tokens for both fields. */
-.mf-preview-code-editor-console .console-panel-elements-before-output .console-panel-element {
+.mf-preview-code-editor-console
+  .console-panel-elements-before-output
+  .console-panel-element {
   flex: 1 1 16rem;
   min-inline-size: 0;
 }
@@ -329,16 +357,18 @@ html:has(.mf-preview-code-editor-dialog:modal) {
   max-width: 100%;
   gap: 0.125rem;
 }
-.mf-preview-code-editor-console :is(
-  .console-filtering-trigger,
-  .console-filtering-reset,
-  .console-filtering-source-select
-) {
+.mf-preview-code-editor-console
+  :is(
+    .console-filtering-trigger,
+    .console-filtering-reset,
+    .console-filtering-source-select
+  ) {
   min-height: var(--_mf-preview-code-editor-dock-control-size);
   padding-block: 2px;
   border-radius: 0.375rem;
 }
-.mf-preview-code-editor-console :is(.console-filtering-trigger, .console-filtering-reset) {
+.mf-preview-code-editor-console
+  :is(.console-filtering-trigger, .console-filtering-reset) {
   padding-inline: 5px;
 }
 .mf-preview-code-editor-console .console-filtering-trigger {
@@ -352,19 +382,19 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 }
 
 /* Host documentation styles often target every label and input element. */
-.mf-preview-code-editor-console :is(
-  .console-search-controls-field,
-  .console-search-controls-options label,
-  .console-filtering-method-option
-) {
+.mf-preview-code-editor-console
+  :is(
+    .console-search-controls-field,
+    .console-search-controls-options label,
+    .console-filtering-method-option
+  ) {
   margin: 0;
   font: inherit;
   color: inherit;
 }
-.mf-preview-code-editor-console :is(
-  .console-search-controls-options,
-  .console-filtering-method-popover
-) input[type="checkbox"] {
+.mf-preview-code-editor-console
+  :is(.console-search-controls-options, .console-filtering-method-popover)
+  input[type="checkbox"] {
   flex: 0 0 auto;
   padding: 0;
 }
@@ -401,13 +431,19 @@ html:has(.mf-preview-code-editor-dialog:modal) {
   width: var(--_mf-preview-code-editor-dock-control-size);
   height: var(--_mf-preview-code-editor-dock-control-size);
 }
-.mf-preview-code-editor-console .console-search-controls-row [role="status"]:empty {
+.mf-preview-code-editor-console
+  .console-search-controls-row
+  [role="status"]:empty {
   display: none;
 }
 .mf-preview-code-editor-console .console-empty {
   padding: 1.25rem 0.5rem;
   gap: 0.375rem;
-  font-family: var(--mf-preview-code-editor-chrome-font-family, system-ui, sans-serif);
+  font-family: var(
+    --mf-preview-code-editor-chrome-font-family,
+    system-ui,
+    sans-serif
+  );
   font-size: var(--_mf-preview-code-editor-chrome-font);
   color: var(--_mf-preview-code-editor-muted);
 }
@@ -438,25 +474,66 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 
 /* Compact, neutral workspace chrome. Public tokens remain host-overridable. */
 .mf-preview-code-editor {
-  --_mf-preview-code-editor-surface: var(--mf-preview-code-editor-surface, light-dark(#fff, #18181b));
-  --_mf-preview-code-editor-muted: var(--mf-preview-code-editor-muted, light-dark(#71717a, #a1a1aa));
-  --_mf-preview-code-editor-line: var(--mf-preview-code-editor-line, light-dark(#e4e4e7, #3f3f46));
-  --_mf-preview-code-editor-chrome: var(--mf-preview-code-editor-chrome, light-dark(#fafafa, #202024));
-  --_mf-preview-code-editor-primary: var(--mf-preview-code-editor-primary, light-dark(#18181b, #fafafa));
-  --_mf-preview-code-editor-primary-text: var(--mf-preview-code-editor-primary-text, light-dark(#fafafa, #18181b));
-  --_mf-preview-code-editor-header-height: var(--mf-preview-code-editor-tab-height, 2.5rem);
-  --_mf-preview-code-editor-control-height: var(--mf-preview-code-editor-control-height, 1.875rem);
-  --_mf-preview-code-editor-chrome-padding: var(--mf-preview-code-editor-chrome-padding, 0.5rem);
-  --_mf-preview-code-editor-chrome-font: var(--mf-preview-code-editor-chrome-font, 0.75rem);
-  --_mf-preview-background: var(--mf-preview-background, var(--_mf-preview-code-editor-surface));
-  --_mf-preview-border: var(--mf-preview-border, var(--_mf-preview-code-editor-line));
-  --_mf-preview-toolbar-background: var(--mf-preview-toolbar-background, var(--_mf-preview-code-editor-chrome));
+  --_mf-preview-code-editor-surface: var(
+    --mf-preview-code-editor-surface,
+    light-dark(#fff, #18181b)
+  );
+  --_mf-preview-code-editor-muted: var(
+    --mf-preview-code-editor-muted,
+    light-dark(#71717a, #a1a1aa)
+  );
+  --_mf-preview-code-editor-line: var(
+    --mf-preview-code-editor-line,
+    light-dark(#e4e4e7, #3f3f46)
+  );
+  --_mf-preview-code-editor-chrome: var(
+    --mf-preview-code-editor-chrome,
+    light-dark(#fafafa, #202024)
+  );
+  --_mf-preview-code-editor-primary: var(
+    --mf-preview-code-editor-primary,
+    light-dark(#18181b, #fafafa)
+  );
+  --_mf-preview-code-editor-primary-text: var(
+    --mf-preview-code-editor-primary-text,
+    light-dark(#fafafa, #18181b)
+  );
+  --_mf-preview-code-editor-header-height: var(
+    --mf-preview-code-editor-tab-height,
+    2.5rem
+  );
+  --_mf-preview-code-editor-control-height: var(
+    --mf-preview-code-editor-control-height,
+    1.875rem
+  );
+  --_mf-preview-code-editor-chrome-padding: var(
+    --mf-preview-code-editor-chrome-padding,
+    0.5rem
+  );
+  --_mf-preview-code-editor-chrome-font: var(
+    --mf-preview-code-editor-chrome-font,
+    0.75rem
+  );
+  --_mf-preview-background: var(
+    --mf-preview-background,
+    var(--_mf-preview-code-editor-surface)
+  );
+  --_mf-preview-border: var(
+    --mf-preview-border,
+    var(--_mf-preview-code-editor-line)
+  );
+  --_mf-preview-toolbar-background: var(
+    --mf-preview-toolbar-background,
+    var(--_mf-preview-code-editor-chrome)
+  );
 }
 .mf-preview-code-editor > .mf-preview-toolbar {
   padding: var(--_mf-preview-code-editor-chrome-padding);
   font-size: var(--_mf-preview-code-editor-chrome-font);
 }
-.mf-preview-code-editor .mf-preview-actions :is(.mf-preview-action, .mf-preview-toggle, .mf-preview-copy) {
+.mf-preview-code-editor
+  .mf-preview-actions
+  :is(.mf-preview-action, .mf-preview-toggle, .mf-preview-copy) {
   min-height: var(--_mf-preview-code-editor-control-height);
   padding: 0.25rem 0.5rem;
   font-weight: 500;
@@ -466,15 +543,25 @@ html:has(.mf-preview-code-editor-dialog:modal) {
   background: var(--_mf-preview-code-editor-primary);
   color: var(--_mf-preview-code-editor-primary-text);
 }
-.mf-preview-code-editor .mf-preview-actions .mf-preview-code-editor-run:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--_mf-preview-code-editor-primary) 88%, var(--_mf-preview-code-editor-surface));
+.mf-preview-code-editor
+  .mf-preview-actions
+  .mf-preview-code-editor-run:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--_mf-preview-code-editor-primary) 88%,
+    var(--_mf-preview-code-editor-surface)
+  );
 }
-.mf-preview-code-editor :is(.mf-preview-code-editor-source, .mf-preview-code-editor-dock-shell) {
+.mf-preview-code-editor
+  :is(.mf-preview-code-editor-source, .mf-preview-code-editor-dock-shell) {
   --mf-editor-toolbar-background: var(--_mf-preview-code-editor-chrome);
   --mf-editor-toolbar-border-color: var(--_mf-preview-code-editor-line);
   --mf-editor-toolbar-min-height: var(--_mf-preview-code-editor-header-height);
   --mf-editor-font-size: var(--_mf-preview-code-editor-chrome-font);
-  --mf-tabs-trigger-padding: var(--mf-preview-code-editor-tab-padding, 0.375rem 0.625rem);
+  --mf-tabs-trigger-padding: var(
+    --mf-preview-code-editor-tab-padding,
+    0.375rem 0.625rem
+  );
   --mf-editor-action-border-color: transparent;
 }
 .mf-preview-code-editor-dock-bar > span {
@@ -527,7 +614,9 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 }
 .mf-preview-code-editor-dock-bar .console-actions-trigger:hover,
 .mf-preview-code-editor-dock-bar .console-actions-trigger:focus-visible,
-.mf-preview-code-editor-dock-bar .console-actions-popover-shell:has(:popover-open) .console-actions-trigger {
+.mf-preview-code-editor-dock-bar
+  .console-actions-popover-shell:has(:popover-open)
+  .console-actions-trigger {
   background: var(--_mf-editor-hover);
 }
 .mf-preview-code-editor-console .console-search-controls-row [role="status"] {
@@ -538,17 +627,22 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 }
 
 @container mf-preview-console (max-width: 34rem) {
-  .mf-preview-code-editor-console .console-panel-elements-before-output .console-panel-element {
+  .mf-preview-code-editor-console
+    .console-panel-elements-before-output
+    .console-panel-element {
     flex-basis: 100%;
     min-inline-size: 0;
   }
 }
 @container mf-preview-console (max-width: 16rem) {
   /* A match count gets its own line only while there is a search query. */
-  .mf-preview-code-editor-console .console-search-controls-row:has([role="status"]:not(:empty)) {
+  .mf-preview-code-editor-console
+    .console-search-controls-row:has([role="status"]:not(:empty)) {
     flex-wrap: wrap;
   }
-  .mf-preview-code-editor-console .console-search-controls-row [role="status"]:not(:empty) {
+  .mf-preview-code-editor-console
+    .console-search-controls-row
+    [role="status"]:not(:empty) {
     order: 1;
     flex: 1 0 100%;
     text-align: end;
@@ -570,9 +664,27 @@ html:has(.mf-preview-code-editor-dialog:modal) {
 }
 
 /* Nested interactive workspaces should start at the top and scroll within the preview pane. */
-.mf-preview-code-editor-stage:has(.preview-interactive) { display: block; overflow: auto; min-block-size: 0; padding: var(--mf-preview-code-editor-interactive-padding, 0.75rem); }
-.mf-preview-code-editor-stage .preview-interactive { max-inline-size: 100%; }
-.mf-preview-code-editor-stage .preview-interactive.mf-preview-resizable { resize: var(--mf-preview-code-editor-nested-resize, var(--_mf-preview-resize)); }
-.mf-preview-code-editor-stage .preview-interactive-row { padding: var(--mf-preview-code-editor-interactive-row-padding, 0.75rem); }
-.mf-preview-code-editor > .mf-preview-toolbar { flex-wrap: wrap; }
-.mf-preview-code-editor > .mf-preview-toolbar .mf-preview-actions { flex-wrap: wrap; }
+.mf-preview-code-editor-stage:has(.preview-interactive) {
+  display: block;
+  overflow: auto;
+  min-block-size: 0;
+  padding: var(--mf-preview-code-editor-interactive-padding, 0.75rem);
+}
+.mf-preview-code-editor-stage .preview-interactive {
+  max-inline-size: 100%;
+}
+.mf-preview-code-editor-stage .preview-interactive.mf-preview-resizable {
+  resize: var(
+    --mf-preview-code-editor-nested-resize,
+    var(--_mf-preview-resize)
+  );
+}
+.mf-preview-code-editor-stage .preview-interactive-row {
+  padding: var(--mf-preview-code-editor-interactive-row-padding, 0.75rem);
+}
+.mf-preview-code-editor > .mf-preview-toolbar {
+  flex-wrap: wrap;
+}
+.mf-preview-code-editor > .mf-preview-toolbar .mf-preview-actions {
+  flex-wrap: wrap;
+}
