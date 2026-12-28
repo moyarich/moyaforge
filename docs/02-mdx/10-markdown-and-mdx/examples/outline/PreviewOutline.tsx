@@ -20,7 +20,13 @@ import {
   TableOfContents,
   type TableOfContentsItem,
 } from "../../../../../packages/moyaforge-ui/src/components/TableOfContents/index.js";
-import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveMetadata, PreviewInteractiveControls, PreviewInteractiveContent } from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
+import {
+  PreviewInteractive,
+  PreviewInteractiveSource,
+  PreviewInteractiveMetadata,
+  PreviewInteractiveControls,
+  PreviewInteractiveContent,
+} from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
 import { createFrontmatterDemo } from "../frontmatter-demo.js";
 import { extractPageHeadings } from "../../../../../packages/moyaforge-mdx/src/content/headings.js";
 
@@ -165,7 +171,9 @@ export default function PreviewOutline() {
       sourceDescription="Example source files"
     >
       <PreviewInteractiveSource files={files} primaryFile={filename} />
-      <PreviewInteractiveMetadata>        <div className="frontmatter-metadata">
+      <PreviewInteractiveMetadata>
+        {" "}
+        <div className="frontmatter-metadata">
           <dl>
             <dt>Placement</dt>
             <dd>{placement}</dd>
@@ -180,8 +188,11 @@ export default function PreviewOutline() {
             <dt>Initially open</dt>
             <dd>{resolved.options.defaultOpen ? "Yes" : "No"}</dd>
           </dl>
-        </div></PreviewInteractiveMetadata>
-      <PreviewInteractiveControls>        <>
+        </div>
+      </PreviewInteractiveMetadata>
+      <PreviewInteractiveControls>
+        {" "}
+        <>
           <div className="frontmatter-fields">
             <label>
               TOC setting
@@ -263,43 +274,44 @@ export default function PreviewOutline() {
               Start expanded
             </label>
           </fieldset>
-        </></PreviewInteractiveControls>
+        </>
+      </PreviewInteractiveControls>
       <PreviewInteractiveContent>
-      {placement === "none" && (
-        <p className="frontmatter-caption" role="status">
-          {mode === "disabled" ||
-          (mode === "custom" && options.placement === "none")
-            ? "Outline disabled."
-            : "No headings match the selected depths."}
-        </p>
-      )}
-      <div className={`frontmatter-outline-layout is-${placement}`}>
-        <aside className="frontmatter-outline-navigation">
-          <PreviewSidebarGroup
-            registry={registry}
-            currentPath={page.path}
-            onNavigate={navigateToPage}
-            outline={placement === "sidebar" ? outline : null}
-          />
-        </aside>
-        <div
-          ref={article}
-          className="frontmatter-outline-article"
-          role="region"
-          aria-label="Virtual page article"
-          tabIndex={0}
-        >
-          {placement === "inline" && outline}
-          <VirtualPage
-            filename={filename}
-            source={files[filename]}
-            headingPrefix={`${prefix}-`}
-          />
-        </div>
-        {placement === "right" && (
-          <aside className="frontmatter-outline-rail">{outline}</aside>
+        {placement === "none" && (
+          <p className="frontmatter-caption" role="status">
+            {mode === "disabled" ||
+            (mode === "custom" && options.placement === "none")
+              ? "Outline disabled."
+              : "No headings match the selected depths."}
+          </p>
         )}
-      </div>
+        <div className={`frontmatter-outline-layout is-${placement}`}>
+          <aside className="frontmatter-outline-navigation">
+            <PreviewSidebarGroup
+              registry={registry}
+              currentPath={page.path}
+              onNavigate={navigateToPage}
+              outline={placement === "sidebar" ? outline : null}
+            />
+          </aside>
+          <div
+            ref={article}
+            className="frontmatter-outline-article"
+            role="region"
+            aria-label="Virtual page article"
+            tabIndex={0}
+          >
+            {placement === "inline" && outline}
+            <VirtualPage
+              filename={filename}
+              source={files[filename]}
+              headingPrefix={`${prefix}-`}
+            />
+          </div>
+          {placement === "right" && (
+            <aside className="frontmatter-outline-rail">{outline}</aside>
+          )}
+        </div>
       </PreviewInteractiveContent>
     </PreviewInteractive>
   );

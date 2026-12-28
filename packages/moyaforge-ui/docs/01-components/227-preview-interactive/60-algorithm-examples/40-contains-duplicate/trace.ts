@@ -1,4 +1,11 @@
-export const operationIds = ["guard","initialize","iterate","add","duplicate","unique"] as const;
+export const operationIds = [
+  "guard",
+  "initialize",
+  "iterate",
+  "add",
+  "duplicate",
+  "unique",
+] as const;
 export type Operation = (typeof operationIds)[number];
 
 interface TraceStep<T> {
@@ -8,7 +15,6 @@ interface TraceStep<T> {
 
 export const nums = [1, 2, 3, 3] as const;
 
-
 export interface DuplicateState {
   index: number;
   seen: number[];
@@ -16,25 +22,68 @@ export interface DuplicateState {
   operation: string;
 }
 
-export function createTrace(values: readonly number[]): TraceStep<DuplicateState>[] {
-  const frame = (state: DuplicateState, operations: Operation[]): TraceStep<DuplicateState> => ({
+export function createTrace(
+  values: readonly number[],
+): TraceStep<DuplicateState>[] {
+  const frame = (
+    state: DuplicateState,
+    operations: Operation[],
+  ): TraceStep<DuplicateState> => ({
     state,
     operations,
   });
-  if (values.length < 2) return [frame({ index: -1, seen: [], result: false, operation: "Fewer than two values. Return false." }, ["guard"])];
+  if (values.length < 2)
+    return [
+      frame(
+        {
+          index: -1,
+          seen: [],
+          result: false,
+          operation: "Fewer than two values. Return false.",
+        },
+        ["guard"],
+      ),
+    ];
   const seen = new Set<number>();
-  const steps = [frame({ index: -1, seen: [], result: null, operation: "Initialize an empty HashSet." }, ["initialize"])];
+  const steps = [
+    frame(
+      {
+        index: -1,
+        seen: [],
+        result: null,
+        operation: "Initialize an empty HashSet.",
+      },
+      ["initialize"],
+    ),
+  ];
   for (const [index, num] of values.entries()) {
     const duplicate = seen.has(num);
     seen.add(num);
-    steps.push(frame({
-      index,
-      seen: [...seen],
-      result: duplicate ? true : null,
-      operation: duplicate ? `num = ${num} is already in seen. Add returns false; return true.` : `num = ${num} is new. Add returns true; continue.`,
-    }, duplicate ? ["add", "duplicate"] : ["iterate", "add"]));
+    steps.push(
+      frame(
+        {
+          index,
+          seen: [...seen],
+          result: duplicate ? true : null,
+          operation: duplicate
+            ? `num = ${num} is already in seen. Add returns false; return true.`
+            : `num = ${num} is new. Add returns true; continue.`,
+        },
+        duplicate ? ["add", "duplicate"] : ["iterate", "add"],
+      ),
+    );
     if (duplicate) return steps;
   }
-  steps.push(frame({ index: -1, seen: [...seen], result: false, operation: "All values are unique. Return false." }, ["unique"]));
+  steps.push(
+    frame(
+      {
+        index: -1,
+        seen: [...seen],
+        result: false,
+        operation: "All values are unique. Return false.",
+      },
+      ["unique"],
+    ),
+  );
   return steps;
 }

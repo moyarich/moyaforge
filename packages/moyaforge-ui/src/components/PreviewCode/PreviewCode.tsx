@@ -124,8 +124,20 @@ export function PreviewCode({
               onRefresh={() => setRevision((value) => value + 1)}
             />
           )}
-          {sourceOnly ? <PreviewCodeToggle /> : <><PreviewPaneToggle view="preview" /><PreviewPaneToggle view="code" /></>}
-          {!sourceOnly && <><PreviewSplitToggle /><PreviewSplitToggle direction="vertical" /></>}
+          {sourceOnly ? (
+            <PreviewCodeToggle />
+          ) : (
+            <>
+              <PreviewPaneToggle view="preview" />
+              <PreviewPaneToggle view="code" />
+            </>
+          )}
+          {!sourceOnly && (
+            <>
+              <PreviewSplitToggle />
+              <PreviewSplitToggle direction="vertical" />
+            </>
+          )}
           <PreviewCopyButton />
           {output != null && <PreviewOutputToggle />}
         </PreviewActions>
@@ -136,7 +148,9 @@ export function PreviewCode({
           <pre>
             <HighlightedCode
               code={primary}
-              highlights={highlights.filter((range) => range.file === processed[0].label)}
+              highlights={highlights.filter(
+                (range) => range.file === processed[0].label,
+              )}
               language={
                 processed[0].language ?? previewLanguage(processed[0].label)
               }
@@ -156,7 +170,9 @@ export function PreviewCode({
                   <pre>
                     <HighlightedCode
                       code={file.code}
-                      highlights={highlights.filter((range) => range.file === file.label)}
+                      highlights={highlights.filter(
+                        (range) => range.file === file.label,
+                      )}
                       language={file.language ?? previewLanguage(file.label)}
                     />
                   </pre>
@@ -168,8 +184,12 @@ export function PreviewCode({
       ) : (
         <PreviewSource
           code={primary}
-          highlights={highlights.filter((range) => range.file === processed[0].label)}
-          language={processed[0].language ?? previewLanguage(processed[0].label)}
+          highlights={highlights.filter(
+            (range) => range.file === processed[0].label,
+          )}
+          language={
+            processed[0].language ?? previewLanguage(processed[0].label)
+          }
         />
       )}
       {output != null && <PreviewOutput>{output}</PreviewOutput>}

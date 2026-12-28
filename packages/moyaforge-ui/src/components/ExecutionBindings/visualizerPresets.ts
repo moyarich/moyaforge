@@ -8,12 +8,14 @@ export interface VisualizerPreset {
 export const visualizerPresets = {
   array: { bindings: { values: { expr: "$variables.arr" } } },
   linkedList: { bindings: { head: { expr: "$variables.this.head" } } },
-  graph: { bindings: {
-    graph: { expr: "$variables.graph" },
-    distances: { expr: "$variables.dist" },
-    visited: { expr: "$variables.visited" },
-    current: { expr: "$variables.current" },
-  } },
+  graph: {
+    bindings: {
+      graph: { expr: "$variables.graph" },
+      distances: { expr: "$variables.dist" },
+      visited: { expr: "$variables.visited" },
+      current: { expr: "$variables.current" },
+    },
+  },
   callStack: { bindings: { calls: { expr: "$frame.stack" } } },
 } as const satisfies Record<string, VisualizerPreset>;
 
@@ -24,7 +26,8 @@ export function createVisualizerBindings(
   preset: VisualizerPresetName | VisualizerPreset,
   overrides: BindingDefinition = {},
 ): BindingDefinition {
-  const definition = typeof preset === "string" ? visualizerPresets[preset] : preset;
+  const definition =
+    typeof preset === "string" ? visualizerPresets[preset] : preset;
   if (!definition) throw new Error("Unknown visualizer preset");
   return { ...definition.bindings, ...overrides };
 }

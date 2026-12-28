@@ -13,11 +13,11 @@ Each algorithm has its own page with three independently playable examples: expl
 
 ## Choose an instrumentation mode
 
-| Mode | Configuration | When to use |
-| --- | --- | --- |
-| Explicit | `mode: "explicit"` | Record developer-selected semantic events using standalone `@emit` comments. |
-| Automatic | `mode: "automatic"` | Inspect supported statements without adding annotations. |
-| Hybrid | `mode: "hybrid"` | Combine semantic events with automatic statement frames. |
+| Mode      | Configuration       | When to use                                                                  |
+| --------- | ------------------- | ---------------------------------------------------------------------------- |
+| Explicit  | `mode: "explicit"`  | Record developer-selected semantic events using standalone `@emit` comments. |
+| Automatic | `mode: "automatic"` | Inspect supported statements without adding annotations.                     |
+| Hybrid    | `mode: "hybrid"`    | Combine semantic events with automatic statement frames.                     |
 
 ## Record source and attach a visualizer
 
@@ -34,7 +34,9 @@ import { useExecutionFrameBindings } from "@moyarich/moyaforge-ui/components/Exe
 The host supplies the source, parser and a trusted execution callback. For example, given a host callback named `run`:
 
 ```ts
-const expressionProvider = createAstExpressionProvider({ parse: parseExpression });
+const expressionProvider = createAstExpressionProvider({
+  parse: parseExpression,
+});
 const registry = {
   compare: { indices: { expr: "[$variables.j, $variables.j + 1]" } },
   statement: { label: "Inspect current statement" },
@@ -42,10 +44,11 @@ const registry = {
 
 const recording = await recordSourceExecution({
   source,
-  parse: input => parse(input, {
-    sourceType: "module",
-    plugins: ["typescript"],
-  }),
+  parse: (input) =>
+    parse(input, {
+      sourceType: "module",
+      plugins: ["typescript"],
+    }),
   mode: "hybrid",
   trackCalls: true,
   execution: {
@@ -93,12 +96,18 @@ when the host no longer needs it.
 ```ts
 import { testRegistry } from "@moyarich/moyaforge-ui/components/ExecutionBindings";
 
-const results = testRegistry(registry, [{
-  name: "compare adjacent values",
-  registryKey: "compare",
-  context: { variables: { j: 1 } },
-  expected: { indices: [1, 2] },
-}], expressionProvider);
+const results = testRegistry(
+  registry,
+  [
+    {
+      name: "compare adjacent values",
+      registryKey: "compare",
+      context: { variables: { j: 1 } },
+      expected: { indices: [1, 2] },
+    },
+  ],
+  expressionProvider,
+);
 
 console.log(results[0].passed); // true
 ```

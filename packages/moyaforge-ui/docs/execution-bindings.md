@@ -12,10 +12,11 @@ This is an opt-in, incremental implementation of [issue #370](https://github.com
 
 ```ts
 import { parse } from "@babel/parser";
-import { createExecution, createExecutionFrameBindings } from
-  "@moyarich/moyaforge-ui/components/ExecutionBindings";
-import { instrumentTypeScript } from
-  "@moyarich/moyaforge-ui/components/ExecutionInstrumentation";
+import {
+  createExecution,
+  createExecutionFrameBindings,
+} from "@moyarich/moyaforge-ui/components/ExecutionBindings";
+import { instrumentTypeScript } from "@moyarich/moyaforge-ui/components/ExecutionInstrumentation";
 
 const source = `
 export function bubbleSort(arr: number[]) {
@@ -36,7 +37,8 @@ const execution = createExecution();
 const instrumented = instrumentTypeScript({
   source,
   fileName: "bubbleSort.ts",
-  parse: input => parse(input, { sourceType: "module", plugins: ["typescript"] }),
+  parse: (input) =>
+    parse(input, { sourceType: "module", plugins: ["typescript"] }),
 });
 
 // The execution host compiles (e.g. with Sucrase) and executes instrumented.code, injecting
@@ -46,8 +48,8 @@ const bindings = createExecutionFrameBindings({
   controller: execution.controller,
   bindings: {
     values: { expr: "$variables.arr" },
-    activeIndex: { expr: "$variables.j" }
-  }
+    activeIndex: { expr: "$variables.j" },
+  },
 });
 
 const unsubscribe = bindings.subscribe(() => {
@@ -71,7 +73,7 @@ The path evaluator deliberately supports only safe property lookup expressions (
 
 ## Key contracts
 
-- **Algorithm owns execution:** the instrumenter inserts hooks into the *same* source rather than maintaining a manually duplicated trace implementation.
+- **Algorithm owns execution:** the instrumenter inserts hooks into the _same_ source rather than maintaining a manually duplicated trace implementation.
 - **Capture is immutable in meaning:** emitted frames hold serialized values from the moment of emission; later algorithm mutations do not change recorded values.
 - **Binding adapter owns reactivity:** a controller seek updates all subscribed adapters, and visualizers receive plain props.
 - **Playback does not re-execute:** seeking and playing frames never invokes the algorithm or custom execution emitters.
@@ -91,7 +93,8 @@ The same controller can be used with manually emitted frames or imported `Execut
 ```ts
 const recording = await recordSourceExecution({
   source,
-  parse: input => parse(input, { sourceType: "module", plugins: ["typescript"] }),
+  parse: (input) =>
+    parse(input, { sourceType: "module", plugins: ["typescript"] }),
   mode: "hybrid",
   trackCalls: true,
   execution: {
@@ -102,7 +105,9 @@ const recording = await recordSourceExecution({
 });
 const bindings = recording.bind({
   bindings: createVisualizerBindings("array", {
-    activeIndices: { expr: '$frame.event == "compare" || $frame.event == "swap" ? [$variables.j, $variables.j + 1] : []' },
+    activeIndices: {
+      expr: '$frame.event == "compare" || $frame.event == "swap" ? [$variables.j, $variables.j + 1] : []',
+    },
   }),
 });
 ```

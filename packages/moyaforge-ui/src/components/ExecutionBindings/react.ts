@@ -1,5 +1,8 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { createExecutionFrameBindings, type ExecutionBindingsOptions } from "./execution.js";
+import {
+  createExecutionFrameBindings,
+  type ExecutionBindingsOptions,
+} from "./execution.js";
 import type { BindingResult } from "./bindings.js";
 
 /**
@@ -7,7 +10,9 @@ import type { BindingResult } from "./bindings.js";
  * Keep binding definitions stable (e.g. module-level or useMemo) to avoid
  * recreating the headless adapter on unrelated renders.
  */
-export function useExecutionFrameBindings<T>(options: ExecutionBindingsOptions<T>): BindingResult<T> {
+export function useExecutionFrameBindings<T>(
+  options: ExecutionBindingsOptions<T>,
+): BindingResult<T> {
   const store = useMemo(
     () => createExecutionFrameBindings<T>({ ...options, lazy: true }),
     [
@@ -19,5 +24,9 @@ export function useExecutionFrameBindings<T>(options: ExecutionBindingsOptions<T
       options.validate,
     ],
   );
-  return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  return useSyncExternalStore(
+    store.subscribe,
+    store.getSnapshot,
+    store.getSnapshot,
+  );
 }

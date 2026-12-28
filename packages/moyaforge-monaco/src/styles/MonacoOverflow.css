@@ -37,10 +37,7 @@
   );
   --_mr-monaco-hover-border: var(
     --vscode-editorHoverWidget-border,
-    var(
-      --vscode-editorWidget-border,
-      var(--vscode-contrastBorder, transparent)
-    )
+    var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent))
   );
 }
 
@@ -144,10 +141,7 @@
   );
   border-color: var(
     --vscode-editorSuggestWidget-border,
-    var(
-      --vscode-editorWidget-border,
-      var(--vscode-contrastBorder, transparent)
-    )
+    var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent))
   );
 }
 .mf-monaco-overflow .hover-row-with-copy {
@@ -161,7 +155,9 @@
   opacity: 0;
   cursor: pointer;
 }
-.mf-monaco-overflow .hover-row-with-copy:is(:hover, :focus-within) .hover-copy-button {
+.mf-monaco-overflow
+  .hover-row-with-copy:is(:hover, :focus-within)
+  .hover-copy-button {
   opacity: 1;
 }
 .mf-monaco-overflow .hover-copy-button:is(:hover, :focus-visible) {

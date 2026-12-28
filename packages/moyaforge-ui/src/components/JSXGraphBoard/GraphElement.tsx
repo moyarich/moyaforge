@@ -19,7 +19,11 @@ import {
 import { registerGraphBoardCleanup, type GraphBoard } from "./GraphBoard.js";
 
 /** React lifetime for native JSXGraph geometry. Change the React key to reconstruct it. */
-export type GraphElementProps<T, TData = undefined, TMetadata extends GraphElementMetadata = GraphElementMetadata> = {
+export type GraphElementProps<
+  T,
+  TData = undefined,
+  TMetadata extends GraphElementMetadata = GraphElementMetadata,
+> = {
   /** Create the native object once per board/key lifetime. */
   create: (board: GraphBoard, data: TData) => T;
   /** Customize native point/glider infobox content; opt in with showInfobox. */
@@ -74,7 +78,11 @@ function visibilityTargets(element: unknown): VisibilityElement[] {
  *   create={(board) => board.create("point", [2, 3], { name: "A", showInfobox: true })}
  * />
  */
-export function GraphElement<T, TData = undefined, TMetadata extends GraphElementMetadata = GraphElementMetadata>({
+export function GraphElement<
+  T,
+  TData = undefined,
+  TMetadata extends GraphElementMetadata = GraphElementMetadata,
+>({
   data: inputData,
   create,
   onCreate,
@@ -89,12 +97,25 @@ export function GraphElement<T, TData = undefined, TMetadata extends GraphElemen
   const { board, hiddenIds, registerSidebarElement } = useGraphContext();
   const stableMetadata = useRef(metadata);
   const previous = stableMetadata.current;
-  if (previous !== metadata && (!previous || !metadata ||
-    Object.keys(previous).length !== Object.keys(metadata).length ||
-    Object.keys(metadata).some((key) => !Object.prototype.hasOwnProperty.call(previous, key) ||
-      (key === "domain" ? previous.domain?.length !== metadata.domain?.length ||
-        previous.domain?.some((value, index) => !Object.is(value, metadata.domain?.[index])) :
-        !Object.is(previous[key as keyof TMetadata], metadata[key as keyof TMetadata]))))) {
+  if (
+    previous !== metadata &&
+    (!previous ||
+      !metadata ||
+      Object.keys(previous).length !== Object.keys(metadata).length ||
+      Object.keys(metadata).some(
+        (key) =>
+          !Object.prototype.hasOwnProperty.call(previous, key) ||
+          (key === "domain"
+            ? previous.domain?.length !== metadata.domain?.length ||
+              previous.domain?.some(
+                (value, index) => !Object.is(value, metadata.domain?.[index]),
+              )
+            : !Object.is(
+                previous[key as keyof TMetadata],
+                metadata[key as keyof TMetadata],
+              )),
+      ))
+  ) {
     stableMetadata.current = metadata;
   }
   const entry = stableMetadata.current;
@@ -134,7 +155,11 @@ export function GraphElement<T, TData = undefined, TMetadata extends GraphElemen
         dispose = () => release.call(element);
       }
       const releaseInspection = inspect
-        ? registerNativeInspection(board, element, () => elementData.getSnapshot().metadata)
+        ? registerNativeInspection(
+            board,
+            element,
+            () => elementData.getSnapshot().metadata,
+          )
         : undefined;
       objects = owned();
       const consumerCleanup = latest.current.onCreate?.(element, board);
@@ -202,13 +227,7 @@ export function GraphElement<T, TData = undefined, TMetadata extends GraphElemen
       elementData.setMetadata();
       unregister?.();
     };
-  }, [
-    board,
-    registerSidebarElement,
-    sidebar,
-    elementData,
-    entry,
-  ]);
+  }, [board, registerSidebarElement, sidebar, elementData, entry]);
 
   useLayoutEffect(() => {
     if (!instance.current || (!sidebar && !instance.current.hiddenBySidebar))

@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { createExecution, createTraceSerializer, restoreTraceSnapshot } from "../../../../src/components/ExecutionBindings/index.js";
+import {
+  createExecution,
+  createTraceSerializer,
+  restoreTraceSnapshot,
+} from "../../../../src/components/ExecutionBindings/index.js";
 
 describe("trace serialization", () => {
   it("captures a circular graph without invoking accessors and preserves identity across frames", () => {
@@ -19,11 +23,13 @@ describe("trace serialization", () => {
     expect(right.node.value).toBe(20);
     const getNodeRef = (snapshot: typeof first) => {
       const root = snapshot.root;
-      if (typeof root !== "object" || root === null || !("$ref" in root)) throw new Error("Missing root reference");
+      if (typeof root !== "object" || root === null || !("$ref" in root))
+        throw new Error("Missing root reference");
       const rootNode = snapshot.heap[root.$ref];
       if (rootNode?.kind !== "object") throw new Error("Missing root object");
       const ref = rootNode.properties.node;
-      if (typeof ref !== "object" || ref === null || !("$ref" in ref)) throw new Error("Missing node reference");
+      if (typeof ref !== "object" || ref === null || !("$ref" in ref))
+        throw new Error("Missing node reference");
       return ref.$ref;
     };
     expect(getNodeRef(first)).toBe(getNodeRef(second));
@@ -41,7 +47,9 @@ describe("trace serialization", () => {
       big: 23n,
       timestamp: new Date("2022-01-01T00:00:00.000Z"),
     };
-    const snapshot = JSON.parse(JSON.stringify(createTraceSerializer().capture(input)));
+    const snapshot = JSON.parse(
+      JSON.stringify(createTraceSerializer().capture(input)),
+    );
     const result = restoreTraceSnapshot(snapshot) as typeof input;
     const decodedKey = result.visited.values().next().value;
     expect(result.distances.get(decodedKey!)).toBe(Infinity);
@@ -54,25 +62,43 @@ describe("trace serialization", () => {
   });
 
   it("never evaluates accessor properties during capture", () => {
-    const object = { get dangerous(): number { throw new Error("getter executed"); } };
-    const result = restoreTraceSnapshot(createTraceSerializer().capture(object)) as { dangerous: unknown };
+    const object = {
+      get dangerous(): number {
+        throw new Error("getter executed");
+      },
+    };
+    const result = restoreTraceSnapshot(
+      createTraceSerializer().capture(object),
+    ) as { dangerous: unknown };
     expect(result.dangerous).toBeUndefined();
   });
 });
 
 describe("capture policies", () => {
   it("redacts nested keys without reading accessors and limits collections", () => {
-    const execution = createExecution({ capture: { redactKeys: ["secret"], maxEntries: 3, maxStringLength: 5 } });
-    execution.emit({ event: "step", variables: {
-      nested: { get secret(): string { throw new Error("must not read"); }, visible: "ok" },
-      values: [1, 2, 3, 4],
-      text: "too long",
-    } });
+    const execution = createExecution({
+      capture: { redactKeys: ["secret"], maxEntries: 3, maxStringLength: 5 },
+    });
+    execution.emit({
+      event: "step",
+      variables: {
+        nested: {
+          get secret(): string {
+            throw new Error("must not read");
+          },
+          visible: "ok",
+        },
+        values: [1, 2, 3, 4],
+        text: "too long",
+      },
+    });
     const snapshot = execution.getRecording().frames[0].variables;
     expect(JSON.stringify(snapshot)).toContain("redacted");
     expect(JSON.stringify(snapshot)).toContain("truncated");
     expect(restoreTraceSnapshot(snapshot)).toMatchObject({
-      nested: { secret: undefined, visible: "ok" }, values: [1, 2, 3], text: undefined,
+      nested: { secret: undefined, visible: "ok" },
+      values: [1, 2, 3],
+      text: undefined,
     });
     execution.dispose();
   });
@@ -81,7 +107,9 @@ describe("capture policies", () => {
     const root: Record<string, unknown> = {};
     root.self = root;
     root.child = { value: 1 };
-    const result = restoreTraceSnapshot(createTraceSerializer({ maxDepth: 0 }).capture(root)) as typeof root;
+    const result = restoreTraceSnapshot(
+      createTraceSerializer({ maxDepth: 0 }).capture(root),
+    ) as typeof root;
     expect(result.self).toBe(result);
     expect(result.child).toBeUndefined();
     expect(() => createTraceSerializer({ maxDepth: -1 })).toThrow(RangeError);
@@ -95,6 +123,9 @@ it("captures opaque callable and symbol values without invoking them", () => {
   const snapshot = createTraceSerializer({ opaqueValues: true }).capture(value);
   expect(JSON.stringify(snapshot)).toContain('"$type":"function"');
   expect(JSON.stringify(snapshot)).toContain('"$type":"symbol"');
-  expect(restoreTraceSnapshot(snapshot)).toEqual({ callback: undefined, token: undefined });
+  expect(restoreTraceSnapshot(snapshot)).toEqual({
+    callback: undefined,
+    token: undefined,
+  });
   expect(callback).not.toHaveBeenCalled();
 });

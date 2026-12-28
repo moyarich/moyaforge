@@ -38,10 +38,7 @@ npx @moyarich/moyaforge-cli@latest add jsxgraph-board
 ```
 
 ```tsx
-import {
-  GraphElement,
-  JSXGraphBoard,
-} from "@/components/ui/JSXGraphBoard";
+import { GraphElement, JSXGraphBoard } from "@/components/ui/JSXGraphBoard";
 import "katex/dist/katex.min.css";
 
 export default function Example() {

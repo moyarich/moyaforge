@@ -1,16 +1,32 @@
-import { instrumentTypeScript, type InstrumentTypeScriptOptions } from "./index.js";
-import { createExecution, createExecutionFrameBindings, type ExecutionOptions, type ExecutionBindingsOptions } from "../ExecutionBindings/index.js";
+import {
+  instrumentTypeScript,
+  type InstrumentTypeScriptOptions,
+} from "./index.js";
+import {
+  createExecution,
+  createExecutionFrameBindings,
+  type ExecutionOptions,
+  type ExecutionBindingsOptions,
+} from "../ExecutionBindings/index.js";
 
 export interface SourceExecutionOptions<T> extends InstrumentTypeScriptOptions {
   readonly execution?: ExecutionOptions;
   /** Host compiles and runs the instrumented source; this library does not sandbox it. */
-  readonly run: (code: string, runtime: ReturnType<typeof createExecution>) => T | Promise<T>;
+  readonly run: (
+    code: string,
+    runtime: ReturnType<typeof createExecution>,
+  ) => T | Promise<T>;
 }
 
 /** Compose instrumentation and recording without prescribing a compiler or execution host. */
-export async function recordSourceExecution<T>(options: SourceExecutionOptions<T>) {
+export async function recordSourceExecution<T>(
+  options: SourceExecutionOptions<T>,
+) {
   const instrumented = instrumentTypeScript(options);
-  const execution = createExecution({ ...options.execution, capture: { opaqueValues: true, ...options.execution?.capture } });
+  const execution = createExecution({
+    ...options.execution,
+    capture: { opaqueValues: true, ...options.execution?.capture },
+  });
   try {
     const result = await options.run(instrumented.code, execution);
     return {

@@ -63,4 +63,3 @@ export async function collectGraph(ctx: BuildContext, spec: RegistrySpec) {
   await visit(spec.entry, spec.template);
   return { files, dependencies };
 }
-

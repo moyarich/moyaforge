@@ -197,19 +197,19 @@ Set the following public CSS properties on an ancestor of the editor to customiz
 overlay typography, the loading indicator and file-session layout. Private
 `--_mr-monaco-*` properties are implementation details.
 
-| Public property | Default |
-| --- | --- |
-| `--mr-monaco-menu-font` | `12px/normal system-ui, sans-serif` |
-| `--mr-monaco-hover-font` | `400 13px/1.5 system-ui, sans-serif` |
-| `--mr-monaco-widget-radius` | `6px` |
-| `--mr-monaco-loading-gap` | `0.625rem` |
-| `--mr-monaco-loading-padding` | `2rem` |
-| `--mr-monaco-loading-font` | `0.8125rem/1.5 system-ui, sans-serif` |
-| `--mr-monaco-loading-color` | `inherit` |
-| `--mr-monaco-loading-background` | `transparent` |
-| `--mr-monaco-loading-spin-duration` | `1s` |
-| `--mr-monaco-session-width` | `100%` |
-| `--mr-monaco-session-min-width` | `0` |
+| Public property                     | Default                               |
+| ----------------------------------- | ------------------------------------- |
+| `--mr-monaco-menu-font`             | `12px/normal system-ui, sans-serif`   |
+| `--mr-monaco-hover-font`            | `400 13px/1.5 system-ui, sans-serif`  |
+| `--mr-monaco-widget-radius`         | `6px`                                 |
+| `--mr-monaco-loading-gap`           | `0.625rem`                            |
+| `--mr-monaco-loading-padding`       | `2rem`                                |
+| `--mr-monaco-loading-font`          | `0.8125rem/1.5 system-ui, sans-serif` |
+| `--mr-monaco-loading-color`         | `inherit`                             |
+| `--mr-monaco-loading-background`    | `transparent`                         |
+| `--mr-monaco-loading-spin-duration` | `1s`                                  |
+| `--mr-monaco-session-width`         | `100%`                                |
+| `--mr-monaco-session-min-width`     | `0`                                   |
 
 ```css
 .custom-editor {
@@ -234,7 +234,9 @@ See the [changelog](CHANGELOG.md) for editor runtime and worker updates.
 ```ts
 import { createSourceDecorations } from "@moyarich/moyaforge-monaco/components/MonacoEditorReact";
 const decorations = createSourceDecorations([
-  { ranges: [{ file: "Solution.py", startLine: 3, endLine: 3 }],
-    options: { hoverMessage: { value: "Current operation" } } },
+  {
+    ranges: [{ file: "Solution.py", startLine: 3, endLine: 3 }],
+    options: { hoverMessage: { value: "Current operation" } },
+  },
 ]);
 ```

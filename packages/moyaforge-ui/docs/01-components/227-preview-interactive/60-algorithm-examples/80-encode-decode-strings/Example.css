@@ -10,7 +10,8 @@
   border-radius: 0.5rem;
   padding: 0.75rem;
 }
-.mf-encode-decode form, .mf-encode-decode-cells {
+.mf-encode-decode form,
+.mf-encode-decode-cells {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -28,5 +29,9 @@
 }
 .mf-encode-decode-cells .mf-encode-decode-active {
   border-color: var(--_mf-encode-decode-accent);
-  background: color-mix(in srgb, var(--_mf-encode-decode-accent) 15%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--_mf-encode-decode-accent) 15%,
+    transparent
+  );
 }

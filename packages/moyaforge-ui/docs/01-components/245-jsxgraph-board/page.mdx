@@ -33,7 +33,7 @@ Pass `metadata` to `GraphElement` to supply labels, colors and math notation to 
     metadata={{ id: "square", label: "Square", color: "#2563eb" }}
     create={(board) => board.create("mfexpression", [{ expression: "x^2" }])}
   />
-</JSXGraphBoard>;
+</JSXGraphBoard>
 ```
 
 Use `onRemoveElement(id)` and `onResetElements()` to manage a collection of native elements and functions together. Set `resetOptions={{ elements: true }}` to restore the collection without resetting the viewport.

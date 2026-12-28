@@ -20,11 +20,17 @@ describe("preview controller", () => {
 
   it("stops playback at the last step", () => {
     vi.useFakeTimers();
-    const controller = createPlaybackController({ steps: [{ state: 0 }, { state: 1 }], intervalMs: 100 });
+    const controller = createPlaybackController({
+      steps: [{ state: 0 }, { state: 1 }],
+      intervalMs: 100,
+    });
     try {
       controller.play();
       vi.advanceTimersByTime(100);
-      expect(controller.getSnapshot()).toMatchObject({ index: 1, playing: false });
+      expect(controller.getSnapshot()).toMatchObject({
+        index: 1,
+        playing: false,
+      });
     } finally {
       controller.dispose();
       vi.useRealTimers();

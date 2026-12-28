@@ -1,6 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 export const byName = (a: string, b: string) => a.localeCompare(b, "en");
-export const byCodeUnit = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+export const byCodeUnit = (a: string, b: string) =>
+  a < b ? -1 : a > b ? 1 : 0;
 
 export const kebab = (name: string) =>
   name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
@@ -37,4 +38,3 @@ export const pathExists = (path: string) =>
 export async function readJson<T>(path: string): Promise<T> {
   return JSON.parse(await readFile(path, "utf8")) as T;
 }
-

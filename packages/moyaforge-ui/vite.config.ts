@@ -9,7 +9,10 @@ const entry = Object.fromEntries(
   globSync("src/components/**/index.{ts,tsx}", { cwd: root })
     .sort()
     .map((file) => [
-      file.replaceAll("\\", "/").replace(/^src\//, "").replace(/\.tsx?$/, ""),
+      file
+        .replaceAll("\\", "/")
+        .replace(/^src\//, "")
+        .replace(/\.tsx?$/, ""),
       resolve(root, file),
     ]),
 );

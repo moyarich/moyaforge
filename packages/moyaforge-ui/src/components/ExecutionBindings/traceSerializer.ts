@@ -1,13 +1,36 @@
 /** JSON-safe, reference-aware snapshots of trusted execution data. */
 export type TraceValue =
-  | null | string | number | boolean
+  | null
+  | string
+  | number
+  | boolean
   | { readonly $ref: string }
-  | { readonly $type: "undefined" | "nan" | "infinity" | "-infinity" | "-zero" | "bigint" | "accessor" | "truncated" | "redacted" | "function" | "symbol"; readonly value?: string };
+  | {
+      readonly $type:
+        | "undefined"
+        | "nan"
+        | "infinity"
+        | "-infinity"
+        | "-zero"
+        | "bigint"
+        | "accessor"
+        | "truncated"
+        | "redacted"
+        | "function"
+        | "symbol";
+      readonly value?: string;
+    };
 
 export type TraceNode =
   | { readonly kind: "array"; readonly items: readonly TraceValue[] }
-  | { readonly kind: "object"; readonly properties: Readonly<Record<string, TraceValue>> }
-  | { readonly kind: "map"; readonly entries: readonly (readonly [TraceValue, TraceValue])[] }
+  | {
+      readonly kind: "object";
+      readonly properties: Readonly<Record<string, TraceValue>>;
+    }
+  | {
+      readonly kind: "map";
+      readonly entries: readonly (readonly [TraceValue, TraceValue])[];
+    }
   | { readonly kind: "set"; readonly values: readonly TraceValue[] }
   | { readonly kind: "date"; readonly time: number | null };
 
@@ -42,7 +65,8 @@ export interface TraceCaptureOptions {
 export function createTraceSerializer(options: TraceCaptureOptions = {}) {
   const limit = (value: number | undefined, fallback: number) => {
     if (value === undefined) return fallback;
-    if (!Number.isSafeInteger(value) || value < 0) throw new RangeError("Capture limits must be nonnegative safe integers");
+    if (!Number.isSafeInteger(value) || value < 0)
+      throw new RangeError("Capture limits must be nonnegative safe integers");
     return value;
   };
   const maxDepth = limit(options.maxDepth, 64);
@@ -55,14 +79,23 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
   let nextId = 1;
 
   const capture = (input: unknown): SerializedSnapshot => {
-    const heap: Record<string, TraceNode> = Object.create(null) as Record<string, TraceNode>;
+    const heap: Record<string, TraceNode> = Object.create(null) as Record<
+      string,
+      TraceNode
+    >;
     const visited = new WeakSet<object>();
     let objectCount = 0;
     const truncated = (): TraceValue => ({ $type: "truncated" });
 
     const visit = (value: unknown, depth = 0): TraceValue => {
-      if (typeof value === "string" && value.length > maxStringLength) return truncated();
-      if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+      if (typeof value === "string" && value.length > maxStringLength)
+        return truncated();
+      if (
+        value === null ||
+        typeof value === "string" ||
+        typeof value === "boolean"
+      )
+        return value;
       if (typeof value === "number") {
         if (Number.isNaN(value)) return { $type: "nan" };
         if (value === Infinity) return { $type: "infinity" };
@@ -71,9 +104,12 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
         return value;
       }
       if (typeof value === "undefined") return { $type: "undefined" };
-      if (typeof value === "bigint") return { $type: "bigint", value: String(value) };
-      if (options.opaqueValues && typeof value === "function") return { $type: "function" };
-      if (options.opaqueValues && typeof value === "symbol") return { $type: "symbol" };
+      if (typeof value === "bigint")
+        return { $type: "bigint", value: String(value) };
+      if (options.opaqueValues && typeof value === "function")
+        return { $type: "function" };
+      if (options.opaqueValues && typeof value === "symbol")
+        return { $type: "symbol" };
       if (typeof value !== "object") {
         throw new TypeError("Cannot capture functions or symbols in a trace");
       }
@@ -93,19 +129,34 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
         heap[id] = { kind: "array", items };
         for (let i = 0; i < Math.min(value.length, maxEntries); i++) {
           const descriptor = Object.getOwnPropertyDescriptor(value, String(i));
-          items.push(descriptor ? ("value" in descriptor ? visit(descriptor.value, depth + 1) : { $type: "accessor" }) : { $type: "undefined" });
+          items.push(
+            descriptor
+              ? "value" in descriptor
+                ? visit(descriptor.value, depth + 1)
+                : { $type: "accessor" }
+              : { $type: "undefined" },
+          );
         }
       } else if (value instanceof Map) {
         const entries: [TraceValue, TraceValue][] = [];
         heap[id] = { kind: "map", entries };
-        for (const [key, entryValue] of Map.prototype.entries.call(value) as MapIterator<[unknown, unknown]>) {
+        for (const [key, entryValue] of Map.prototype.entries.call(
+          value,
+        ) as MapIterator<[unknown, unknown]>) {
           if (entries.length >= maxEntries) break;
-          entries.push([visit(key, depth + 1), typeof key === "string" && redact.has(key) ? { $type: "redacted" } : visit(entryValue, depth + 1)]);
+          entries.push([
+            visit(key, depth + 1),
+            typeof key === "string" && redact.has(key)
+              ? { $type: "redacted" }
+              : visit(entryValue, depth + 1),
+          ]);
         }
       } else if (value instanceof Set) {
         const values: TraceValue[] = [];
         heap[id] = { kind: "set", values };
-        for (const item of Set.prototype.values.call(value) as SetIterator<unknown>) {
+        for (const item of Set.prototype.values.call(
+          value,
+        ) as SetIterator<unknown>) {
           if (values.length >= maxEntries) break;
           values.push(visit(item, depth + 1));
         }
@@ -113,12 +164,21 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
         const time = Date.prototype.getTime.call(value) as number;
         heap[id] = { kind: "date", time: Number.isNaN(time) ? null : time };
       } else {
-        const properties: Record<string, TraceValue> = Object.create(null) as Record<string, TraceValue>;
+        const properties: Record<string, TraceValue> = Object.create(
+          null,
+        ) as Record<string, TraceValue>;
         heap[id] = { kind: "object", properties };
         for (const key of Object.keys(value).slice(0, maxEntries)) {
-          if (redact.has(key)) { properties[key] = { $type: "redacted" }; continue; }
+          if (redact.has(key)) {
+            properties[key] = { $type: "redacted" };
+            continue;
+          }
           const descriptor = Object.getOwnPropertyDescriptor(value, key);
-          if (descriptor) properties[key] = "value" in descriptor ? visit(descriptor.value, depth + 1) : { $type: "accessor" };
+          if (descriptor)
+            properties[key] =
+              "value" in descriptor
+                ? visit(descriptor.value, depth + 1)
+                : { $type: "accessor" };
         }
       }
       return { $ref: id };
@@ -131,54 +191,87 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
 
 /** Restores a disconnected object graph; references within one frame retain identity. */
 export function restoreTraceSnapshot(snapshot: SerializedSnapshot): unknown {
-  const objects: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+  const objects: Record<string, unknown> = Object.create(null) as Record<
+    string,
+    unknown
+  >;
 
   for (const [id, node] of Object.entries(snapshot.heap)) {
     switch (node.kind) {
-      case "array": objects[id] = new Array(node.items.length); break;
-      case "object": objects[id] = Object.create(null) as object; break;
-      case "map": objects[id] = new Map(); break;
-      case "set": objects[id] = new Set(); break;
-      case "date": objects[id] = new Date(node.time ?? NaN); break;
+      case "array":
+        objects[id] = new Array(node.items.length);
+        break;
+      case "object":
+        objects[id] = Object.create(null) as object;
+        break;
+      case "map":
+        objects[id] = new Map();
+        break;
+      case "set":
+        objects[id] = new Set();
+        break;
+      case "date":
+        objects[id] = new Date(node.time ?? NaN);
+        break;
     }
   }
 
   const decode = (value: TraceValue): unknown => {
     if (value === null || typeof value !== "object") return value;
     if ("$ref" in value) {
-      if (!Object.hasOwn(objects, value.$ref)) throw new Error("Unknown trace reference: " + value.$ref);
+      if (!Object.hasOwn(objects, value.$ref))
+        throw new Error("Unknown trace reference: " + value.$ref);
       return objects[value.$ref];
     }
     switch (value.$type) {
-      case "undefined": return undefined;
-      case "nan": return NaN;
-      case "infinity": return Infinity;
-      case "-infinity": return -Infinity;
-      case "-zero": return -0;
-      case "bigint": return BigInt(value.value ?? "");
+      case "undefined":
+        return undefined;
+      case "nan":
+        return NaN;
+      case "infinity":
+        return Infinity;
+      case "-infinity":
+        return -Infinity;
+      case "-zero":
+        return -0;
+      case "bigint":
+        return BigInt(value.value ?? "");
       case "function":
       case "symbol":
       case "accessor":
       case "truncated":
-      case "redacted": return undefined;
+      case "redacted":
+        return undefined;
     }
   };
 
   for (const [id, node] of Object.entries(snapshot.heap)) {
     switch (node.kind) {
       case "array":
-        node.items.forEach((item, index) => { (objects[id] as unknown[])[index] = decode(item); });
+        node.items.forEach((item, index) => {
+          (objects[id] as unknown[])[index] = decode(item);
+        });
         break;
       case "object":
         for (const [key, value] of Object.entries(node.properties)) {
-          Object.defineProperty(objects[id], key, { value: decode(value), writable: true, enumerable: true, configurable: true });
+          Object.defineProperty(objects[id], key, {
+            value: decode(value),
+            writable: true,
+            enumerable: true,
+            configurable: true,
+          });
         }
         break;
       case "map":
-        for (const [key, value] of node.entries) (objects[id] as Map<unknown, unknown>).set(decode(key), decode(value));
+        for (const [key, value] of node.entries)
+          (objects[id] as Map<unknown, unknown>).set(
+            decode(key),
+            decode(value),
+          );
         break;
       case "set":
-        for (const value of node.values) (objects[id] as Set<unknown>).add(decode(value));
+        for (const value of node.values)
+          (objects[id] as Set<unknown>).add(decode(value));
         break;
     }
   }

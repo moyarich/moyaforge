@@ -1,7 +1,13 @@
 .mf-playback-controls {
   --_mr-playback-controls-gap: var(--mr-playback-controls-gap, 8px);
-  --_mr-playback-controls-control-padding: var(--mr-playback-controls-control-padding, 6px 10px);
-  --_mr-playback-controls-control-radius: var(--mr-playback-controls-control-radius, 6px);
+  --_mr-playback-controls-control-padding: var(
+    --mr-playback-controls-control-padding,
+    6px 10px
+  );
+  --_mr-playback-controls-control-radius: var(
+    --mr-playback-controls-control-radius,
+    6px
+  );
   font-size: var(--mr-playback-controls-font-size, 0.8125rem);
   line-height: 1.4;
   display: flex;
@@ -19,7 +25,10 @@
   font: inherit;
   color: inherit;
   background: var(--mr-playback-controls-control-background, transparent);
-  border: var(--mr-playback-controls-control-border, 1px solid light-dark(#d4d4d8, #52525b));
+  border: var(
+    --mr-playback-controls-control-border,
+    1px solid light-dark(#d4d4d8, #52525b)
+  );
   padding: var(--_mr-playback-controls-control-padding);
   border-radius: var(--_mr-playback-controls-control-radius);
   cursor: pointer;
@@ -35,7 +44,10 @@
   flex: 1 1 100px;
   width: auto;
   max-width: 100%;
-  accent-color: var(--mr-playback-controls-accent, light-dark(#2563eb, #60a5fa));
+  accent-color: var(
+    --mr-playback-controls-accent,
+    light-dark(#2563eb, #60a5fa)
+  );
 }
 
 .mf-playback-controls span {
@@ -45,12 +57,16 @@
 }
 
 .mf-playback-controls button[aria-pressed="true"] {
-  background: var(--mr-playback-controls-selected-background, light-dark(#e4e4e7, #3f3f46));
+  background: var(
+    --mr-playback-controls-selected-background,
+    light-dark(#e4e4e7, #3f3f46)
+  );
 }
 
 .mf-playback-controls button:focus-visible,
 .mf-playback-controls input:focus-visible {
-  outline: 2px solid var(--mr-playback-controls-accent, light-dark(#2563eb, #60a5fa));
+  outline: 2px solid
+    var(--mr-playback-controls-accent, light-dark(#2563eb, #60a5fa));
   outline-offset: 2px;
 }
 
@@ -87,7 +103,8 @@
   color: var(--mr-playback-controls-play-color, light-dark(white, #111827));
 }
 .mf-playback-speeds {
-  border: 1px solid var(--mr-playback-controls-speed-border, light-dark(#e4e4e7, #3f3f46));
+  border: 1px solid
+    var(--mr-playback-controls-speed-border, light-dark(#e4e4e7, #3f3f46));
   border-radius: var(--_mr-playback-controls-control-radius);
   padding: 2px;
 }
@@ -106,7 +123,10 @@
   font: inherit;
   color: inherit;
   background: var(--mr-playback-controls-control-background, transparent);
-  border: var(--mr-playback-controls-control-border, 1px solid light-dark(#d4d4d8, #52525b));
+  border: var(
+    --mr-playback-controls-control-border,
+    1px solid light-dark(#d4d4d8, #52525b)
+  );
   border-radius: var(--_mr-playback-controls-control-radius);
   padding: var(--_mr-playback-controls-control-padding);
 }
@@ -123,13 +143,17 @@
   color: color-mix(in srgb, currentColor 75%, transparent);
 }
 .mf-playback-speed-trigger:is(:hover, :focus-visible) {
-  background: var(--mr-playback-controls-selected-background, light-dark(#e4e4e7, #3f3f46));
+  background: var(
+    --mr-playback-controls-selected-background,
+    light-dark(#e4e4e7, #3f3f46)
+  );
 }
 .mf-playback-speed-slider {
   box-sizing: border-box;
   width: min(15rem, 95vw);
   padding: 0.75rem;
-  border: 1px solid var(--mr-playback-controls-speed-border, light-dark(#e4e4e7, #3f3f46));
+  border: 1px solid
+    var(--mr-playback-controls-speed-border, light-dark(#e4e4e7, #3f3f46));
   border-radius: var(--_mr-playback-controls-control-radius);
   background: var(--mf-color-surface, light-dark(white, #202023));
   color: inherit;
@@ -151,7 +175,9 @@
   align-items: center;
   gap: var(--_mr-playback-controls-gap);
 }
-.mf-playback-speed-slider label { display: contents; }
+.mf-playback-speed-slider label {
+  display: contents;
+}
 .mf-playback-speed-slider input[type="range"] {
   grid-area: 2 / 1 / 3 / -1;
   width: 100%;
@@ -163,7 +189,10 @@
   font: inherit;
   color: inherit;
   background: transparent;
-  border: var(--mr-playback-controls-control-border, 1px solid light-dark(#d4d4d8, #52525b));
+  border: var(
+    --mr-playback-controls-control-border,
+    1px solid light-dark(#d4d4d8, #52525b)
+  );
   border-radius: var(--_mr-playback-controls-control-radius);
   font-variant-numeric: tabular-nums;
 }

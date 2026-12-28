@@ -14,7 +14,11 @@ it("renders the selected recorded frame through the React adapter", () => {
         controller: execution.controller,
         bindings,
       });
-      return <span>{result.status === "ready" ? result.props.value : result.status}</span>;
+      return (
+        <span>
+          {result.status === "ready" ? result.props.value : result.status}
+        </span>
+      );
     }
     execution.controller.seek(0);
     expect(renderToStaticMarkup(<Visualizer />)).toBe("<span>1</span>");
@@ -35,7 +39,11 @@ it("does not subscribe during server rendering", () => {
         controller: execution.controller,
         bindings: { value: { expr: "$variables.value" } },
       });
-      return <span>{result.status === "ready" ? result.props.value : result.status}</span>;
+      return (
+        <span>
+          {result.status === "ready" ? result.props.value : result.status}
+        </span>
+      );
     }
     expect(renderToStaticMarkup(<Visualizer />)).toBe("<span>7</span>");
     expect(subscribe).not.toHaveBeenCalled();

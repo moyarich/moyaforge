@@ -60,11 +60,22 @@ export interface ExecutionSnapshot {
   readonly frame?: TraceFrame;
   readonly previousFrame?: TraceFrame;
   readonly playing: boolean;
-  readonly reason: "initial" | "append" | "seek" | "next" | "previous" | "play" | "pause" | "reset";
+  readonly reason:
+    | "initial"
+    | "append"
+    | "seek"
+    | "next"
+    | "previous"
+    | "play"
+    | "pause"
+    | "reset";
 }
 
 /** Records snapshots rather than retaining references to mutable algorithm values. */
-export function createTraceRecorder(startId = 0, capture?: TraceCaptureOptions) {
+export function createTraceRecorder(
+  startId = 0,
+  capture?: TraceCaptureOptions,
+) {
   const serializer = createTraceSerializer(capture);
   const frames: TraceFrame[] = [];
   const listeners = new Set<(frame: TraceFrame) => void>();
@@ -73,11 +84,23 @@ export function createTraceRecorder(startId = 0, capture?: TraceCaptureOptions) 
       const frame: TraceFrame = Object.freeze({
         id: startId + frames.length,
         event: input.event,
-        ...(input.stack ? { stack: Object.freeze(input.stack.map(call => Object.freeze({ ...call }))) } : {}),
-        ...(input.registryKey === undefined ? {} : { registryKey: input.registryKey }),
-        ...(input.source === undefined ? {} : { source: Object.freeze({ ...input.source }) }),
+        ...(input.stack
+          ? {
+              stack: Object.freeze(
+                input.stack.map((call) => Object.freeze({ ...call })),
+              ),
+            }
+          : {}),
+        ...(input.registryKey === undefined
+          ? {}
+          : { registryKey: input.registryKey }),
+        ...(input.source === undefined
+          ? {}
+          : { source: Object.freeze({ ...input.source }) }),
         variables: serializer.capture(input.variables),
-        ...(input.payload === undefined ? {} : { payload: serializer.capture(input.payload) }),
+        ...(input.payload === undefined
+          ? {}
+          : { payload: serializer.capture(input.payload) }),
       });
       frames.push(frame);
       for (const listener of [...listeners]) listener(frame);
@@ -85,7 +108,9 @@ export function createTraceRecorder(startId = 0, capture?: TraceCaptureOptions) 
     },
     subscribe(listener: (frame: TraceFrame) => void) {
       listeners.add(listener);
-      return () => { listeners.delete(listener); };
+      return () => {
+        listeners.delete(listener);
+      };
     },
     getRecording(): ExecutionRecording {
       return { version: 1, frames: frames.slice() };
@@ -109,14 +134,20 @@ export function createExecutionController(
   dispose(): void;
 } {
   const intervalMs = options.intervalMs ?? 500;
-  if (!(Number.isFinite(intervalMs) && intervalMs > 0)) throw new RangeError("intervalMs must be positive");
+  if (!(Number.isFinite(intervalMs) && intervalMs > 0))
+    throw new RangeError("intervalMs must be positive");
   const frames = [...initialFrames];
   const listeners = new Set<() => void>();
   let disposed = false;
   let timer: ReturnType<typeof setInterval> | undefined;
   let index = frames.length ? 0 : -1;
   let snapshot: ExecutionSnapshot = {
-    index, frameCount: frames.length, frame: frames[index], previousFrame: undefined, playing: false, reason: "initial",
+    index,
+    frameCount: frames.length,
+    frame: frames[index],
+    previousFrame: undefined,
+    playing: false,
+    reason: "initial",
   };
 
   const publish = (reason: ExecutionSnapshot["reason"]) => {
@@ -154,7 +185,9 @@ export function createExecutionController(
     subscribe(listener) {
       if (disposed) throw new Error("Controller has been disposed");
       listeners.add(listener);
-      return () => { listeners.delete(listener); };
+      return () => {
+        listeners.delete(listener);
+      };
     },
     getFrames: () => frames.slice(),
     append(frame) {
@@ -163,7 +196,10 @@ export function createExecutionController(
       if (index === -1) index = 0;
       publish("append");
     },
-    seek: (next) => { pause(); seek(next); },
+    seek: (next) => {
+      pause();
+      seek(next);
+    },
     next() {
       pause();
       if (index + 1 < frames.length) seek(index + 1, "next");
@@ -209,10 +245,17 @@ export interface ExecutionOptions {
  * This does not evaluate arbitrary source code or automatically instrument it.
  */
 export function createExecution(options: ExecutionOptions = {}) {
-  if (options.recording && options.recording.version !== 1) throw new Error("Unsupported recording version");
-  const recorder = createTraceRecorder(options.recording?.frames.length ?? 0, options.capture);
-  const controller = createExecutionController(options.recording?.frames ?? [], { intervalMs: options.intervalMs });
-  const forward = recorder.subscribe(frame => controller.append(frame));
+  if (options.recording && options.recording.version !== 1)
+    throw new Error("Unsupported recording version");
+  const recorder = createTraceRecorder(
+    options.recording?.frames.length ?? 0,
+    options.capture,
+  );
+  const controller = createExecutionController(
+    options.recording?.frames ?? [],
+    { intervalMs: options.intervalMs },
+  );
+  const forward = recorder.subscribe((frame) => controller.append(frame));
   const emitters = new Map<string, (input: EmitEvent) => void>();
   let disposed = false;
   const stack: ExecutionCall[] = [];
@@ -223,10 +266,21 @@ export function createExecution(options: ExecutionOptions = {}) {
   return {
     controller,
     /** Explicit immutable context, safe to retain across await and yield. */
-    createCallContext(name: string, parent?: ExecutionCallContext): ExecutionCallContext {
+    createCallContext(
+      name: string,
+      parent?: ExecutionCallContext,
+    ): ExecutionCallContext {
       if (disposed) throw new Error("Execution has been disposed");
-      const ancestors = parent?.stack ?? (stack.length ? [...(synchronousParents.at(-1)?.stack ?? []), ...stack] : pendingParent?.stack ?? []);
-      const call = Object.freeze({ id: nextCallId++, name, parentId: ancestors.at(-1)?.id });
+      const ancestors =
+        parent?.stack ??
+        (stack.length
+          ? [...(synchronousParents.at(-1)?.stack ?? []), ...stack]
+          : (pendingParent?.stack ?? []));
+      const call = Object.freeze({
+        id: nextCallId++,
+        name,
+        parentId: ancestors.at(-1)?.id,
+      });
       return Object.freeze({ stack: Object.freeze([...ancestors, call]) });
     },
     /** Propagate a parent only during synchronous invocation, never across suspension. */
@@ -234,38 +288,73 @@ export function createExecution(options: ExecutionOptions = {}) {
       if (disposed) throw new Error("Execution has been disposed");
       const previous = pendingParent;
       pendingParent = parent;
-      try { return invoke(); } finally { pendingParent = previous; }
+      try {
+        return invoke();
+      } finally {
+        pendingParent = previous;
+      }
     },
     enterCall(name: string): number {
       if (disposed) throw new Error("Execution has been disposed");
       const id = nextCallId++;
-      const inherited = stack.length ? synchronousParents.at(-1) : pendingParent;
+      const inherited = stack.length
+        ? synchronousParents.at(-1)
+        : pendingParent;
       synchronousParents.push(inherited);
-      stack.push({ id, name, parentId: stack.at(-1)?.id ?? inherited?.stack.at(-1)?.id });
+      stack.push({
+        id,
+        name,
+        parentId: stack.at(-1)?.id ?? inherited?.stack.at(-1)?.id,
+      });
       return id;
     },
     exitCall(id: number): void {
-      if (stack.at(-1)?.id !== id) throw new Error("Unbalanced execution call stack");
+      if (stack.at(-1)?.id !== id)
+        throw new Error("Unbalanced execution call stack");
       stack.pop();
       synchronousParents.pop();
     },
     recorder,
-    emit(input: EmitEvent & { readonly emitter?: string; readonly callContext?: ExecutionCallContext }) {
+    emit(
+      input: EmitEvent & {
+        readonly emitter?: string;
+        readonly callContext?: ExecutionCallContext;
+      },
+    ) {
       if (disposed) throw new Error("Execution has been disposed");
       const name = input.emitter ?? "trace";
       const registry = options.registry;
       const key = input.registryKey ?? input.event;
-      const entry = key !== undefined && registry && Object.hasOwn(registry, key)
-        ? Object.getOwnPropertyDescriptor(registry, key) : undefined;
-      if (entry && !("value" in entry)) throw new Error("Registry accessors are not supported");
+      const entry =
+        key !== undefined && registry && Object.hasOwn(registry, key)
+          ? Object.getOwnPropertyDescriptor(registry, key)
+          : undefined;
+      if (entry && !("value" in entry))
+        throw new Error("Registry accessors are not supported");
       const { callContext, ...event } = input;
-      const captured = { ...event, stack: callContext?.stack ?? input.stack ?? [...(synchronousParents.at(-1)?.stack ?? pendingParent?.stack ?? []), ...stack] };
-      const resolved = entry ? {
-        ...captured,
-        payload: resolveBindingDefinition(entry.value, {
-          variables: input.variables, registry, frame: captured,
-        }, options.expressionProvider ?? createPathExpressionProvider<BindingContext>()),
-      } : captured;
+      const captured = {
+        ...event,
+        stack: callContext?.stack ??
+          input.stack ?? [
+            ...(synchronousParents.at(-1)?.stack ?? pendingParent?.stack ?? []),
+            ...stack,
+          ],
+      };
+      const resolved = entry
+        ? {
+            ...captured,
+            payload: resolveBindingDefinition(
+              entry.value,
+              {
+                variables: input.variables,
+                registry,
+                frame: captured,
+              },
+              options.expressionProvider ??
+                createPathExpressionProvider<BindingContext>(),
+            ),
+          }
+        : captured;
       if (name === "trace") return recorder.emit(resolved);
       const handler = emitters.get(name);
       if (!handler) throw new Error("Unknown emitter: " + name);
@@ -274,13 +363,19 @@ export function createExecution(options: ExecutionOptions = {}) {
     },
     registerEmitter(name: string, handler: (input: EmitEvent) => void) {
       if (disposed) throw new Error("Execution has been disposed");
-      if (name === "trace" || emitters.has(name)) throw new Error("Emitter name is reserved or already registered");
+      if (name === "trace" || emitters.has(name))
+        throw new Error("Emitter name is reserved or already registered");
       emitters.set(name, handler);
-      return () => { if (emitters.get(name) === handler) emitters.delete(name); };
+      return () => {
+        if (emitters.get(name) === handler) emitters.delete(name);
+      };
     },
     getRecording(): ExecutionRecording {
       const original = options.recording?.frames ?? [];
-      return { version: 1, frames: [...original, ...recorder.getRecording().frames] };
+      return {
+        version: 1,
+        frames: [...original, ...recorder.getRecording().frames],
+      };
     },
     dispose() {
       if (disposed) return;
@@ -303,37 +398,58 @@ export interface ExecutionBindingsOptions<T> {
 }
 
 /** Projects the current playback frame into the same context as live bindings. */
-export function createExecutionFrameBindings<T>(options: ExecutionBindingsOptions<T>) {
+export function createExecutionFrameBindings<T>(
+  options: ExecutionBindingsOptions<T>,
+) {
   let previousSnapshot: ExecutionSnapshot | undefined;
   let previousContext: BindingContext | undefined;
   const source: ReadableStore<BindingContext> = {
     getSnapshot() {
       const snapshot = options.controller.getSnapshot();
-      if (snapshot === previousSnapshot && previousContext) return previousContext;
+      if (snapshot === previousSnapshot && previousContext)
+        return previousContext;
       previousSnapshot = snapshot;
       const variables = snapshot.frame
-        ? restoreTraceSnapshot(snapshot.frame.variables) as Record<string, unknown>
+        ? (restoreTraceSnapshot(snapshot.frame.variables) as Record<
+            string,
+            unknown
+          >)
         : {};
       const previousVariables = snapshot.previousFrame
         ? restoreTraceSnapshot(snapshot.previousFrame.variables)
         : undefined;
       previousContext = {
         variables,
-        frame: snapshot.frame ? { ...snapshot.frame, payload: snapshot.frame.payload ? restoreTraceSnapshot(snapshot.frame.payload) : undefined } : undefined,
+        frame: snapshot.frame
+          ? {
+              ...snapshot.frame,
+              payload: snapshot.frame.payload
+                ? restoreTraceSnapshot(snapshot.frame.payload)
+                : undefined,
+            }
+          : undefined,
         previous: snapshot.previousFrame
-          ? { ...snapshot.previousFrame, variables: previousVariables, payload: snapshot.previousFrame.payload ? restoreTraceSnapshot(snapshot.previousFrame.payload) : undefined }
+          ? {
+              ...snapshot.previousFrame,
+              variables: previousVariables,
+              payload: snapshot.previousFrame.payload
+                ? restoreTraceSnapshot(snapshot.previousFrame.payload)
+                : undefined,
+            }
           : undefined,
         registry: options.registry,
         context: options.context,
       };
       return previousContext;
     },
-    subscribe: listener => options.controller.subscribe(listener),
+    subscribe: (listener) => options.controller.subscribe(listener),
   };
   return createExpressionBindings<BindingContext, T>({
     source,
     bindings: options.bindings,
-    expressionProvider: options.expressionProvider ?? createPathExpressionProvider<BindingContext>(),
+    expressionProvider:
+      options.expressionProvider ??
+      createPathExpressionProvider<BindingContext>(),
     validate: options.validate,
     lazy: options.lazy,
   });

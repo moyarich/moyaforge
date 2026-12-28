@@ -14,8 +14,14 @@ export default function BigOEditor(props: Props) {
       renderPreview={(currentFiles, output) => (
         <BigOPreview
           output={output}
-          source={currentFiles.find((file) => file.name === "Example.tsx")?.value ?? ""}
-          styles={currentFiles.find((file) => file.name === "Example.css")?.value ?? ""}
+          source={
+            currentFiles.find((file) => file.name === "Example.tsx")?.value ??
+            ""
+          }
+          styles={
+            currentFiles.find((file) => file.name === "Example.css")?.value ??
+            ""
+          }
         />
       )}
     />

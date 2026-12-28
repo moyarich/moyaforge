@@ -75,7 +75,9 @@ export default function Example() {
         }}
         renderInfobox={({ element, metadata }) => (
           <GraphInfobox color={metadata?.color}>
-            <strong>{metadata?.label} {element.name}</strong>
+            <strong>
+              {metadata?.label} {element.name}
+            </strong>
             <span>{metadata?.category}</span>
             <span>{metadata?.explanation}</span>
           </GraphInfobox>
@@ -115,7 +117,9 @@ export default function NativeCurve() {
       renderInfobox={({ x, y }) => (
         <GraphInfobox color="#1e40af" style={{ color: "white" }}>
           <strong>y = x²</strong>
-          <span>({x.toFixed(2)}, {y.toFixed(2)})</span>
+          <span>
+            ({x.toFixed(2)}, {y.toFixed(2)})
+          </span>
           <span>Slope = {(2 * x).toFixed(2)}</span>
         </GraphInfobox>
       )}
@@ -203,7 +207,9 @@ export default function ExpressionCurve() {
               {metadata?.label}
               {anchor !== element.inspectionGlider && " (endpoint)"}
             </strong>
-            <span>({x.toFixed(2)}, {y.toFixed(2)})</span>
+            <span>
+              ({x.toFixed(2)}, {y.toFixed(2)})
+            </span>
             <span>Slope = {data.slope(x).toFixed(2)}</span>
           </GraphInfobox>
         )}

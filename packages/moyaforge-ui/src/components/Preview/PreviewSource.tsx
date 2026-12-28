@@ -7,7 +7,10 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { HighlightedCode, type CodeHighlight } from "../HighlightedCode/HighlightedCode.js";
+import {
+  HighlightedCode,
+  type CodeHighlight,
+} from "../HighlightedCode/HighlightedCode.js";
 import { usePreview } from "./PreviewContext.js";
 
 /** Source slot options, including an optional custom child or raw code string. */
@@ -64,7 +67,11 @@ export function PreviewSource({
       hidden={view === "preview"}
       {...props}
     >
-      <HighlightedCode code={displayCode} language={language} highlights={highlights} />
+      <HighlightedCode
+        code={displayCode}
+        language={language}
+        highlights={highlights}
+      />
     </pre>
   );
 }

@@ -1,5 +1,17 @@
-export const operationIds = ["initialize", "encode", "encoded", "start", "cursor", "delimiter", "length", "advance", "extract", "next", "done"] as const;
-export type Operation = typeof operationIds[number];
+export const operationIds = [
+  "initialize",
+  "encode",
+  "encoded",
+  "start",
+  "cursor",
+  "delimiter",
+  "length",
+  "advance",
+  "extract",
+  "next",
+  "done",
+] as const;
+export type Operation = (typeof operationIds)[number];
 
 export const annotatedFiles = {
   "Solution.cs": `string Encode(string[] values) {

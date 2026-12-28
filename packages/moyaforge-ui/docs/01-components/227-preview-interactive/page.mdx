@@ -87,7 +87,11 @@ function PlainSource({ code, file }: PreviewInteractiveSourceRendererProps) {
   return <pre aria-label={file}>{code}</pre>;
 }
 
-<PreviewInteractiveSource files={files} highlights={ranges} renderer={PlainSource} />
+<PreviewInteractiveSource
+  files={files}
+  highlights={ranges}
+  renderer={PlainSource}
+/>;
 ```
 
 For Monaco, adapt the supplied highlights using the native decoration API in your renderer and use a read-only editor when displaying a fixed trace. Keep the renderer component identity stable between frames.

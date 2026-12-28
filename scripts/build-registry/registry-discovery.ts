@@ -1,6 +1,10 @@
 import { readdir } from "node:fs/promises";
 import { basename, extname, resolve } from "node:path";
-import type { BuildContext, RegistrySpec, SourceContext } from "./registry-types.ts";
+import type {
+  BuildContext,
+  RegistrySpec,
+  SourceContext,
+} from "./registry-types.ts";
 import { isFile, kebab, pathExists } from "./registry-utils.ts";
 
 export async function discoverSpecs(ctx: BuildContext) {
@@ -62,4 +66,3 @@ export async function discoverSpecs(ctx: BuildContext) {
 
   return specs;
 }
-

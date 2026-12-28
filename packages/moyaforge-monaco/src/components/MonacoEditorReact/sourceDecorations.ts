@@ -20,10 +20,12 @@ export function createSourceDecorations(
   annotations: readonly MonacoSourceAnnotation[],
   defaults: editor.IModelDecorationOptions = {},
 ): MonacoFileDecorations {
-  const files: Record<string, editor.IModelDeltaDecoration[]> = Object.create(null);
+  const files: Record<string, editor.IModelDeltaDecoration[]> =
+    Object.create(null);
   for (const annotation of annotations) {
     for (const source of annotation.ranges) {
-      const wholeLine = source.startColumn === undefined && source.endColumn === undefined;
+      const wholeLine =
+        source.startColumn === undefined && source.endColumn === undefined;
       const range: IRange = {
         startLineNumber: source.startLine,
         endLineNumber: source.endLine,
@@ -31,7 +33,9 @@ export function createSourceDecorations(
         endColumn: source.endColumn ?? Number.MAX_SAFE_INTEGER,
       };
       const options: editor.IModelDecorationOptions = {
-        ...(wholeLine ? { isWholeLine: true, className: "mf-monaco-highlight-line" } : { inlineClassName: "mf-monaco-highlight-inline" }),
+        ...(wholeLine
+          ? { isWholeLine: true, className: "mf-monaco-highlight-line" }
+          : { inlineClassName: "mf-monaco-highlight-inline" }),
         ...defaults,
         ...annotation.options,
       };

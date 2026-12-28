@@ -9,7 +9,13 @@ import {
   PreviewActions,
 } from "../../src/components/Preview/index.js";
 import { PreviewCode } from "../../src/components/PreviewCode/index.js";
-import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveControls, PreviewInteractiveContent, PreviewInteractiveOutput } from "../../src/components/PreviewInteractive/index.js";
+import {
+  PreviewInteractive,
+  PreviewInteractiveSource,
+  PreviewInteractiveControls,
+  PreviewInteractiveContent,
+  PreviewInteractiveOutput,
+} from "../../src/components/PreviewInteractive/index.js";
 
 test("shared output has its own accessible toggle and stays mounted when collapsed", () => {
   const html = renderToStaticMarkup(
@@ -51,12 +57,11 @@ test("code and interactive previews reuse output slots without an editor", () =>
     >
       Result
     </PreviewCode>,
-    <PreviewInteractive
-      title="Interactive"
-      showOutput={false}
-    >
+    <PreviewInteractive title="Interactive" showOutput={false}>
       <PreviewInteractiveSource files={{ "a.js": "const a = 1" }} />
-      <PreviewInteractiveControls><button>Control</button></PreviewInteractiveControls>
+      <PreviewInteractiveControls>
+        <button>Control</button>
+      </PreviewInteractiveControls>
       <PreviewInteractiveContent>Result</PreviewInteractiveContent>
       <PreviewInteractiveOutput>{output}</PreviewInteractiveOutput>
     </PreviewInteractive>,
