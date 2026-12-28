@@ -13,7 +13,7 @@ export const annotatedFiles: Record<string, string> = {
   "Java.java": source1,
   "C++.cpp": source2,
   "JavaScript.js": source3,
-  "C#.cs": source4,
+  "CSharp.cs": source4,
   "Go.go": source5,
   "Kotlin.kt": source6,
   "Swift.swift": source7,
