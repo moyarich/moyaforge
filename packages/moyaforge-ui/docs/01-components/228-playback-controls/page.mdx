@@ -87,3 +87,30 @@ Set `speedStep` to change the increment for both inputs. Choose an increment tha
   speedStep={0.1}
 />
 ```
+
+## Props
+
+A `?` suffix marks an optional prop.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `stepCount` | `number` | — | Total steps. |
+| `index` | `number` | — | Current zero-based step. |
+| `playing` | `boolean` | — | Current playback state. |
+| `speed` | `number` | — | Current playback rate. |
+| `onSeek` | `(index: number) => void` | — | Requests a step change. |
+| `onPlayingChange` | `(playing: boolean) => void` | — | Requests play or pause. |
+| `onSpeedChange` | `(speed: number) => void` | — | Requests a speed change. |
+| `speedOptions?` | `readonly number[]` | [0.5, 1, 2] | Preset rates. |
+| `speedStep?` | `number` | 0.05 | Slider and numeric input increment. |
+| `speedControl?` | `"buttons" \| "select" \| "slider" \| "none"` | buttons | Speed control presentation. |
+| `showBoundaryButtons?` | `boolean` | true | Show first and last step buttons. |
+| `showPosition?` | `boolean` | true | Show step counter. |
+| `showSeek?` | `boolean` | true | Show seek slider. |
+| `playFirst?` | `boolean` | false | Place play control first visually. |
+| `className?` | `string` | — | Additional root classes. |
+| `style?` | `CSSProperties` | — | Root inline styles. |
+
+### ControllerPlaybackControls
+
+Requires `controller: PlaybackController<T>`. The controller supplies the seven required playback state and callback props above; all remaining optional presentation props are accepted.
