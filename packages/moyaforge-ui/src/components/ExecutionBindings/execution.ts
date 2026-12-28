@@ -81,8 +81,11 @@ export function createTraceRecorder(
   const listeners = new Set<(frame: TraceFrame) => void>();
   return {
     emit(input: EmitEvent): TraceFrame {
+      const id = startId + frames.length;
+      if (!Number.isSafeInteger(id) || id < 0)
+        throw new RangeError("Trace frame ID range exhausted");
       const frame: TraceFrame = Object.freeze({
-        id: startId + frames.length,
+        id,
         event: input.event,
         ...(input.stack
           ? {
@@ -247,12 +250,27 @@ export interface ExecutionOptions {
 export function createExecution(options: ExecutionOptions = {}) {
   if (options.recording && options.recording.version !== 1)
     throw new Error("Unsupported recording version");
+  const original = [...(options.recording?.frames ?? [])];
+  let lastFrameId = -1;
+  let lastCallId = -1;
+  for (const frame of original) {
+    if (!Number.isSafeInteger(frame.id) || frame.id <= lastFrameId)
+      throw new Error("Recording frame IDs must be increasing nonnegative safe integers");
+    lastFrameId = frame.id;
+    for (const call of frame.stack ?? []) {
+      if (!Number.isSafeInteger(call.id) || call.id < 0)
+        throw new Error("Invalid recording call ID");
+      lastCallId = Math.max(lastCallId, call.id);
+    }
+  }
+  if (lastFrameId === Number.MAX_SAFE_INTEGER || lastCallId === Number.MAX_SAFE_INTEGER)
+    throw new Error("Recording ID range exhausted");
   const recorder = createTraceRecorder(
-    options.recording?.frames.length ?? 0,
+    lastFrameId + 1,
     options.capture,
   );
   const controller = createExecutionController(
-    options.recording?.frames ?? [],
+    original,
     { intervalMs: options.intervalMs },
   );
   const forward = recorder.subscribe((frame) => controller.append(frame));
@@ -260,7 +278,7 @@ export function createExecution(options: ExecutionOptions = {}) {
   let disposed = false;
   const stack: ExecutionCall[] = [];
   const synchronousParents: (ExecutionCallContext | undefined)[] = [];
-  let nextCallId = 0;
+  let nextCallId = lastCallId + 1;
   let pendingParent: ExecutionCallContext | undefined;
 
   return {
@@ -371,7 +389,6 @@ export function createExecution(options: ExecutionOptions = {}) {
       };
     },
     getRecording(): ExecutionRecording {
-      const original = options.recording?.frames ?? [];
       return {
         version: 1,
         frames: [...original, ...recorder.getRecording().frames],
