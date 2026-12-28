@@ -81,7 +81,6 @@ For live previews, set `layout="split-vertical"` to place the editor above the p
 
 Live mode requires `renderPreview` and does not accept `runSource` or `direction`. Custom execution requires both `runSource` and `renderOutput`. Built-in execution needs neither. Execution modes do not accept `layout`.
 
-
 ## Run programs in multiple languages
 
 Install `preview-code-editor` once. JavaScript, TypeScript and Python runners are included and selected automatically by the active file's language or extension. Each file is executed as a standalone program; use `runSource` for multi-file projects.
@@ -224,11 +223,6 @@ For a live preview, pass a zero-argument `renderOutput` alongside `renderPreview
 ## Styling
 
 The component uses the Preview frame tokens, including `--mf-preview-padding`, and the Monaco editor tokens documented in [Monaco Editor React](/ui/components/monaco-editor/monaco-editor-react).
-
-## Examples
-
-- [Editable source with Monaco](/ui/components/preview-code-editor/editable-source-with-monaco) shows the integration code, worker setup, editable TSX and CSS, and a live renderer.
-- [Console output](/ui/components/preview-code-editor/console-output) demonstrates structured messages, tables and runtime errors.
 
 ## Dynamic source highlighting
 
