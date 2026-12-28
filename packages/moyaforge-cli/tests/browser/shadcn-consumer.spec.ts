@@ -21,16 +21,20 @@ let consumer: ShadcnConsumer;
 
 /** npm installation, shadcn scaffolding, typecheck and build are setup, not browser assertions. */
 async function prepareShadcnConsumer(): Promise<ShadcnConsumer> {
-  const ref =
-    process.env.MOYAFORGE_REGISTRY_REF ??
-    (await run("git", ["rev-parse", "HEAD"], repo)).trim();
+  // CI validates the checked-out registry without depending on GitHub's raw
+  // content CDN. Set MOYAFORGE_REGISTRY_SOURCE=github to exercise remote fetch.
+  const useLocalRegistry = process.env.MOYAFORGE_REGISTRY_SOURCE !== "github";
+  const ref = useLocalRegistry
+    ? ""
+    : (process.env.MOYAFORGE_REGISTRY_REF ??
+      (await run("git", ["rev-parse", "HEAD"], repo)).trim());
   const root = await mkdtemp(join(tmpdir(), "moyaforge-shadcn-consumer-"));
   let registryServer: Server | undefined;
   let server: ChildProcess | undefined;
-  let registryItem = `moyarich/moyaforge/code-block#${ref}`;
+  let registryItem = useLocalRegistry ? "" : `moyarich/moyaforge/code-block#${ref}`;
 
   try {
-    if (process.env.MOYAFORGE_REGISTRY_SOURCE === "local") {
+    if (useLocalRegistry) {
       const registry = JSON.parse(
         await readFile(join(repo, "registry.json"), "utf8"),
       ) as {
