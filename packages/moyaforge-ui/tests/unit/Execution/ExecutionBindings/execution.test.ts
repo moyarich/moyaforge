@@ -307,3 +307,48 @@ describe("registry definition safety", () => {
     execution.dispose();
   });
 });
+
+it("updates playback inputs independently without emitting or moving frames", () => {
+  const execution = createExecution();
+  execution.emit({ event: "step", variables: { value: 1 } });
+  execution.emit({ event: "step", variables: { value: 2 } });
+  execution.controller.seek(1);
+  const definition = {
+    value: { expr: "$variables.value" },
+    label: { expr: "$registry.label" },
+    theme: { expr: "$context.theme" },
+  };
+  const first = createExecutionFrameBindings({
+    controller: execution.controller,
+    bindings: definition,
+    registry: { label: "first" },
+    context: { theme: "light" },
+  });
+  const second = createExecutionFrameBindings({
+    controller: execution.controller,
+    bindings: definition,
+    registry: { label: "second" },
+    context: { theme: "dark" },
+  });
+  const listener = vi.fn();
+  const unsubscribe = first.subscribe(listener);
+  const other = second.getSnapshot();
+  first.setRegistry({ label: "updated" });
+  first.setContext({ theme: "dark" });
+  expect(first.getSnapshot()).toEqual({
+    status: "ready",
+    props: { value: 2, label: "updated", theme: "dark" },
+  });
+  expect(second.getSnapshot()).toBe(other);
+  expect(listener).toHaveBeenCalledTimes(2);
+  expect(execution.controller.getSnapshot().index).toBe(1);
+  expect(execution.getRecording().frames).toHaveLength(2);
+  execution.controller.previous();
+  expect(first.getSnapshot()).toMatchObject({
+    props: { value: 1, label: "updated" },
+  });
+  unsubscribe();
+  first.dispose();
+  second.dispose();
+  execution.dispose();
+});
