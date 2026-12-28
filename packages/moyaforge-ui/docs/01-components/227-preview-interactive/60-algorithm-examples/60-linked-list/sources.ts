@@ -1,10 +1,20 @@
-export const annotatedFiles = {
-  "Python.py": "class ListNode:\n    def __init__(self, val):\n        self.val = val # @step value\n        self.next = None # @step next",
-  "Java.java": "class ListNode {\n    String val; ListNode next;\n    ListNode(String val) {\n        this.val = val; // @step value\n        this.next = null; // @step next\n    }\n}",
-  "C++.cpp": "struct ListNode {\n    std::string val; ListNode* next;\n    ListNode(std::string value) {\n        val = value; // @step value\n        next = nullptr; // @step next\n    }\n};",
-  "JavaScript.js": "class ListNode {\n    constructor(val) {\n        this.val = val; // @step value\n        this.next = null; // @step next\n    }\n}",
-  "C#.cs": "class ListNode {\n    string val; ListNode? next;\n    public ListNode(string val) {\n        this.val = val; // @step value\n        this.next = null; // @step next\n    }\n}",
-  "Go.go": "type ListNode struct {\n    Val string\n    Next *ListNode\n}\nfunc NewNode(val string) *ListNode {\n    node := &ListNode{Val: val} // @step value\n    node.Next = nil // @step next\n    return node\n}",
-  "Kotlin.kt": "class ListNode(value: String) {\n    val value = value // @step value\n    var next: ListNode? = null // @step next\n}",
-  "Swift.swift": "class ListNode {\n    var val: String\n    var next: ListNode?\n    init(_ val: String) {\n        self.val = val // @step value\n        self.next = nil // @step next\n    }\n}",
+// Load the actual language source files so displayed code and annotations stay in sync.
+import source0 from "./sources/Python.py?raw";
+import source1 from "./sources/Java.java?raw";
+import source2 from "./sources/C++.cpp?raw";
+import source3 from "./sources/JavaScript.js?raw";
+import source4 from "./sources/C#.cs?raw";
+import source5 from "./sources/Go.go?raw";
+import source6 from "./sources/Kotlin.kt?raw";
+import source7 from "./sources/Swift.swift?raw";
+
+export const annotatedFiles: Record<string, string> = {
+  "Python.py": source0,
+  "Java.java": source1,
+  "C++.cpp": source2,
+  "JavaScript.js": source3,
+  "C#.cs": source4,
+  "Go.go": source5,
+  "Kotlin.kt": source6,
+  "Swift.swift": source7,
 };
