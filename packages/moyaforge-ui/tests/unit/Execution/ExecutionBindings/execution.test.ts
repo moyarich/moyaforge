@@ -199,3 +199,43 @@ it("resolves developer JSON for automatic frames and preserves payloads across s
   bindings.dispose();
   execution.dispose();
 });
+
+describe("recording import identity", () => {
+  it("continues frame and call IDs after a JSON round trip with sparse IDs", () => {
+    const recorder = createTraceRecorder(40);
+    recorder.emit({
+      event: "original",
+      variables: { value: 1 },
+      stack: [{ id: 90, name: "original" }],
+    });
+    const recording = JSON.parse(
+      JSON.stringify(recorder.getRecording()),
+    ) as ReturnType<typeof recorder.getRecording>;
+    const execution = createExecution({ recording });
+    const id = execution.enterCall("continued");
+    expect(id).toBe(91);
+    const frame = execution.emit({
+      event: "continued",
+      variables: { value: 2 },
+    });
+    expect(frame?.id).toBe(41);
+    expect(frame?.stack?.[0].id).toBe(91);
+    execution.exitCall(id);
+    execution.controller.seek(1);
+    expect(execution.controller.getSnapshot().frame?.id).toBe(41);
+    execution.controller.previous();
+    expect(execution.controller.getSnapshot().frame?.id).toBe(40);
+    expect(execution.getRecording().frames.map((item) => item.id)).toEqual([
+      40, 41,
+    ]);
+    execution.dispose();
+  });
+
+  it("rejects duplicate imported frame IDs", () => {
+    const recorder = createTraceRecorder();
+    const frame = recorder.emit({ event: "step", variables: {} });
+    expect(() =>
+      createExecution({ recording: { version: 1, frames: [frame, frame] } }),
+    ).toThrow("Recording frame IDs");
+  });
+});
