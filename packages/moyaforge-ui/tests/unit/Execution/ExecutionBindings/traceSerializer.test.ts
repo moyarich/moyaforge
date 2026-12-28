@@ -129,3 +129,22 @@ it("captures opaque callable and symbol values without invoking them", () => {
   });
   expect(callback).not.toHaveBeenCalled();
 });
+
+it("rejects malformed serialized graph data before restoration", () => {
+  const invalid = [
+    { root: { $type: "unknown" }, heap: {} },
+    { root: { $type: "bigint", value: "invalid" }, heap: {} },
+    { root: { $ref: "missing" }, heap: {} },
+    { root: null, heap: { a: { kind: "unknown" } } },
+    { root: null, heap: { a: { kind: "map", entries: [[1]] } } },
+    { root: null, heap: { a: { kind: "date", time: "invalid" } } },
+    { root: null, heap: { a: { kind: "array", items: {} } } },
+  ];
+  for (const snapshot of invalid) {
+    expect(() =>
+      restoreTraceSnapshot(
+        snapshot as Parameters<typeof restoreTraceSnapshot>[0],
+      ),
+    ).toThrow();
+  }
+});
