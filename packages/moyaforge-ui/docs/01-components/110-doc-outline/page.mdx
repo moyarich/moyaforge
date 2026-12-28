@@ -50,3 +50,19 @@ import { DocOutline } from "@/components/ui/DocOutline/DocOutline";
 ## Styling
 
 Set `--mf-doc-outline-marker-color` for the active heading indicator and `--mf-doc-outline-level-indent` for nested headings. Use `--mf-doc-outline-top` to align the sticky outline with your header.
+
+## API Reference
+
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `headings` | `readonly DocHeading[]` | — | Precomputed heading tree; bypasses DOM discovery. |
+| `collapsible` | `boolean` | false | Enable disclosure. |
+| `defaultOpen` | `boolean` | true | Initial disclosure state. |
+| `rootRef` | `RefObject<HTMLElement \| null>` | main element | Article root for discovery. |
+| `selector` | `string` | h2[id], h3[id] | DOM heading selector. |
+| `title` | `string` | On this page | Visible and accessible label. |
+| `className` | `string` | — | Additional classes. |
+| `renderLink` | `(item: TableOfContentsItem, active: boolean) => ReactNode` | — | Custom router-aware heading link. |
+
+`DocHeading` contains required `id`, `value` (both strings), `depth` (number), and optional recursive `children: DocHeading[]`.
