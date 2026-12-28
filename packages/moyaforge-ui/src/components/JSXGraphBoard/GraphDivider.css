@@ -1,8 +1,17 @@
 @import "../ResizablePanel/ResizeHandle.css";
 
 .jsxgraph-board-divider {
-  --_mf-resizable-border: var(--mf-jsxgraph-board-divider-color, var(--mf-resizable-border, light-dark(#e9e9ed, #303039)));
+  --_mf-resizable-border: var(
+    --mf-jsxgraph-board-divider-color,
+    var(--mf-resizable-border, light-dark(#e9e9ed, #303039))
+  );
 }
 .jsxgraph-board-divider:is(:hover, :focus-visible) {
-  background: var(--mf-jsxgraph-board-divider-hover-background, var(--mr-resizable-handle-hover, color-mix(in srgb, currentColor 6%, transparent)));
+  background: var(
+    --mf-jsxgraph-board-divider-hover-background,
+    var(
+      --mr-resizable-handle-hover,
+      color-mix(in srgb, currentColor 6%, transparent)
+    )
+  );
 }

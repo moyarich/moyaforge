@@ -82,7 +82,11 @@ export function nearestGraphHit(
 }
 
 /** Native point/glider context, also used by managed infoboxes. */
-export type GraphInfoboxContext<T = JXG.Point, TData = unknown, TMetadata extends InfoboxMetadata = InfoboxMetadata> = {
+export type GraphInfoboxContext<
+  T = JXG.Point,
+  TData = unknown,
+  TMetadata extends InfoboxMetadata = InfoboxMetadata,
+> = {
   board: GraphBoard;
   /** GraphElement's create result. At board level this is the native point or glider. */
   element: T;
@@ -100,9 +104,11 @@ export type GraphInfoboxContext<T = JXG.Point, TData = unknown, TMetadata extend
   text?: string;
 };
 /** Return null, undefined or false to suppress infobox content. */
-export type GraphInfoboxRenderer<T = JXG.Point, TData = unknown, TMetadata extends InfoboxMetadata = InfoboxMetadata> = (
-  context: GraphInfoboxContext<T, TData, TMetadata>,
-) => ReactNode;
+export type GraphInfoboxRenderer<
+  T = JXG.Point,
+  TData = unknown,
+  TMetadata extends InfoboxMetadata = InfoboxMetadata,
+> = (context: GraphInfoboxContext<T, TData, TMetadata>) => ReactNode;
 
 // Native element identity already scopes each renderer to its board.
 const emptyData = createElementData(undefined);

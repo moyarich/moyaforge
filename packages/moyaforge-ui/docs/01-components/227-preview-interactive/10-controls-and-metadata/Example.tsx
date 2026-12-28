@@ -1,5 +1,11 @@
 import { useId, useState, type ChangeEvent } from "react";
-import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveControls, PreviewInteractiveMetadata, PreviewInteractiveContent } from "../../../../src/components/PreviewInteractive/index.js";
+import {
+  PreviewInteractive,
+  PreviewInteractiveSource,
+  PreviewInteractiveControls,
+  PreviewInteractiveMetadata,
+  PreviewInteractiveContent,
+} from "../../../../src/components/PreviewInteractive/index.js";
 
 export default function Example({ source }: { source: string }) {
   const id = useId();
@@ -8,22 +14,25 @@ export default function Example({ source }: { source: string }) {
     setMessage(event.currentTarget.value);
   }
   return (
-    <PreviewInteractive
-      title="Configure a message"
-    >
-      <PreviewInteractiveSource primaryFile="message.json" files={{
-        "Example.tsx": source,
-        "message.json": JSON.stringify({ message }, null, 2),
-      }} />
+    <PreviewInteractive title="Configure a message">
+      <PreviewInteractiveSource
+        primaryFile="message.json"
+        files={{
+          "Example.tsx": source,
+          "message.json": JSON.stringify({ message }, null, 2),
+        }}
+      />
       <PreviewInteractiveControls>
         <label htmlFor={id}>
           Message
           <input id={id} value={message} onChange={updateMessage} />
         </label>
       </PreviewInteractiveControls>
-      <PreviewInteractiveMetadata><p>{message.length} characters</p></PreviewInteractiveMetadata>
+      <PreviewInteractiveMetadata>
+        <p>{message.length} characters</p>
+      </PreviewInteractiveMetadata>
       <PreviewInteractiveContent>
-      <p>{message || "Enter a message above."}</p>
+        <p>{message || "Enter a message above."}</p>
       </PreviewInteractiveContent>
     </PreviewInteractive>
   );

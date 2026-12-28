@@ -27,7 +27,12 @@ export default function BigOPreview({
         if (name === "@/components/ui/JSXGraphBoard") return Graph;
         throw new Error(`Unsupported preview import: ${name}`);
       };
-      new Function("React", "require", "exports", "console", code)(React, load, exports, output);
+      new Function("React", "require", "exports", "console", code)(
+        React,
+        load,
+        exports,
+        output,
+      );
       if (typeof exports.default !== "function")
         throw new Error("Export a React component as the default export.");
       return { Component: exports.default };

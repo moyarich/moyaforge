@@ -53,4 +53,3 @@ export interface BuildContext {
   docsRoot?: string;
   targetDir: string;
 }
-

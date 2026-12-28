@@ -1,5 +1,11 @@
 import { useState, type ChangeEvent, type ReactNode } from "react";
-import { PreviewInteractive, PreviewInteractiveSource, PreviewInteractiveMetadata, PreviewInteractiveControls, PreviewInteractiveContent } from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
+import {
+  PreviewInteractive,
+  PreviewInteractiveSource,
+  PreviewInteractiveMetadata,
+  PreviewInteractiveControls,
+  PreviewInteractiveContent,
+} from "../../../../../packages/moyaforge-ui/src/components/PreviewInteractive/index.js";
 import {
   buildFrontmatterRegistry,
   createFrontmatterFiles,
@@ -70,9 +76,16 @@ export default function PreviewPageMetadata() {
       previewDescription="Rendered sidebar and page"
       sourceDescription="Example source files"
     >
-      <PreviewInteractiveSource files={files} primaryFile="docs/01-installation/page.md" />
-      <PreviewInteractiveMetadata>{resolvedMetadata}</PreviewInteractiveMetadata>
-      <PreviewInteractiveControls>        <div className="frontmatter-fields">
+      <PreviewInteractiveSource
+        files={files}
+        primaryFile="docs/01-installation/page.md"
+      />
+      <PreviewInteractiveMetadata>
+        {resolvedMetadata}
+      </PreviewInteractiveMetadata>
+      <PreviewInteractiveControls>
+        {" "}
+        <div className="frontmatter-fields">
           <label>
             Title
             <input
@@ -97,10 +110,9 @@ export default function PreviewPageMetadata() {
               <option value="folder-open">folder-open</option>
             </select>
           </label>
-        </div></PreviewInteractiveControls>
-      <PreviewInteractiveContent>
-      {preview}
-      </PreviewInteractiveContent>
+        </div>
+      </PreviewInteractiveControls>
+      <PreviewInteractiveContent>{preview}</PreviewInteractiveContent>
     </PreviewInteractive>
   );
 }

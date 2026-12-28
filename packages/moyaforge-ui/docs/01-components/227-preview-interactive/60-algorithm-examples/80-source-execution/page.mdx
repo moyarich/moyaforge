@@ -1,0 +1,119 @@
+---
+title: Source Execution
+---
+
+# Source Execution
+
+Each algorithm has its own page with three independently playable examples: explicit, automatic and hybrid instrumentation.
+
+- Bubble Sort
+- Recursive Merge Sort
+- Circular Linked List
+- Dijkstra
+
+## Choose an instrumentation mode
+
+| Mode      | Configuration       | When to use                                                                  |
+| --------- | ------------------- | ---------------------------------------------------------------------------- |
+| Explicit  | `mode: "explicit"`  | Record developer-selected semantic events using standalone `@emit` comments. |
+| Automatic | `mode: "automatic"` | Inspect supported statements without adding annotations.                     |
+| Hybrid    | `mode: "hybrid"`    | Combine semantic events with automatic statement frames.                     |
+
+## Record source and attach a visualizer
+
+```tsx
+import { parse, parseExpression } from "@babel/parser";
+import {
+  createAstExpressionProvider,
+  createVisualizerBindings,
+} from "@moyarich/moyaforge-ui/components/ExecutionBindings";
+import { recordSourceExecution } from "@moyarich/moyaforge-ui/components/ExecutionInstrumentation";
+import { useExecutionFrameBindings } from "@moyarich/moyaforge-ui/components/ExecutionBindingsReact";
+```
+
+The host supplies the source, parser and a trusted execution callback. For example, given a host callback named `run`:
+
+```ts
+const expressionProvider = createAstExpressionProvider({
+  parse: parseExpression,
+});
+const registry = {
+  compare: { indices: { expr: "[$variables.j, $variables.j + 1]" } },
+  statement: { label: "Inspect current statement" },
+};
+
+const recording = await recordSourceExecution({
+  source,
+  parse: (input) =>
+    parse(input, {
+      sourceType: "module",
+      plugins: ["typescript"],
+    }),
+  mode: "hybrid",
+  trackCalls: true,
+  execution: {
+    expressionProvider,
+    registry,
+    capture: { maxDepth: 16, redactKeys: ["token"] },
+  },
+  run,
+});
+```
+
+In explicit or hybrid mode, a standalone source comment such as
+`// @emit("trace", $registry.compare)` selects the compare entry.
+Automatic statement frames use the statement entry. Registry expressions
+are evaluated against captured runtime variables.
+
+## React visualizer
+
+Keep binding definitions stable outside the component. The hook subscribes
+to the playback controller and projects its current frame into ordinary props.
+
+```tsx
+const bindings = createVisualizerBindings("array", {
+  indices: { expr: "$frame.payload.indices" },
+});
+
+function Visualizer() {
+  const result = useExecutionFrameBindings({
+    controller: recording.execution.controller,
+    bindings,
+    expressionProvider,
+  });
+  if (result.status === "error") return <p>Invalid bindings</p>;
+  return <pre>{JSON.stringify(result.props, null, 2)}</pre>;
+}
+```
+
+Call `recording.execution.controller.next()`, `previous()` or `seek(index)`
+to change the selected frame. The hook updates automatically; the algorithm
+does not run again. Unmount the consumer and dispose the recording's execution
+when the host no longer needs it.
+
+## Test developer JSON independently
+
+```ts
+import { testRegistry } from "@moyarich/moyaforge-ui/components/ExecutionBindings";
+
+const results = testRegistry(
+  registry,
+  [
+    {
+      name: "compare adjacent values",
+      registryKey: "compare",
+      context: { variables: { j: 1 } },
+      expected: { indices: [1, 2] },
+    },
+  ],
+  expressionProvider,
+);
+
+console.log(results[0].passed); // true
+```
+
+Use the Expression Playground to try the same registry and context interactively,
+without recording or executing source.
+
+The execution callback is intentionally host-provided: these APIs do not
+supply a production sandbox for untrusted code.

@@ -10,10 +10,12 @@ const cache = new Map<TreeSitterLanguage, Promise<Language>>();
 export function loadLanguage(name: TreeSitterLanguage): Promise<Language> {
   let pending = cache.get(name);
   if (!pending) {
-    pending = initializeTreeSitter().then(() => Language.load(urls[name])).catch(error => {
-      cache.delete(name);
-      throw error;
-    });
+    pending = initializeTreeSitter()
+      .then(() => Language.load(urls[name]))
+      .catch((error) => {
+        cache.delete(name);
+        throw error;
+      });
     cache.set(name, pending);
   }
   return pending;

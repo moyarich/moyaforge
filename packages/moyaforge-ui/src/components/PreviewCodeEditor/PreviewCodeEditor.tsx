@@ -328,20 +328,40 @@ export function PreviewCodeEditor<T = unknown>({
           file.name,
           [
             ...(decorations?.[file.name] ?? []),
-            ...highlights.filter((range) => range.file === file.name).map((range) => ({
-              range: {
-                startLineNumber: range.startLine,
-                endLineNumber: range.endLine,
-                startColumn: range.startColumn ?? 1,
-                endColumn: range.endColumn ?? ((file.value.split(/\r\n|\r|\n/)[range.endLine - 1]?.length ?? 0) + 1),
-              },
-              options: {
-                isWholeLine: range.startColumn === undefined && range.endColumn === undefined,
-                ...(range.startColumn === undefined && range.endColumn === undefined
-                  ? { className: ["mf-monaco-highlight-line", range.className].filter(Boolean).join(" "), linesDecorationsClassName: "mf-monaco-highlight-gutter" }
-                  : { inlineClassName: ["mf-monaco-highlight-inline", range.className].filter(Boolean).join(" ") }),
-              },
-            })),
+            ...highlights
+              .filter((range) => range.file === file.name)
+              .map((range) => ({
+                range: {
+                  startLineNumber: range.startLine,
+                  endLineNumber: range.endLine,
+                  startColumn: range.startColumn ?? 1,
+                  endColumn:
+                    range.endColumn ??
+                    (file.value.split(/\r\n|\r|\n/)[range.endLine - 1]
+                      ?.length ?? 0) + 1,
+                },
+                options: {
+                  isWholeLine:
+                    range.startColumn === undefined &&
+                    range.endColumn === undefined,
+                  ...(range.startColumn === undefined &&
+                  range.endColumn === undefined
+                    ? {
+                        className: ["mf-monaco-highlight-line", range.className]
+                          .filter(Boolean)
+                          .join(" "),
+                        linesDecorationsClassName: "mf-monaco-highlight-gutter",
+                      }
+                    : {
+                        inlineClassName: [
+                          "mf-monaco-highlight-inline",
+                          range.className,
+                        ]
+                          .filter(Boolean)
+                          .join(" "),
+                      }),
+                },
+              })),
           ],
         ]),
       )}
@@ -423,7 +443,10 @@ export function PreviewCodeEditor<T = unknown>({
           {
             ...(height === "auto"
               ? { "--mf-preview-code-editor-workspace-height": "auto" }
-              : { "--_mf-preview-code-editor-requested-height": typeof height === "number" ? `${height}px` : height }),
+              : {
+                  "--_mf-preview-code-editor-requested-height":
+                    typeof height === "number" ? `${height}px` : height,
+                }),
           } as CSSProperties
         }
         source={usageSource ?? currentFiles[0]?.value}
@@ -610,9 +633,12 @@ function LiveWorkspace({
     if (!outputOpen) setMaximized(false);
   }, [outputOpen]);
   const id = useId();
-  const [splitSizes, setSplitSizes] = useState<Record<"horizontal" | "vertical", Record<string, number>>>({ horizontal: {}, vertical: {} });
+  const [splitSizes, setSplitSizes] = useState<
+    Record<"horizontal" | "vertical", Record<string, number>>
+  >({ horizontal: {}, vertical: {} });
   const editorSize = layout === "split-vertical" ? verticalEditorSize : 50;
-  const splitDirection = layout === "split-vertical" ? "vertical" : "horizontal";
+  const splitDirection =
+    layout === "split-vertical" ? "vertical" : "horizontal";
   const [dockSizes, setDockSizes] = useState<
     Record<"horizontal" | "vertical", Record<string, number>>
   >({ horizontal: {}, vertical: {} });
@@ -708,7 +734,12 @@ function LiveWorkspace({
         <ResizablePanelGroup
           direction={splitDirection}
           sizes={splitSizes[splitDirection]}
-          onLayoutChange={(sizes) => setSplitSizes((current) => ({ ...current, [splitDirection]: sizes }))}
+          onLayoutChange={(sizes) =>
+            setSplitSizes((current) => ({
+              ...current,
+              [splitDirection]: sizes,
+            }))
+          }
         >
           <ResizablePanel
             id={`${id}-editor`}

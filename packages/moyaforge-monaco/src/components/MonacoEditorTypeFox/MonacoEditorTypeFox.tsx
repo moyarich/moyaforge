@@ -27,7 +27,9 @@ export interface MonacoEditorTypeFoxProps
   /** Native Monaco construction options; file locks take precedence. */
   options?: editor.IStandaloneEditorConstructionOptions;
   /** Controlled native decorations keyed by file name. */
-  decorations?: Readonly<Record<string, readonly editor.IModelDeltaDecoration[]>>;
+  decorations?: Readonly<
+    Record<string, readonly editor.IModelDeltaDecoration[]>
+  >;
   /** Called when the editor starts. */
   onReady?: MonacoEditorProps["onEditorStartDone"];
 }
@@ -64,7 +66,10 @@ function TypeFoxEditor({
   width: _width,
   ...nativeProps
 }: MonacoFileRenderProps & MonacoEditorTypeFoxProps & { uri: string }) {
-  useOverflowTheme(options?.overflowWidgetsDomNode ?? editorAppConfig?.editorOptions?.overflowWidgetsDomNode);
+  useOverflowTheme(
+    options?.overflowWidgetsDomNode ??
+      editorAppConfig?.editorOptions?.overflowWidgetsDomNode,
+  );
   const current = useRef(value);
   const [revision, setRevision] = useState(0);
   const [ready, setReady] = useState(false);

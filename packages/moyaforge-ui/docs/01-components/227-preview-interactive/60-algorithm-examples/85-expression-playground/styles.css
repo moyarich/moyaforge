@@ -1,0 +1,16 @@
+.mf-fixture-array {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.mf-fixture-cell {
+  padding: 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+}
+.mf-fixture-cell-active {
+  outline: 2px solid
+    var(--mf-expression-playground-preview-accent, currentColor);
+  outline-offset: 2px;
+  font-weight: 700;
+}

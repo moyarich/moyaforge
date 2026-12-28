@@ -1,0 +1,20 @@
+{
+  "link": {
+    "message": "Link node to circular list",
+    "head": {
+      "expr": "$variables.head"
+    },
+    "activeValue": {
+      "expr": "$variables.value"
+    }
+  },
+  "statement": {
+    "message": "Execute list statement",
+    "head": {
+      "expr": "$variables.head"
+    },
+    "activeValue": {
+      "expr": "$variables.value"
+    }
+  }
+}

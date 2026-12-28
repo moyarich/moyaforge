@@ -40,12 +40,17 @@ export default function Example() {
       <GraphElement
         inspect
         create={(board) =>
-          board.create("circle", [[0, 0], 2], { strokeColor: "#16a34a", fixed: false })
+          board.create("circle", [[0, 0], 2], {
+            strokeColor: "#16a34a",
+            fixed: false,
+          })
         }
         renderInfobox={({ metadata, x, y }) => (
           <GraphInfobox color={metadata?.color}>
             <strong>{metadata?.label}</strong>
-            <span>({x.toFixed(2)}, {y.toFixed(2)})</span>
+            <span>
+              ({x.toFixed(2)}, {y.toFixed(2)})
+            </span>
           </GraphInfobox>
         )}
         sidebar
@@ -116,14 +121,19 @@ function MonthlyChart({ totals }: { totals: number[] }) {
       sidebar={{
         renderTooltip: ({ metadata, visible, data }) => (
           <div>
-            <strong>{metadata.label} · {visible ? "Shown" : "Hidden"}</strong>
+            <strong>
+              {metadata.label} · {visible ? "Shown" : "Hidden"}
+            </strong>
             <div>{metadata.description}</div>
             {isSeries(data) && (
               <div>{data.reduce((sum, n) => sum + n, 0)} orders</div>
             )}
           </div>
         ),
-        renderActions: ({ metadata, data, visible, toggleVisibility }, defaults) =>
+        renderActions: (
+          { metadata, data, visible, toggleVisibility },
+          defaults,
+        ) =>
           isSeries(data) ? (
             <input
               type="checkbox"
@@ -131,7 +141,9 @@ function MonthlyChart({ totals }: { totals: number[] }) {
               checked={visible}
               onChange={toggleVisibility}
             />
-          ) : defaults,
+          ) : (
+            defaults
+          ),
       }}
     >
       <GraphElement

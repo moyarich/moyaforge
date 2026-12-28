@@ -37,17 +37,29 @@ export function registerNativeInspection(
   element: unknown,
   metadata: NativeInspection["metadata"],
 ) {
-  if (!(element instanceof JXG.Circle || element instanceof JXG.Line || element instanceof JXG.Curve))
+  if (!(
+    element instanceof JXG.Circle ||
+    element instanceof JXG.Line ||
+    element instanceof JXG.Curve
+  ))
     return () => {};
   const targets = nativeTargets.get(board);
   if (!targets) return () => {};
   const point = board.create("glider", [0, 0, element], {
-    name: "", fixed: true, visible: false, showInfobox: false,
-    withLabel: false, highlight: false, snapToGrid: false, snapToPoints: false,
+    name: "",
+    fixed: true,
+    visible: false,
+    showInfobox: false,
+    withLabel: false,
+    highlight: false,
+    snapToGrid: false,
+    snapToPoints: false,
   } as JXG.PointAttributes) as JXG.Point;
   const target = { element, point, metadata };
   targets.add(target);
-  return () => { targets.delete(target); };
+  return () => {
+    targets.delete(target);
+  };
 }
 
 const connectNativeInspection: Connect = (board) => {
@@ -59,28 +71,50 @@ const connectNativeInspection: Connect = (board) => {
     inspect(hover, underMouse) {
       const hits: GraphHit[] = [];
       for (const { element, point, metadata } of targets) {
-        if (board.objects[element.id] !== element ||
-            element.getAttribute("visible") === false ||
-            !(underMouse ? underMouse.has(element) : ("hasPoint" in element && typeof element.hasPoint === "function" && element.hasPoint(hover.x, hover.y))))
+        if (
+          board.objects[element.id] !== element ||
+          element.getAttribute("visible") === false ||
+          !(underMouse
+            ? underMouse.has(element)
+            : "hasPoint" in element &&
+              typeof element.hasPoint === "function" &&
+              element.hasPoint(hover.x, hover.y))
+        )
           continue;
         point.setPositionDirectly(JXG.COORDS_BY_SCREEN, [hover.x, hover.y]);
         const presentation = metadata() ?? {
           label: element.name || "Geometry",
           color: String(element.getAttribute("strokeColor")),
         };
-        const hit = readGraphHit(board, {
-          owner: element, point, metadata: presentation, kind: "curve",
-          valid: () => board.objects[element.id] === element && element.getAttribute("visible") !== false,
-          activate: () => point.setAttribute({
-            visible: true, showInfobox: true, fillColor: presentation.color,
-          }),
-          deactivate: () => point.setAttribute({ visible: false, showInfobox: false }),
-        }, hover);
+        const hit = readGraphHit(
+          board,
+          {
+            owner: element,
+            point,
+            metadata: presentation,
+            kind: "curve",
+            valid: () =>
+              board.objects[element.id] === element &&
+              element.getAttribute("visible") !== false,
+            activate: () =>
+              point.setAttribute({
+                visible: true,
+                showInfobox: true,
+                fillColor: presentation.color,
+              }),
+            deactivate: () =>
+              point.setAttribute({ visible: false, showInfobox: false }),
+          },
+          hover,
+        );
         if (hit) hits.push(hit);
       }
       return hits;
     },
-    dispose() { targets.clear(); nativeTargets.delete(board); },
+    dispose() {
+      targets.clear();
+      nativeTargets.delete(board);
+    },
   };
 };
 

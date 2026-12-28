@@ -15,11 +15,27 @@ export default function Example() {
   }, [playing, speed]);
   return (
     <div>
-      <PlaybackControls stepCount={2} index={index} playing={playing} speed={speed}
-        onSeek={(next) => { setPlaying(false); setIndex(next); }}
-        onPlayingChange={(next) => { if (next && index === 1) setIndex(0); setPlaying(next); }}
-        onSpeedChange={setSpeed} showBoundaryButtons={false} playFirst speedControl="select" />
-      <p><output>Frame {index + 1}</output></p>
+      <PlaybackControls
+        stepCount={2}
+        index={index}
+        playing={playing}
+        speed={speed}
+        onSeek={(next) => {
+          setPlaying(false);
+          setIndex(next);
+        }}
+        onPlayingChange={(next) => {
+          if (next && index === 1) setIndex(0);
+          setPlaying(next);
+        }}
+        onSpeedChange={setSpeed}
+        showBoundaryButtons={false}
+        playFirst
+        speedControl="select"
+      />
+      <p>
+        <output>Frame {index + 1}</output>
+      </p>
     </div>
   );
 }

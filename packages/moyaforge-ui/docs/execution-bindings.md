@@ -1,0 +1,115 @@
+# Execution bindings and TypeScript instrumentation
+
+This is an opt-in, incremental implementation of [issue #370](https://github.com/moyarich/moyaforge/issues/370). It is not tied to Monaco, the preview layout, or any visualizer implementation.
+
+## Existing APIs
+
+- `@moyarich/moyaforge-ui/components/ExecutionBindings`: headless recorder, serializer, playback controller, expression bindings and `createExecution`.
+- `@moyarich/moyaforge-ui/components/ExecutionInstrumentation`: opt-in TypeScript AST source transformation; the caller supplies a TypeScript-capable AST parser.
+- `@moyarich/moyaforge-ui/components/ExecutionBindingsReact`: optional React hook. The headless exports do not import React.
+
+## End-to-end integration
+
+```ts
+import { parse } from "@babel/parser";
+import {
+  createExecution,
+  createExecutionFrameBindings,
+} from "@moyarich/moyaforge-ui/components/ExecutionBindings";
+import { instrumentTypeScript } from "@moyarich/moyaforge-ui/components/ExecutionInstrumentation";
+
+const source = `
+export function bubbleSort(arr: number[]) {
+  for (let i = 0; i < arr.length; i++) {
+    for (let j = 0; j < arr.length - i - 1; j++) {
+      // @emit("trace", $registry.compare)
+      if (arr[j] > arr[j + 1]) {
+        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+        // @emit("trace", $registry.swap)
+      }
+    }
+  }
+  return arr;
+}
+`;
+
+const execution = createExecution();
+const instrumented = instrumentTypeScript({
+  source,
+  fileName: "bubbleSort.ts",
+  parse: (input) =>
+    parse(input, { sourceType: "module", plugins: ["typescript"] }),
+});
+
+// The execution host compiles (e.g. with Sucrase) and executes instrumented.code, injecting
+// '__moyaTrace' as execution. This library deliberately does NOT execute
+// arbitrary source or provide a sandbox. See the controlled test fixtures.
+const bindings = createExecutionFrameBindings({
+  controller: execution.controller,
+  bindings: {
+    values: { expr: "$variables.arr" },
+    activeIndex: { expr: "$variables.j" },
+  },
+});
+
+const unsubscribe = bindings.subscribe(() => {
+  const state = bindings.getSnapshot();
+  if (state.status === "ready") {
+    // <ArrayVisualizer values={state.props.values} ... />
+    console.log(state.props);
+  }
+});
+
+// Playback and source decorations are independent consumers.
+execution.controller.next();
+execution.controller.seek(0);
+
+unsubscribe();
+bindings.dispose();
+execution.dispose();
+```
+
+The path evaluator deliberately supports only safe property lookup expressions (e.g. `$variables.arr`, `$frame.event`). For calculated expressions, conditions, arrays or transformations, use `createAstExpressionProvider({ parse: parseExpression })` with a Babel-compatible expression parser, provide a dedicated `ExpressionProvider` implementation or a trusted TypeScript binding function. The runtime never executes expression strings as JavaScript.
+
+## Key contracts
+
+- **Algorithm owns execution:** the instrumenter inserts hooks into the _same_ source rather than maintaining a manually duplicated trace implementation.
+- **Capture is immutable in meaning:** emitted frames hold serialized values from the moment of emission; later algorithm mutations do not change recorded values.
+- **Binding adapter owns reactivity:** a controller seek updates all subscribed adapters, and visualizers receive plain props.
+- **Playback does not re-execute:** seeking and playing frames never invokes the algorithm or custom execution emitters.
+- **Instrumentation is opt-in:** uninstrumented TypeScript source remains valid as-is.
+- **Object graph identity:** serialized references preserve cycles, shared objects, Map, Set, Date, bigint and non-finite numbers; IDs remain stable between captures from the same serializer.
+
+## Current limitations
+
+This initial transformer supports standalone single-line `@emit` comments inside statement blocks. It captures syntactically visible parameters, previously declared variables, loop variables and method `this`. Automatic and hybrid statement tracing, opt-in synchronous function call tracking with finally cleanup, and configurable capture limits and named-property redaction are available. Full compiler-checked lexical capture, asynchronous call ordering, and a production sandbox remain unsupported.
+
+A production integration must choose its own trusted execution environment and avoid running arbitrary third-party source in the application process. The TypeScript-capable AST parser is caller-provided (the examples use Babel parser), not loaded by the headless core. TypeScript 7 does not expose the older JavaScript compiler API, so this integration intentionally does not rely on it.
+
+The same controller can be used with manually emitted frames or imported `ExecutionRecording` JSON. Serializers and expression providers are extensible through separate contracts; more advanced implementations can be added without changing visualizer props.
+
+## Simplified recording and visualizer presets
+
+```ts
+const recording = await recordSourceExecution({
+  source,
+  parse: (input) =>
+    parse(input, { sourceType: "module", plugins: ["typescript"] }),
+  mode: "hybrid",
+  trackCalls: true,
+  execution: {
+    expressionProvider: createAstExpressionProvider({ parse: parseExpression }),
+    capture: { maxDepth: 32, redactKeys: ["token"] },
+  },
+  run: executionHost,
+});
+const bindings = recording.bind({
+  bindings: createVisualizerBindings("array", {
+    activeIndices: {
+      expr: '$frame.event == "compare" || $frame.event == "swap" ? [$variables.j, $variables.j + 1] : []',
+    },
+  }),
+});
+```
+
+Import `recordSourceExecution` from ExecutionInstrumentation and `createAstExpressionProvider` and `createVisualizerBindings` from ExecutionBindings. The host is responsible for compilation and execution. Presets are plain binding definitions; they do not render UI. Dispose bindings and execution when the consumer unmounts.

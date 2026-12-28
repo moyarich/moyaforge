@@ -81,15 +81,37 @@ export function HighlightedCode({
   const lang = resolveLanguage(language);
 
   if (!highlighter.getLoadedLanguages().includes(lang)) {
-    if (!highlights.length && !lineAnchors && !lineNumbers) return <code>{code}</code>;
+    if (!highlights.length && !lineAnchors && !lineNumbers)
+      return <code>{code}</code>;
     return (
-      <code className={lineNumbers ? "mf-highlighted-code mf-highlighted-code--numbered" : "mf-highlighted-code"}>
+      <code
+        className={
+          lineNumbers
+            ? "mf-highlighted-code mf-highlighted-code--numbered"
+            : "mf-highlighted-code"
+        }
+      >
         {code.split(/(\r\n|\r|\n)/).map((part, index) =>
-          index % 2 ? part : (
-            <span key={index} data-line={lineAnchors ? index / 2 + 1 : undefined} className={["mf-highlighted-code-line", lineClass(highlights, index / 2 + 1)].filter(Boolean).join(" ")}>
-              {splitHighlightedToken(part, 1, index / 2 + 1, highlights).map((piece, i) => (
-                <span key={i} className={piece.className}>{piece.text}</span>
-              ))}
+          index % 2 ? (
+            part
+          ) : (
+            <span
+              key={index}
+              data-line={lineAnchors ? index / 2 + 1 : undefined}
+              className={[
+                "mf-highlighted-code-line",
+                lineClass(highlights, index / 2 + 1),
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              {splitHighlightedToken(part, 1, index / 2 + 1, highlights).map(
+                (piece, i) => (
+                  <span key={i} className={piece.className}>
+                    {piece.text}
+                  </span>
+                ),
+              )}
             </span>
           ),
         )}
@@ -113,15 +135,35 @@ export function HighlightedCode({
   });
 
   return (
-    <code className={lineNumbers ? "mf-highlighted-code mf-highlighted-code--numbered" : "mf-highlighted-code"} data-moyaforge-highlighted-code="">
+    <code
+      className={
+        lineNumbers
+          ? "mf-highlighted-code mf-highlighted-code--numbered"
+          : "mf-highlighted-code"
+      }
+      data-moyaforge-highlighted-code=""
+    >
       {highlighted.map(({ tokens, lineEndings }, segmentIndex) => (
         <Fragment key={segmentIndex}>
           {tokens.map((line, lineIndex) => {
-            const lineNumber = 1 + lineIndex + highlighted.slice(0, segmentIndex).reduce((sum, segment) => sum + segment.lineEndings.length, 0);
+            const lineNumber =
+              1 +
+              lineIndex +
+              highlighted
+                .slice(0, segmentIndex)
+                .reduce((sum, segment) => sum + segment.lineEndings.length, 0);
             return (
               <Fragment key={lineIndex}>
                 {lineIndex > 0 && lineEndings[lineIndex - 1]}
-                <span data-line={lineAnchors ? lineNumber : undefined} className={["mf-highlighted-code-line", lineClass(highlights, lineNumber)].filter(Boolean).join(" ")}>
+                <span
+                  data-line={lineAnchors ? lineNumber : undefined}
+                  className={[
+                    "mf-highlighted-code-line",
+                    lineClass(highlights, lineNumber),
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                >
                   {line.map((token, tokenIndex) => (
                     <span
                       key={tokenIndex}
@@ -139,11 +181,19 @@ export function HighlightedCode({
                     >
                       {splitHighlightedToken(
                         token.content,
-                        1 + line.slice(0, tokenIndex).reduce((sum, previous) => sum + previous.content.length, 0),
+                        1 +
+                          line
+                            .slice(0, tokenIndex)
+                            .reduce(
+                              (sum, previous) => sum + previous.content.length,
+                              0,
+                            ),
                         lineNumber,
                         highlights,
                       ).map((piece, index) => (
-                        <span key={index} className={piece.className}>{piece.text}</span>
+                        <span key={index} className={piece.className}>
+                          {piece.text}
+                        </span>
                       ))}
                     </span>
                   ))}

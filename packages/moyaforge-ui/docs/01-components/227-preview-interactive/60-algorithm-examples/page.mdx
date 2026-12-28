@@ -4,4 +4,122 @@ title: Algorithm Examples
 
 # Algorithm Examples
 
-Explore consumer-owned playback traces, synchronized source highlighting, and interactive algorithm visualizations.
+Explore consumer-owned playback traces, synchronized source highlighting, and interactive algorithm visualizations. Source Execution examples record actual TypeScript execution rather than a separate simulation.
+
+## Source execution architecture
+
+```mermaid
+flowchart TD
+    Source["Original TypeScript source"] --> Provider["Instrumentation provider"]
+    Modes["Explicit / Automatic / Hybrid"] -.-> Provider
+    Provider --> Event["Runtime event + captured variables + source location"]
+    Event --> Eval["Expression evaluator"]
+    Registry["Developer-authored JSON registry"] --> Eval
+    Eval --> Emitters["Registered emitters"]
+    Emitters --> Custom["Custom consumers"]
+    Emitters --> Trace["Trace emitter"]
+    Trace --> Frames["Recorded frames: variables, source, resolved payload"]
+    Frames --> Controller["Execution controller: selected frame, playback, seeking"]
+    Controller --> Location["Source location"]
+    Location --> Highlight["Source highlighting"]
+    Controller --> Variables["Captured variables"]
+    Variables --> Inspector["Variable inspector"]
+    Controller --> Bindings["Expression bindings"]
+    Bindings --> Props["Visualizer props"]
+```
+
+The instrumentation provider determines when to capture execution. The JSON registry determines what additional information a consumer needs. The expression provider resolves that information using actual runtime variables. The trace emitter records snapshots; the controller selects a frame without rerunning the algorithm. Source highlighting and visualizers are independent consumers of the same selected frame.
+
+## Instrumentation modes
+
+| Mode      | Source                                              | Registry lookup                      |
+| --------- | --------------------------------------------------- | ------------------------------------ |
+| Explicit  | Developer adds semantic emit directives             | Named registry entry                 |
+| Automatic | No emit directives required                         | Default statement entry              |
+| Hybrid    | Semantic directives and automatic statement tracing | Named entries and statement fallback |
+
+Each algorithm page shows all three modes with the same algorithm and input, independent recordings and playback controls.
+
+## Developer-authored JSON
+
+For example, Bubble Sort can emit a semantic comparison event from its actual implementation:
+
+```ts
+// @emit("trace", $registry.compare)
+if (arr[j] > arr[j + 1]) {
+  [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+  // @emit("trace", $registry.swap)
+}
+```
+
+The developer defines the visualizer information in a JSON registry:
+
+```json
+{
+  "compare": {
+    "message": "Compare adjacent elements",
+    "values": { "expr": "$variables.arr" },
+    "active": { "expr": "$variables.j" },
+    "swapping": false
+  },
+  "swap": {
+    "message": "Swap completed",
+    "values": { "expr": "$variables.arr" },
+    "active": { "expr": "$variables.j" },
+    "swapping": true
+  },
+  "statement": {
+    "message": "Execute statement",
+    "values": { "expr": "$variables.arr" },
+    "active": { "expr": "$variables.j ?? -1" }
+  }
+}
+```
+
+The expression wrapper distinguishes expressions from literal JSON values. The optional AST expression provider supports the nullish fallback shown here. Automatic frames use the statement entry; explicit events use the named entry. The registry is a reusable definition, not a manually authored list of frames.
+
+For an array of 5, 2, 4, 1 and an active index of 0, the comparison payload resolves to:
+
+```json
+{
+  "message": "Compare adjacent elements",
+  "values": [5, 2, 4, 1],
+  "active": 0,
+  "swapping": false
+}
+```
+
+The trace stores this payload alongside the captured variables and original source location. Reference-aware serialization preserves shared references and cycles, including circular linked lists.
+
+## Connecting a visualizer
+
+A binding definition maps the selected frame's payload to ordinary component props:
+
+```ts
+const bindings = {
+  values: { expr: "$frame.payload.values" },
+  active: { expr: "$frame.payload.active" },
+  swapping: { expr: "$frame.payload.swapping" },
+};
+
+const state = useExecutionFrameBindings({
+  controller,
+  bindings,
+  expressionProvider,
+});
+```
+
+A visualizer can render the ready props without importing the instrumentation provider or controller. Non-React consumers can subscribe to the headless binding store and update their own renderer. Imperative renderers can use the same resolved props. Seeking backward or forward selects recorded state rather than replaying execution emitters.
+
+## Interactive examples
+
+- Bubble Sort: comparisons, swaps and active array indices.
+- Recursive Merge Sort: recursive calls and merged values.
+- Circular Linked List: node references and circular links.
+- Dijkstra: distances and active vertices.
+
+Each page exposes the developer JSON registry alongside the original source.
+
+## Boundaries and customization
+
+The parser, expression provider, emitters, capture policies, bindings and visualizers can be configured independently. The examples execute only fixed bundled source through a caller-provided execution host; they are not a sandbox for arbitrary editor input. Automatic instrumentation currently covers supported statements, and call tracking is synchronous. Other algorithm examples may still use manually authored simulation traces.

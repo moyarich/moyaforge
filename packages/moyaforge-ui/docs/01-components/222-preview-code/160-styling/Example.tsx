@@ -1,7 +1,13 @@
 import { PreviewCode } from "../../../../src/components/PreviewCode/index.js";
 import "./Example.css";
 
-export default function Example({ source, cssSource }: { source: string; cssSource: string }) {
+export default function Example({
+  source,
+  cssSource,
+}: {
+  source: string;
+  cssSource: string;
+}) {
   return (
     <div className="preview-code-styled-frame">
       <PreviewCode

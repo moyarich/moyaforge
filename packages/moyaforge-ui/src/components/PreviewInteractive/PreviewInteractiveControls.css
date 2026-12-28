@@ -28,7 +28,11 @@
 }
 
 .preview-interactive-controls
-  :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+  :where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea
+  ) {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;

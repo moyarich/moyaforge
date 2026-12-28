@@ -15,10 +15,15 @@ export interface ReactMonacoSourceEditorProps extends EditorProps {
 }
 
 /** Render React Monaco with default options and an accessible loading state. */
-export function ReactMonacoSourceEditor({ decorations, ...props }: ReactMonacoSourceEditorProps) {
+export function ReactMonacoSourceEditor({
+  decorations,
+  ...props
+}: ReactMonacoSourceEditorProps) {
   useOverflowTheme(props.options?.overflowWidgetsDomNode);
   const [mounted, setMounted] = useState(false);
-  const [instance, setInstance] = useState<editor.IStandaloneCodeEditor | null>(null);
+  const [instance, setInstance] = useState<editor.IStandaloneCodeEditor | null>(
+    null,
+  );
   useEffect(() => {
     if (!instance) return;
     const collection = createEditorDecorations(instance);
