@@ -131,6 +131,40 @@ function immutableBindingProps<T>(value: T): T {
     if (item === null || typeof item !== "object") return item;
     const existing = seen.get(item);
     if (existing) return existing;
+    if (item instanceof Map || item instanceof Set || item instanceof Date) {
+      const target = item instanceof Map ? new Map() :
+        item instanceof Set ? new Set() : new Date(item.getTime());
+      const deny = () => { throw new TypeError("Immutable binding collection"); };
+      const proxy = new Proxy(target, {
+        get(object, key) {
+          if (key === "valueOf" && !(object instanceof Date)) return () => proxy;
+          if (typeof key === "string" && (
+            (object instanceof Map && ["set", "delete", "clear"].includes(key)) ||
+            (object instanceof Set && ["add", "delete", "clear"].includes(key)) ||
+            (object instanceof Date && key.startsWith("set"))
+          )) return deny;
+          if (key === "forEach" && object instanceof Map)
+            return (callback: (...args: unknown[]) => void, thisArg?: unknown) =>
+              object.forEach((value, mapKey) => callback.call(thisArg, value, mapKey, proxy));
+          if (key === "forEach" && object instanceof Set)
+            return (callback: (...args: unknown[]) => void, thisArg?: unknown) =>
+              object.forEach((value) => callback.call(thisArg, value, value, proxy));
+          const value = Reflect.get(object, key, object);
+          return typeof value === "function" ? value.bind(object) : value;
+        },
+        set: deny,
+        defineProperty: deny,
+        deleteProperty: deny,
+        setPrototypeOf: deny,
+      });
+      seen.set(item, proxy);
+      if (item instanceof Map && target instanceof Map)
+        for (const [key, value] of item) target.set(copy(key), copy(value));
+      if (item instanceof Set && target instanceof Set)
+        for (const value of item) target.add(copy(value));
+      Object.freeze(target);
+      return proxy;
+    }
     const prototype = Object.getPrototypeOf(item);
     if (!Array.isArray(item) && prototype !== Object.prototype && prototype !== null)
       return item;
@@ -197,8 +231,17 @@ export function createExpressionBindings<C, T>(
     subscribe(listener: () => void) {
       if (disposed) throw new Error("Bindings have been disposed");
       listeners.add(listener);
-      if (!unsubscribe) unsubscribe = options.source.subscribe(refresh);
-      if (sourceSnapshot !== options.source.getSnapshot()) refresh();
+      try {
+        if (!unsubscribe) unsubscribe = options.source.subscribe(refresh);
+        if (sourceSnapshot !== options.source.getSnapshot()) refresh();
+      } catch (error) {
+        listeners.delete(listener);
+        if (options.lazy && listeners.size === 0) {
+          unsubscribe?.();
+          unsubscribe = undefined;
+        }
+        throw error;
+      }
       return () => {
         listeners.delete(listener);
         if (options.lazy && listeners.size === 0) {
@@ -235,7 +278,9 @@ export function connectImperativeBindings<T>(
     if (snapshot.status === "ready") handlers.update(snapshot.props);
     else handlers.onError?.(snapshot.error);
   };
-  const unsubscribe = source.subscribe(sync);
+  let initializing = true;
+  const unsubscribe = source.subscribe(() => { if (!initializing) sync(); });
+  initializing = false;
   try {
     sync();
   } catch (error) {
