@@ -220,3 +220,32 @@ export function validateRegistry(
   }
   return errors;
 }
+
+/** Optional portable document format; ordinary runtime registries remain unwrapped. */
+export interface RegistryDocumentV1 {
+  readonly version: 1;
+  readonly entries: Readonly<Record<string, unknown>>;
+}
+
+/** Explicit loader avoids ambiguity with registry entries named version or entries. */
+export function loadRegistryDocument(document: unknown): RegistryDocumentV1["entries"] {
+  if (!document || typeof document !== "object" || Array.isArray(document))
+    throw new Error("Invalid registry document");
+  const version = Object.getOwnPropertyDescriptor(document, "version");
+  const entries = Object.getOwnPropertyDescriptor(document, "entries");
+  if (!version || !("value" in version) || version.value !== 1)
+    throw new Error("Unsupported registry document version");
+  if (!entries || !("value" in entries))
+    throw new Error("Invalid registry document entries");
+  const diagnostics = validateRegistry(entries.value);
+  if (diagnostics.length)
+    throw new Error("Invalid registry: " + diagnostics.map(({path, message}) => path + ": " + message).join("; "));
+  const clone = JSON.parse(JSON.stringify(entries.value)) as RegistryDocumentV1["entries"];
+  const freeze = (value: unknown): void => {
+    if (!value || typeof value !== "object") return;
+    for (const child of Object.values(value)) freeze(child);
+    Object.freeze(value);
+  };
+  freeze(clone);
+  return clone;
+}
