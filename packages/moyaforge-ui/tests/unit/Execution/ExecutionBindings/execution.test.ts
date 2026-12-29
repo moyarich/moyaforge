@@ -379,3 +379,38 @@ it("exposes consistent source and frame variable namespaces", () => {
   bindings.dispose();
   execution.dispose();
 });
+
+it("resolves consumer input and context during recording and playback", () => {
+  const definition = {
+    size: { expr: "$input.size" },
+    label: { expr: "$context.label" },
+  };
+  const input = { size: 5 };
+  const execution = createExecution({
+    input,
+    context: { label: "recording" },
+    registry: { step: definition },
+  });
+  execution.emit({ event: "step", variables: {} });
+  const bindings = createExecutionFrameBindings({
+    controller: execution.controller,
+    input,
+    context: { label: "playback" },
+    bindings: {
+      ...definition,
+      recorded: { expr: "$frame.payload.label" },
+      recordedSize: { expr: "$frame.payload.size" },
+    },
+  });
+  expect(bindings.getSnapshot()).toEqual({
+    status: "ready",
+    props: {
+      size: 5,
+      label: "playback",
+      recorded: "recording",
+      recordedSize: 5,
+    },
+  });
+  bindings.dispose();
+  execution.dispose();
+});
