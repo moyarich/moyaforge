@@ -267,6 +267,24 @@ function cloneRecordingFrames(frames: readonly TraceFrame[]): TraceFrame[] {
   return clone;
 }
 
+import { validateRegistry } from "./registryTesting.js";
+
+/** Validate and detach declarative registry data at the runtime boundary. */
+function prepareRegistry(registry: Readonly<Record<string, unknown>> | undefined) {
+  if (registry === undefined) return undefined;
+  const diagnostics = validateRegistry(registry);
+  if (diagnostics.length)
+    throw new Error("Invalid registry: " + diagnostics.map(({ path, message }) => path + ": " + message).join("; "));
+  const clone = JSON.parse(JSON.stringify(registry)) as Record<string, unknown>;
+  const freeze = (value: unknown): void => {
+    if (value === null || typeof value !== "object") return;
+    for (const child of Object.values(value)) freeze(child);
+    Object.freeze(value);
+  };
+  freeze(clone);
+  return clone;
+}
+
 export interface ExecutionOptions {
   /** Optional error observer for custom emitters; absent means fail fast. */
   readonly onEmitterError?: (error: unknown, emitter: string, input: EmitEvent) => void;
@@ -284,6 +302,7 @@ export interface ExecutionOptions {
  * This does not evaluate arbitrary source code or automatically instrument it.
  */
 export function createExecution(options: ExecutionOptions = {}) {
+  const registry = prepareRegistry(options.registry);
   if (options.recording && options.recording.version !== 1)
     throw new Error("Unsupported recording version");
   // Imported recordings are JSON data, not live caller-owned state.
@@ -389,7 +408,6 @@ export function createExecution(options: ExecutionOptions = {}) {
     ) {
       if (disposed) throw new Error("Execution has been disposed");
       const name = input.emitter ?? "trace";
-      const registry = options.registry;
       const key = input.registryKey ?? input.event;
       const entry =
         key !== undefined && registry && Object.hasOwn(registry, key)
@@ -485,7 +503,7 @@ export interface ExecutionBindingsOptions<T> {
 export function createExecutionFrameBindings<T>(
   options: ExecutionBindingsOptions<T>,
 ) {
-  let registry = options.registry;
+  let registry = prepareRegistry(options.registry);
   let context = options.context;
   let previousSnapshot: ExecutionSnapshot | undefined;
   let previousContext: BindingContext | undefined;
@@ -550,7 +568,7 @@ export function createExecutionFrameBindings<T>(
     ...bindings,
     /** Replace playback inputs without changing the selected execution frame. */
     setRegistry(next: Readonly<Record<string, unknown>> | undefined) {
-      registry = next;
+      registry = prepareRegistry(next);
       previousContext = undefined;
       bindings.refresh();
     },
