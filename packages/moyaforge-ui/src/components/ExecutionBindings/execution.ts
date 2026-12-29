@@ -397,6 +397,7 @@ export function createExecution(options: ExecutionOptions = {}) {
               {
                 variables: input.variables,
                 registry,
+                source: input.source,
                 frame: captured,
               },
               options.expressionProvider ??
@@ -470,9 +471,11 @@ export function createExecutionFrameBindings<T>(
         : undefined;
       previousContext = {
         variables,
+        source: snapshot.frame?.source,
         frame: snapshot.frame
           ? {
               ...snapshot.frame,
+              variables,
               payload: snapshot.frame.payload
                 ? restoreTraceSnapshot(snapshot.frame.payload)
                 : undefined,
