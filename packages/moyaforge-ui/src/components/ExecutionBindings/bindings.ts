@@ -5,6 +5,8 @@ export interface ReadableStore<T> {
 
 export interface ExpressionProvider<C> {
   evaluate(expression: string, context: C): unknown;
+  /** Optional validation of expression syntax without evaluation. */
+  validate?(expression: string): void;
 }
 
 export type BindingContext = {
@@ -296,4 +298,36 @@ export function connectImperativeBindings<T>(
     disposed = true;
     unsubscribe();
   };
+}
+
+/** Provider-neutral registry lookup for custom expression implementations.
+ * Resolve only requested entries, sharing a dependency budget and cycle guard.
+ */
+export function createRegistryResolver(
+  context: BindingContext,
+  provider: ExpressionProvider<BindingContext>,
+  maxDependencies = 256,
+) {
+  if (!Number.isSafeInteger(maxDependencies) || maxDependencies < 1)
+    throw new RangeError("Invalid registry dependency budget");
+  const active = new Set<string>();
+  const cache = new Map<string, unknown>();
+  let remaining = maxDependencies;
+  const resolve = (key: string): unknown => {
+    if (active.has(key)) throw new Error("Circular registry dependency: " + key);
+    if (cache.has(key)) return cache.get(key);
+    if (--remaining < 0 || active.size >= 64)
+      throw new Error("Registry dependency budget exceeded");
+    const entry = context.registry && Object.getOwnPropertyDescriptor(context.registry, key);
+    if (!entry || !("value" in entry)) throw new Error("Unknown registry entry: " + key);
+    active.add(key);
+    try {
+      const result = resolveBindingDefinition(entry.value, context, provider);
+      cache.set(key, result);
+      return result;
+    } finally {
+      active.delete(key);
+    }
+  };
+  return { resolve };
 }
