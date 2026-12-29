@@ -69,9 +69,18 @@ export function resolveBindingDefinition<C>(
   let evaluationContext = context;
   if (provider && context && typeof context === "object" &&
       "registry" in context && !("resolveRegistry" in context)) {
-    const scoped = { ...context } as C & BindingContext;
+    // Copy descriptors rather than spreading user-owned context: object spread
+    // executes getters before our safe property readers can reject them.
+    const scoped = Object.defineProperties(
+      Object.create(Object.getPrototypeOf(context)) as C & BindingContext,
+      Object.getOwnPropertyDescriptors(context),
+    );
     const resolver = createRegistryResolver(scoped, provider as ExpressionProvider<BindingContext>);
-    scoped.resolveRegistry = resolver.resolve;
+    Object.defineProperty(scoped, "resolveRegistry", {
+      value: resolver.resolve,
+      enumerable: true,
+      configurable: true,
+    });
     evaluationContext = scoped;
   }
   const visit = (item: unknown, depth: number): unknown => {
@@ -349,13 +358,25 @@ export function createRegistryResolver(
   const active = new Set<string>();
   const cache = new Map<string, unknown>();
   let remaining = maxDependencies;
-  const scoped = { ...context, resolveRegistry: (key: string): unknown => resolve(key) };
+  const scoped = Object.defineProperties(
+    Object.create(Object.getPrototypeOf(context)) as BindingContext,
+    Object.getOwnPropertyDescriptors(context),
+  );
+  Object.defineProperty(scoped, "resolveRegistry", {
+    value: (key: string): unknown => resolve(key),
+    enumerable: true,
+    configurable: true,
+  });
   const resolve = (key: string): unknown => {
     if (active.has(key)) throw new Error("Circular registry dependency: " + key);
     if (cache.has(key)) return cache.get(key);
     if (--remaining < 0 || active.size >= 64)
       throw new Error("Registry dependency budget exceeded");
-    const entry = context.registry && Object.getOwnPropertyDescriptor(context.registry, key);
+    const registryDescriptor = Object.getOwnPropertyDescriptor(context, "registry");
+    if (registryDescriptor && !("value" in registryDescriptor))
+      throw new Error("Accessor properties are not supported");
+    const registry = registryDescriptor?.value as BindingContext["registry"];
+    const entry = registry && Object.getOwnPropertyDescriptor(registry, key);
     if (!entry || !("value" in entry)) throw new Error("Unknown registry entry: " + key);
     active.add(key);
     try {
