@@ -10,6 +10,7 @@ import {
   type ExpressionProvider,
 } from "./bindings.js";
 
+/** Resolve a registry entry against a supplied context without executing an algorithm. */
 export function evaluateRegistryEntry(
   registry: Readonly<Record<string, unknown>>,
   key: string,
@@ -26,6 +27,7 @@ export function evaluateRegistryEntry(
   );
 }
 
+/** Expected registry output for a synthetic or captured context. */
 export interface RegistryTestCase {
   readonly name: string;
   readonly registryKey: string;
@@ -125,6 +127,7 @@ export function testRegistry(
   });
 }
 
+/** Schema validation diagnostic with a property path and explanatory message. */
 export interface RegistryDiagnostic {
   readonly path: string;
   readonly message: string;
