@@ -30,10 +30,15 @@ export function evaluateRegistryEntry(
 /** Expected registry output for a synthetic or captured context. */
 export interface RegistryTestCase {
   readonly name: string;
+  /** Registry entry to evaluate in this test case. */
   readonly registryKey: string;
+  /** Synthetic expression context used instead of running an algorithm. */
   readonly context: BindingContext;
+  /** Expected resolved entry value. */
   readonly expected: unknown;
+  /** Optional serialized context for portable tests. */
   readonly contextSnapshot?: SerializedSnapshot;
+  /** Optional serialized expected result for graph-aware tests. */
   readonly expectedSnapshot?: SerializedSnapshot;
 }
 
@@ -91,6 +96,7 @@ function equal(
 }
 
 /** JSON-compatible fixtures; no algorithm execution or controller required. */
+/** Evaluate developer-authored registry test cases independently of algorithm execution. */
 export function testRegistry(
   registry: Readonly<Record<string, unknown>>,
   tests: readonly RegistryTestCase[],
@@ -134,6 +140,7 @@ export interface RegistryDiagnostic {
 }
 
 /** Validates JSON structure without executing expressions or invoking accessors. */
+/** Inspect declarative registry data and return diagnostics for unsupported values or malformed expressions. */
 export function validateRegistry(
   registry: unknown,
   options: { readonly parseExpression?: (expression: string) => unknown } = {},
@@ -227,11 +234,14 @@ export function validateRegistry(
 
 /** Optional portable document format; ordinary runtime registries remain unwrapped. */
 export interface RegistryDocumentV1 {
+  /** Registry document schema version. */
   readonly version: 1;
+  /** Algorithm-independent declarative registry entries. */
   readonly entries: Readonly<Record<string, unknown>>;
 }
 
 /** Explicit loader avoids ambiguity with registry entries named version or entries. */
+/** Validate and load a versioned registry document. Unsupported versions throw. */
 export function loadRegistryDocument(document: unknown): RegistryDocumentV1["entries"] {
   if (!document || typeof document !== "object" || Array.isArray(document))
     throw new Error("Invalid registry document");
