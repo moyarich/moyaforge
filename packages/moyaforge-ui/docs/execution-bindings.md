@@ -117,3 +117,7 @@ Import `recordSourceExecution` from ExecutionInstrumentation and `createAstExpre
 ### Updating playback inputs
 
 Headless bindings returned by `createExecutionFrameBindings` expose `setRegistry(next)` and `setContext(next)`. These replace inputs for that binding instance and reevaluate the selected frame without executing the algorithm, emitting events, or moving the controller. Other bindings sharing the controller retain their own inputs. Replace input objects rather than mutating them in place.
+
+### Custom emitter failures
+
+By default, custom emitter exceptions propagate to the caller. Supply `createExecution({ onEmitterError(error, emitter, input) { ... } })` to observe synchronous custom handler failures and continue execution. Registry resolution errors, unknown emitters, trace recorder errors and exceptions thrown by the observer still propagate.
