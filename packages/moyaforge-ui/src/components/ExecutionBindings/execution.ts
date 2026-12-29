@@ -24,6 +24,7 @@ export interface ExecutionCall {
   readonly id: number;
   readonly name: string;
   readonly parentId?: number;
+  readonly arguments?: SerializedSnapshot;
 }
 
 export interface ExecutionCallContext {
@@ -278,6 +279,7 @@ function cloneRecordingFrames(frames: readonly TraceFrame[]): TraceFrame[] {
           typeof call.name !== "string" || ids.has(call.id) ||
           (index === 0 ? call.parentId !== undefined : call.parentId !== frame.stack![index - 1].id))
         throw new Error("Invalid recording call hierarchy");
+      if (call.arguments !== undefined) restoreTraceSnapshot(call.arguments);
       ids.add(call.id);
     }
     restoreTraceSnapshot(frame.variables);
@@ -374,6 +376,7 @@ export function createExecution(options: ExecutionOptions = {}) {
     createCallContext(
       name: string,
       parent?: ExecutionCallContext,
+      args?: Readonly<Record<string, unknown>>,
     ): ExecutionCallContext {
       if (disposed) throw new Error("Execution has been disposed");
       const ancestors =
@@ -386,6 +389,7 @@ export function createExecution(options: ExecutionOptions = {}) {
         id: nextCallId++,
         name,
         parentId: ancestors.at(-1)?.id,
+        ...(args === undefined ? {} : { arguments: createTraceSerializer(options.capture).capture(args) }),
       });
       return Object.freeze({ stack: Object.freeze([...ancestors, call]) });
     },
@@ -400,7 +404,7 @@ export function createExecution(options: ExecutionOptions = {}) {
         pendingParent = previous;
       }
     },
-    enterCall(name: string): number {
+    enterCall(name: string, args?: Readonly<Record<string, unknown>>): number {
       if (disposed) throw new Error("Execution has been disposed");
       if (!Number.isSafeInteger(nextCallId)) throw new RangeError("Call ID range exhausted");
       const id = nextCallId++;
@@ -412,6 +416,7 @@ export function createExecution(options: ExecutionOptions = {}) {
         id,
         name,
         parentId: stack.at(-1)?.id ?? inherited?.stack.at(-1)?.id,
+        ...(args === undefined ? {} : { arguments: createTraceSerializer(options.capture).capture(args) }),
       });
       return id;
     },
