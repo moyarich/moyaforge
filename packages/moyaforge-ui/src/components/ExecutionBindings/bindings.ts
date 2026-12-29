@@ -129,7 +129,11 @@ export function createPathExpressionProvider<
         .split(".");
       let value: unknown = context;
       const bindingContext = context as BindingContext;
-      const resolver = bindingContext.resolveRegistry ?? createRegistryResolver(bindingContext, provider as ExpressionProvider<BindingContext>).resolve;
+      const resolverDescriptor = Object.getOwnPropertyDescriptor(bindingContext, "resolveRegistry");
+      if (resolverDescriptor && !("value" in resolverDescriptor))
+        throw new Error("Accessor properties are not supported");
+      const resolver = (resolverDescriptor?.value as BindingContext["resolveRegistry"] | undefined) ??
+        createRegistryResolver(bindingContext, provider as ExpressionProvider<BindingContext>).resolve;
       if (active.has(expression)) throw new Error("Circular registry expression: " + expression);
       if (active.size >= 128) throw new Error("Registry expression depth exceeded");
       if (active.size === 0) remaining = 4096;
