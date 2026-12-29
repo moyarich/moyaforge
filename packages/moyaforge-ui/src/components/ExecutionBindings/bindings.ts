@@ -81,6 +81,7 @@ export function createPathExpressionProvider<
   C extends object,
 >(): ExpressionProvider<C> {
   const active = new Set<string>();
+  let remaining = 4096;
   const provider: ExpressionProvider<C> = {
     evaluate(expression, context) {
       if (!/^\$[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[\d+\])*$/.test(expression)) {
@@ -101,9 +102,11 @@ export function createPathExpressionProvider<
       };
       if (active.has(expression)) throw new Error("Circular registry expression: " + expression);
       if (active.size >= 128) throw new Error("Registry expression depth exceeded");
+      if (active.size === 0) remaining = 4096;
       active.add(expression);
       try {
       for (const [index, key] of keys.entries()) {
+        if (--remaining < 0) throw new Error("Expression budget exceeded");
         if (["__proto__", "prototype", "constructor"].includes(key))
           throw new Error("Unsafe path");
         if (value === null || typeof value !== "object") return undefined;
