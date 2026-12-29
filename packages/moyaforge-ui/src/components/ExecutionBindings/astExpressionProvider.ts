@@ -157,6 +157,9 @@ export function createAstExpressionProvider<C extends object>(
       if (registry !== null && typeof registry === "object") registryObjects.add(registry);
       const read = (target: unknown, key: unknown): unknown => {
         const result = property(target, key);
+        const resolver = property(context, "resolveRegistry");
+        if (target === registry && typeof resolver === "function" && typeof key === "string" && result !== undefined)
+          return resolver(key);
         if (target === null || typeof target !== "object" || !registryObjects.has(target))
           return result;
         if (result === null || typeof result !== "object") return result;
