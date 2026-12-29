@@ -462,3 +462,31 @@ it("resolves previous recorded values independently of playback position", () =>
   bindings.dispose();
   execution.dispose();
 });
+
+it("resolves chained registry expressions and rejects dependency cycles", () => {
+  const execution = createExecution({
+    registry: {
+      step: { value: { expr: "$registry.alias" } },
+      alias: { expr: "$registry.actual" },
+      actual: { expr: "$variables.value" },
+      cycle: { expr: "$registry.other" },
+      other: { expr: "$registry.cycle" },
+      invalid: { value: { expr: "$registry.cycle" } },
+    },
+  });
+  execution.emit({ event: "step", variables: { value: 42 } });
+  const bindings = createExecutionFrameBindings({
+    controller: execution.controller,
+    bindings: { value: { expr: "$frame.payload.value" } },
+  });
+  expect(bindings.getSnapshot()).toEqual({
+    status: "ready",
+    props: { value: 42 },
+  });
+  expect(() => execution.emit({ event: "invalid", variables: {} })).toThrow(
+    "Circular registry expression",
+  );
+  expect(execution.getRecording().frames).toHaveLength(1);
+  bindings.dispose();
+  execution.dispose();
+});
