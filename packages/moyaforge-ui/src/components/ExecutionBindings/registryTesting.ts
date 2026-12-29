@@ -152,6 +152,19 @@ export function validateRegistry(
       errors.push({ path, message: "Expected JSON-compatible value" });
       return;
     }
+    const prototype = Object.getPrototypeOf(value);
+    if (!Array.isArray(value) && prototype !== Object.prototype && prototype !== null) {
+      errors.push({ path, message: "Expected plain JSON object" });
+      return;
+    }
+    if (Object.getOwnPropertySymbols(value).length)
+      errors.push({ path, message: "Symbol properties are not JSON-compatible" });
+    if (Array.isArray(value)) {
+      const indices = Object.keys(value);
+      if (indices.length !== value.length || indices.some((key) =>
+        !/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= value.length))
+        errors.push({ path, message: "Expected dense JSON array without extra properties" });
+    }
     if (active.has(value)) {
       errors.push({ path, message: "Circular registry definition" });
       return;
@@ -193,6 +206,11 @@ export function validateRegistry(
   };
   if (!registry || typeof registry !== "object" || Array.isArray(registry))
     return [{ path: "$", message: "Registry must be a JSON object" }];
+  const prototype = Object.getPrototypeOf(registry);
+  if (prototype !== Object.prototype && prototype !== null)
+    return [{ path: "$", message: "Registry must be a plain JSON object" }];
+  if (Object.getOwnPropertySymbols(registry).length)
+    errors.push({ path: "$", message: "Symbol properties are not JSON-compatible" });
   for (const [key, descriptor] of Object.entries(
     Object.getOwnPropertyDescriptors(registry),
   )) {
