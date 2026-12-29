@@ -215,7 +215,7 @@ export function validateTraceSnapshot(snapshot: unknown): asserts snapshot is Se
     if (typeof item.$type !== "string" || !tags.has(item.$type))
       return invalid();
     if (item.$type === "bigint") {
-      if (typeof item.value !== "string" || !/^-?\d+$/.test(item.value) ||
+      if (typeof item.value !== "string" || !/^-?[0-9]+$/.test(item.value) ||
         Object.keys(item).length !== 2) return invalid();
     } else if (Object.keys(item).length !== 1) return invalid();
   };
