@@ -18,16 +18,23 @@ import {
 
 /** Original source coordinates, using one-based line and column numbers. */
 export interface SourceLocation {
+  /** Original source file identifier. */
   readonly file: string;
+  /** One-based source line. */
   readonly line: number;
+  /** One-based source column. */
   readonly column: number;
 }
 
 /** Immutable function invocation metadata, including optional entry parameter snapshots. */
 export interface ExecutionCall {
+  /** Unique invocation identifier. */
   readonly id: number;
+  /** Function or method display name. */
   readonly name: string;
+  /** Parent invocation identifier, absent for root calls. */
   readonly parentId?: number;
+  /** Serialized initialized parameter bindings at function entry. */
   readonly arguments?: SerializedSnapshot;
 }
 
@@ -38,12 +45,19 @@ export interface ExecutionCallContext {
 
 /** One recorded event with serialized variables and optional payload, source and call metadata. */
 export interface TraceFrame {
+  /** Monotonically increasing recording identifier. */
   readonly id: number;
+  /** Developer-defined event name. */
   readonly event: string;
+  /** Optional registry entry associated with the event. */
   readonly registryKey?: string;
+  /** Call ancestry ordered from root to current invocation. */
   readonly stack?: readonly ExecutionCall[];
+  /** Original source coordinates for editor highlighting. */
   readonly source?: SourceLocation;
+  /** Captured lexical variables as a serialized graph. */
   readonly variables: SerializedSnapshot;
+  /** Optional serialized event metadata. */
   readonly payload?: SerializedSnapshot;
 }
 
@@ -58,29 +72,45 @@ function decodeFrame(frame: TraceFrame | undefined) {
 
 /** Portable versioned recording. Playback does not require the original algorithm. */
 export interface ExecutionRecording {
+  /** Recording schema version. */
   readonly version: 1;
+  /** Optional serialized algorithm input. */
   readonly input?: SerializedSnapshot;
+  /** Recorded frames in execution order. */
   readonly frames: readonly TraceFrame[];
 }
 
 /** Live event input before serialization. Values are captured by the recorder. */
 export interface EmitEvent {
+  /** Developer-defined event name. */
   readonly event: string;
+  /** Live lexical values to capture. */
   readonly variables: Readonly<Record<string, unknown>>;
+  /** Optional developer-defined metadata. */
   readonly payload?: unknown;
+  /** Registry entry override; defaults to the event name. */
   readonly registryKey?: string;
+  /** Optional explicit call ancestry. */
   readonly stack?: readonly ExecutionCall[];
+  /** Original source location. */
   readonly source?: SourceLocation;
 }
 
 /** Current controller state. The previous frame is the preceding recorded frame, not the last visited frame. */
 export interface ExecutionSnapshot {
+  /** Serialized algorithm input, when available. */
   readonly input?: SerializedSnapshot;
+  /** Zero-based selected frame index, or -1 for an empty recording. */
   readonly index: number;
+  /** Number of available recorded frames. */
   readonly frameCount: number;
+  /** Currently selected recorded frame. */
   readonly frame?: TraceFrame;
+  /** Frame immediately preceding the selected frame. */
   readonly previousFrame?: TraceFrame;
+  /** Whether automatic playback is active. */
   readonly playing: boolean;
+  /** Operation that produced this snapshot. */
   readonly reason:
     | "initial"
     | "append"
