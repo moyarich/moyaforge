@@ -42,6 +42,7 @@ export interface TraceFrame {
 
 export interface ExecutionRecording {
   readonly version: 1;
+  readonly input?: SerializedSnapshot;
   readonly frames: readonly TraceFrame[];
 }
 
@@ -300,6 +301,11 @@ export function createExecution(options: ExecutionOptions = {}) {
   }
   if (lastFrameId === Number.MAX_SAFE_INTEGER || lastCallId === Number.MAX_SAFE_INTEGER)
     throw new Error("Recording ID range exhausted");
+  const recordedInput = options.input !== undefined
+    ? createTraceSerializer(options.capture).capture(options.input)
+    : options.recording?.input !== undefined
+      ? createTraceSerializer(options.capture).capture(restoreTraceSnapshot(options.recording.input))
+      : undefined;
   const recorder = createTraceRecorder(
     lastFrameId + 1,
     options.capture,
@@ -407,7 +413,7 @@ export function createExecution(options: ExecutionOptions = {}) {
                 registry,
                 source: input.source,
                 context: options.context,
-                input: options.input,
+                input: recordedInput ? restoreTraceSnapshot(recordedInput) : undefined,
                 previous: latestFrame
                   ? {
                       ...latestFrame,
@@ -447,6 +453,7 @@ export function createExecution(options: ExecutionOptions = {}) {
     getRecording(): ExecutionRecording {
       return {
         version: 1,
+        ...(recordedInput ? { input: recordedInput } : {}),
         frames: [...original, ...recorder.getRecording().frames],
       };
     },
