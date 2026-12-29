@@ -78,7 +78,8 @@ export function resolveBindingDefinition<C>(
 export function createPathExpressionProvider<
   C extends object,
 >(): ExpressionProvider<C> {
-  return {
+  const active = new Set<string>();
+  const provider: ExpressionProvider<C> = {
     evaluate(expression, context) {
       if (!/^\$[A-Za-z_]\w*(?:\.[A-Za-z_]\w*|\[\d+\])*$/.test(expression)) {
         throw new Error("Unsupported path expression: " + expression);
@@ -88,7 +89,19 @@ export function createPathExpressionProvider<
         .replace(/\[(\d+)\]/g, ".$1")
         .split(".");
       let value: unknown = context;
-      for (const key of keys) {
+      const resolveRegistryValue = (item: unknown): unknown => {
+        if (item === null || typeof item !== "object") return item;
+        const descriptor = Object.getOwnPropertyDescriptor(item, "expr");
+        if (!descriptor || Object.keys(item).length !== 1) return item;
+        if (!("value" in descriptor) || typeof descriptor.value !== "string")
+          throw new Error("Invalid registry expression");
+        return provider.evaluate(descriptor.value, context);
+      };
+      if (active.has(expression)) throw new Error("Circular registry expression: " + expression);
+      if (active.size >= 128) throw new Error("Registry expression depth exceeded");
+      active.add(expression);
+      try {
+      for (const [index, key] of keys.entries()) {
         if (["__proto__", "prototype", "constructor"].includes(key))
           throw new Error("Unsafe path");
         if (value === null || typeof value !== "object") return undefined;
@@ -97,10 +110,16 @@ export function createPathExpressionProvider<
         if (!("value" in descriptor))
           throw new Error("Accessor properties are not supported");
         value = descriptor.value;
+        if (keys[0] === "registry" && index > 0)
+          value = resolveRegistryValue(value);
       }
       return value;
+      } finally {
+        active.delete(expression);
+      }
     },
   };
+  return provider;
 }
 
 /** Framework-independent adapter. Source snapshots must be immutable. */
