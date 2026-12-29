@@ -107,7 +107,7 @@ The path evaluator deliberately supports only safe property lookup expressions (
 
 ## Trace snapshot schema and capture policies
 
-Each serialized snapshot contains two required fields: `root` and `heap`, plus optional `truncatedEntries` metadata. The root is a scalar, tagged special value, or reference into the heap. The heap contains the captured object graph. The `truncatedEntries` array identifies heap nodes whose entries were omitted because of `maxEntries`.
+Each serialized snapshot contains two required fields: `root` and `heap`, plus optional `truncatedNodeIds` metadata. The root is a scalar, tagged special value, or reference into the heap. The heap contains the captured object graph. The `truncatedNodeIds` array identifies heap nodes whose entries were omitted because of `maxEntries`.
 
 For example, capturing `[10, 20]` with `createTraceSerializer({ maxEntries: 1 })` produces:
 
@@ -117,11 +117,11 @@ For example, capturing `[10, 20]` with `createTraceSerializer({ maxEntries: 1 })
   "heap": {
     "object-1": { "kind": "array", "items": [10] }
   },
-  "truncatedEntries": ["object-1"]
+  "truncatedNodeIds": ["object-1"]
 }
 ```
 
-- `maxEntries` limits entries per array, object, Map or Set. When no collection entries are omitted, the serializer omits `truncatedEntries`; omitted entries are not restored.
+- `maxEntries` limits entries per array, object, Map or Set. When no collection entries are omitted, the serializer omits `truncatedNodeIds`; omitted entries are not restored.
 - `maxDepth`, `maxObjects` and `maxStringLength` limit capture and represent omitted values with the `{"$type":"truncated"}` marker.
 - `redactKeys` redacts matching object property names, string Map keys' associated values, and array indices expressed as strings (for example, `"0"`). Redacted values use the `{"$type":"redacted"}` marker. Property accessors are not invoked during capture.
 - `includeVariables` and `excludeVariables` filter top-level recorder variables; exclusion takes precedence.
@@ -129,7 +129,7 @@ For example, capturing `[10, 20]` with `createTraceSerializer({ maxEntries: 1 })
 
 ### Schema compatibility
 
-This is an evolving initial-release contract. Backward compatibility with earlier experimental snapshot formats is not required. Absent `truncatedEntries` means no collection entries were omitted by `maxEntries`; this is part of the current schema, not a legacy fallback. When present, truncation metadata must contain unique IDs referencing existing heap nodes. Regenerate recordings using the current serializer rather than relying on legacy fallbacks or migration layers.
+This is an evolving initial-release contract. Backward compatibility with earlier experimental snapshot formats is not required. Absent `truncatedNodeIds` means no collection entries were omitted by `maxEntries`; this is part of the current schema, not a legacy fallback. When present, truncation metadata must contain unique IDs referencing existing heap nodes. Regenerate recordings using the current serializer rather than relying on legacy fallbacks or migration layers.
 
 ## Current limitations
 
