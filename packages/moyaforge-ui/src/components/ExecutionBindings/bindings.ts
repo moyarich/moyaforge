@@ -127,8 +127,12 @@ export function createPathExpressionProvider<
         if (!("value" in descriptor))
           throw new Error("Accessor properties are not supported");
         value = descriptor.value;
-        if (keys[0] === "registry" && index > 0)
-          value = resolveRegistryValue(value);
+        if (keys[0] === "registry" && index > 0) {
+          const resolver = (context as BindingContext).resolveRegistry;
+          if (index === 1 && resolver && value !== undefined)
+            value = resolver(key);
+          else if (!resolver) value = resolveRegistryValue(value);
+        }
       }
       return value;
       } finally {
