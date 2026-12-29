@@ -363,6 +363,29 @@ export function instrumentTypeScript({
     captureName +
     "; })()";
 
+  const parameterNames = (fn: SyntaxNode): string[] => {
+    const names = new Set<string>();
+    const visit = (value: unknown): void => {
+      const n = nodeOf(value);
+      if (!n) return;
+      switch (n.type) {
+        case "Identifier":
+          if (typeof n.name === "string" && n.name !== runtimeIdentifier) names.add(n.name);
+          break;
+        case "AssignmentPattern": visit(n.left); break;
+        case "RestElement": visit(n.argument); break;
+        case "TSParameterProperty": visit(n.parameter); break;
+        case "ObjectPattern":
+          for (const property of nodesOf(n.properties)) visit(property.value ?? property.argument);
+          break;
+        case "ArrayPattern":
+          for (const element of nodesOf(n.elements)) visit(element);
+          break;
+      }
+    };
+    for (const parameter of nodesOf(fn.params)) visit(parameter);
+    return [...names];
+  };
   const asyncContexts = new WeakMap<SyntaxNode, string>();
   if (trackCalls) {
     let sequence = 0;
@@ -393,6 +416,7 @@ export function instrumentTypeScript({
           runtimeIdentifier +
           ".createCallContext(" +
           JSON.stringify(typeof name === "string" ? name : "<anonymous>") +
+          ", undefined, " + captureVariables(parameterNames(fn)) +
           ");\n",
       });
     }
@@ -740,6 +764,7 @@ export function instrumentTypeScript({
           runtimeIdentifier +
           ".enterCall(" +
           JSON.stringify(label) +
+          ", " + captureVariables(parameterNames(fn)) +
           ");\ntry {\n",
       });
       insertions.push({
