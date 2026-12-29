@@ -810,6 +810,11 @@
           "target": "~/src/components/ui/ExecutionBindings/execution.ts"
         },
         {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/freezeJson.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/freezeJson.ts"
+        },
+        {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/index.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/ExecutionBindings/index.ts"
@@ -849,9 +854,19 @@
           "target": "~/src/components/ui/ExecutionBindings/execution.ts"
         },
         {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/freezeJson.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/freezeJson.ts"
+        },
+        {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/react.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/ExecutionBindings/react.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/registryTesting.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/registryTesting.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/traceSerializer.ts",
@@ -886,6 +901,11 @@
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/execution.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/ExecutionBindings/execution.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/freezeJson.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/freezeJson.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/index.ts",
@@ -969,6 +989,11 @@
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/execution.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/ExecutionBindings/execution.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/ExecutionBindings/freezeJson.ts",
+          "type": "registry:file",
+          "target": "~/src/components/ui/ExecutionBindings/freezeJson.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/index.ts",
