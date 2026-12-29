@@ -79,6 +79,18 @@ export function createTraceRecorder(
   capture?: TraceCaptureOptions,
 ) {
   const serializer = createTraceSerializer(capture);
+  const include = capture?.includeVariables ? new Set(capture.includeVariables) : undefined;
+  const exclude = new Set(capture?.excludeVariables);
+  const selectVariables = (variables: EmitEvent["variables"]) => {
+    if (!include && exclude.size === 0) return variables;
+    const selected = Object.create(null) as Record<string, unknown>;
+    for (const key of Object.keys(variables)) {
+      if ((include && !include.has(key)) || exclude.has(key)) continue;
+      const descriptor = Object.getOwnPropertyDescriptor(variables, key);
+      if (descriptor) Object.defineProperty(selected, key, descriptor);
+    }
+    return selected;
+  };
   const frames: TraceFrame[] = [];
   const listeners = new Set<(frame: TraceFrame) => void>();
   return {
@@ -102,7 +114,7 @@ export function createTraceRecorder(
         ...(input.source === undefined
           ? {}
           : { source: Object.freeze({ ...input.source }) }),
-        variables: serializer.capture(input.variables),
+        variables: serializer.capture(selectVariables(input.variables)),
         ...(input.payload === undefined
           ? {}
           : { payload: serializer.capture(input.payload) }),
