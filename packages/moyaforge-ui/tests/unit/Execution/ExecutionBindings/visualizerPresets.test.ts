@@ -42,12 +42,18 @@ describe("visualizer presets", () => {
     const graphSnapshot = graph.getSnapshot();
     expect(graphSnapshot.status).toBe("ready");
     if (graphSnapshot.status !== "ready") throw graphSnapshot.error;
-    expect(graphSnapshot.props.graph).toEqual({ A: [] });
-    expect(graphSnapshot.props.current).toBe("A");
+    const props = graphSnapshot.props as {
+      graph: { A: unknown[] };
+      current: string;
+      distances: Map<string, number>;
+      visited: Set<string>;
+    };
+    expect(props.graph).toEqual({ A: [] });
+    expect(props.current).toBe("A");
     // Immutable Map/Set proxies preserve collection behavior but cannot be
     // deep-equaled as native collections (their internal slots are protected).
-    const distances = graphSnapshot.props.distances as Map<string, number>;
-    const visited = graphSnapshot.props.visited as Set<string>;
+    const distances = props.distances;
+    const visited = props.visited;
     expect(distances instanceof Map).toBe(true);
     expect([...distances]).toEqual([["A", 0]]);
     expect(visited instanceof Set).toBe(true);
