@@ -41,6 +41,15 @@ export interface TraceFrame {
   readonly payload?: SerializedSnapshot;
 }
 
+function decodeFrame(frame: TraceFrame | undefined) {
+  if (!frame) return undefined;
+  return {
+    ...frame,
+    variables: restoreTraceSnapshot(frame.variables) as Record<string, unknown>,
+    payload: frame.payload === undefined ? undefined : restoreTraceSnapshot(frame.payload),
+  };
+}
+
 export interface ExecutionRecording {
   readonly version: 1;
   readonly input?: SerializedSnapshot;
@@ -327,8 +336,6 @@ export function createExecution(options: ExecutionOptions = {}) {
       throw new Error("Recording frame IDs must be increasing nonnegative safe integers");
     lastFrameId = frame.id;
     for (const call of frame.stack ?? []) {
-      if (!Number.isSafeInteger(call.id) || call.id < 0)
-        throw new Error("Invalid recording call ID");
       lastCallId = Math.max(lastCallId, call.id);
     }
   }
@@ -444,15 +451,7 @@ export function createExecution(options: ExecutionOptions = {}) {
                 source: input.source,
                 context: options.context,
                 input: recordedInput ? restoreTraceSnapshot(recordedInput) : undefined,
-                previous: latestFrame
-                  ? {
-                      ...latestFrame,
-                      variables: restoreTraceSnapshot(latestFrame.variables),
-                      payload: latestFrame.payload
-                        ? restoreTraceSnapshot(latestFrame.payload)
-                        : undefined,
-                    }
-                  : undefined,
+                previous: decodeFrame(latestFrame),
                 frame: captured,
               },
               options.expressionProvider ??
@@ -523,36 +522,12 @@ export function createExecutionFrameBindings<T>(
       if (snapshot === previousSnapshot && previousContext)
         return previousContext;
       previousSnapshot = snapshot;
-      const variables = snapshot.frame
-        ? (restoreTraceSnapshot(snapshot.frame.variables) as Record<
-            string,
-            unknown
-          >)
-        : {};
-      const previousVariables = snapshot.previousFrame
-        ? restoreTraceSnapshot(snapshot.previousFrame.variables)
-        : undefined;
+      const frame = decodeFrame(snapshot.frame);
       previousContext = {
-        variables,
-        source: snapshot.frame?.source,
-        frame: snapshot.frame
-          ? {
-              ...snapshot.frame,
-              variables,
-              payload: snapshot.frame.payload
-                ? restoreTraceSnapshot(snapshot.frame.payload)
-                : undefined,
-            }
-          : undefined,
-        previous: snapshot.previousFrame
-          ? {
-              ...snapshot.previousFrame,
-              variables: previousVariables,
-              payload: snapshot.previousFrame.payload
-                ? restoreTraceSnapshot(snapshot.previousFrame.payload)
-                : undefined,
-            }
-          : undefined,
+        variables: frame?.variables ?? {},
+        source: frame?.source,
+        frame,
+        previous: decodeFrame(snapshot.previousFrame),
         registry,
         context,
         input: options.input !== undefined
