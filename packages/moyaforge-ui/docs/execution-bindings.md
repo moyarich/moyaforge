@@ -121,3 +121,7 @@ Headless bindings returned by `createExecutionFrameBindings` expose `setRegistry
 ### Custom emitter failures
 
 By default, custom emitter exceptions propagate to the caller. Supply `createExecution({ onEmitterError(error, emitter, input) { ... } })` to observe synchronous custom handler failures and continue execution. Registry resolution errors, unknown emitters, trace recorder errors and exceptions thrown by the observer still propagate.
+
+## Algorithm-agnostic projections
+
+Registry entries describe arbitrary JSON-compatible metadata and expression references, not algorithm-specific schemas. Resolved runtime data can contain collections and cyclic references. Use an optional `transform(resolved, context)` callback to combine declarative bindings with developer-authored TypeScript projections. The callback runs after expression resolution and before optional validation, on the selected playback context. It should project captured state rather than rerun the algorithm. Custom expression providers and imperative consumers remain independent of this projection. No version wrapper is required for ordinary registry objects.
