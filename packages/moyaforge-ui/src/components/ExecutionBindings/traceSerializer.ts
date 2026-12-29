@@ -1,5 +1,6 @@
 import { freezeJson } from "./freezeJson.js";
 /** JSON-safe, reference-aware snapshots of trusted execution data. */
+/** JSON-safe scalar, reference or special-value marker. */
 export type TraceValue =
   | null
   | string
@@ -22,6 +23,7 @@ export type TraceValue =
       readonly value?: string;
     };
 
+/** Serialized heap node. References preserve graph identity within a snapshot. */
 export type TraceNode =
   | { readonly kind: "array"; readonly items: readonly TraceValue[] }
   | {
@@ -35,6 +37,7 @@ export type TraceNode =
   | { readonly kind: "set"; readonly values: readonly TraceValue[] }
   | { readonly kind: "date"; readonly time: number | null };
 
+/** Self-contained serialized object graph, suitable for JSON transport. */
 export interface SerializedSnapshot {
   readonly root: TraceValue;
   readonly heap: Readonly<Record<string, TraceNode>>;
@@ -61,6 +64,7 @@ export interface TraceCaptureOptions {
   readonly excludeVariables?: readonly string[];
 }
 
+/** Creates a serializer with stable object identities across captures. Each capture is detached from live data. */
 export function createTraceSerializer(options: TraceCaptureOptions = {}) {
   const limit = (value: number | undefined, fallback: number) => {
     if (value === undefined) return fallback;
