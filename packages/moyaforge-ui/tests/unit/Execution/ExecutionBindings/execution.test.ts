@@ -561,3 +561,27 @@ it("automatically exposes recorded input to playback bindings", () => {
   resumed.dispose();
   execution.dispose();
 });
+
+it("detaches and freezes plain playback props while preserving shared references", () => {
+  const shared = { values: [1, 2] };
+  const context = { first: shared, second: shared };
+  const execution = createExecution();
+  const bindings = createExecutionFrameBindings({
+    controller: execution.controller,
+    context,
+    bindings: { data: { expr: "$context" } },
+  });
+  const snapshot = bindings.getSnapshot();
+  expect(snapshot.status).toBe("ready");
+  if (snapshot.status !== "ready") throw new Error("Expected ready bindings");
+  const props = snapshot.props as { data: typeof context };
+  expect(Object.isFrozen(snapshot)).toBe(true);
+  expect(Object.isFrozen(props.data.first.values)).toBe(true);
+  expect(props.data.first).toBe(props.data.second);
+  expect(props.data.first).not.toBe(shared);
+  shared.values.push(3);
+  expect(props.data.first.values).toEqual([1, 2]);
+  expect(bindings.getSnapshot()).toBe(snapshot);
+  bindings.dispose();
+  execution.dispose();
+});
