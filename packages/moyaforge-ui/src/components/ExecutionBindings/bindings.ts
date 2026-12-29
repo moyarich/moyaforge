@@ -1,14 +1,17 @@
+/** A framework-independent external store. Snapshots should retain identity until state changes. */
 export interface ReadableStore<T> {
   getSnapshot(): T;
   subscribe(listener: () => void): () => void;
 }
 
+/** Evaluates developer-authored expressions against a supplied context. Implementations must define their own supported syntax and safety limits. */
 export interface ExpressionProvider<C> {
   evaluate(expression: string, context: C): unknown;
   /** Optional validation of expression syntax without evaluation. */
   validate?(expression: string): void;
 }
 
+/** Namespaces available to live and playback expressions. Captured variables and frame metadata are independent of the visualizer. */
 export type BindingContext = {
   variables: Readonly<Record<string, unknown>>;
   source?: unknown;
@@ -21,22 +24,30 @@ export type BindingContext = {
   resolveRegistry?: (key: string) => unknown;
 };
 
+/** Declarative props tree. A standalone object containing an expr string represents an expression; other objects are metadata. */
 export type BindingDefinition = Readonly<Record<string, unknown>>;
 
+/** Discriminated result of evaluating, projecting and validating visualizer props. */
 export type BindingResult<T> =
   | { readonly status: "ready"; readonly props: T }
   | { readonly status: "error"; readonly error: unknown };
 
+/** Configuration for a reactive binding adapter. No UI framework is required. */
 export interface ExpressionBindingsOptions<C, T> {
+  /** Store supplying the current evaluation context. */
   source: ReadableStore<C>;
+  /** Declarative props or a trusted developer-authored projection. */
   bindings: BindingDefinition | ((context: C) => T);
   expressionProvider?: ExpressionProvider<C>;
   /** Optional developer projection of resolved declarative data and captured context. */
   transform?: (value: unknown, context: C) => T;
+  /** Validate or normalize projected props before publishing a snapshot. */
   validate?: (value: unknown) => T;
+  /** Subscribe to the source only while consumers are subscribed. */
   lazy?: boolean;
 }
 
+/** Recursively resolves expression wrappers without executing arbitrary JavaScript. Throws for circular definitions or unsupported expressions. */
 export function resolveBindingDefinition<C>(
   value: unknown,
   context: C,
