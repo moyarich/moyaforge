@@ -148,3 +148,36 @@ it("rejects malformed serialized graph data before restoration", () => {
     ).toThrow();
   }
 });
+
+it("records collection entry truncation without changing restored values", () => {
+  const serializer = createTraceSerializer({ maxEntries: 1 });
+  for (const input of [
+    [1, 2],
+    { a: 1, b: 2 },
+    new Map([["a", 1], ["b", 2]]),
+    new Set([1, 2]),
+  ]) {
+    const snapshot = serializer.capture(input);
+    expect(snapshot.truncatedEntries).toEqual([
+      (snapshot.root as { $ref: string }).$ref,
+    ]);
+    expect(Object.isFrozen(snapshot.truncatedEntries)).toBe(true);
+    expect(() =>
+      restoreTraceSnapshot(JSON.parse(JSON.stringify(snapshot))),
+    ).not.toThrow();
+  }
+  expect(serializer.capture([1]).truncatedEntries).toBeUndefined();
+  expect(() =>
+    restoreTraceSnapshot({ root: null, heap: {}, truncatedEntries: ["missing"] }),
+  ).toThrow("Invalid trace snapshot");
+});
+
+it("redacts array indices without invoking accessors", () => {
+  const getter = vi.fn(() => "secret");
+  const input = ["secret", "visible"];
+  Object.defineProperty(input, "0", { get: getter });
+  const snapshot = createTraceSerializer({ redactKeys: ["0"] }).capture(input);
+  expect(JSON.stringify(snapshot)).toContain('"$type":"redacted"');
+  expect(restoreTraceSnapshot(snapshot)).toEqual([undefined, "visible"]);
+  expect(getter).not.toHaveBeenCalled();
+});
