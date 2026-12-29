@@ -1,4 +1,4 @@
-import type { ExpressionProvider } from "./bindings.js";
+import { createRegistryResolver, type BindingContext, type ExpressionProvider } from "./bindings.js";
 
 /** Parser injection keeps the evaluator independent of any parser package. */
 export interface AstExpressionOptions {
@@ -153,24 +153,13 @@ export function createAstExpressionProvider<C extends object>(
       const ast = parse(expression);
       validateAst(ast);
       const registry = property(context, "registry");
-      const registryObjects = new WeakSet<object>();
-      if (registry !== null && typeof registry === "object") registryObjects.add(registry);
+      const bindingContext = context as BindingContext;
+      const resolver = bindingContext.resolveRegistry ??
+        createRegistryResolver(bindingContext, provider as ExpressionProvider<BindingContext>).resolve;
       const read = (target: unknown, key: unknown): unknown => {
         const result = property(target, key);
-        const resolver = property(context, "resolveRegistry");
-        if (target === registry && typeof resolver === "function" && typeof key === "string" && result !== undefined)
-          return resolver(key);
-        if (target === null || typeof target !== "object" || !registryObjects.has(target))
-          return result;
-        if (result === null || typeof result !== "object") return result;
-        const descriptor = Object.getOwnPropertyDescriptor(result, "expr");
-        if (descriptor && Object.keys(result).length === 1) {
-          if (!("value" in descriptor) || typeof descriptor.value !== "string")
-            throw new Error("Invalid registry expression");
-          return provider.evaluate(descriptor.value, context);
-        }
-        registryObjects.add(result);
-        return result;
+        return target === registry && registry !== undefined && typeof key === "string" && result !== undefined
+          ? resolver(key) : result;
       };
       const visit = (input: unknown, depth = 0): unknown => {
         if (--remaining < 0 || depth > 64)
