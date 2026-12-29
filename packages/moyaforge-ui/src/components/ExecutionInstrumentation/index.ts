@@ -206,36 +206,38 @@ export function instrumentTypeScript({
     return false;
   };
 
-  const namesAt = (owner: SyntaxNode, offset: number): string[] => {
-    const names = new Set<string>();
-    const shadowed = new Set<string>();
-    let pending = new Set<string>();
-    const addPattern = (value: unknown): void => {
+  const collectPattern = (value: unknown, names: Set<string>): void => {
       const n = nodeOf(value);
       if (!n) return;
       switch (n.type) {
         case "Identifier":
           if (typeof n.name === "string" && n.name !== runtimeIdentifier)
-            pending.add(n.name);
+            names.add(n.name);
           break;
         case "AssignmentPattern":
-          addPattern(n.left);
+          collectPattern(n.left, names);
           break;
         case "RestElement":
-          addPattern(n.argument);
+          collectPattern(n.argument, names);
           break;
         case "TSParameterProperty":
-          addPattern(n.parameter);
+          collectPattern(n.parameter, names);
           break;
         case "ObjectPattern":
           for (const property of nodesOf(n.properties))
-            addPattern(property.value ?? property.argument);
+            collectPattern(property.value ?? property.argument, names);
           break;
         case "ArrayPattern":
-          for (const element of nodesOf(n.elements)) addPattern(element);
+          for (const element of nodesOf(n.elements)) collectPattern(element, names);
           break;
       }
     };
+
+  const namesAt = (owner: SyntaxNode, offset: number): string[] => {
+    const names = new Set<string>();
+    const shadowed = new Set<string>();
+    let pending = new Set<string>();
+    const addPattern = (value: unknown): void => collectPattern(value, pending);
     const addVariables = (declaration: SyntaxNode) => {
       if (declaration.type !== "VariableDeclaration") return;
       for (const item of nodesOf(declaration.declarations)) addPattern(item.id);
@@ -365,25 +367,7 @@ export function instrumentTypeScript({
 
   const parameterNames = (fn: SyntaxNode): string[] => {
     const names = new Set<string>();
-    const visit = (value: unknown): void => {
-      const n = nodeOf(value);
-      if (!n) return;
-      switch (n.type) {
-        case "Identifier":
-          if (typeof n.name === "string" && n.name !== runtimeIdentifier) names.add(n.name);
-          break;
-        case "AssignmentPattern": visit(n.left); break;
-        case "RestElement": visit(n.argument); break;
-        case "TSParameterProperty": visit(n.parameter); break;
-        case "ObjectPattern":
-          for (const property of nodesOf(n.properties)) visit(property.value ?? property.argument);
-          break;
-        case "ArrayPattern":
-          for (const element of nodesOf(n.elements)) visit(element);
-          break;
-      }
-    };
-    for (const parameter of nodesOf(fn.params)) visit(parameter);
+    for (const parameter of nodesOf(fn.params)) collectPattern(parameter, names);
     return [...names];
   };
   const asyncContexts = new WeakMap<SyntaxNode, string>();
