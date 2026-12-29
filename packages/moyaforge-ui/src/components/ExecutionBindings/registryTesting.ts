@@ -1,3 +1,4 @@
+import { freezeJson } from "./freezeJson.js";
 import {
   restoreTraceSnapshot,
   type SerializedSnapshot,
@@ -246,11 +247,6 @@ export function prepareRegistry(registry: unknown): Readonly<Record<string, unkn
   if (diagnostics.length)
     throw new Error("Invalid registry: " + diagnostics.map(({ path, message }) => path + ": " + message).join("; "));
   const clone = JSON.parse(JSON.stringify(registry)) as Record<string, unknown>;
-  const freeze = (value: unknown): void => {
-    if (value === null || typeof value !== "object") return;
-    for (const child of Object.values(value)) freeze(child);
-    Object.freeze(value);
-  };
-  freeze(clone);
+  freezeJson(clone);
   return clone;
 }
