@@ -538,3 +538,26 @@ it("persists initial input independently of mutations and resumes it from JSON",
   resumed.dispose();
   execution.dispose();
 });
+
+it("automatically exposes recorded input to playback bindings", () => {
+  const execution = createExecution({ input: { value: 10 } });
+  execution.emit({ event: "step", variables: {} });
+  const resumed = createExecution({
+    recording: JSON.parse(JSON.stringify(execution.getRecording())),
+  });
+  const bindings = createExecutionFrameBindings({
+    controller: resumed.controller,
+    bindings: { value: { expr: "$input.value" } },
+  });
+  const override = createExecutionFrameBindings({
+    controller: resumed.controller,
+    input: { value: 20 },
+    bindings: { value: { expr: "$input.value" } },
+  });
+  expect(bindings.getSnapshot()).toMatchObject({ props: { value: 10 } });
+  expect(override.getSnapshot()).toMatchObject({ props: { value: 20 } });
+  bindings.dispose();
+  override.dispose();
+  resumed.dispose();
+  execution.dispose();
+});
