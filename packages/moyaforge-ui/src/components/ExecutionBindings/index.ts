@@ -1,5 +1,6 @@
 export {
   createExpressionBindings,
+  createRegistryResolver,
   connectImperativeBindings,
   createPathExpressionProvider,
   type ReadableStore,
