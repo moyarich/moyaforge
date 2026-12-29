@@ -52,7 +52,7 @@ export function resolveBindingDefinition<C>(
       if (Array.isArray(item)) {
         const result = new Array(item.length);
         for (const [key, child] of entries) {
-          if (!/^(0|[1-9]\\d*)$/.test(key) || Number(key) >= item.length)
+          if (!/^(0|[1-9]\d*)$/.test(key) || Number(key) >= item.length)
             throw new Error("Invalid binding array property");
           result[Number(key)] = visit(child, depth + 1);
         }
