@@ -158,18 +158,18 @@ it("records collection entry truncation without changing restored values", () =>
     new Set([1, 2]),
   ]) {
     const snapshot = serializer.capture(input);
-    expect(snapshot.truncatedEntries).toEqual([
+    expect(snapshot.truncatedNodeIds).toEqual([
       (snapshot.root as { $ref: string }).$ref,
     ]);
-    expect(Object.isFrozen(snapshot.truncatedEntries)).toBe(true);
+    expect(Object.isFrozen(snapshot.truncatedNodeIds)).toBe(true);
     expect(() =>
       restoreTraceSnapshot(JSON.parse(JSON.stringify(snapshot))),
     ).not.toThrow();
   }
-  expect(serializer.capture([1]).truncatedEntries).toBeUndefined();
+  expect(serializer.capture([1]).truncatedNodeIds).toBeUndefined();
   expect(restoreTraceSnapshot({ root: null, heap: {} })).toBeNull();
   expect(() =>
-    restoreTraceSnapshot({ root: null, heap: {}, truncatedEntries: ["missing"] }),
+    restoreTraceSnapshot({ root: null, heap: {}, truncatedNodeIds: ["missing"] }),
   ).toThrow("Invalid trace snapshot");
 });
 
