@@ -39,7 +39,9 @@ export type TraceNode =
 
 /** Self-contained serialized object graph, suitable for JSON transport. */
 export interface SerializedSnapshot {
+  /** Root value or reference into the serialized heap. */
   readonly root: TraceValue;
+  /** Object graph nodes indexed by reference ID. */
   readonly heap: Readonly<Record<string, TraceNode>>;
 }
 
@@ -50,17 +52,25 @@ export interface SerializedSnapshot {
  * heap representing values at that moment, not references to mutable live objects.
  */
 export interface TraceCaptureOptions {
+  /** Maximum traversal depth before values are truncated. */
   readonly maxDepth?: number;
+  /** Maximum entries captured per collection or object. */
   readonly maxEntries?: number;
+  /** Maximum number of object nodes captured in a snapshot. */
   readonly maxObjects?: number;
+  /** Maximum captured string length. */
   readonly maxStringLength?: number;
   /** Property names omitted at every object level, without reading their values. */
+  /** Property names whose values must be redacted. */
   readonly redactKeys?: readonly string[];
   /** Represent non-serializable callable and symbol values as opaque markers. */
+  /** Allow opaque markers for unsupported runtime values. */
   readonly opaqueValues?: boolean;
   /** Optional root variable allowlist for recorder variable snapshots. */
+  /** Optional allowlist of top-level recorded variable names. */
   readonly includeVariables?: readonly string[];
   /** Optional root variable denylist for recorder variable snapshots. */
+  /** Top-level recorded variable names to omit, even when included. */
   readonly excludeVariables?: readonly string[];
 }
 
@@ -193,6 +203,7 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
 }
 
 /** Validate the JSON snapshot schema before restoring its object graph. */
+/** Assert that a serialized graph has valid nodes, markers and references. Throws for malformed snapshots. */
 export function validateTraceSnapshot(snapshot: unknown): asserts snapshot is SerializedSnapshot {
   const record = (value: unknown): value is Record<string, unknown> =>
     value !== null && typeof value === "object" && !Array.isArray(value);
@@ -254,6 +265,7 @@ export function validateTraceSnapshot(snapshot: unknown): asserts snapshot is Se
 }
 
 /** Restores a disconnected object graph; references within one frame retain identity. */
+/** Reconstruct a detached runtime graph, preserving references and supported special values. */
 export function restoreTraceSnapshot(snapshot: SerializedSnapshot): unknown {
   validateTraceSnapshot(snapshot);
   const objects: Record<string, unknown> = Object.create(null) as Record<
