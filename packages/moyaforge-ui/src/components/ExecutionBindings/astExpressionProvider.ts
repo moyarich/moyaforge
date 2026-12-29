@@ -1,8 +1,11 @@
 import { createRegistryResolver, type BindingContext, type ExpressionProvider } from "./bindings.js";
 
 /** Parser injection keeps the evaluator independent of any parser package. */
+/** Configuration for an AST-based expression interpreter. */
 export interface AstExpressionOptions {
+  /** Caller-supplied expression parser; its output must match the supported AST syntax. */
   readonly parse: (expression: string) => unknown;
+  /** Maximum AST evaluation work allowed by the provider. */
   readonly maxNodes?: number;
 }
 
@@ -36,6 +39,7 @@ function number(value: unknown): number {
 }
 
 /** Evaluates an allowlisted expression AST, never JavaScript source or arbitrary calls. */
+/** Create a bounded AST interpreter for declarative bindings without arbitrary JavaScript execution. */
 export function createAstExpressionProvider<C extends object>(
   options: AstExpressionOptions,
 ): ExpressionProvider<C> & { validate(expression: string): void } {
