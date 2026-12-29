@@ -105,9 +105,35 @@ The path evaluator deliberately supports only safe property lookup expressions (
 - **Instrumentation is opt-in:** uninstrumented TypeScript source remains valid as-is.
 - **Object graph identity:** serialized references preserve cycles, shared objects, Map, Set, Date, bigint and non-finite numbers; IDs remain stable between captures from the same serializer.
 
+## Trace snapshot schema and capture policies
+
+Each serialized snapshot contains three required fields: `root`, `heap`, and `truncatedEntries`. The root is a scalar, tagged special value, or reference into the heap. The heap contains the captured object graph. The `truncatedEntries` array identifies heap nodes whose entries were omitted because of `maxEntries`.
+
+For example, capturing `[10, 20]` with `createTraceSerializer({ maxEntries: 1 })` produces:
+
+```json
+{
+  "root": { "$ref": "object-1" },
+  "heap": {
+    "object-1": { "kind": "array", "items": [10] }
+  },
+  "truncatedEntries": ["object-1"]
+}
+```
+
+- `maxEntries` limits entries per array, object, Map or Set. A complete snapshot has `truncatedEntries: []`; omitted entries are not restored.
+- `maxDepth`, `maxObjects` and `maxStringLength` limit capture and represent omitted values with the `{"$type":"truncated"}` marker.
+- `redactKeys` redacts matching object property names, string Map keys' associated values, and array indices expressed as strings (for example, `"0"`). Redacted values use the `{"$type":"redacted"}` marker. Property accessors are not invoked during capture.
+- `includeVariables` and `excludeVariables` filter top-level recorder variables; exclusion takes precedence.
+- `validateTraceSnapshot` validates serialized nodes, markers, references and truncation metadata. `restoreTraceSnapshot` validates before reconstructing a detached graph. Redacted and truncated value markers restore as `undefined`; inspect the serialized snapshot to distinguish them from ordinary undefined values.
+
+### Schema compatibility
+
+This is an evolving initial-release contract. Backward compatibility with earlier experimental snapshot formats is not required. Snapshots missing `truncatedEntries`, containing duplicate truncation IDs, or referencing missing heap nodes are invalid. Regenerate recordings using the current serializer rather than relying on legacy fallbacks or migration layers.
+
 ## Current limitations
 
-This initial transformer supports standalone single-line `@emit` comments inside statement blocks. It captures syntactically visible parameters, previously declared variables, loop variables and method `this`. Automatic and hybrid statement tracing, opt-in synchronous function call tracking with finally cleanup, and configurable capture limits and named-property redaction are available. Full compiler-checked lexical capture, asynchronous call ordering, and a production sandbox remain unsupported.
+This initial transformer supports standalone single-line `@emit` comments inside statement blocks and switch clauses. Switch cases share lexical scope; guarded reads avoid introducing temporal dead zone errors, and fallthrough retains normal execution order. It captures syntactically visible parameters, previously declared variables, loop variables and method `this`. Automatic and hybrid statement tracing, opt-in synchronous function call tracking with finally cleanup, and configurable capture limits and named-property redaction are available. Full compiler-checked lexical capture, asynchronous call ordering, and a production sandbox remain unsupported.
 
 A production integration must choose its own trusted execution environment and avoid running arbitrary third-party source in the application process. The TypeScript-capable AST parser is caller-provided (the examples use Babel parser), not loaded by the headless core. TypeScript 7 does not expose the older JavaScript compiler API, so this integration intentionally does not rely on it.
 
