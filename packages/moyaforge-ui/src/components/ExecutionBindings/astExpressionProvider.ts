@@ -138,14 +138,36 @@ export function createAstExpressionProvider<C extends object>(
     if (expression.length > 8192) throw new Error("Expression too long");
     return options.parse(expression);
   }
-  return {
+  const active = new Set<string>();
+  const provider: ExpressionProvider<C> & { validate(expression: string): void } = {
     validate(expression) {
       validateAst(parse(expression));
     },
     evaluate(expression, context) {
+      if (active.has(expression)) throw new Error("Circular registry expression: " + expression);
+      if (active.size >= 64) throw new Error("Registry expression depth exceeded");
+      active.add(expression);
+      try {
       const ast = parse(expression);
       validateAst(ast);
       let remaining = maxNodes;
+      const registry = property(context, "registry");
+      const registryObjects = new WeakSet<object>();
+      if (registry !== null && typeof registry === "object") registryObjects.add(registry);
+      const read = (target: unknown, key: unknown): unknown => {
+        const result = property(target, key);
+        if (target === null || typeof target !== "object" || !registryObjects.has(target))
+          return result;
+        if (result === null || typeof result !== "object") return result;
+        const descriptor = Object.getOwnPropertyDescriptor(result, "expr");
+        if (descriptor && Object.keys(result).length === 1) {
+          if (!("value" in descriptor) || typeof descriptor.value !== "string")
+            throw new Error("Invalid registry expression");
+          return provider.evaluate(descriptor.value, context);
+        }
+        registryObjects.add(result);
+        return result;
+      };
       const visit = (input: unknown, depth = 0): unknown => {
         if (--remaining < 0 || depth > 64)
           throw new Error("Expression budget exceeded");
@@ -164,7 +186,7 @@ export function createAstExpressionProvider<C extends object>(
             return null;
           case "OptionalMemberExpression":
           case "MemberExpression":
-            return property(
+            return read(
               child(n.object),
               n.computed ? child(n.property) : node(n.property).name,
             );
@@ -198,7 +220,7 @@ export function createAstExpressionProvider<C extends object>(
                   throw new Error("get expects two arguments");
                 return value instanceof Map
                   ? Map.prototype.get.call(value, key)
-                  : property(value, key);
+                  : read(value, key);
               case "has":
                 if (args.length !== 2)
                   throw new Error("has expects two arguments");
@@ -295,6 +317,10 @@ export function createAstExpressionProvider<C extends object>(
         }
       };
       return visit(ast);
+      } finally {
+        active.delete(expression);
+      }
     },
   };
+  return provider;
 }
