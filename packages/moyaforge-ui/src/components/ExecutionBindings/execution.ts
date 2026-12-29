@@ -56,6 +56,7 @@ export interface EmitEvent {
 }
 
 export interface ExecutionSnapshot {
+  readonly input?: SerializedSnapshot;
   readonly index: number;
   readonly frameCount: number;
   readonly frame?: TraceFrame;
@@ -125,7 +126,7 @@ export function createTraceRecorder(
 /** Owns navigation and playback, never executes algorithms or invokes emitters. */
 export function createExecutionController(
   initialFrames: readonly TraceFrame[] = [],
-  options: { readonly intervalMs?: number } = {},
+  options: { readonly intervalMs?: number; readonly input?: SerializedSnapshot } = {},
 ): ReadableStore<ExecutionSnapshot> & {
   append(frame: TraceFrame): void;
   seek(index: number): void;
@@ -146,6 +147,7 @@ export function createExecutionController(
   let timer: ReturnType<typeof setInterval> | undefined;
   let index = frames.length ? 0 : -1;
   let snapshot: ExecutionSnapshot = {
+    input: options.input,
     index,
     frameCount: frames.length,
     frame: frames[index],
@@ -157,6 +159,7 @@ export function createExecutionController(
   const publish = (reason: ExecutionSnapshot["reason"]) => {
     if (disposed) return;
     snapshot = {
+      input: options.input,
       index,
       frameCount: frames.length,
       frame: frames[index],
@@ -312,7 +315,7 @@ export function createExecution(options: ExecutionOptions = {}) {
   );
   const controller = createExecutionController(
     original,
-    { intervalMs: options.intervalMs },
+    { intervalMs: options.intervalMs, input: recordedInput },
   );
   let latestFrame = original.at(-1);
   const forward = recorder.subscribe((frame) => {
@@ -524,7 +527,11 @@ export function createExecutionFrameBindings<T>(
           : undefined,
         registry,
         context,
-        input: options.input,
+        input: options.input !== undefined
+          ? options.input
+          : snapshot.input !== undefined
+            ? restoreTraceSnapshot(snapshot.input)
+            : undefined,
       };
       return previousContext;
     },
