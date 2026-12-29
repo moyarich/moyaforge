@@ -158,7 +158,10 @@ export function createAstExpressionProvider<C extends object>(
       validateAst(ast);
       const registry = property(context, "registry");
       const bindingContext = context as BindingContext;
-      const resolver = bindingContext.resolveRegistry ??
+      const resolverDescriptor = Object.getOwnPropertyDescriptor(bindingContext, "resolveRegistry");
+      if (resolverDescriptor && !("value" in resolverDescriptor))
+        throw new Error("Accessor properties are not supported");
+      const resolver = (resolverDescriptor?.value as BindingContext["resolveRegistry"] | undefined) ??
         createRegistryResolver(bindingContext, provider as ExpressionProvider<BindingContext>).resolve;
       const read = (target: unknown, key: unknown): unknown => {
         const result = property(target, key);
