@@ -213,3 +213,36 @@ export function createExpressionBindings<C, T>(
     },
   };
 }
+
+/** Connect an imperative renderer to selected binding snapshots. */
+export function connectImperativeBindings<T>(
+  source: ReadableStore<BindingResult<T>>,
+  handlers: {
+    readonly update: (props: T) => void;
+    readonly onError?: (error: unknown) => void;
+  },
+): () => void {
+  let disposed = false;
+  let previous: BindingResult<T> | undefined;
+  const sync = () => {
+    if (disposed) return;
+    const snapshot = source.getSnapshot();
+    if (snapshot === previous) return;
+    previous = snapshot;
+    if (snapshot.status === "ready") handlers.update(snapshot.props);
+    else handlers.onError?.(snapshot.error);
+  };
+  const unsubscribe = source.subscribe(sync);
+  try {
+    sync();
+  } catch (error) {
+    disposed = true;
+    unsubscribe();
+    throw error;
+  }
+  return () => {
+    if (disposed) return;
+    disposed = true;
+    unsubscribe();
+  };
+}
