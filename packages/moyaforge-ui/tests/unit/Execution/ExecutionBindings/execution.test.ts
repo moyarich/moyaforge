@@ -513,3 +513,28 @@ it("isolates custom emitter failures only when an error observer is supplied", (
   ).toThrow("emitter failed");
   strict.dispose();
 });
+
+it("persists initial input independently of mutations and resumes it from JSON", () => {
+  const input = { values: [1, 2] };
+  const registry = { step: { first: { expr: "$input.values[0]" } } };
+  const execution = createExecution({ input, registry });
+  input.values[0] = 99;
+  execution.emit({ event: "step", variables: {} });
+  const recording = JSON.parse(JSON.stringify(execution.getRecording())) as
+    ReturnType<typeof execution.getRecording>;
+  expect(recording.input).toBeDefined();
+  const resumed = createExecution({ recording, registry });
+  resumed.emit({ event: "step", variables: {} });
+  const bindings = createExecutionFrameBindings({
+    controller: resumed.controller,
+    bindings: { first: { expr: "$frame.payload.first" } },
+  });
+  resumed.controller.seek(1);
+  expect(bindings.getSnapshot()).toEqual({
+    status: "ready",
+    props: { first: 1 },
+  });
+  bindings.dispose();
+  resumed.dispose();
+  execution.dispose();
+});
