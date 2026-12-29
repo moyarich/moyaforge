@@ -352,3 +352,30 @@ it("updates playback inputs independently without emitting or moving frames", ()
   second.dispose();
   execution.dispose();
 });
+
+it("exposes consistent source and frame variable namespaces", () => {
+  const definition = {
+    value: { expr: "$frame.variables.value" },
+    line: { expr: "$source.line" },
+  };
+  const execution = createExecution({ registry: { step: definition } });
+  execution.emit({
+    event: "step",
+    variables: { value: 42 },
+    source: { file: "example.ts", line: 3, column: 1 },
+  });
+  const bindings = createExecutionFrameBindings({
+    controller: execution.controller,
+    bindings: {
+      ...definition,
+      direct: { expr: "$variables.value" },
+      recorded: { expr: "$frame.payload.value" },
+    },
+  });
+  expect(bindings.getSnapshot()).toEqual({
+    status: "ready",
+    props: { value: 42, line: 3, direct: 42, recorded: 42 },
+  });
+  bindings.dispose();
+  execution.dispose();
+});
