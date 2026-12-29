@@ -20,3 +20,15 @@ it("updates an imperative renderer on direct and reverse seeks and disconnects",
   bindings.dispose();
   execution.dispose();
 });
+
+it("resolves binding arrays with multi-digit indices", () => {
+  const execution = createExecution();
+  const values = Array.from({ length: 12 }, (_, index) => index);
+  const bindings = createExecutionFrameBindings({
+    controller: execution.controller,
+    bindings: { values },
+  });
+  expect(bindings.getSnapshot()).toEqual({ status: "ready", props: { values } });
+  bindings.dispose();
+  execution.dispose();
+});
