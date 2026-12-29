@@ -10,6 +10,7 @@ export interface ExpressionProvider<C> {
 export type BindingContext = {
   variables: Readonly<Record<string, unknown>>;
   source?: unknown;
+  input?: unknown;
   frame?: unknown;
   previous?: unknown;
   registry?: Readonly<Record<string, unknown>>;
