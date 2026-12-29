@@ -43,6 +43,8 @@ export interface SerializedSnapshot {
   readonly root: TraceValue;
   /** Object graph nodes indexed by reference ID. */
   readonly heap: Readonly<Record<string, TraceNode>>;
+  /** Object IDs whose entries were omitted by the per-collection capture limit. */
+  readonly truncatedEntries?: readonly string[];
 }
 
 
@@ -98,6 +100,7 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
     >;
     const visited = new WeakSet<object>();
     let objectCount = 0;
+    const truncatedEntries: string[] = [];
     const truncated = (): TraceValue => ({ $type: "truncated" });
 
     const visit = (value: unknown, depth = 0): TraceValue => {
@@ -140,10 +143,13 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
       if (Array.isArray(value)) {
         const items: TraceValue[] = [];
         heap[id] = { kind: "array", items };
+        if (value.length > maxEntries) truncatedEntries.push(id);
         for (let i = 0; i < Math.min(value.length, maxEntries); i++) {
           const descriptor = Object.getOwnPropertyDescriptor(value, String(i));
           items.push(
-            descriptor
+            redact.has(String(i))
+              ? { $type: "redacted" }
+              : descriptor
               ? "value" in descriptor
                 ? visit(descriptor.value, depth + 1)
                 : { $type: "accessor" }
@@ -156,7 +162,10 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
         for (const [key, entryValue] of Map.prototype.entries.call(
           value,
         ) as MapIterator<[unknown, unknown]>) {
-          if (entries.length >= maxEntries) break;
+          if (entries.length >= maxEntries) {
+            truncatedEntries.push(id);
+            break;
+          }
           entries.push([
             visit(key, depth + 1),
             typeof key === "string" && redact.has(key)
@@ -170,7 +179,10 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
         for (const item of Set.prototype.values.call(
           value,
         ) as SetIterator<unknown>) {
-          if (values.length >= maxEntries) break;
+          if (values.length >= maxEntries) {
+            truncatedEntries.push(id);
+            break;
+          }
           values.push(visit(item, depth + 1));
         }
       } else if (value instanceof Date) {
@@ -181,7 +193,9 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
           null,
         ) as Record<string, TraceValue>;
         heap[id] = { kind: "object", properties };
-        for (const key of Object.keys(value).slice(0, maxEntries)) {
+        const keys = Object.keys(value);
+        if (keys.length > maxEntries) truncatedEntries.push(id);
+        for (const key of keys.slice(0, maxEntries)) {
           if (redact.has(key)) {
             properties[key] = { $type: "redacted" };
             continue;
@@ -197,7 +211,8 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
       return { $ref: id };
     };
 
-    return freezeJson({ root: visit(input), heap });
+    const root = visit(input);
+    return freezeJson({ root, heap, ...(truncatedEntries.length ? { truncatedEntries } : {}) });
   };
   return { capture };
 }
@@ -211,6 +226,11 @@ export function validateTraceSnapshot(snapshot: unknown): asserts snapshot is Se
   if (!record(snapshot) || !record(snapshot.heap) || !Object.hasOwn(snapshot, "root"))
     return invalid();
   const heap = snapshot.heap;
+  if (Object.hasOwn(snapshot, "truncatedEntries")) {
+    const ids = snapshot.truncatedEntries;
+    if (!Array.isArray(ids) || ids.some(id => typeof id !== "string" || !Object.hasOwn(heap, id)) || new Set(ids).size !== ids.length)
+      return invalid();
+  }
   const tags = new Set([
     "undefined", "nan", "infinity", "-infinity", "-zero", "bigint",
     "accessor", "truncated", "redacted", "function", "symbol",
