@@ -6,8 +6,10 @@ export interface ReadableStore<T> {
 
 /** Evaluates developer-authored expressions against a supplied context. Implementations must define their own supported syntax and safety limits. */
 export interface ExpressionProvider<C> {
+  /** Evaluate an expression using the supplied namespaces; unsupported syntax may throw. */
   evaluate(expression: string, context: C): unknown;
   /** Optional validation of expression syntax without evaluation. */
+  /** Optionally validate expression syntax without evaluating it. */
   validate?(expression: string): void;
 }
 
@@ -110,6 +112,7 @@ export function resolveBindingDefinition<C>(
 }
 
 /** Safe default for simple own-property paths. Complex expressions require an explicit provider. */
+/** Create an expression provider supporting namespace property paths rather than arbitrary JavaScript. */
 export function createPathExpressionProvider<
   C extends object,
 >(): ExpressionProvider<C> {
@@ -213,6 +216,7 @@ function immutableBindingProps<T>(value: T): T {
 }
 
 /** Framework-independent adapter. Source snapshots must be immutable. */
+/** Create a reactive, framework-independent binding store with cached projected props. */
 export function createExpressionBindings<C, T>(
   options: ExpressionBindingsOptions<C, T>,
 ) {
@@ -292,6 +296,7 @@ export function createExpressionBindings<C, T>(
 }
 
 /** Connect an imperative renderer to selected binding snapshots. */
+/** Connect binding snapshots to imperative consumers. Returns an idempotent disconnect callback. */
 export function connectImperativeBindings<T>(
   source: ReadableStore<BindingResult<T>>,
   handlers: {
@@ -329,6 +334,7 @@ export function connectImperativeBindings<T>(
 /** Provider-neutral registry lookup for custom expression implementations.
  * Resolve only requested entries, sharing a dependency budget and cycle guard.
  */
+/** Create a scoped registry dependency resolver with caching, cycle detection and a dependency budget. */
 export function createRegistryResolver(
   context: BindingContext,
   provider: ExpressionProvider<BindingContext>,
