@@ -8,6 +8,31 @@ This is an opt-in, incremental implementation of [issue #370](https://github.com
 - `@moyarich/moyaforge-ui/components/ExecutionInstrumentation`: opt-in TypeScript AST source transformation; the caller supplies a TypeScript-capable AST parser.
 - `@moyarich/moyaforge-ui/components/ExecutionBindingsReact`: optional React hook. The headless exports do not import React.
 
+## Data flow
+
+```mermaid
+flowchart TD
+    A[Real algorithm source] --> B[Instrumentation provider]
+    B --> X[Consumer-owned execution host]
+    X --> C[Captured execution snapshots]
+    C --> D[Selected playback frame]
+    R[Optional JSON registry] --> E[Declarative bindings]
+    D --> E
+    D --> F[Custom binding function]
+    G[Expression provider] --> E
+    E --> H[Optional TypeScript transformation]
+    F --> H
+    H --> I[Optional props validation]
+    I --> J[Cached binding snapshot]
+    J --> K[React visualizer]
+    J --> L[Imperative visualizer]
+    J --> M[Other consumers]
+    D --> N[Source highlighting]
+    D --> O[Variable inspector]
+```
+
+The execution host runs the instrumented algorithm. Playback selects captured frames without rerunning source or emitters. Declarative bindings and custom binding functions are alternative inputs to the optional transformation stage; validation is also optional. Source highlighting and variable inspection consume the selected frame independently of visualizer bindings.
+
 ## End-to-end integration
 
 ```ts
