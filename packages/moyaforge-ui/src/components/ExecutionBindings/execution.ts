@@ -495,6 +495,7 @@ export interface ExecutionBindingsOptions<T> {
   readonly registry?: Readonly<Record<string, unknown>>;
   readonly context?: unknown;
   readonly expressionProvider?: ExpressionProvider<BindingContext>;
+  readonly transform?: (value: unknown, context: BindingContext) => T;
   readonly validate?: (value: unknown) => T;
   readonly lazy?: boolean;
 }
@@ -561,6 +562,7 @@ export function createExecutionFrameBindings<T>(
     expressionProvider:
       options.expressionProvider ??
       createPathExpressionProvider<BindingContext>(),
+    transform: options.transform,
     validate: options.validate,
     lazy: options.lazy,
   });
