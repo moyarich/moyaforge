@@ -27,6 +27,8 @@ export interface ExpressionBindingsOptions<C, T> {
   source: ReadableStore<C>;
   bindings: BindingDefinition | ((context: C) => T);
   expressionProvider?: ExpressionProvider<C>;
+  /** Optional developer projection of resolved declarative data and captured context. */
+  transform?: (value: unknown, context: C) => T;
   validate?: (value: unknown) => T;
   lazy?: boolean;
 }
@@ -162,9 +164,10 @@ export function createExpressionBindings<C, T>(
               context,
               options.expressionProvider,
             );
+      const projected = options.transform ? options.transform(value, context) : value;
       return Object.freeze({
         status: "ready" as const,
-        props: immutableBindingProps(options.validate ? options.validate(value) : (value as T)),
+        props: immutableBindingProps(options.validate ? options.validate(projected) : (projected as T)),
       });
     } catch (error) {
       return Object.freeze({ status: "error" as const, error });
