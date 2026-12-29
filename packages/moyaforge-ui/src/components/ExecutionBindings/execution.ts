@@ -253,13 +253,21 @@ function cloneRecordingFrames(frames: readonly TraceFrame[]): TraceFrame[] {
       throw new Error("Invalid recording frame");
     if (frame.registryKey !== undefined && typeof frame.registryKey !== "string")
       throw new Error("Invalid recording registry key");
-    if (frame.source && (
+    if (frame.source !== undefined && (!frame.source ||
       typeof frame.source.file !== "string" ||
       !Number.isSafeInteger(frame.source.line) || frame.source.line < 1 ||
       !Number.isSafeInteger(frame.source.column) || frame.source.column < 1
     )) throw new Error("Invalid recording source location");
     if (frame.stack !== undefined && !Array.isArray(frame.stack))
       throw new Error("Invalid recording stack");
+    const ids = new Set<number>();
+    for (const [index, call] of (frame.stack ?? []).entries()) {
+      if (!call || !Number.isSafeInteger(call.id) || call.id < 0 ||
+          typeof call.name !== "string" || ids.has(call.id) ||
+          (index === 0 ? call.parentId !== undefined : call.parentId !== frame.stack![index - 1].id))
+        throw new Error("Invalid recording call hierarchy");
+      ids.add(call.id);
+    }
     restoreTraceSnapshot(frame.variables);
     if (frame.payload !== undefined) restoreTraceSnapshot(frame.payload);
     freeze(frame);
@@ -361,6 +369,7 @@ export function createExecution(options: ExecutionOptions = {}) {
         (stack.length
           ? [...(synchronousParents.at(-1)?.stack ?? []), ...stack]
           : (pendingParent?.stack ?? []));
+      if (!Number.isSafeInteger(nextCallId)) throw new RangeError("Call ID range exhausted");
       const call = Object.freeze({
         id: nextCallId++,
         name,
@@ -381,6 +390,7 @@ export function createExecution(options: ExecutionOptions = {}) {
     },
     enterCall(name: string): number {
       if (disposed) throw new Error("Execution has been disposed");
+      if (!Number.isSafeInteger(nextCallId)) throw new RangeError("Call ID range exhausted");
       const id = nextCallId++;
       const inherited = stack.length
         ? synchronousParents.at(-1)
