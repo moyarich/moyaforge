@@ -122,6 +122,29 @@ export function createPathExpressionProvider<
   return provider;
 }
 
+/** Detach and freeze plain data without freezing consumer-owned objects. */
+function immutableBindingProps<T>(value: T): T {
+  const seen = new WeakMap<object, object>();
+  const copy = (item: unknown): unknown => {
+    if (item === null || typeof item !== "object") return item;
+    const existing = seen.get(item);
+    if (existing) return existing;
+    const prototype = Object.getPrototypeOf(item);
+    if (!Array.isArray(item) && prototype !== Object.prototype && prototype !== null)
+      return item;
+    const result = Array.isArray(item) ? new Array(item.length) : Object.create(prototype);
+    seen.set(item, result);
+    for (const key of Reflect.ownKeys(item)) {
+      if (Array.isArray(item) && key === "length") continue;
+      const descriptor = Object.getOwnPropertyDescriptor(item, key)!;
+      if (!("value" in descriptor)) throw new Error("Binding props accessors are not supported");
+      Object.defineProperty(result, key, { ...descriptor, value: copy(descriptor.value) });
+    }
+    return Object.freeze(result);
+  };
+  return copy(value) as T;
+}
+
 /** Framework-independent adapter. Source snapshots must be immutable. */
 export function createExpressionBindings<C, T>(
   options: ExpressionBindingsOptions<C, T>,
@@ -139,12 +162,12 @@ export function createExpressionBindings<C, T>(
               context,
               options.expressionProvider,
             );
-      return {
-        status: "ready",
-        props: options.validate ? options.validate(value) : (value as T),
-      };
+      return Object.freeze({
+        status: "ready" as const,
+        props: immutableBindingProps(options.validate ? options.validate(value) : (value as T)),
+      });
     } catch (error) {
-      return { status: "error", error };
+      return Object.freeze({ status: "error" as const, error });
     }
   };
   let snapshot = compute();
