@@ -306,7 +306,11 @@ export function createExecution(options: ExecutionOptions = {}) {
     original,
     { intervalMs: options.intervalMs },
   );
-  const forward = recorder.subscribe((frame) => controller.append(frame));
+  let latestFrame = original.at(-1);
+  const forward = recorder.subscribe((frame) => {
+    latestFrame = frame;
+    controller.append(frame);
+  });
   const emitters = new Map<string, (input: EmitEvent) => void>();
   let disposed = false;
   const stack: ExecutionCall[] = [];
@@ -402,6 +406,15 @@ export function createExecution(options: ExecutionOptions = {}) {
                 source: input.source,
                 context: options.context,
                 input: options.input,
+                previous: latestFrame
+                  ? {
+                      ...latestFrame,
+                      variables: restoreTraceSnapshot(latestFrame.variables),
+                      payload: latestFrame.payload
+                        ? restoreTraceSnapshot(latestFrame.payload)
+                        : undefined,
+                    }
+                  : undefined,
                 frame: captured,
               },
               options.expressionProvider ??
