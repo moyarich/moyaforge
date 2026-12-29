@@ -264,6 +264,8 @@ function cloneRecordingFrames(frames: readonly TraceFrame[]): TraceFrame[] {
 }
 
 export interface ExecutionOptions {
+  readonly context?: unknown;
+  readonly input?: unknown;
   readonly recording?: ExecutionRecording;
   readonly capture?: TraceCaptureOptions;
   readonly registry?: Readonly<Record<string, unknown>>;
@@ -398,6 +400,8 @@ export function createExecution(options: ExecutionOptions = {}) {
                 variables: input.variables,
                 registry,
                 source: input.source,
+                context: options.context,
+                input: options.input,
                 frame: captured,
               },
               options.expressionProvider ??
@@ -437,6 +441,7 @@ export function createExecution(options: ExecutionOptions = {}) {
 }
 
 export interface ExecutionBindingsOptions<T> {
+  readonly input?: unknown;
   readonly controller: ReadableStore<ExecutionSnapshot>;
   readonly bindings: BindingDefinition | ((context: BindingContext) => T);
   readonly registry?: Readonly<Record<string, unknown>>;
@@ -492,6 +497,7 @@ export function createExecutionFrameBindings<T>(
           : undefined,
         registry,
         context,
+        input: options.input,
       };
       return previousContext;
     },
