@@ -16,12 +16,14 @@ import {
   type ReadableStore,
 } from "./bindings.js";
 
+/** Original source coordinates, using one-based line and column numbers. */
 export interface SourceLocation {
   readonly file: string;
   readonly line: number;
   readonly column: number;
 }
 
+/** Immutable function invocation metadata, including optional entry parameter snapshots. */
 export interface ExecutionCall {
   readonly id: number;
   readonly name: string;
@@ -29,10 +31,12 @@ export interface ExecutionCall {
   readonly arguments?: SerializedSnapshot;
 }
 
+/** Explicit call ancestry that can be retained across asynchronous suspension. */
 export interface ExecutionCallContext {
   readonly stack: readonly ExecutionCall[];
 }
 
+/** One recorded event with serialized variables and optional payload, source and call metadata. */
 export interface TraceFrame {
   readonly id: number;
   readonly event: string;
@@ -52,12 +56,14 @@ function decodeFrame(frame: TraceFrame | undefined) {
   };
 }
 
+/** Portable versioned recording. Playback does not require the original algorithm. */
 export interface ExecutionRecording {
   readonly version: 1;
   readonly input?: SerializedSnapshot;
   readonly frames: readonly TraceFrame[];
 }
 
+/** Live event input before serialization. Values are captured by the recorder. */
 export interface EmitEvent {
   readonly event: string;
   readonly variables: Readonly<Record<string, unknown>>;
@@ -67,6 +73,7 @@ export interface EmitEvent {
   readonly source?: SourceLocation;
 }
 
+/** Current controller state. The previous frame is the preceding recorded frame, not the last visited frame. */
 export interface ExecutionSnapshot {
   readonly input?: SerializedSnapshot;
   readonly index: number;
@@ -302,6 +309,7 @@ function prepareRegistry(registry: Readonly<Record<string, unknown>> | undefined
   return registry === undefined ? undefined : prepareRegistryData(registry);
 }
 
+/** Configuration for headless execution, recording and custom emitters. */
 export interface ExecutionOptions {
   /** Optional error observer for custom emitters; absent means fail fast. */
   readonly onEmitterError?: (error: unknown, emitter: string, input: EmitEvent) => void;
@@ -493,6 +501,7 @@ export function createExecution(options: ExecutionOptions = {}) {
   };
 }
 
+/** Options for projecting selected playback frames into consumer props. */
 export interface ExecutionBindingsOptions<T> {
   readonly input?: unknown;
   readonly controller: ReadableStore<ExecutionSnapshot>;
