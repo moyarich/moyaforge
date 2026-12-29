@@ -23,25 +23,39 @@ function nodesOf(value: unknown): SyntaxNode[] {
     : [];
 }
 
+/** A source directive identifying an emitter and registry entry at an original source location. */
 export interface InstrumentationDirective {
+  /** Name of the registered emitter to invoke. */
   readonly emitter: string;
+  /** Registry entry used to resolve event metadata. */
   readonly registryKey: string;
+  /** Zero-based character offset in the original source. */
   readonly offset: number;
   /** 1-based original source coordinates. */
+  /** One-based original source line. */
   readonly line: number;
+  /** One-based original source column. */
   readonly column: number;
 }
 
+/** Configures source instrumentation independently of the execution host. */
 export interface InstrumentTypeScriptOptions {
+  /** Original TypeScript source to instrument. */
   readonly source: string;
   /** Caller-provided TypeScript-capable parser; e.g. Babel with the typescript plugin. */
+  /** Caller-supplied parser returning an AST with source offsets. */
   readonly parse: (source: string) => unknown;
+  /** Original source identifier included in emitted locations. */
   readonly fileName?: string;
   /** The execution host supplies this variable at runtime. */
+  /** Identifier used to reference the execution runtime in generated code. */
   readonly runtimeIdentifier?: string;
   /** Explicit comments by default; automatic hooks run before supported statements. */
+  /** Capture function entry and exit metadata. */
   readonly trackCalls?: boolean;
+  /** Explicit uses directives; automatic selects statements; hybrid combines both without duplicate events. */
   readonly mode?: "explicit" | "automatic" | "hybrid";
+  /** Optional predicate selecting automatic instrumentation sites. */
   readonly shouldTrace?: (statement: {
     readonly type: string;
     readonly line: number;
@@ -49,8 +63,11 @@ export interface InstrumentTypeScriptOptions {
   }) => boolean;
 }
 
+/** Generated executable source and discovered source directives. */
 export interface InstrumentedTypeScript {
+  /** Instrumented source to pass to the consumer-owned execution host. */
   readonly code: string;
+  /** Directives discovered in the original source. */
   readonly directives: readonly InstrumentationDirective[];
 }
 
@@ -59,6 +76,7 @@ export interface InstrumentedTypeScript {
  * source code or depend on TypeScript 7's unavailable classic compiler API.
  * Supports standalone // @emit("trace", $registry.compare) comments.
  */
+/** Instrument source without executing it. The caller supplies a parser and controls execution of the generated code. */
 export function instrumentTypeScript({
   source,
   parse,
