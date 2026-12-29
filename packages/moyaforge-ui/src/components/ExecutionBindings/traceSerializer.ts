@@ -44,7 +44,7 @@ export interface SerializedSnapshot {
   /** Object graph nodes indexed by reference ID. */
   readonly heap: Readonly<Record<string, TraceNode>>;
   /** Object IDs whose entries were omitted by the per-collection capture limit. */
-  readonly truncatedEntries: readonly string[];
+  readonly truncatedEntries?: readonly string[];
 }
 
 
@@ -212,7 +212,7 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
     };
 
     const root = visit(input);
-    return freezeJson({ root, heap, truncatedEntries });
+    return freezeJson({ root, heap, ...(truncatedEntries.length ? { truncatedEntries } : {}) });
   };
   return { capture };
 }
@@ -226,7 +226,7 @@ export function validateTraceSnapshot(snapshot: unknown): asserts snapshot is Se
   if (!record(snapshot) || !record(snapshot.heap) || !Object.hasOwn(snapshot, "root"))
     return invalid();
   const heap = snapshot.heap;
-  {
+  if (Object.hasOwn(snapshot, "truncatedEntries")) {
     const ids = snapshot.truncatedEntries;
     if (!Array.isArray(ids) || ids.some(id => typeof id !== "string" || !Object.hasOwn(heap, id)) || new Set(ids).size !== ids.length)
       return invalid();
