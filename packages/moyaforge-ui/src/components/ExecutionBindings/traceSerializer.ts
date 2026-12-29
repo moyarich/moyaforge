@@ -1,6 +1,10 @@
 import { freezeJson } from "./freezeJson.js";
-/** JSON-safe, reference-aware snapshots of trusted execution data. */
-/** JSON-safe scalar, reference or special-value marker. */
+/**
+ * @module traceSerializer
+ * JSON-safe, reference-aware snapshots of trusted execution data.
+ * Capture preserves graph identity without retaining live object references.
+ */
+/** JSON-safe scalar, heap reference or tagged special value. References resolve within the containing snapshot. */
 export type TraceValue =
   | null
   | string
@@ -23,7 +27,7 @@ export type TraceValue =
       readonly value?: string;
     };
 
-/** Serialized heap node. References preserve graph identity within a snapshot. */
+/** Serialized heap node discriminated by `kind`. Nested values may reference other nodes, including the node itself. */
 export type TraceNode =
   | { readonly kind: "array"; readonly items: readonly TraceValue[] }
   | {
@@ -37,7 +41,7 @@ export type TraceNode =
   | { readonly kind: "set"; readonly values: readonly TraceValue[] }
   | { readonly kind: "date"; readonly time: number | null };
 
-/** Self-contained serialized object graph, suitable for JSON transport. */
+/** Immutable, self-contained serialized object graph suitable for JSON transport. */
 export interface SerializedSnapshot {
   /** Root value or reference into the serialized heap. */
   readonly root: TraceValue;
@@ -55,34 +59,36 @@ export interface SerializedSnapshot {
 
 
 
-/**
- * Tracks object identities across captures; each capture contains a self-contained
- * heap representing values at that moment, not references to mutable live objects.
- */
+/** Capture limits and filtering policies for trusted runtime data. */
 export interface TraceCaptureOptions {
-  /** Maximum traversal depth before values are truncated. */
+  /** Maximum object traversal depth, with the root at depth zero. Defaults to 64. */
   readonly maxDepth?: number;
-  /** Maximum entries captured per collection or object. */
+  /** Maximum entries captured per collection or object. Defaults to 10,000. */
   readonly maxEntries?: number;
-  /** Maximum number of object nodes captured in a snapshot. */
+  /** Maximum number of object nodes captured in a snapshot. Defaults to 10,000. */
   readonly maxObjects?: number;
-  /** Maximum captured string length. */
+  /** Maximum captured string length in UTF-16 code units. Defaults to 100,000. */
   readonly maxStringLength?: number;
-  /** Property names omitted at every object level, without reading their values. */
-  /** Property names whose values must be redacted. */
+  /** Object property names, string Map keys and string array indices whose values are replaced with redaction markers. */
   readonly redactKeys?: readonly string[];
-  /** Represent non-serializable callable and symbol values as opaque markers. */
-  /** Allow opaque markers for unsupported runtime values. */
+  /** Represent functions and symbols as opaque markers instead of throwing. Defaults to false. */
   readonly opaqueValues?: boolean;
-  /** Optional root variable allowlist for recorder variable snapshots. */
-  /** Optional allowlist of top-level recorded variable names. */
+  /** Optional allowlist of top-level recorded variable names, applied by the recorder. */
   readonly includeVariables?: readonly string[];
-  /** Optional root variable denylist for recorder variable snapshots. */
-  /** Top-level recorded variable names to omit, even when included. */
+  /** Top-level recorded variable names to omit, even when included in the allowlist. Applied by the recorder. */
   readonly excludeVariables?: readonly string[];
 }
 
-/** Creates a serializer with stable object identities across captures. Each capture is detached from live data. */
+/**
+ * Creates a serializer with stable object identities across captures.
+ * Each capture produces an immutable, self-contained snapshot detached from live data.
+ * Ordinary property getters are not invoked. Only trusted runtime data is supported;
+ * proxies and other exotic objects are not a security boundary.
+ *
+ * @param options - Capture limits, redaction and opaque-value policies.
+ * @returns A serializer exposing a synchronous `capture` method.
+ * @throws {RangeError} If a numeric capture limit is not a nonnegative safe integer.
+ */
 export function createTraceSerializer(options: TraceCaptureOptions = {}) {
   const limit = (value: number | undefined, fallback: number) => {
     if (value === undefined) return fallback;
@@ -99,6 +105,12 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
   const identities = new WeakMap<object, string>();
   let nextId = 1;
 
+  /**
+   * Captures a runtime value and its reachable object graph.
+   * @param input - Trusted runtime value to serialize.
+   * @returns Frozen snapshot with stable heap IDs and capture-limit markers.
+   * @throws {TypeError} If a function or symbol is encountered without opaque-value support.
+   */
   const capture = (input: unknown): SerializedSnapshot => {
     const heap: Record<string, TraceNode> = Object.create(null) as Record<
       string,
@@ -223,8 +235,12 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
   return { capture };
 }
 
-/** Validate the JSON snapshot schema before restoring its object graph. */
-/** Assert that a serialized graph has valid nodes, markers and references. Throws for malformed snapshots. */
+/**
+ * Validates a serialized graph before restoration, including node kinds,
+ * special-value markers, references and optional collection truncation metadata.
+ * @param snapshot - Candidate serialized snapshot.
+ * @throws {Error} If the snapshot contains invalid data or unresolved references.
+ */
 export function validateTraceSnapshot(snapshot: unknown): asserts snapshot is SerializedSnapshot {
   const record = (value: unknown): value is Record<string, unknown> =>
     value !== null && typeof value === "object" && !Array.isArray(value);
@@ -290,8 +306,15 @@ export function validateTraceSnapshot(snapshot: unknown): asserts snapshot is Se
   }
 }
 
-/** Restores a disconnected object graph; references within one frame retain identity. */
-/** Reconstruct a detached runtime graph, preserving references and supported special values. */
+/**
+ * Reconstructs a detached, mutable runtime graph from a validated snapshot.
+ * Shared references and cycles retain identity within the restored graph.
+ * Redacted, truncated, accessor and opaque-value markers restore as undefined;
+ * omitted collection entries are not reconstructed.
+ * @param snapshot - Serialized graph to restore.
+ * @returns Restored root value.
+ * @throws {Error} If snapshot validation fails.
+ */
 export function restoreTraceSnapshot(snapshot: SerializedSnapshot): unknown {
   validateTraceSnapshot(snapshot);
   const objects: Record<string, unknown> = Object.create(null) as Record<
