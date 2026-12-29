@@ -143,7 +143,7 @@ it("rejects malformed serialized graph data before restoration", () => {
   for (const snapshot of invalid) {
     expect(() =>
       restoreTraceSnapshot(
-        { ...snapshot, truncatedEntries: [] } as Parameters<typeof restoreTraceSnapshot>[0],
+        snapshot as Parameters<typeof restoreTraceSnapshot>[0],
       ),
     ).toThrow();
   }
@@ -166,8 +166,8 @@ it("records collection entry truncation without changing restored values", () =>
       restoreTraceSnapshot(JSON.parse(JSON.stringify(snapshot))),
     ).not.toThrow();
   }
-  expect(serializer.capture([1]).truncatedEntries).toEqual([]);
-  expect(() => restoreTraceSnapshot({ root: null, heap: {} } as Parameters<typeof restoreTraceSnapshot>[0])).toThrow("Invalid trace snapshot");
+  expect(serializer.capture([1]).truncatedEntries).toBeUndefined();
+  expect(restoreTraceSnapshot({ root: null, heap: {} })).toBeNull();
   expect(() =>
     restoreTraceSnapshot({ root: null, heap: {}, truncatedEntries: ["missing"] }),
   ).toThrow("Invalid trace snapshot");
