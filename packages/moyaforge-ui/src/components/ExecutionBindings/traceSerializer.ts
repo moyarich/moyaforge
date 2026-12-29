@@ -1,3 +1,4 @@
+import { freezeJson } from "./freezeJson.js";
 /** JSON-safe, reference-aware snapshots of trusted execution data. */
 export type TraceValue =
   | null
@@ -39,13 +40,7 @@ export interface SerializedSnapshot {
   readonly heap: Readonly<Record<string, TraceNode>>;
 }
 
-function freezeSerialized<T>(value: T): T {
-  if (value !== null && typeof value === "object" && !Object.isFrozen(value)) {
-    for (const nested of Object.values(value)) freezeSerialized(nested);
-    Object.freeze(value);
-  }
-  return value;
-}
+
 
 /**
  * Tracks object identities across captures; each capture contains a self-contained
@@ -188,7 +183,7 @@ export function createTraceSerializer(options: TraceCaptureOptions = {}) {
       return { $ref: id };
     };
 
-    return freezeSerialized({ root: visit(input), heap });
+    return freezeJson({ root: visit(input), heap });
   };
   return { capture };
 }
