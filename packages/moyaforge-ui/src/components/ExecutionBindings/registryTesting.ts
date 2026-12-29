@@ -171,7 +171,7 @@ export function validateRegistry(
     }
     active.add(value);
     const descriptors = Object.getOwnPropertyDescriptors(value);
-    if (!Array.isArray(value) && Object.hasOwn(descriptors, "expr")) {
+    if (!Array.isArray(value) && Object.keys(descriptors).length === 1 && Object.hasOwn(descriptors, "expr")) {
       const expr = descriptors.expr;
       if (
         Object.keys(descriptors).length !== 1 ||
