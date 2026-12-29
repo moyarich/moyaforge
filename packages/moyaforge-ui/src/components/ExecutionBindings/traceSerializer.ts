@@ -43,7 +43,13 @@ export interface SerializedSnapshot {
   readonly root: TraceValue;
   /** Object graph nodes indexed by reference ID. */
   readonly heap: Readonly<Record<string, TraceNode>>;
-  /** Object IDs whose entries were omitted by the per-collection capture limit. */
+  /**
+   * Heap node IDs for collections or objects with entries omitted by `maxEntries`.
+   * Omitted when no entries were truncated by that limit.
+   * Each ID is unique and references a node in `heap`.
+   * Does not describe value-level truncation caused by other capture limits;
+   * those values use the `truncated` special-value marker.
+   */
   readonly truncatedEntries?: readonly string[];
 }
 
