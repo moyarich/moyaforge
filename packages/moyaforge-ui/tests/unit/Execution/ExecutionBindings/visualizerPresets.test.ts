@@ -39,15 +39,21 @@ describe("visualizer presets", () => {
       controller: execution.controller,
       bindings: createVisualizerBindings("callStack"),
     });
-    expect(graph.getSnapshot()).toEqual({
-      status: "ready",
-      props: {
-        graph: { A: [] },
-        distances: new Map([["A", 0]]),
-        visited: new Set(["A"]),
-        current: "A",
-      },
-    });
+    const graphSnapshot = graph.getSnapshot();
+    expect(graphSnapshot.status).toBe("ready");
+    if (graphSnapshot.status !== "ready") throw graphSnapshot.error;
+    expect(graphSnapshot.props.graph).toEqual({ A: [] });
+    expect(graphSnapshot.props.current).toBe("A");
+    // Immutable Map/Set proxies preserve collection behavior but cannot be
+    // deep-equaled as native collections (their internal slots are protected).
+    const distances = graphSnapshot.props.distances as Map<string, number>;
+    const visited = graphSnapshot.props.visited as Set<string>;
+    expect(distances instanceof Map).toBe(true);
+    expect([...distances]).toEqual([["A", 0]]);
+    expect(visited instanceof Set).toBe(true);
+    expect([...visited]).toEqual(["A"]);
+    expect(() => distances.set("B", 1)).toThrow("Immutable binding collection");
+    expect(() => visited.add("B")).toThrow("Immutable binding collection");
     expect(stack.getSnapshot()).toEqual({
       status: "ready",
       props: { calls: [] },
