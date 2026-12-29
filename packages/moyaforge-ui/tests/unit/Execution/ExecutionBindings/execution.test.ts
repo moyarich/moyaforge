@@ -490,3 +490,26 @@ it("resolves chained registry expressions and rejects dependency cycles", () => 
   bindings.dispose();
   execution.dispose();
 });
+
+it("isolates custom emitter failures only when an error observer is supplied", () => {
+  const error = new Error("emitter failed");
+  const onEmitterError = vi.fn();
+  const execution = createExecution({ onEmitterError });
+  execution.registerEmitter("custom", () => { throw error; });
+  expect(() =>
+    execution.emit({ emitter: "custom", event: "step", variables: {} }),
+  ).not.toThrow();
+  expect(onEmitterError).toHaveBeenCalledWith(
+    error, "custom", expect.objectContaining({ event: "step" }),
+  );
+  execution.emit({ event: "next", variables: { value: 1 } });
+  expect(execution.getRecording().frames).toHaveLength(1);
+  execution.dispose();
+
+  const strict = createExecution();
+  strict.registerEmitter("custom", () => { throw error; });
+  expect(() =>
+    strict.emit({ emitter: "custom", event: "step", variables: {} }),
+  ).toThrow("emitter failed");
+  strict.dispose();
+});
