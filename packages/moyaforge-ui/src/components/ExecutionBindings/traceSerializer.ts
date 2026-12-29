@@ -60,6 +60,10 @@ export interface TraceCaptureOptions {
   readonly redactKeys?: readonly string[];
   /** Represent non-serializable callable and symbol values as opaque markers. */
   readonly opaqueValues?: boolean;
+  /** Optional root variable allowlist for recorder variable snapshots. */
+  readonly includeVariables?: readonly string[];
+  /** Optional root variable denylist for recorder variable snapshots. */
+  readonly excludeVariables?: readonly string[];
 }
 
 export function createTraceSerializer(options: TraceCaptureOptions = {}) {
