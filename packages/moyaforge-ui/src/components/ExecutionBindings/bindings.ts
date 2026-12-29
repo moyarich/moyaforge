@@ -17,6 +17,8 @@ export type BindingContext = {
   previous?: unknown;
   registry?: Readonly<Record<string, unknown>>;
   context?: unknown;
+  /** Resolve a registry entry using the current evaluation dependency scope. */
+  resolveRegistry?: (key: string) => unknown;
 };
 
 export type BindingDefinition = Readonly<Record<string, unknown>>;
@@ -41,6 +43,14 @@ export function resolveBindingDefinition<C>(
   provider?: ExpressionProvider<C>,
 ): unknown {
   const active = new WeakSet<object>();
+  let evaluationContext = context;
+  if (provider && context && typeof context === "object" &&
+      "registry" in context && !("resolveRegistry" in context)) {
+    const scoped = { ...context } as C & BindingContext;
+    const resolver = createRegistryResolver(scoped, provider as ExpressionProvider<BindingContext>);
+    scoped.resolveRegistry = resolver.resolve;
+    evaluationContext = scoped;
+  }
   const visit = (item: unknown, depth: number): unknown => {
     if (depth > 128) throw new Error("Binding definition depth exceeded");
     if (item === null || typeof item !== "object") return item;
@@ -66,7 +76,7 @@ export function resolveBindingDefinition<C>(
         if (typeof entries[0][1] !== "string")
           throw new Error("Invalid binding expression");
         if (!provider) throw new Error("An expression provider is required");
-        return provider.evaluate(entries[0][1], context);
+        return provider.evaluate(entries[0][1], evaluationContext);
       }
       return Object.fromEntries(
         entries.map(([key, child]) => [key, visit(child, depth + 1)]),
