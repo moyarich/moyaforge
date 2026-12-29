@@ -515,3 +515,84 @@ function helper(value: number) {
   expect(frame.stack?.[2].parentId).toBe(frame.stack?.[1].id);
   execution.dispose();
 });
+
+it("captures switch case bindings without reading shadowed outer values", () => {
+  const execution = createExecution();
+  const { code } = instrumentTypeScript({
+    parse: parseTypeScript,
+    mode: "automatic",
+    shouldTrace: (statement) => statement.type === "ReturnStatement",
+    source: `
+export function run(choice: number, value: number) {
+  switch (choice) {
+    case 0:
+      const value = 42;
+      return value;
+    case 1:
+      return choice;
+    default:
+      return choice;
+  }
+}
+`,
+  });
+  const exports: Record<string, unknown> = {};
+  new Function(
+    "exports",
+    "__moyaTrace",
+    transform(code, { transforms: ["typescript", "imports"] }).code,
+  )(exports, execution);
+  const run = exports.run as (choice: number, value: number) => number;
+  expect(run(0, 9)).toBe(42);
+  expect(run(1, 9)).toBe(1);
+  const frames = execution.getRecording().frames;
+  expect(frames).toHaveLength(2);
+  expect(restoreTraceSnapshot(frames[0].variables)).toMatchObject({
+    choice: 0,
+    value: 42,
+  });
+  expect(restoreTraceSnapshot(frames[1].variables)).not.toHaveProperty("value");
+  execution.dispose();
+});
+
+it("places explicit switch directives before statements and fallthrough", () => {
+  const execution = createExecution();
+  const { implementation } = load<(choice: number) => number>(
+    `
+export function run(choice: number) {
+  let total = 0;
+  switch (choice) {
+    case 0:
+      // @emit("trace", $registry.before)
+      total++;
+      // @emit("trace", $registry.after)
+    case 1:
+      // @emit("trace", $registry.next)
+      total += 2;
+      break;
+    default:
+      // @emit("trace", $registry.fallback)
+      total = 9;
+  }
+  return total;
+}
+`,
+    "run",
+    execution,
+  );
+  expect(implementation(0)).toBe(3);
+  expect(implementation(1)).toBe(2);
+  expect(implementation(2)).toBe(9);
+  const frames = execution.getRecording().frames;
+  expect(frames.map((frame) => frame.event)).toEqual([
+    "before",
+    "after",
+    "next",
+    "next",
+    "fallback",
+  ]);
+  expect(restoreTraceSnapshot(frames[1].variables)).toMatchObject({
+    total: 1,
+  });
+  execution.dispose();
+});

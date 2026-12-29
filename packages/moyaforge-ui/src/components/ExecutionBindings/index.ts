@@ -1,5 +1,7 @@
 export {
   createExpressionBindings,
+  createRegistryResolver,
+  connectImperativeBindings,
   createPathExpressionProvider,
   type ReadableStore,
   type ExpressionProvider,
@@ -11,6 +13,7 @@ export {
 export {
   createTraceSerializer,
   restoreTraceSnapshot,
+  validateTraceSnapshot,
   type TraceValue,
   type TraceCaptureOptions,
   type TraceNode,
@@ -24,6 +27,7 @@ export {
   type SourceLocation,
   type TraceFrame,
   type ExecutionCall,
+  type ExecutionCallContext,
   type ExecutionRecording,
   type EmitEvent,
   type ExecutionSnapshot,

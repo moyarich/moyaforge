@@ -23,25 +23,39 @@ function nodesOf(value: unknown): SyntaxNode[] {
     : [];
 }
 
+/** A source directive identifying an emitter and registry entry at an original source location. */
 export interface InstrumentationDirective {
+  /** Name of the registered emitter to invoke. */
   readonly emitter: string;
+  /** Registry entry used to resolve event metadata. */
   readonly registryKey: string;
+  /** Zero-based character offset in the original source. */
   readonly offset: number;
   /** 1-based original source coordinates. */
+  /** One-based original source line. */
   readonly line: number;
+  /** One-based original source column. */
   readonly column: number;
 }
 
+/** Configures source instrumentation independently of the execution host. */
 export interface InstrumentTypeScriptOptions {
+  /** Original TypeScript source to instrument. */
   readonly source: string;
   /** Caller-provided TypeScript-capable parser; e.g. Babel with the typescript plugin. */
+  /** Caller-supplied parser returning an AST with source offsets. */
   readonly parse: (source: string) => unknown;
+  /** Original source identifier included in emitted locations. */
   readonly fileName?: string;
   /** The execution host supplies this variable at runtime. */
+  /** Identifier used to reference the execution runtime in generated code. */
   readonly runtimeIdentifier?: string;
   /** Explicit comments by default; automatic hooks run before supported statements. */
+  /** Capture function entry and exit metadata. */
   readonly trackCalls?: boolean;
+  /** Explicit uses directives; automatic selects statements; hybrid combines both without duplicate events. */
   readonly mode?: "explicit" | "automatic" | "hybrid";
+  /** Optional predicate selecting automatic instrumentation sites. */
   readonly shouldTrace?: (statement: {
     readonly type: string;
     readonly line: number;
@@ -49,8 +63,11 @@ export interface InstrumentTypeScriptOptions {
   }) => boolean;
 }
 
+/** Generated executable source and discovered source directives. */
 export interface InstrumentedTypeScript {
+  /** Instrumented source to pass to the consumer-owned execution host. */
   readonly code: string;
+  /** Directives discovered in the original source. */
   readonly directives: readonly InstrumentationDirective[];
 }
 
@@ -59,6 +76,7 @@ export interface InstrumentedTypeScript {
  * source code or depend on TypeScript 7's unavailable classic compiler API.
  * Supports standalone // @emit("trace", $registry.compare) comments.
  */
+/** Instrument source without executing it. The caller supplies a parser and controls execution of the generated code. */
 export function instrumentTypeScript({
   source,
   parse,
@@ -110,7 +128,11 @@ export function instrumentTypeScript({
         singleBodies.push(node);
     }
     if (node.type === "CallExpression") callSites.push(node);
-    if (node.type === "Program" || node.type === "BlockStatement")
+    if (
+      node.type === "Program" ||
+      node.type === "BlockStatement" ||
+      node.type === "SwitchCase"
+    )
       containers.push(node);
     for (const [key, value] of Object.entries(node)) {
       if (
@@ -202,36 +224,38 @@ export function instrumentTypeScript({
     return false;
   };
 
-  const namesAt = (owner: SyntaxNode, offset: number): string[] => {
-    const names = new Set<string>();
-    const shadowed = new Set<string>();
-    let pending = new Set<string>();
-    const addPattern = (value: unknown): void => {
+  const collectPattern = (value: unknown, names: Set<string>): void => {
       const n = nodeOf(value);
       if (!n) return;
       switch (n.type) {
         case "Identifier":
           if (typeof n.name === "string" && n.name !== runtimeIdentifier)
-            pending.add(n.name);
+            names.add(n.name);
           break;
         case "AssignmentPattern":
-          addPattern(n.left);
+          collectPattern(n.left, names);
           break;
         case "RestElement":
-          addPattern(n.argument);
+          collectPattern(n.argument, names);
           break;
         case "TSParameterProperty":
-          addPattern(n.parameter);
+          collectPattern(n.parameter, names);
           break;
         case "ObjectPattern":
           for (const property of nodesOf(n.properties))
-            addPattern(property.value ?? property.argument);
+            collectPattern(property.value ?? property.argument, names);
           break;
         case "ArrayPattern":
-          for (const element of nodesOf(n.elements)) addPattern(element);
+          for (const element of nodesOf(n.elements)) collectPattern(element, names);
           break;
       }
     };
+
+  const namesAt = (owner: SyntaxNode, offset: number): string[] => {
+    const names = new Set<string>();
+    const shadowed = new Set<string>();
+    let pending = new Set<string>();
+    const addPattern = (value: unknown): void => collectPattern(value, pending);
     const addVariables = (declaration: SyntaxNode) => {
       if (declaration.type !== "VariableDeclaration") return;
       for (const item of nodesOf(declaration.declarations)) addPattern(item.id);
@@ -273,6 +297,16 @@ export function instrumentTypeScript({
             pending = unavailable;
             addVariables(declaration);
             pending = saved;
+          }
+        }
+      }
+      if (current.type === "SwitchStatement") {
+        // All cases share one lexical scope. A declaration in a different
+        // case may be uninitialized even if it precedes this source offset.
+        // Guarded runtime reads distinguish initialized bindings from TDZ.
+        for (const clause of nodesOf(current.cases)) {
+          for (const statement of nodesOf(clause.consequent)) {
+            addVariables(statement);
           }
         }
       }
@@ -349,6 +383,11 @@ export function instrumentTypeScript({
     captureName +
     "; })()";
 
+  const parameterNames = (fn: SyntaxNode): string[] => {
+    const names = new Set<string>();
+    for (const parameter of nodesOf(fn.params)) collectPattern(parameter, names);
+    return [...names];
+  };
   const asyncContexts = new WeakMap<SyntaxNode, string>();
   if (trackCalls) {
     let sequence = 0;
@@ -379,6 +418,7 @@ export function instrumentTypeScript({
           runtimeIdentifier +
           ".createCallContext(" +
           JSON.stringify(typeof name === "string" ? name : "<anonymous>") +
+          ", undefined, " + captureVariables(parameterNames(fn)) +
           ");\n",
       });
     }
@@ -497,6 +537,18 @@ export function instrumentTypeScript({
       const owners = containers.filter((container) => {
         const start = container.start;
         const end = container.end;
+        if (container.type === "SwitchCase") {
+          const parent = parents.get(container);
+          const cases = nodesOf(parent?.cases);
+          const next = cases[cases.indexOf(container) + 1];
+          const limit = next?.start ?? (parent?.end ?? 0) - 1;
+          const testEnd = nodeOf(container.test)?.end ?? start;
+          if (typeof testEnd !== "number" || offset <= testEnd || offset >= limit)
+            return false;
+          // Only comments after the case label colon belong to its statements.
+          return /^\s*:/.test(source.slice(testEnd, offset)) ||
+            (container.test == null && /^default\s*:/.test(source.slice(testEnd, offset)));
+        }
         return (
           typeof start === "number" &&
           typeof end === "number" &&
@@ -509,7 +561,9 @@ export function instrumentTypeScript({
       )[0];
       if (!owner) throw new Error("Directive is outside a statement block");
 
-      const statements = nodesOf(owner.body);
+      const statements = nodesOf(
+        owner.type === "SwitchCase" ? owner.consequent : owner.body,
+      );
       let previousEnd =
         owner.type === "BlockStatement" ? owner.start! + 1 : owner.start!;
       let insertAt: number | undefined;
@@ -531,8 +585,14 @@ export function instrumentTypeScript({
         previousEnd = statement.end;
       }
       if (insertAt === undefined && offset >= previousEnd) {
-        insertAt =
-          owner.type === "BlockStatement" ? owner.end! - 1 : owner.end!;
+        if (owner.type === "SwitchCase") {
+          const parent = parents.get(owner);
+          const cases = nodesOf(parent?.cases);
+          insertAt = cases[cases.indexOf(owner) + 1]?.start ?? parent!.end! - 1;
+        } else {
+          insertAt =
+            owner.type === "BlockStatement" ? owner.end! - 1 : owner.end!;
+        }
       }
       if (insertAt === undefined)
         throw new Error("Unable to place directive at line " + line);
@@ -584,8 +644,11 @@ export function instrumentTypeScript({
     ]);
     for (const owner of containers) {
       // Avoid module initialization and preserve directive prologues.
-      if (owner.type !== "BlockStatement") continue;
-      for (const statement of nodesOf(owner.body)) {
+      if (owner.type !== "BlockStatement" && owner.type !== "SwitchCase")
+        continue;
+      for (const statement of nodesOf(
+        owner.type === "SwitchCase" ? owner.consequent : owner.body,
+      )) {
         const offset = statement.start;
         if (
           typeof offset !== "number" ||
@@ -703,6 +766,7 @@ export function instrumentTypeScript({
           runtimeIdentifier +
           ".enterCall(" +
           JSON.stringify(label) +
+          ", " + captureVariables(parameterNames(fn)) +
           ");\ntry {\n",
       });
       insertions.push({

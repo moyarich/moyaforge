@@ -81,3 +81,22 @@ describe("AST expression provider", () => {
     execution.dispose();
   });
 });
+
+it("resolves AST registry aliases and detects circular dependencies", () => {
+  const provider = createAstExpressionProvider({ parse: parseExpression });
+  const context = {
+    variables: { value: 20 },
+    registry: {
+      alias: { expr: "$registry.actual + 1" },
+      actual: { expr: "$variables.value * 2" },
+      a: { expr: "$registry.b" },
+      b: { expr: "$registry.a" },
+    },
+  };
+  expect(provider.evaluate("$registry.alias + 1", context)).toBe(42);
+  expect(provider.evaluate('get($registry, "alias")', context)).toBe(41);
+  expect(() => provider.evaluate("$registry.a", context)).toThrow(
+    "Circular registry expression",
+  );
+  expect(provider.evaluate("$registry.actual", context)).toBe(40);
+});

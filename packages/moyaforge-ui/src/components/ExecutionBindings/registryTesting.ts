@@ -1,3 +1,4 @@
+import { freezeJson } from "./freezeJson.js";
 import {
   restoreTraceSnapshot,
   type SerializedSnapshot,
@@ -9,6 +10,7 @@ import {
   type ExpressionProvider,
 } from "./bindings.js";
 
+/** Resolve a registry entry against a supplied context without executing an algorithm. */
 export function evaluateRegistryEntry(
   registry: Readonly<Record<string, unknown>>,
   key: string,
@@ -25,12 +27,18 @@ export function evaluateRegistryEntry(
   );
 }
 
+/** Expected registry output for a synthetic or captured context. */
 export interface RegistryTestCase {
   readonly name: string;
+  /** Registry entry to evaluate in this test case. */
   readonly registryKey: string;
+  /** Synthetic expression context used instead of running an algorithm. */
   readonly context: BindingContext;
+  /** Expected resolved entry value. */
   readonly expected: unknown;
+  /** Optional serialized context for portable tests. */
   readonly contextSnapshot?: SerializedSnapshot;
+  /** Optional serialized expected result for graph-aware tests. */
   readonly expectedSnapshot?: SerializedSnapshot;
 }
 
@@ -88,6 +96,7 @@ function equal(
 }
 
 /** JSON-compatible fixtures; no algorithm execution or controller required. */
+/** Evaluate developer-authored registry test cases independently of algorithm execution. */
 export function testRegistry(
   registry: Readonly<Record<string, unknown>>,
   tests: readonly RegistryTestCase[],
@@ -124,12 +133,14 @@ export function testRegistry(
   });
 }
 
+/** Schema validation diagnostic with a property path and explanatory message. */
 export interface RegistryDiagnostic {
   readonly path: string;
   readonly message: string;
 }
 
 /** Validates JSON structure without executing expressions or invoking accessors. */
+/** Inspect declarative registry data and return diagnostics for unsupported values or malformed expressions. */
 export function validateRegistry(
   registry: unknown,
   options: { readonly parseExpression?: (expression: string) => unknown } = {},
@@ -152,13 +163,26 @@ export function validateRegistry(
       errors.push({ path, message: "Expected JSON-compatible value" });
       return;
     }
+    const prototype = Object.getPrototypeOf(value);
+    if (!Array.isArray(value) && prototype !== Object.prototype && prototype !== null) {
+      errors.push({ path, message: "Expected plain JSON object" });
+      return;
+    }
+    if (Object.getOwnPropertySymbols(value).length)
+      errors.push({ path, message: "Symbol properties are not JSON-compatible" });
+    if (Array.isArray(value)) {
+      const indices = Object.keys(value);
+      if (indices.length !== value.length || indices.some((key) =>
+        !/^(0|[1-9][0-9]*)$/.test(key) || Number(key) >= value.length))
+        errors.push({ path, message: "Expected dense JSON array without extra properties" });
+    }
     if (active.has(value)) {
       errors.push({ path, message: "Circular registry definition" });
       return;
     }
     active.add(value);
     const descriptors = Object.getOwnPropertyDescriptors(value);
-    if (!Array.isArray(value) && Object.hasOwn(descriptors, "expr")) {
+    if (!Array.isArray(value) && Object.keys(descriptors).length === 1 && Object.hasOwn(descriptors, "expr")) {
       const expr = descriptors.expr;
       if (
         Object.keys(descriptors).length !== 1 ||
@@ -193,6 +217,11 @@ export function validateRegistry(
   };
   if (!registry || typeof registry !== "object" || Array.isArray(registry))
     return [{ path: "$", message: "Registry must be a JSON object" }];
+  const prototype = Object.getPrototypeOf(registry);
+  if (prototype !== Object.prototype && prototype !== null)
+    return [{ path: "$", message: "Registry must be a plain JSON object" }];
+  if (Object.getOwnPropertySymbols(registry).length)
+    errors.push({ path: "$", message: "Symbol properties are not JSON-compatible" });
   for (const [key, descriptor] of Object.entries(
     Object.getOwnPropertyDescriptors(registry),
   )) {
@@ -201,4 +230,36 @@ export function validateRegistry(
     else visit(descriptor.value, "$." + key, 0);
   }
   return errors;
+}
+
+/** Optional portable document format; ordinary runtime registries remain unwrapped. */
+export interface RegistryDocumentV1 {
+  /** Registry document schema version. */
+  readonly version: 1;
+  /** Algorithm-independent declarative registry entries. */
+  readonly entries: Readonly<Record<string, unknown>>;
+}
+
+/** Explicit loader avoids ambiguity with registry entries named version or entries. */
+/** Validate and load a versioned registry document. Unsupported versions throw. */
+export function loadRegistryDocument(document: unknown): RegistryDocumentV1["entries"] {
+  if (!document || typeof document !== "object" || Array.isArray(document))
+    throw new Error("Invalid registry document");
+  const version = Object.getOwnPropertyDescriptor(document, "version");
+  const entries = Object.getOwnPropertyDescriptor(document, "entries");
+  if (!version || !("value" in version) || version.value !== 1)
+    throw new Error("Unsupported registry document version");
+  if (!entries || !("value" in entries))
+    throw new Error("Invalid registry document entries");
+  return prepareRegistry(entries.value);
+}
+
+/** Single validation and immutable-copy boundary for runtime and portable registries. */
+export function prepareRegistry(registry: unknown): Readonly<Record<string, unknown>> {
+  const diagnostics = validateRegistry(registry);
+  if (diagnostics.length)
+    throw new Error("Invalid registry: " + diagnostics.map(({ path, message }) => path + ": " + message).join("; "));
+  const clone = JSON.parse(JSON.stringify(registry)) as Record<string, unknown>;
+  freezeJson(clone);
+  return clone;
 }

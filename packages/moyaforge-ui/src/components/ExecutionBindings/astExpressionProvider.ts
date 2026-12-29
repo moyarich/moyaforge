@@ -1,8 +1,11 @@
-import type { ExpressionProvider } from "./bindings.js";
+import { createRegistryResolver, type BindingContext, type ExpressionProvider } from "./bindings.js";
 
 /** Parser injection keeps the evaluator independent of any parser package. */
+/** Configuration for an AST-based expression interpreter. */
 export interface AstExpressionOptions {
+  /** Caller-supplied expression parser; its output must match the supported AST syntax. */
   readonly parse: (expression: string) => unknown;
+  /** Maximum AST evaluation work allowed by the provider. */
   readonly maxNodes?: number;
 }
 
@@ -36,6 +39,7 @@ function number(value: unknown): number {
 }
 
 /** Evaluates an allowlisted expression AST, never JavaScript source or arbitrary calls. */
+/** Create a bounded AST interpreter for declarative bindings without arbitrary JavaScript execution. */
 export function createAstExpressionProvider<C extends object>(
   options: AstExpressionOptions,
 ): ExpressionProvider<C> & { validate(expression: string): void } {
@@ -138,14 +142,32 @@ export function createAstExpressionProvider<C extends object>(
     if (expression.length > 8192) throw new Error("Expression too long");
     return options.parse(expression);
   }
-  return {
+  const active = new Set<string>();
+  let remaining = maxNodes;
+  const provider: ExpressionProvider<C> & { validate(expression: string): void } = {
     validate(expression) {
       validateAst(parse(expression));
     },
     evaluate(expression, context) {
+      if (active.has(expression)) throw new Error("Circular registry expression: " + expression);
+      if (active.size >= 64) throw new Error("Registry expression depth exceeded");
+      if (active.size === 0) remaining = maxNodes;
+      active.add(expression);
+      try {
       const ast = parse(expression);
       validateAst(ast);
-      let remaining = maxNodes;
+      const registry = property(context, "registry");
+      const bindingContext = context as BindingContext;
+      const resolverDescriptor = Object.getOwnPropertyDescriptor(bindingContext, "resolveRegistry");
+      if (resolverDescriptor && !("value" in resolverDescriptor))
+        throw new Error("Accessor properties are not supported");
+      const resolver = (resolverDescriptor?.value as BindingContext["resolveRegistry"] | undefined) ??
+        createRegistryResolver(bindingContext, provider as ExpressionProvider<BindingContext>).resolve;
+      const read = (target: unknown, key: unknown): unknown => {
+        const result = property(target, key);
+        return target === registry && registry !== undefined && typeof key === "string" && result !== undefined
+          ? resolver(key) : result;
+      };
       const visit = (input: unknown, depth = 0): unknown => {
         if (--remaining < 0 || depth > 64)
           throw new Error("Expression budget exceeded");
@@ -164,7 +186,7 @@ export function createAstExpressionProvider<C extends object>(
             return null;
           case "OptionalMemberExpression":
           case "MemberExpression":
-            return property(
+            return read(
               child(n.object),
               n.computed ? child(n.property) : node(n.property).name,
             );
@@ -198,7 +220,7 @@ export function createAstExpressionProvider<C extends object>(
                   throw new Error("get expects two arguments");
                 return value instanceof Map
                   ? Map.prototype.get.call(value, key)
-                  : property(value, key);
+                  : read(value, key);
               case "has":
                 if (args.length !== 2)
                   throw new Error("has expects two arguments");
@@ -295,6 +317,10 @@ export function createAstExpressionProvider<C extends object>(
         }
       };
       return visit(ast);
+      } finally {
+        active.delete(expression);
+      }
     },
   };
+  return provider;
 }

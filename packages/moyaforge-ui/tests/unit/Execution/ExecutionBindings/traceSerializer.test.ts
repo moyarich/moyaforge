@@ -129,3 +129,56 @@ it("captures opaque callable and symbol values without invoking them", () => {
   });
   expect(callback).not.toHaveBeenCalled();
 });
+
+it("rejects malformed serialized graph data before restoration", () => {
+  const invalid = [
+    { root: { $type: "unknown" }, heap: {} },
+    { root: { $type: "bigint", value: "invalid" }, heap: {} },
+    { root: { $ref: "missing" }, heap: {} },
+    { root: null, heap: { a: { kind: "unknown" } } },
+    { root: null, heap: { a: { kind: "map", entries: [[1]] } } },
+    { root: null, heap: { a: { kind: "date", time: "invalid" } } },
+    { root: null, heap: { a: { kind: "array", items: {} } } },
+  ];
+  for (const snapshot of invalid) {
+    expect(() =>
+      restoreTraceSnapshot(
+        snapshot as Parameters<typeof restoreTraceSnapshot>[0],
+      ),
+    ).toThrow();
+  }
+});
+
+it("records collection entry truncation without changing restored values", () => {
+  const serializer = createTraceSerializer({ maxEntries: 1 });
+  for (const input of [
+    [1, 2],
+    { a: 1, b: 2 },
+    new Map([["a", 1], ["b", 2]]),
+    new Set([1, 2]),
+  ]) {
+    const snapshot = serializer.capture(input);
+    expect(snapshot.truncatedNodeIds).toEqual([
+      (snapshot.root as { $ref: string }).$ref,
+    ]);
+    expect(Object.isFrozen(snapshot.truncatedNodeIds)).toBe(true);
+    expect(() =>
+      restoreTraceSnapshot(JSON.parse(JSON.stringify(snapshot))),
+    ).not.toThrow();
+  }
+  expect(serializer.capture([1]).truncatedNodeIds).toBeUndefined();
+  expect(restoreTraceSnapshot({ root: null, heap: {} })).toBeNull();
+  expect(() =>
+    restoreTraceSnapshot({ root: null, heap: {}, truncatedNodeIds: ["missing"] }),
+  ).toThrow("Invalid trace snapshot");
+});
+
+it("redacts array indices without invoking accessors", () => {
+  const getter = vi.fn(() => "secret");
+  const input = ["secret", "visible"];
+  Object.defineProperty(input, "0", { get: getter });
+  const snapshot = createTraceSerializer({ redactKeys: ["0"] }).capture(input);
+  expect(JSON.stringify(snapshot)).toContain('"$type":"redacted"');
+  expect(restoreTraceSnapshot(snapshot)).toEqual([undefined, "visible"]);
+  expect(getter).not.toHaveBeenCalled();
+});
