@@ -13,14 +13,22 @@ export interface ExpressionProvider<C> {
 
 /** Namespaces available to live and playback expressions. Captured variables and frame metadata are independent of the visualizer. */
 export type BindingContext = {
+  /** Captured lexical variables, accessible through `$variables`. */
   variables: Readonly<Record<string, unknown>>;
+  /** Original source location, accessible through `$source`. */
   source?: unknown;
+  /** Algorithm input, accessible through `$input`. */
   input?: unknown;
+  /** Current event or decoded playback frame, accessible through `$frame`. */
   frame?: unknown;
+  /** Preceding recorded frame, accessible through `$previous`. */
   previous?: unknown;
+  /** Declarative metadata entries, accessible through `$registry`. */
   registry?: Readonly<Record<string, unknown>>;
+  /** Consumer-supplied metadata, accessible through `$context`. */
   context?: unknown;
   /** Resolve a registry entry using the current evaluation dependency scope. */
+  /** Resolve a registry entry through the shared dependency resolver. */
   resolveRegistry?: (key: string) => unknown;
 };
 
@@ -38,8 +46,10 @@ export interface ExpressionBindingsOptions<C, T> {
   source: ReadableStore<C>;
   /** Declarative props or a trusted developer-authored projection. */
   bindings: BindingDefinition | ((context: C) => T);
+  /** Provider responsible for interpreting expression syntax. */
   expressionProvider?: ExpressionProvider<C>;
   /** Optional developer projection of resolved declarative data and captured context. */
+  /** Optional projection from resolved metadata into consumer props. */
   transform?: (value: unknown, context: C) => T;
   /** Validate or normalize projected props before publishing a snapshot. */
   validate?: (value: unknown) => T;
