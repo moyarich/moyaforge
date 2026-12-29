@@ -104,14 +104,8 @@ export function createPathExpressionProvider<
         .replace(/\[(\d+)\]/g, ".$1")
         .split(".");
       let value: unknown = context;
-      const resolveRegistryValue = (item: unknown): unknown => {
-        if (item === null || typeof item !== "object") return item;
-        const descriptor = Object.getOwnPropertyDescriptor(item, "expr");
-        if (!descriptor || Object.keys(item).length !== 1) return item;
-        if (!("value" in descriptor) || typeof descriptor.value !== "string")
-          throw new Error("Invalid registry expression");
-        return provider.evaluate(descriptor.value, context);
-      };
+      const bindingContext = context as BindingContext;
+      const resolver = bindingContext.resolveRegistry ?? createRegistryResolver(bindingContext, provider as ExpressionProvider<BindingContext>).resolve;
       if (active.has(expression)) throw new Error("Circular registry expression: " + expression);
       if (active.size >= 128) throw new Error("Registry expression depth exceeded");
       if (active.size === 0) remaining = 4096;
@@ -128,10 +122,7 @@ export function createPathExpressionProvider<
           throw new Error("Accessor properties are not supported");
         value = descriptor.value;
         if (keys[0] === "registry" && index > 0) {
-          const resolver = (context as BindingContext).resolveRegistry;
-          if (index === 1 && resolver && value !== undefined)
-            value = resolver(key);
-          else if (!resolver) value = resolveRegistryValue(value);
+          if (index === 1 && value !== undefined) value = resolver(key);
         }
       }
       return value;
@@ -327,6 +318,7 @@ export function createRegistryResolver(
   const active = new Set<string>();
   const cache = new Map<string, unknown>();
   let remaining = maxDependencies;
+  const scoped = { ...context, resolveRegistry: (key: string): unknown => resolve(key) };
   const resolve = (key: string): unknown => {
     if (active.has(key)) throw new Error("Circular registry dependency: " + key);
     if (cache.has(key)) return cache.get(key);
@@ -336,7 +328,7 @@ export function createRegistryResolver(
     if (!entry || !("value" in entry)) throw new Error("Unknown registry entry: " + key);
     active.add(key);
     try {
-      const result = resolveBindingDefinition(entry.value, context, provider);
+      const result = resolveBindingDefinition(entry.value, scoped, provider);
       cache.set(key, result);
       return result;
     } finally {
