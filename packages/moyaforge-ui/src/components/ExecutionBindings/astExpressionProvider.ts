@@ -139,6 +139,7 @@ export function createAstExpressionProvider<C extends object>(
     return options.parse(expression);
   }
   const active = new Set<string>();
+  let remaining = maxNodes;
   const provider: ExpressionProvider<C> & { validate(expression: string): void } = {
     validate(expression) {
       validateAst(parse(expression));
@@ -146,11 +147,11 @@ export function createAstExpressionProvider<C extends object>(
     evaluate(expression, context) {
       if (active.has(expression)) throw new Error("Circular registry expression: " + expression);
       if (active.size >= 64) throw new Error("Registry expression depth exceeded");
+      if (active.size === 0) remaining = maxNodes;
       active.add(expression);
       try {
       const ast = parse(expression);
       validateAst(ast);
-      let remaining = maxNodes;
       const registry = property(context, "registry");
       const registryObjects = new WeakSet<object>();
       if (registry !== null && typeof registry === "object") registryObjects.add(registry);
