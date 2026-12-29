@@ -264,6 +264,8 @@ function cloneRecordingFrames(frames: readonly TraceFrame[]): TraceFrame[] {
 }
 
 export interface ExecutionOptions {
+  /** Optional error observer for custom emitters; absent means fail fast. */
+  readonly onEmitterError?: (error: unknown, emitter: string, input: EmitEvent) => void;
   readonly context?: unknown;
   readonly input?: unknown;
   readonly recording?: ExecutionRecording;
@@ -425,7 +427,12 @@ export function createExecution(options: ExecutionOptions = {}) {
       if (name === "trace") return recorder.emit(resolved);
       const handler = emitters.get(name);
       if (!handler) throw new Error("Unknown emitter: " + name);
-      handler(resolved);
+      try {
+        handler(resolved);
+      } catch (error) {
+        if (!options.onEmitterError) throw error;
+        options.onEmitterError(error, name, resolved);
+      }
       return undefined;
     },
     registerEmitter(name: string, handler: (input: EmitEvent) => void) {
