@@ -2,6 +2,7 @@ import { freezeJson } from "./freezeJson.js";
 import {
   createTraceSerializer,
   restoreTraceSnapshot,
+  validateTraceSnapshot,
   type SerializedSnapshot,
   type TraceCaptureOptions,
 } from "./traceSerializer.js";
@@ -284,11 +285,11 @@ function cloneRecordingFrames(frames: readonly TraceFrame[]): TraceFrame[] {
           typeof call.name !== "string" || ids.has(call.id) ||
           (index === 0 ? call.parentId !== undefined : call.parentId !== frame.stack![index - 1].id))
         throw new Error("Invalid recording call hierarchy");
-      if (call.arguments !== undefined) restoreTraceSnapshot(call.arguments);
+      if (call.arguments !== undefined) validateTraceSnapshot(call.arguments);
       ids.add(call.id);
     }
-    restoreTraceSnapshot(frame.variables);
-    if (frame.payload !== undefined) restoreTraceSnapshot(frame.payload);
+    validateTraceSnapshot(frame.variables);
+    if (frame.payload !== undefined) validateTraceSnapshot(frame.payload);
     freezeJson(frame);
   }
   return clone;
