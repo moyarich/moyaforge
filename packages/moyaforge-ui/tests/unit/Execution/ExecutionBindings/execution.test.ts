@@ -276,12 +276,9 @@ describe("registry definition safety", () => {
   it("rejects circular registry definitions", () => {
     const entry: Record<string, unknown> = {};
     entry.self = entry;
-    const execution = createExecution({ registry: { step: entry } });
-    expect(() => execution.emit({ event: "step", variables: {} })).toThrow(
-      "Circular binding definition",
+    expect(() => createExecution({ registry: { step: entry } })).toThrow(
+      "Circular registry definition",
     );
-    expect(execution.getRecording().frames).toHaveLength(0);
-    execution.dispose();
   });
 
   it("rejects nested accessors without invoking them", () => {
@@ -290,12 +287,10 @@ describe("registry definition safety", () => {
       enumerable: true,
       get: getter,
     });
-    const execution = createExecution({ registry: { step: entry } });
-    expect(() => execution.emit({ event: "step", variables: {} })).toThrow(
-      "Binding accessors are not supported",
+    expect(() => createExecution({ registry: { step: entry } })).toThrow(
+      "Accessors are not supported",
     );
     expect(getter).not.toHaveBeenCalled();
-    execution.dispose();
   });
 
   it("allows shared acyclic definitions", () => {
