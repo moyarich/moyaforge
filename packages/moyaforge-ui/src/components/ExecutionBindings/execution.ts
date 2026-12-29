@@ -358,6 +358,13 @@ export function createExecution(options: ExecutionOptions = {}) {
   const synchronousParents: (ExecutionCallContext | undefined)[] = [];
   let nextCallId = lastCallId + 1;
   let pendingParent: ExecutionCallContext | undefined;
+  const argumentSerializer = createTraceSerializer(options.capture);
+  const allocateCall = (name: string, parentId: number | undefined, args?: Readonly<Record<string, unknown>>): ExecutionCall => {
+    if (!Number.isSafeInteger(nextCallId)) throw new RangeError("Call ID range exhausted");
+    const captured = args === undefined ? undefined : argumentSerializer.capture(args);
+    return Object.freeze({ id: nextCallId++, name, parentId,
+      ...(captured === undefined ? {} : { arguments: captured }) });
+  };
 
   return {
     controller,
@@ -373,13 +380,7 @@ export function createExecution(options: ExecutionOptions = {}) {
         (stack.length
           ? [...(synchronousParents.at(-1)?.stack ?? []), ...stack]
           : (pendingParent?.stack ?? []));
-      if (!Number.isSafeInteger(nextCallId)) throw new RangeError("Call ID range exhausted");
-      const call = Object.freeze({
-        id: nextCallId++,
-        name,
-        parentId: ancestors.at(-1)?.id,
-        ...(args === undefined ? {} : { arguments: createTraceSerializer(options.capture).capture(args) }),
-      });
+      const call = allocateCall(name, ancestors.at(-1)?.id, args);
       return Object.freeze({ stack: Object.freeze([...ancestors, call]) });
     },
     /** Propagate a parent only during synchronous invocation, never across suspension. */
@@ -395,19 +396,11 @@ export function createExecution(options: ExecutionOptions = {}) {
     },
     enterCall(name: string, args?: Readonly<Record<string, unknown>>): number {
       if (disposed) throw new Error("Execution has been disposed");
-      if (!Number.isSafeInteger(nextCallId)) throw new RangeError("Call ID range exhausted");
-      const id = nextCallId++;
-      const inherited = stack.length
-        ? synchronousParents.at(-1)
-        : pendingParent;
+      const inherited = stack.length ? synchronousParents.at(-1) : pendingParent;
+      const call = allocateCall(name, stack.at(-1)?.id ?? inherited?.stack.at(-1)?.id, args);
       synchronousParents.push(inherited);
-      stack.push({
-        id,
-        name,
-        parentId: stack.at(-1)?.id ?? inherited?.stack.at(-1)?.id,
-        ...(args === undefined ? {} : { arguments: createTraceSerializer(options.capture).capture(args) }),
-      });
-      return id;
+      stack.push(call);
+      return call.id;
     },
     exitCall(id: number): void {
       if (stack.at(-1)?.id !== id)
