@@ -1,3 +1,4 @@
+import { freezeJson } from "./freezeJson.js";
 import {
   createTraceSerializer,
   restoreTraceSnapshot,
@@ -265,11 +266,6 @@ export function createExecutionController(
 function cloneRecordingFrames(frames: readonly TraceFrame[]): TraceFrame[] {
   if (!Array.isArray(frames)) throw new Error("Invalid recording frames");
   const clone = JSON.parse(JSON.stringify(frames)) as TraceFrame[];
-  const freeze = (value: unknown): void => {
-    if (value === null || typeof value !== "object") return;
-    for (const child of Object.values(value)) freeze(child);
-    Object.freeze(value);
-  };
   for (const frame of clone) {
     if (!frame || typeof frame.event !== "string" || !frame.variables)
       throw new Error("Invalid recording frame");
@@ -293,7 +289,7 @@ function cloneRecordingFrames(frames: readonly TraceFrame[]): TraceFrame[] {
     }
     restoreTraceSnapshot(frame.variables);
     if (frame.payload !== undefined) restoreTraceSnapshot(frame.payload);
-    freeze(frame);
+    freezeJson(frame);
   }
   return clone;
 }
