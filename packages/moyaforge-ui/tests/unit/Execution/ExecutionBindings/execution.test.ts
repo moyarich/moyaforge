@@ -414,3 +414,51 @@ it("resolves consumer input and context during recording and playback", () => {
   bindings.dispose();
   execution.dispose();
 });
+
+it("resolves previous recorded values independently of playback position", () => {
+  const execution = createExecution({
+    registry: {
+      step: { previous: { expr: "$previous.variables.value" } },
+    },
+  });
+  for (const value of [1, 2, 3]) {
+    execution.emit({ event: "step", variables: { value } });
+  }
+  execution.controller.seek(0);
+  execution.emit({ event: "step", variables: { value: 4 } });
+  const bindings = createExecutionFrameBindings({
+    controller: execution.controller,
+    bindings: {
+      recorded: { expr: "$frame.payload.previous" },
+      previous: { expr: "$previous.variables.value" },
+    },
+  });
+  expect(bindings.getSnapshot()).toMatchObject({
+    props: { recorded: undefined, previous: undefined },
+  });
+  execution.controller.seek(3);
+  expect(bindings.getSnapshot()).toEqual({
+    status: "ready",
+    props: { recorded: 3, previous: 3 },
+  });
+  const resumed = createExecution({
+    recording: execution.getRecording(),
+    registry: {
+      step: { previous: { expr: "$previous.variables.value" } },
+    },
+  });
+  resumed.emit({ event: "step", variables: { value: 5 } });
+  const resumedBindings = createExecutionFrameBindings({
+    controller: resumed.controller,
+    bindings: { previous: { expr: "$frame.payload.previous" } },
+  });
+  resumed.controller.seek(4);
+  expect(resumedBindings.getSnapshot()).toEqual({
+    status: "ready",
+    props: { previous: 4 },
+  });
+  resumedBindings.dispose();
+  resumed.dispose();
+  bindings.dispose();
+  execution.dispose();
+});
