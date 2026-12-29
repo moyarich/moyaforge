@@ -289,22 +289,11 @@ function cloneRecordingFrames(frames: readonly TraceFrame[]): TraceFrame[] {
   return clone;
 }
 
-import { validateRegistry } from "./registryTesting.js";
+import { prepareRegistry as prepareRegistryData } from "./registryTesting.js";
 
 /** Validate and detach declarative registry data at the runtime boundary. */
 function prepareRegistry(registry: Readonly<Record<string, unknown>> | undefined) {
-  if (registry === undefined) return undefined;
-  const diagnostics = validateRegistry(registry);
-  if (diagnostics.length)
-    throw new Error("Invalid registry: " + diagnostics.map(({ path, message }) => path + ": " + message).join("; "));
-  const clone = JSON.parse(JSON.stringify(registry)) as Record<string, unknown>;
-  const freeze = (value: unknown): void => {
-    if (value === null || typeof value !== "object") return;
-    for (const child of Object.values(value)) freeze(child);
-    Object.freeze(value);
-  };
-  freeze(clone);
-  return clone;
+  return registry === undefined ? undefined : prepareRegistryData(registry);
 }
 
 export interface ExecutionOptions {
