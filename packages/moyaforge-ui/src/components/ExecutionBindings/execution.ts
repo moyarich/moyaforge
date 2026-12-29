@@ -159,14 +159,23 @@ export function createExecutionController(
   initialFrames: readonly TraceFrame[] = [],
   options: { readonly intervalMs?: number; readonly input?: SerializedSnapshot } = {},
 ): ReadableStore<ExecutionSnapshot> & {
+  /** Append a recorded frame without executing source or invoking emitters. */
   append(frame: TraceFrame): void;
+  /** Select a zero-based frame index. Throws RangeError for an invalid index. */
   seek(index: number): void;
+  /** Pause playback and advance one frame, if available. */
   next(): void;
+  /** Pause playback and select the preceding frame, if available. */
   previous(): void;
+  /** Advance through recorded frames at the configured interval. */
   play(): void;
+  /** Stop automatic playback without changing the selected frame. */
   pause(): void;
+  /** Pause and select the first frame, or the empty state. */
   reset(): void;
+  /** Return a detached array of recorded frame references. */
   getFrames(): readonly TraceFrame[];
+  /** Stop playback and release subscriptions. */
   dispose(): void;
 } {
   const intervalMs = options.intervalMs ?? 500;
@@ -315,10 +324,13 @@ export interface ExecutionOptions {
   readonly onEmitterError?: (error: unknown, emitter: string, input: EmitEvent) => void;
   readonly context?: unknown;
   readonly input?: unknown;
+  /** Optional version-one recording to restore and extend. */
   readonly recording?: ExecutionRecording;
+  /** Control serialization limits, redaction and variable selection. */
   readonly capture?: TraceCaptureOptions;
   readonly registry?: Readonly<Record<string, unknown>>;
   readonly expressionProvider?: ExpressionProvider<BindingContext>;
+  /** Playback interval in milliseconds. Defaults to 500. */
   readonly intervalMs?: number;
 }
 
@@ -406,6 +418,7 @@ export function createExecution(options: ExecutionOptions = {}) {
         pendingParent = previous;
       }
     },
+    /** Capture initialized parameter bindings and push a synchronous call. Returns its unique call ID. */
     enterCall(name: string, args?: Readonly<Record<string, unknown>>): number {
       if (disposed) throw new Error("Execution has been disposed");
       const inherited = stack.length ? synchronousParents.at(-1) : pendingParent;
@@ -414,6 +427,7 @@ export function createExecution(options: ExecutionOptions = {}) {
       stack.push(call);
       return call.id;
     },
+    /** Close the most recent synchronous call. Throws if the stack is unbalanced. */
     exitCall(id: number): void {
       if (stack.at(-1)?.id !== id)
         throw new Error("Unbalanced execution call stack");
@@ -475,6 +489,7 @@ export function createExecution(options: ExecutionOptions = {}) {
       }
       return undefined;
     },
+    /** Register a custom event handler. Returns an unregister callback; duplicate or reserved names throw. */
     registerEmitter(name: string, handler: (input: EmitEvent) => void) {
       if (disposed) throw new Error("Execution has been disposed");
       if (name === "trace" || emitters.has(name))
@@ -504,13 +519,18 @@ export function createExecution(options: ExecutionOptions = {}) {
 /** Options for projecting selected playback frames into consumer props. */
 export interface ExecutionBindingsOptions<T> {
   readonly input?: unknown;
+  /** External store supplying the selected playback frame. */
   readonly controller: ReadableStore<ExecutionSnapshot>;
+  /** Declarative props definition or trusted projection function. */
   readonly bindings: BindingDefinition | ((context: BindingContext) => T);
   readonly registry?: Readonly<Record<string, unknown>>;
   readonly context?: unknown;
   readonly expressionProvider?: ExpressionProvider<BindingContext>;
+  /** Optional projection applied after expression resolution and before validation. */
   readonly transform?: (value: unknown, context: BindingContext) => T;
+  /** Optional consumer-specific props validation or normalization. */
   readonly validate?: (value: unknown) => T;
+  /** Defer source subscriptions until a consumer subscribes. */
   readonly lazy?: boolean;
 }
 
@@ -564,6 +584,7 @@ export function createExecutionFrameBindings<T>(
       previousContext = undefined;
       bindings.refresh();
     },
+    /** Replace consumer metadata and refresh bindings without advancing playback. */
     setContext(next: unknown) {
       context = next;
       previousContext = undefined;
