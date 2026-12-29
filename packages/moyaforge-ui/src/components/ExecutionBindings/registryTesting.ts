@@ -237,12 +237,17 @@ export function loadRegistryDocument(document: unknown): RegistryDocumentV1["ent
     throw new Error("Unsupported registry document version");
   if (!entries || !("value" in entries))
     throw new Error("Invalid registry document entries");
-  const diagnostics = validateRegistry(entries.value);
+  return prepareRegistry(entries.value);
+}
+
+/** Single validation and immutable-copy boundary for runtime and portable registries. */
+export function prepareRegistry(registry: unknown): Readonly<Record<string, unknown>> {
+  const diagnostics = validateRegistry(registry);
   if (diagnostics.length)
-    throw new Error("Invalid registry: " + diagnostics.map(({path, message}) => path + ": " + message).join("; "));
-  const clone = JSON.parse(JSON.stringify(entries.value)) as RegistryDocumentV1["entries"];
+    throw new Error("Invalid registry: " + diagnostics.map(({ path, message }) => path + ": " + message).join("; "));
+  const clone = JSON.parse(JSON.stringify(registry)) as Record<string, unknown>;
   const freeze = (value: unknown): void => {
-    if (!value || typeof value !== "object") return;
+    if (value === null || typeof value !== "object") return;
     for (const child of Object.values(value)) freeze(child);
     Object.freeze(value);
   };
