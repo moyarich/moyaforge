@@ -184,6 +184,17 @@ export function PreviewCodeEditor<T = unknown>({
   const [expanded, setExpanded] = useState(false);
   const workspaceDialog = useRef<HTMLDialogElement>(null);
   const [overlayHost, setOverlayHost] = useState<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const dialog = workspaceDialog.current;
+    if (!dialog) return;
+    // Monaco deep-clones editor options. A React-managed host carries circular
+    // references, so give Monaco a plain DOM node inside the workspace.
+    const host = dialog.ownerDocument.createElement("div");
+    host.className = "mf-preview-code-editor-overlay-host";
+    dialog.prepend(host);
+    setOverlayHost(host);
+    return () => host.remove();
+  }, []);
   const expandButton = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     const dialog = workspaceDialog.current;
@@ -405,10 +416,6 @@ export function PreviewCodeEditor<T = unknown>({
         setExpanded(false);
       }}
     >
-      <div
-        ref={setOverlayHost}
-        className="mf-preview-code-editor-overlay-host"
-      />
       <Preview
         title={title}
         view={explicit ? "preview" : layout}
