@@ -152,14 +152,18 @@ test("Monaco registry entries remain installable without coupling ordinary UI co
     dependencies: string[];
   };
   expect(preview.dependencies.join(" ")).not.toMatch(/monaco|typefox/i);
-  // PreviewCodeEditor can include the UI-owned MonacoEditorPanel adapter,
-  // but must not bundle the editor engine from moyaforge-monaco.
+  // PreviewCodeEditor uses the UI-owned EditorPanel directly and accepts an
+  // injected editor renderer. The adapter and Monaco engine are separate
+  // installable registry items, not implicit PreviewCodeEditor dependencies.
   expect(
     preview.files.some((file) =>
       file.path.startsWith("packages/moyaforge-monaco/"),
     ),
   ).toBe(false);
   expect(
-    preview.files.some((file) => file.path.includes("MonacoEditorPanel/")),
+    preview.files.some((file) => file.path.includes("/EditorPanel/")),
   ).toBe(true);
+  expect(
+    preview.files.some((file) => file.path.includes("/MonacoEditorPanel/")),
+  ).toBe(false);
 });
