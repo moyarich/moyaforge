@@ -9,6 +9,10 @@ import {
 export type ErrorBoundaryProps = PropsWithChildren<{
   message?: ReactNode;
   errorContext?: string;
+  /** Reset a captured error when the identity of the rendered page changes. */
+  resetKey?: string;
+  /** Show the captured exception in the fallback. @default false */
+  showErrorDetails?: boolean;
   reloadButtonContent?: ReactNode;
   fallback?: ReactNode;
   onError?: (error: Error, info: ErrorInfo) => void;
@@ -16,6 +20,7 @@ export type ErrorBoundaryProps = PropsWithChildren<{
 
 interface ErrorBoundaryState {
   error: Error | null;
+  resetKey?: string;
 }
 
 export class ErrorBoundary extends Component<
@@ -24,9 +29,19 @@ export class ErrorBoundary extends Component<
 > {
   state: ErrorBoundaryState = {
     error: null,
+    resetKey: this.props.resetKey,
   };
 
-  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+  static getDerivedStateFromProps(
+    props: ErrorBoundaryProps,
+    state: ErrorBoundaryState,
+  ): Partial<ErrorBoundaryState> | null {
+    return props.resetKey !== state.resetKey
+      ? { error: null, resetKey: props.resetKey }
+      : null;
+  }
+
+  static getDerivedStateFromError(error: Error): Partial<ErrorBoundaryState> {
     return { error };
   }
 
@@ -55,6 +70,8 @@ export class ErrorBoundary extends Component<
       message = "Reload the page to try again.",
       reloadButtonContent = "Reload page",
       fallback,
+      errorContext,
+      showErrorDetails = false,
     } = this.props;
 
     if (fallback !== undefined) {
@@ -83,6 +100,15 @@ export class ErrorBoundary extends Component<
             >
               {message}
             </div>
+            {showErrorDetails && (
+              <details style={{ marginBlockEnd: "0.75rem" }}>
+                <summary>Error details</summary>
+                {errorContext && <p>{errorContext}</p>}
+                <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                  {String(this.state.error)}
+                </pre>
+              </details>
+            )}
           </div>
           <button
             type="button"
