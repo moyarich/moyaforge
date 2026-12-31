@@ -151,15 +151,7 @@ test("Monaco registry entries remain installable without coupling ordinary UI co
     files: { path: string }[];
     dependencies: string[];
   };
-  const uiManifest = JSON.parse(
-    await readFile(new URL("packages/moyaforge-ui/package.json", root), "utf8"),
-  );
-  const monacoRange =
-    uiManifest.registryDependencies["@moyarich/moyaforge-monaco"];
-  expect(monacoRange).toBeTruthy();
-  expect(preview.dependencies).toContain(
-    `@moyarich/moyaforge-monaco@${monacoRange}`,
-  );
+  expect(preview.dependencies.join(" ")).not.toMatch(/monaco|typefox/i);
   // PreviewCodeEditor can include the UI-owned MonacoEditorPanel adapter,
   // but must not bundle the editor engine from moyaforge-monaco.
   expect(

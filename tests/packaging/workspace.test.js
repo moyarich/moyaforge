@@ -30,18 +30,16 @@ const allDeps = (manifest) => ({
   ...manifest.optionalDependencies,
 });
 
-test("headless packages remain UI independent and search consumes MDX metadata one-way", () => {
+test("headless packages remain UI independent and search uses MDX only in development", () => {
   for (const name of ["moyaforge-mdx", "moyaforge-search-sqlite"]) {
     const dependencies = allDeps(manifests[name]);
     assert.equal(dependencies["@moyarich/moyaforge"], undefined, name);
     assert.equal(dependencies["@moyarich/console"], undefined, name);
     assert.equal(dependencies.react, undefined, name);
   }
-  assert.ok(
-    manifests["moyaforge-search-sqlite"].peerDependencies?.[
-      "@moyarich/moyaforge-mdx"
-    ],
-    "Search must declare its MDX metadata dependency",
+  assert.equal(
+    manifests["moyaforge-search-sqlite"].devDependencies["@moyarich/moyaforge-mdx"],
+    "*",
   );
   assert.equal(
     allDeps(manifests["moyaforge-mdx"])["@moyarich/moyaforge-search-sqlite"],
@@ -93,32 +91,13 @@ test("installer ownership and optional editor peers stay outside basic UI instal
 });
 
 test("shared workspace integrations use compatible application-owned peers", () => {
-  const mdx = "@moyarich/moyaforge-mdx";
   for (const name of ["moyaforge", "moyaforge-search-sqlite"]) {
-    const manifest = manifests[name];
-    assert.equal(manifest.dependencies?.[mdx], undefined);
-    const version = manifests["moyaforge-mdx"].version;
-    assert.match(version, /^0\.1\.\d+$/);
-    assert.equal(manifest.devDependencies[mdx], "*");
-    const range = manifest.peerDependencies[mdx];
-    assert.match(range, /^\^0\.1\.\d+$/);
-    assert.ok(
-      Number(version.split(".")[2]) >= Number(range.split(".")[2]),
-      `${name}: ${range} excludes ${version}`,
-    );
+    const { devDependencies, ...published } = manifests[name];
+    assert.equal(allDeps(published)["@moyarich/moyaforge-mdx"], undefined);
   }
   assert.equal(
-    manifests.moyaforge.peerDependenciesMeta?.[mdx]?.optional,
+    allDeps(manifests["moyaforge-ui"])["@moyarich/moyaforge-monaco"],
     undefined,
-  );
-  assert.equal(
-    manifests["moyaforge-search-sqlite"].peerDependenciesMeta[mdx].optional,
-    true,
-  );
-  assert.equal(
-    manifests["moyaforge-ui"].peerDependenciesMeta["@moyarich/moyaforge-monaco"]
-      .optional,
-    true,
   );
   for (const manifest of Object.values(manifests)) {
     for (const section of [

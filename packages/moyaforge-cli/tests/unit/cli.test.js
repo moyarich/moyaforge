@@ -681,9 +681,13 @@ test("registry routing installs independently and scaffolds its local imports", 
     names: ["registry-routes"],
     registry: repository,
   });
-  expect(plan.items).toContain("documentation-link");
-  expect(plan.items).toContain("use-documentation-hash");
-  expect(plan.items.at(-1)).toBe("registry-routes");
+  expect(plan.items).toEqual(["registry-routes"]);
+  expect(plan.files.map((file) => file.path)).toEqual(
+    expect.arrayContaining([
+      join(root, "src/routing/DocumentationLink.tsx"),
+      join(root, "src/routing/useDocumentationHash.ts"),
+    ]),
+  );
   expect(plan.dependencies.some((name) =>
     name.startsWith("@moyarich/moyaforge@") ||
     name.startsWith("@moyarich/moyaforge-ui@"),
