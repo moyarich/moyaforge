@@ -79,3 +79,15 @@ See the [CLI documentation](https://github.com/moyarich/moyaforge/blob/main/pack
 ## Release notes
 
 See the [changelog](CHANGELOG.md) for CLI updates.
+
+## Install with either CLI
+
+MoyaForge does not depend on shadcn. The documentation site publishes self-contained registry items using the shadcn registry specification.
+
+```sh
+npx @moyarich/moyaforge-cli add registry-routes
+# In a project already configured for shadcn:
+npx shadcn@latest add https://moyarich.github.io/moyaforge/r/registry-routes.json
+```
+
+Both installers consume the same source and declared dependencies. Published items use explicit project-relative targets. MoyaForge's own installer remains available for plain Vite projects without shadcn configuration.

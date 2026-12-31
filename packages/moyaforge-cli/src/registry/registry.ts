@@ -163,6 +163,11 @@ export async function planComponentInstallation({
   const done = new Set<string>();
   const visiting = new Set<string>();
   async function visit(reference: string, namespace = "@moyaforge") {
+    const publishedPrefix = "https://moyarich.github.io/moyaforge/r/";
+    if (reference.startsWith(publishedPrefix) && reference.endsWith(".json")) {
+      namespace = "@moyaforge";
+      reference = reference.slice(publishedPrefix.length, -5);
+    }
     if (reference.startsWith("moyarich/moyaforge/")) {
       namespace = "@moyaforge";
       reference = reference.slice("moyarich/moyaforge/".length).split("#")[0]!;
@@ -242,9 +247,9 @@ export async function planComponentInstallation({
                 resolve(root, path, "..", shared[1]!)),
           suffix,
         );
-      } else if (targetPath.startsWith("~/src/routing/")) {
-        suffix = targetPath.slice("~/src/routing/".length);
-        destination = resolve(root, "src/routing", suffix);
+      } else if (targetPath.startsWith("~/")) {
+        suffix = targetPath.slice(2);
+        destination = within(root, suffix);
       } else {
         throw Error(`Unsupported registry file target: ${targetPath}`);
       }

@@ -6,6 +6,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+- Publish self-contained shadcn-compatible registry item JSON with embedded source and URL-based registry dependencies.
+
 ### Added
 
 - Add documentation routing, router-aware links and hash navigation hooks as CLI-installable registry items and `./routing/*` package exports, without a dependency on the core package.
