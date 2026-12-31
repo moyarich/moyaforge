@@ -11,13 +11,5 @@ export {
 export * from "./utils/content/index.js";
 export * from "./utils/navigation/index.js";
 
-export {
-  RegistryRouteView,
-  type RegistryRouteViewProps,
-  type RegistryLazySources,
-} from "./routing/ErrorBoundary.js";
-
-export {
-  HeadlessDocsRoutes,
-  type HeadlessDocsRoutesProps,
-} from "./routing/HeadlessDocsRoutes.js";
+export { resolveDocumentationHref, type DocumentationRoute } from "./routing/documentation-links.js";
+export { createContentRouting } from "./routing/createContentRouting.js";

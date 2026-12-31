@@ -12,8 +12,6 @@ export default defineConfig({
     rolldownOptions: {
       input: [
         "src/index.ts",
-        "src/headless.ts",
-        "src/registry-routes.tsx",
         "src/utils/content/index.ts",
         "src/utils/navigation/index.ts",
       ],

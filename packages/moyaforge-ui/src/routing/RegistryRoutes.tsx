@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { RegistryPage } from "@moyarich/moyaforge-mdx";
-import { RegistryRouteView } from "./routing/ErrorBoundary.js";
+import { RegistryRouteView } from "./RegistryRouteView.js";
 import { routes } from "virtual:moyaforge-mdx/metadata";
 import { sources } from "virtual:moyaforge-mdx/lazy-registry";
 

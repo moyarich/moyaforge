@@ -9,16 +9,6 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
-    },
-    "./registry-routes": {
-      "types": "./dist/registry-routes.d.ts",
-      "import": "./dist/registry-routes.js",
-      "default": "./dist/registry-routes.js"
-    },
-    "./headless": {
-      "types": "./dist/headless.d.ts",
-      "import": "./dist/headless.js",
-      "default": "./dist/headless.js"
     }
   },
   "files": [
@@ -34,10 +24,7 @@
   },
   "description": "Reusable MDX and documentation infrastructure for MoyaForge-powered sites.",
   "peerDependencies": {
-    "@moyarich/moyaforge-mdx": "^0.1.0",
-    "react": ">=18",
-    "react-dom": ">=18",
-    "react-router-dom": "^7.18.4"
+    "@moyarich/moyaforge-mdx": "^0.1.0"
   },
   "scripts": {
     "build": "npm run build --workspace @moyarich/moyaforge-mdx && vite build && tsc -p tsconfig.json --emitDeclarationOnly",
@@ -47,17 +34,12 @@
   },
   "devDependencies": {
     "@moyarich/moyaforge-mdx": "*",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.4"
   },
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org"
-  },
-  "dependencies": {
-    "lucide-react": "^1.72.0"
   },
   "publisher": "moyarich",
   "author": "Moya Richards",

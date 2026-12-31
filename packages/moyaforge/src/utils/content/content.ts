@@ -1,5 +1,4 @@
 import { createPageId } from "@moyarich/moyaforge-mdx/page-id";
-import type { ComponentType } from "react";
 
 const ORDER_PREFIX = /^\d+[-_. ]*/;
 
@@ -12,7 +11,7 @@ export interface PageFrontmatter {
 }
 
 export interface PageModule {
-  default?: ComponentType;
+  default?: unknown;
   frontmatter?: PageFrontmatter;
 }
 
@@ -22,7 +21,7 @@ export interface PageDescriptor {
   navPath: string[];
   path: string;
   frontmatter: PageFrontmatter;
-  Component?: ComponentType;
+  Component?: unknown;
   hidden: boolean;
 }
 
