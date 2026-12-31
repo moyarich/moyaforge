@@ -9,16 +9,16 @@ Add local, browser-based search to your documentation. The search package builds
 
 ## Add the Vite plugin
 
-Install SQLite search and its optional MDX and Vite peers in your documentation app (omit peers that are already installed):
+Install SQLite search and Vite. This application also uses MDX for content discovery, but the search package does not require MDX.
 
 ```sh
 npm install @moyarich/moyaforge-search-sqlite @moyarich/moyaforge-mdx
 npm install -D vite@^8
 ```
 
-The Vite adapter requires an MDX version compatible with your Node.js runtime; the standalone search API does not require MDX.
+The Vite adapter accepts an application-owned document provider.
 
-Use your existing `registry.config.ts` for both page discovery and indexing. If you already have a Vite config, add `sqliteSearchPlugin` to its plugins and pass it the same registry and root as the MDX plugin.
+Use your existing `registry.config.ts` for both page discovery and indexing. If you already have a Vite config, add `sqliteSearchPlugin` to its plugins and supply a document provider that shares the MDX discovery instance.
 
 ```sh
 npx @moyarich/moyaforge-cli@latest add registry-routes create-content-routing documentation-site
@@ -35,6 +35,7 @@ import {
 import { mdxRegistryPlugin } from "@moyarich/moyaforge-mdx/vite";
 import { sqliteSearchPlugin } from "@moyarich/moyaforge-search-sqlite/vite";
 import registry from "./registry.config.ts";
+import { createSearchProvider } from "./search-provider.ts";
 
 const root = import.meta.dirname;
 const discovery = createContentDiscovery(registry, root);
@@ -42,16 +43,45 @@ const discovery = createContentDiscovery(registry, root);
 export default defineConfig({
   plugins: [
     mdxRegistryPlugin({ registry, root, discovery }),
-    sqliteSearchPlugin({ registry, root, discovery }),
+    sqliteSearchPlugin(createSearchProvider(registry, root, discovery)),
     { ...mdx(createMdxOptions()), enforce: "pre" },
     react({ include: /\.(?:js|jsx|md|mdx|ts|tsx)$/ }),
   ],
 });
 ```
 
+Create the application-owned adapter:
+
+```ts filename="search-provider.ts"
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { createContentManifest, createContentDiscovery, type ContentSourcesConfig } from "@moyarich/moyaforge-mdx";
+
+export function createSearchProvider(registry: ContentSourcesConfig, root: string, discovery = createContentDiscovery(registry, root)) {
+  return {
+    watchRoots: Object.values(registry.sources).map(source => resolve(root, source.base)),
+    shouldInvalidate: (file: string) => /\.mdx?$/.test(file),
+    onInvalidate: () => discovery.invalidate(),
+    async getDocuments() {
+      return Promise.all(createContentManifest(await discovery.get()).map(async page => ({
+        key: page.source + "/" + page.file,
+        title: page.title,
+        description: page.description ?? "",
+        body: (await readFile(resolve(root, registry.sources[page.source].base, page.file), "utf8"))
+          .replace(/^---\s*\n[\s\S]*?\n---\s*/, " ")
+          .replace(/\x60{3}[\s\S]*?\x60{3}/g, " ")
+          .replace(/<[^>]+>/g, " ")
+          .replace(/[{}#*\x60_\[\]()]/g, " ")
+          .replace(/\s+/g, " ").trim(),
+      })));
+    },
+  };
+}
+```
+
 The plugin serves the index during development and writes a SQLite asset when you build the site.
 
-The Vite adapter indexes canonical `page.md` and `page.mdx` files.
+This application adapter indexes canonical `page.md` and `page.mdx` files.
 Pages with `navigation: disabled` are excluded. Hidden pages remain searchable.
 The browser client loads the development or production index through
 `virtual:moyaforge-search/database`, using the base path configured in Vite.
@@ -72,6 +102,7 @@ import { RegistryRoutes } from "./routing/RegistryRoutes.js";
 import { searchPages } from "@moyarich/moyaforge-search-sqlite/client";
 import { DocumentationSite } from "@/components/ui/Layout/DocumentationSite";
 import { routes } from "virtual:moyaforge-mdx/metadata";
+import { sources } from "virtual:moyaforge-mdx/lazy-registry";
 
 const contentRouting = createContentRouting(routes);
 
@@ -96,7 +127,7 @@ function Docs() {
       onNavigate={navigate}
       onSearch={findMatchingPages}
     >
-      <RegistryRoutes />
+      <RegistryRoutes routes={routes} sources={sources} />
     </DocumentationSite>
   );
 }
