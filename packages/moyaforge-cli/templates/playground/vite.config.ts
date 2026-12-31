@@ -85,8 +85,10 @@ export default defineConfig({
       enforce: "pre",
       async transform(code, id) {
         if (id.split("?")[1]?.split("&").includes("raw")) return;
+        if (!("transform" in compileMdx))
+          throw new Error("MDX plugin must expose a transform");
         const transform = compileMdx.transform;
-        if (!transform || typeof transform === "object")
+        if (typeof transform !== "function")
           throw new Error("MDX plugin must expose a callable transform");
         const result = await transform.call(this, code, id);
         if (!result) return;
