@@ -31,6 +31,8 @@ Follow the [Monaco Editor React setup](/ui/components/monaco-editor/monaco-edito
 ::::preview-code[Editable source with Monaco]{preview="Example.tsx" replacements="portable"}
 
 ```tsx filename="Example.tsx"
+import "@moyarich/moyaforge-monaco/styles.css";
+import { MonacoEditorReact, type MonacoEditorReactProps } from "@moyarich/moyaforge-monaco/components/MonacoEditorReact";
 import { PreviewCodeEditor } from "../../../../src/components/PreviewCodeEditor/index.js";
 import PreviewMonacoExample from "./PreviewMonacoExample.tsx";
 import counterSource from "../../CounterExample.tsx?raw";
@@ -41,6 +43,18 @@ export const workerSource =
 export default function Example() {
   return (
     <PreviewCodeEditor
+      renderEditor={({ files, activeFile, onFileChange, readOnly, theme, options, decorations, overflowHost }) => (
+        <MonacoEditorReact
+          files={files}
+          activeFile={activeFile.name}
+          onFileChange={onFileChange}
+          readOnly={readOnly || activeFile.readOnly}
+          height="100%"
+          theme={theme}
+          options={{ ...options, overflowWidgetsDomNode: overflowHost } as MonacoEditorReactProps["options"]}
+          decorations={decorations as MonacoEditorReactProps["decorations"]}
+        />
+      )}
       title="Monaco source editor"
       files={[
         {
