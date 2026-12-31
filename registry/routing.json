@@ -28,10 +28,7 @@
       "type": "registry:hook",
       "title": "Scroll to documentation URL fragments",
       "description": "Scroll to documentation URL fragments",
-      "dependencies": [
-        "react@>=18",
-        "react-router-dom@^7.18.4"
-      ],
+      "dependencies": ["react@>=18", "react-router-dom@^7.18.4"],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/routing/useDocumentationHash.ts",
@@ -45,10 +42,7 @@
       "type": "registry:component",
       "title": "Recoverable page error boundary",
       "description": "Recoverable page error boundary",
-      "dependencies": [
-        "react@>=18",
-        "lucide-react@^1.56.0"
-      ],
+      "dependencies": ["react@>=18", "lucide-react@^1.56.0"],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/routing/PageLoadBoundary.tsx",
@@ -85,12 +79,8 @@
       "type": "registry:lib",
       "title": "Generated MDX registry routes",
       "description": "Generated MDX registry routes",
-      "dependencies": [
-        "@moyarich/moyaforge-mdx@^0.1.0"
-      ],
-      "registryDependencies": [
-        "@moyaforge/registry-route-view"
-      ],
+      "dependencies": ["@moyarich/moyaforge-mdx@^0.1.0"],
+      "registryDependencies": ["@moyaforge/registry-route-view"],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/routing/RegistryRoutes.tsx",
@@ -104,9 +94,7 @@
       "type": "registry:lib",
       "title": "Documentation route matching and lookup utilities",
       "description": "Documentation route matching and lookup utilities",
-      "dependencies": [
-        "@moyarich/moyaforge-mdx@^0.1.0"
-      ],
+      "dependencies": ["@moyarich/moyaforge-mdx@^0.1.0"],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/routing/createContentRouting.ts",
@@ -120,13 +108,8 @@
       "type": "registry:lib",
       "title": "React content router and navigation hooks",
       "description": "React content router and navigation hooks",
-      "dependencies": [
-        "react@>=18",
-        "react-router-dom@^7.18.4"
-      ],
-      "registryDependencies": [
-        "@moyaforge/create-content-routing"
-      ],
+      "dependencies": ["react@>=18", "react-router-dom@^7.18.4"],
+      "registryDependencies": ["@moyaforge/create-content-routing"],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/routing/content-routing.tsx",
@@ -140,9 +123,7 @@
       "type": "registry:lib",
       "title": "Render embedded documentation without styling",
       "description": "Render embedded documentation without styling",
-      "dependencies": [
-        "react@>=18"
-      ],
+      "dependencies": ["react@>=18"],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/routing/HeadlessDocsRoutes.tsx",
