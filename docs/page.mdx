@@ -9,10 +9,10 @@ MoyaForge brings your content, navigation, and React components together. Write 
 
 ## Install the packages
 
-Start with a React and Vite application. Install the framework and MDX compiler; add SQLite search when your site needs it.
+Start with a React and Vite application. Install the MDX compiler; add the framework-independent utilities only when you need them. Install React routing and UI source using the CLI.
 
 ```sh
-npm install @moyarich/moyaforge @moyarich/moyaforge-mdx
+npm install @moyarich/moyaforge-mdx
 npm install react-router-dom @mdx-js/react
 npm install -D @mdx-js/rollup vite@latest
 # Optional full-text search
@@ -23,8 +23,8 @@ npm install @moyarich/moyaforge-search-sqlite
 
 | Package                             | What it provides                                                       |
 | ----------------------------------- | ---------------------------------------------------------------------- |
-| `@moyarich/moyaforge`               | Headless React routing and documentation helpers                       |
-| `@moyarich/moyaforge-ui`            | React documentation layouts, interactive components, graphs and styles |
+| `@moyarich/moyaforge`               | Framework-independent TypeScript content, navigation and route utilities |
+| `@moyarich/moyaforge-ui`            | CLI-installable React routing, hooks, layouts, components and styles   |
 | `@moyarich/moyaforge-cli`           | Site scaffolding and editable component installation                   |
 | `@moyarich/moyaforge-monaco`        | Optional Monaco and TypeFox editor runtimes                            |
 | `@moyarich/moyaforge-mdx`           | MDX compiler conventions, content discovery, metadata, and headings    |
@@ -56,12 +56,13 @@ Write Markdown, or use React components in MDX.
 This playground uses the same public components available to your app. It supplies the generated page inventory and renders content inside the shared documentation shell.
 
 ```sh
+npx @moyarich/moyaforge-cli@latest add registry-routes
 npx @moyarich/moyaforge-cli@latest add documentation-site
 ```
 
 ```jsx
 import { HashRouter, useLocation, useNavigate } from "react-router-dom";
-import { RegistryRoutes } from "@moyarich/moyaforge/registry-routes";
+import { RegistryRoutes } from "./routing/RegistryRoutes.js";
 import { DocumentationSite } from "@/components/ui/Layout/DocumentationSite";
 import { routes } from "virtual:moyaforge-mdx/metadata";
 
@@ -89,7 +90,7 @@ export function App() {
 }
 ```
 
-`RegistryRoutes` renders the discovered MDX pages. Install the `documentation-site` registry item to use the example layout. The [routing guide](/docs/routing-and-navigation) shows how to connect the lazy MDX registry.
+`RegistryRoutes` renders the discovered MDX pages. Install the `registry-routes` and `documentation-site` registry items to use this example. Both are installed as editable source. The [routing guide](/docs/routing-and-navigation) shows how to connect the lazy MDX registry.
 
 > You are looking at a working example: the navigation, search results, and page outline are powered by these packages.
 

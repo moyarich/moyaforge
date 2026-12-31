@@ -1,6 +1,6 @@
 # @moyarich/moyaforge-cli
 
-The MoyaForge CLI creates React/Vite/MDX documentation sites and installs editable UI components from the public component registry. Requires Node.js 22.20 or later and npm. Generated applications declare their own Node.js minimum and explicitly install shared MDX and Vite dependencies.
+The MoyaForge CLI creates React/Vite/MDX documentation sites and installs editable React routing, hooks and UI components from the public shadcn-compatible registry. Requires Node.js 22.20 or later and npm. Generated applications declare their own Node.js minimum and explicitly install shared MDX and Vite dependencies.
 
 ## Quick start
 
@@ -15,7 +15,10 @@ Install additional editable components using:
 
 ```sh
 npx @moyarich/moyaforge-cli@latest add code-block --cwd moyaforge
+npx @moyarich/moyaforge-cli@latest add registry-routes --cwd moyaforge
 ```
+
+\nRouting and hook items use `registry:lib`, `registry:hook` and `registry:file` conventions. Their source is installed under `src/routing/` and its required registry items are installed transitively. Generated starters import local routing source, not `@moyarich/moyaforge/headless` or `@moyarich/moyaforge/registry-routes`. The core and UI packages do not depend on one another; the starter does not require either as an npm dependency.
 
 ## Runnable lessons and diagrams
 
@@ -62,7 +65,7 @@ The `aliases` object supports `components`, `ui`, `utils`, `hooks` and `styles`.
 | Configuration `directory`     | `aliases.ui`                                                   |
 | Configuration `registry`      | `registries` (use `@moyaforge` for the default registry)       |
 | `--template docs` or `hybrid` | `--template playground`                                        |
-| `--mode source` or `package`  | Removed; starters use package-managed routing with editable UI |
+| `--mode source` or `package`  | Removed; starters use registry-installed routing and editable UI |
 
 Update existing configuration files before using the new CLI.
 

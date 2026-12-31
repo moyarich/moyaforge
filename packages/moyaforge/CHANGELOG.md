@@ -6,6 +6,14 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** Remove React routing components, hooks, and the `./headless` and `./registry-routes` npm exports. Install React source through `moyaforge-cli` instead.
+
+### Changed
+
+- Keep the core package framework-independent: TypeScript utility functions and types only, with no React, React Router or Lucide dependency. Export routing and link resolution helpers from the package root.
+
 ## [0.1.2] - 2026-12-21
 
 ### Changed

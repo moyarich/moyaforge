@@ -6,6 +6,11 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** Scaffold documentation routing as local, editable `src/routing/` source instead of depending on MoyaForge React npm exports. Generated apps no longer install `@moyarich/moyaforge` unless consumers explicitly request its utilities.
+- Support shadcn-style `registry:lib`, `registry:hook` and `registry:file` routing items and resolve their registry dependencies automatically.
+
 ## [0.3.4] - 2026-12-30
 
 ### Fixed
