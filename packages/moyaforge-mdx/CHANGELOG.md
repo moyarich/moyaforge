@@ -10,7 +10,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
-- Prepare the standalone MDX package for its patch release.
+- Refine the editable code-fence compiler implementation and expand compiler test coverage without changing the authored directive format.
 
 ## [0.1.5] - 2026-12-23
 

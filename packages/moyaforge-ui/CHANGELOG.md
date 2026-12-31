@@ -6,9 +6,11 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
-## [0.3.3] - 2026-12-30
+## [0.4.0] - 2026-12-30
 
 ### Added
+
+- Add standalone execution bindings, trace resolution, source instrumentation and expression playground modules for interactive visualizations.
 
 - Add standalone `SourceBindings` with pluggable binding providers, explicit bindings, shared range indexing, and dependency-free native tagged-comment extraction with typed metadata and an optional consumer-supplied Tree-sitter parser provider.
 - Add `resolveTraceBindings` to map execution frames to source ranges, including file-specific references and individual binding occurrences, while preserving execution state and metadata.
@@ -24,8 +26,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
-- Make `PlaybackControls` independently installable: its optional controller, adapter and associated types live in the `PlaybackControls` module instead of importing or re-exporting them through `PreviewInteractive`. Move playback-related imports to `@moyarich/moyaforge-ui/components/PlaybackControls` (or the CLI-installed local component).
-- Remove the `PreviewInteractive` styling token fallback from playback speed controls; use `--mr-playback-controls-speed-border`.
+- Expose playback controls, controllers, adapters and associated types through the independently installable `PlaybackControls` module.
+- Style playback speed controls with `--mr-playback-controls-speed-border`.
 - Keep execution, trace generation, and playback state separate from the source display components; visualizers and code highlighting can be composed independently.
 
 - Expand multilingual Contains Duplicate, Linked List, and Dynamic Array examples with independent traces and annotated source mappings.
@@ -154,8 +156,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Animate content with fade, slide, reveal and typewriter components.
 - Install individual components and styles through npm or copy editable source using the MoyaForge CLI or shadcn-compatible registry.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.3.3...HEAD
-[0.3.3]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.3.2...%40moyarich%2Fmoyaforge-ui%400.3.3
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.4.0...HEAD
+[0.4.0]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.3.2...%40moyarich%2Fmoyaforge-ui%400.4.0
 [0.3.2]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.3.1...%40moyarich%2Fmoyaforge-ui%400.3.2
 [0.3.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.3.0...%40moyarich%2Fmoyaforge-ui%400.3.1
 [0.3.0]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.2.2...%40moyarich%2Fmoyaforge-ui%400.3.0
