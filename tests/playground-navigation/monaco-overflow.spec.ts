@@ -1,5 +1,30 @@
 import { expect, test } from "@playwright/test";
 
+test("Monaco overflow hosts survive documentation navigation without cycles", async ({
+  page,
+}) => {
+  const example =
+    "/#/ui/components/preview-code-editor/editable-source-with-monaco";
+  const graph = "/#/ui/components/jsxgraph-board/big-o-notation";
+  for (const route of [example, graph, example]) {
+    const previous = await page.$(".mf-preview-code-editor-overlay-host");
+    await page.goto(route);
+    if (previous)
+      await page.waitForFunction((node) => !node.isConnected, previous);
+    const dialog = page.locator(".mf-preview-code-editor-dialog").first();
+    await expect(dialog.locator(".monaco-editor").first()).toBeVisible({
+      timeout: 15000,
+    });
+    const host = dialog.locator(".mf-preview-code-editor-overlay-host");
+    await expect(host).toHaveCount(1);
+    // Like Monaco's option clone, serialization traverses enumerable properties
+    // and fails if the DOM node carries circular React references.
+    await host.evaluate((overflowWidgetsDomNode) => {
+      JSON.stringify({ overflowWidgetsDomNode });
+    });
+  }
+});
+
 test("Monaco menus stay themed and interactive across workspace expansion", async ({
   page,
 }) => {
