@@ -117,10 +117,10 @@ export async function planProject({
     __DOCS_BASE__: JSON.stringify(docsBase),
     __MONACO_TYPES__: ', "@moyarich/moyaforge-monaco/vite/react-types"',
     __SEARCH_PLUGIN_IMPORT__: search
-      ? 'import { sqliteSearchPlugin } from "@moyarich/moyaforge-search-sqlite/vite";'
+      ? 'import { sqliteSearchPlugin } from "@moyarich/moyaforge-search-sqlite/vite";\nimport { createSearchProvider } from "./search-provider.js";'
       : "",
     __SEARCH_PLUGIN__: search
-      ? "sqliteSearchPlugin({ discovery, registry, root: contentRoot }),"
+      ? "sqliteSearchPlugin(createSearchProvider(registry, contentRoot, discovery)),"
       : "",
   };
 

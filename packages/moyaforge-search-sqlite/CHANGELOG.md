@@ -8,13 +8,17 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [0.5.0] - 2026-12-31
 
+### Removed
+
+- **Breaking:** Replace MDX-specific Vite plugin configuration with an injected document provider and watch callbacks; remove the MDX peer dependency.
+
 ### Changed
 
 - Synchronize the package version with the MoyaForge 0.5.0 release; no package-specific runtime changes.
 
 ### Compatibility
 
-- Align the MoyaForge MDX peer dependency with the 0.5.0 release.
+- MDX is used only by integration tests.
 
 ## [0.1.3] - 2026-12-30
 
