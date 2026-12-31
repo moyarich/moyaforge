@@ -1,3 +1,5 @@
+import "@moyarich/moyaforge-monaco/styles.css";
+import { MonacoEditorTypeFox } from "@moyarich/moyaforge-monaco/components/MonacoEditorTypeFox";
 import { useState } from "react";
 import { TypeFoxEditorPanel } from "../../../../../src/components/TypeFoxEditorPanel/index.js";
 
@@ -27,7 +29,15 @@ export default function MultiFileEditor() {
             ),
           )
         }
-        height={320}
+        renderEditor={({ files, activeFile, onFileChange, readOnly }) => (
+          <MonacoEditorTypeFox
+            files={files}
+            activeFile={activeFile.name}
+            onFileChange={onFileChange}
+            readOnly={readOnly || activeFile.readOnly}
+            height={320}
+          />
+        )}
         onSave={(name, value) =>
           setSaved(
             `${name} captured in React state (${value.length} characters).`,

@@ -1,3 +1,5 @@
+import "@moyarich/moyaforge-monaco/styles.css";
+import { MonacoEditorReact } from "@moyarich/moyaforge-monaco/components/MonacoEditorReact";
 import { useState } from "react";
 import { MonacoEditorPanel } from "../../../../../src/components/MonacoEditorPanel/index.js";
 
@@ -27,7 +29,15 @@ export default function MultiFileEditor() {
             ),
           )
         }
-        height={320}
+        renderEditor={({ files, activeFile, onFileChange, readOnly }) => (
+          <MonacoEditorReact
+            files={files}
+            activeFile={activeFile.name}
+            onFileChange={onFileChange}
+            readOnly={readOnly || activeFile.readOnly}
+            height={320}
+          />
+        )}
         onSave={(name, value) =>
           setSaved(
             `${name} captured in React state (${value.length} characters).`,

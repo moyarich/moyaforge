@@ -1,10 +1,20 @@
+import "@moyarich/moyaforge-monaco/styles.css";
+import { MonacoEditorTypeFox } from "@moyarich/moyaforge-monaco/components/MonacoEditorTypeFox";
 import { TypeFoxEditorPanel } from "../../../../../src/components/TypeFoxEditorPanel/index.js";
 
 export default function ReadOnlyEditor() {
   return (
     <TypeFoxEditorPanel
       readOnly
-      height={220}
+      renderEditor={({ files, activeFile, onFileChange, readOnly }) => (
+          <MonacoEditorTypeFox
+            files={files}
+            activeFile={activeFile.name}
+            onFileChange={onFileChange}
+            readOnly={readOnly || activeFile.readOnly}
+            height={220}
+          />
+        )}
       files={[
         {
           name: "App.tsx",
