@@ -4,16 +4,17 @@ title: moyaforge add
 
 # `moyaforge add`
 
-Install one or more components from the registry.
+Install one or more components, hooks or routing utilities from the shadcn-compatible registry.
 
 Run from your React application root, or from `moyaforge/` for a default scaffold. You can also pass `--cwd moyaforge` from the host root. No init is required to install individual components:
 
 ```sh
 npx @moyarich/moyaforge-cli@latest add search
 npx @moyarich/moyaforge-cli@latest add code-block code-group
+npx @moyarich/moyaforge-cli@latest add registry-routes
 ```
 
-The `add` command copies editable source for the selected components and their dependencies into your configured component directories. Installed components import their own CSS, including any shared stylesheets.
+The `add` command copies editable source for selected items and their dependencies. UI components use the configured component directories; routing entries use `src/routing/`. Installed components import their own CSS, including any shared stylesheets.
 
 ```text
 src/components/
@@ -21,9 +22,10 @@ src/components/
 ├── hooks/   # Shared React hooks
 ├── utils/   # Shared utilities
 └── styles/  # Shared CSS imported by components
+src/routing/  # Local routing, link helpers, errors and documentation hooks
 ```
 
-The installer creates only the directories needed by the selected items. For example, `add monaco-editor-react` includes the shared `styles/MonacoLoading.css` and `hooks/useEditorTheme.ts` files. There is no separate CSS installation step.
+The installer creates only the directories needed by the selected items. For example, `add registry-routes` installs `RegistryRoutes.tsx`, `RegistryRouteView.tsx`, `DocumentationLink.tsx`, `PageLoadBoundary.tsx` and supporting hooks and utilities into `src/routing/`, with no dependency on either the MoyaForge core or UI npm package. For example, `add monaco-editor-react` includes the shared `styles/MonacoLoading.css` and `hooks/useEditorTheme.ts` files. There is no separate CSS installation step.
 
 The same component source can be installed using the shadcn-compatible registry:
 

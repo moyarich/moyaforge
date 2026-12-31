@@ -25,21 +25,21 @@ const config = defineMoyaForgeConfig({
   site: { title: "My documentation" },
 });
 
-const routing = createContentRouting([
-  {
-    path: "/docs",
-    source: "docs",
-    file: "page.mdx",
-    title: "Documentation",
-    id: "docs",
-    order: 0,
-    navigation: "visible",
-    parentPath: null,
-    toc: false,
+const source = createMoyaForgeSource({
+  docs: {
+    dir: "docs",
+    baseUrl: "/docs",
+    modules: {
+      "page.mdx": { frontmatter: { title: "Documentation" } },
+    },
   },
-]);
+});
 
-console.log(routing.firstContentRoute()); // "/docs"
+console.log(source.getPage("/docs")?.title); // "Documentation"
+
+// Pass MDX registry metadata to createContentRouting when available.
+const routing = createContentRouting([]);
+console.log(routing.firstContentRoute()); // null
 ```
 
 The MDX package supplies registry metadata types and page IDs. None of these utilities import React components.

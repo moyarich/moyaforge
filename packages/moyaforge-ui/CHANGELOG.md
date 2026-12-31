@@ -9,9 +9,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 ### Added
 
 - Provide CLI-installable documentation routing, the route-aware page error boundary, router-aware documentation links, and the documentation hash hook through shadcn-compatible registry entries. UI source is independent of the MoyaForge core package.
-
-### Added
-
 - Add optional `autoRun` to `PreviewCodeEditor` to execute initial source on mount in explicit execution mode. Subsequent edits still require manual execution.
 
 ## [0.4.0] - 2026-12-30
