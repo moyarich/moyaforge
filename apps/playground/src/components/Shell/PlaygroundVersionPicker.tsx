@@ -1,4 +1,4 @@
-import { VersionPicker } from "../../../../../packages/moyaforge-ui/src/components/VersionPicker/index.ts";
+import { VersionPicker } from "@moyarich/moyaforge-ui/components/VersionPicker";
 import { version } from "../../../../../packages/moyaforge/package.json";
 
 interface VersionOption {

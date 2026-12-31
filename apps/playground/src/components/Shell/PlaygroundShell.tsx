@@ -1,11 +1,11 @@
 import { useEffect, useMemo, type PropsWithChildren } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { DocumentationSite } from "../../../../../packages/moyaforge-ui/src/components/Layout/DocumentationSite/DocumentationSite.tsx";
-import { Sidebar } from "../../../../../packages/moyaforge-ui/src/components/Sidebar/index.ts";
+import { DocumentationSite } from "@moyarich/moyaforge-ui/components/Layout/DocumentationSite";
+import { Sidebar } from "@moyarich/moyaforge-ui/components/Sidebar";
 import {
   DocOutlineShell,
   DocOutline,
-} from "../../../../../packages/moyaforge-ui/src/components/DocOutline/index.ts";
+} from "@moyarich/moyaforge-ui/components/DocOutline";
 import type { RegistryPage } from "@moyarich/moyaforge-mdx";
 import { createContentRouting } from "@moyarich/moyaforge";
 import { buildDocumentationGroups } from "@moyarich/moyaforge-mdx/navigation";

@@ -45,7 +45,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "check:links": "npm run build --workspace @moyarich/moyaforge-mdx && node ./scripts/check-links.ts",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "npm run build --workspace @moyarich/moyaforge-ui && tsc -p tsconfig.json"
   },
   "devDependencies": {
     "@mdx-js/rollup": "^3.1.1",
