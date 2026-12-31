@@ -1,4 +1,4 @@
-import { createPageId } from "@moyarich/moyaforge-mdx/page-id";
+import { createPageId } from "./createPageId.js";
 
 const ORDER_PREFIX = /^\d+[-_. ]*/;
 

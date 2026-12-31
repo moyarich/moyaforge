@@ -1,6 +1,7 @@
-import type { RegistryPage } from "@moyarich/moyaforge-mdx";
-
-export type DocumentationRoute = Pick<RegistryPage, "path" | "navigation">;
+export interface DocumentationRoute {
+  path: string;
+  navigation?: "visible" | "hidden" | "disabled";
+}
 
 /** Resolve MDX links against public routes discovered by the registry, not filesystem paths. */
 export function resolveDocumentationHref(

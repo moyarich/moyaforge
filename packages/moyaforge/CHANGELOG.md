@@ -10,6 +10,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
+- Remove the MDX package dependency by using structural route metadata and a standalone page ID utility.
+
 - **Breaking:** Make the core package framework-independent. Export content routing and documentation link resolution utilities from the package root without a dependency on MoyaForge UI.
 
 ### Removed

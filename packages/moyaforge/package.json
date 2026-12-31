@@ -23,9 +23,6 @@
     "directory": "packages/moyaforge"
   },
   "description": "Reusable MDX and documentation infrastructure for MoyaForge-powered sites.",
-  "peerDependencies": {
-    "@moyarich/moyaforge-mdx": "^0.5.0"
-  },
   "scripts": {
     "build": "npm run build --workspace @moyarich/moyaforge-mdx && vite build && tsc -p tsconfig.json --emitDeclarationOnly",
     "typecheck": "npm run build --workspace @moyarich/moyaforge-mdx && tsc -p tsconfig.json --noEmit",
@@ -33,7 +30,6 @@
     "prepack": "npm run build"
   },
   "devDependencies": {
-    "@moyarich/moyaforge-mdx": "*",
     "typescript": "^7.0.2",
     "vite": "^8.3.4"
   },
