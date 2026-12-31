@@ -27,6 +27,8 @@ export interface RegistryRouteViewProps {
   notFound?: ReactNode;
   fallback?: ReactNode;
   renderPage?: (page: RegistryPage, content: ReactNode) => ReactNode;
+  /** Show page-load exception details in the error fallback. */
+  showErrorDetails?: boolean;
 }
 
 const cache = new WeakMap<
@@ -44,6 +46,7 @@ export function RegistryRouteView({
   notFound = <p>Page not found.</p>,
   fallback = <p role="status">Loading documentation…</p>,
   renderPage,
+  showErrorDetails,
 }: RegistryRouteViewProps) {
   const { pathname } = useLocation();
   const path = pathname.replace(/\/+$/, "") || "/";
@@ -62,6 +65,8 @@ export function RegistryRouteView({
   }
   const content = (
     <ErrorBoundary
+      resetKey={path}
+      showErrorDetails={showErrorDetails}
       errorContext={`Failed to load documentation: ${path}`}
       message="Reload the documentation to try again."
       reloadButtonContent="Reload documentation"
@@ -70,7 +75,8 @@ export function RegistryRouteView({
     </ErrorBoundary>
   );
   // Keep this boundary stable across routes so transitions retain the current
-  // article and its shell until the destination module is ready.
+  // article and its shell until the destination module is ready. Reset only
+  // captured errors when the route changes.
   return (
     <Suspense fallback={fallback}>
       <DocumentationRoutesContext.Provider value={routes}>
