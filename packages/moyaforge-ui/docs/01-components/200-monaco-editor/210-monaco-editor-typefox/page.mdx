@@ -4,6 +4,8 @@ description: Set up the TypeFox editor panel in Vite with VS Code-compatible wor
 ---
 
 import { TypeFoxEditorPanel as LiveMonacoEditorTypeFox } from "../../../../src/components/TypeFoxEditorPanel/index.js";
+import { MonacoEditorTypeFox } from "@moyarich/moyaforge-monaco/components/MonacoEditorTypeFox";
+import "@moyarich/moyaforge-monaco/styles.css";
 
 # Monaco Editor TypeFox
 
@@ -110,20 +112,26 @@ for the worker and dependency setup for both editors.
 
 <LiveMonacoEditorTypeFox
   files={[{ name: "index.ts", value: "const answer = 42;" }]}
-  height={320}
+  renderEditor={({ files, activeFile, onFileChange, readOnly }) => (
+    <MonacoEditorTypeFox files={files} activeFile={activeFile.name} onFileChange={onFileChange} readOnly={readOnly} height={320} />
+  )}
 />
 
 :::
 
 ```tsx
 import { TypeFoxEditorPanel } from "@/components/ui/TypeFoxEditorPanel";
+import { MonacoEditorTypeFox } from "@moyarich/moyaforge-monaco/components/MonacoEditorTypeFox";
+import "@moyarich/moyaforge-monaco/styles.css";
 
 <TypeFoxEditorPanel
   files={[
     { name: "index.ts", value: "const answer = 42;" },
     { name: "styles.css", value: "body { margin: 0; }" },
   ]}
-  height={320}
+  renderEditor={({ files, activeFile, onFileChange, readOnly }) => (
+    <MonacoEditorTypeFox files={files} activeFile={activeFile.name} onFileChange={onFileChange} readOnly={readOnly} height={320} />
+  )}
 />;
 ```
 
@@ -134,7 +142,9 @@ Use `onFileChange` to keep edits in your app's file state. Provide `onSave` to s
 To connect a language server, pass `languageClientConfig` with the same configuration accepted by TypeFox's `MonacoEditorReactComp` (typed as `LanguageClientConfig` from `monaco-languageclient/lcwrapper`):
 
 ```tsx
-<TypeFoxEditorPanel files={files} languageClientConfig={languageClientConfig} />
+<TypeFoxEditorPanel files={files} renderEditor={({ files, activeFile, onFileChange, readOnly }) => (
+  <MonacoEditorTypeFox files={files} activeFile={activeFile.name} onFileChange={onFileChange} readOnly={readOnly} languageClientConfig={languageClientConfig} />
+)} />
 ```
 
 Provide the running language server and transport in your application. For a custom editor shell, import `MonacoEditorTypeFox` from `@moyarich/moyaforge-monaco/components/MonacoEditorTypeFox`.
@@ -143,8 +153,8 @@ Provide the running language server and transport in your application. For a cus
 <summary>Advanced options</summary>
 
 - `activeFile` and `onActiveFileChange` control the selected file.
-- `theme` overrides the inherited light/dark appearance.
-- `options`, `vscodeApiConfig`, `languageClientConfig`, `onReady`, and `onError` customize TypeFox.
+- On the injected editor, `theme` overrides the inherited light/dark appearance.
+- `options`, `vscodeApiConfig`, `languageClientConfig`, `onReady`, and `onError` customize the injected TypeFox editor.
 - The headless `MonacoEditorTypeFox` accepts native `MonacoEditorProps` from `@typefox/monaco-editor-react`, including `editorAppConfig`, lifecycle callbacks, `logLevel`, and `triggerReprocessConfig`. The file session owns the active model URI, text, and read-only state.
 - `showCopyButton`, `showBreadcrumbs`, `tools`, and `renderBreadcrumbs` customize the UI-owned panel.
 - `className` and `--mf-tabs-*` / `--mf-editor-*` CSS variables customize the UI.
@@ -159,9 +169,13 @@ Create `editor.css` **in your application**, import it into your React component
 
 ```tsx
 import { TypeFoxEditorPanel } from "@/components/ui/TypeFoxEditorPanel";
+import { MonacoEditorTypeFox } from "@moyarich/moyaforge-monaco/components/MonacoEditorTypeFox";
+import "@moyarich/moyaforge-monaco/styles.css";
 import "./editor.css";
 
-<TypeFoxEditorPanel className="typefox-editor" files={files} height={320} />;
+<TypeFoxEditorPanel className="typefox-editor" files={files} renderEditor={({ files, activeFile, onFileChange, readOnly }) => (
+    <MonacoEditorTypeFox files={files} activeFile={activeFile.name} onFileChange={onFileChange} readOnly={readOnly} height={320} />
+  )} />;
 ```
 
 ```css
@@ -175,4 +189,4 @@ import "./editor.css";
 }
 ```
 
-You can also set `--mf-tabs-corner-size`, `--mf-tabs-active-background`, and `--mf-tabs-radius` to customize the tab shape and panel surface. Use the panel’s `theme` prop to change Monaco’s syntax theme. See [Editor Panel](/ui/components/editor-panel) for an editable, stateful example and curved-tab CSS preset.
+You can also set `--mf-tabs-corner-size`, `--mf-tabs-active-background`, and `--mf-tabs-radius` to customize the tab shape and panel surface. Use the injected editor’s `theme` prop to change Monaco’s syntax theme. See [Editor Panel](/ui/components/editor-panel) for an editable, stateful example and curved-tab CSS preset.
