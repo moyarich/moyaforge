@@ -10,7 +10,7 @@ React components and styles for documentation sites and interactive examples. Us
 npm install @moyarich/moyaforge-ui
 ```
 
-Import individual components and their styles using the package's component entry points. Node.js 22.20 or later and React 18 or newer are required. Editor and routing components may require additional peer dependencies.
+Import individual components and their styles using the package's component entry points. Node.js 22.20 or later and React 18 or newer are required. No other MoyaForge package is required. Supply editor implementations and routing data from your application.
 
 ## Install editable components
 
@@ -28,6 +28,29 @@ See the [CLI guide](https://github.com/moyarich/moyaforge/tree/main/packages/moy
 Install `preview-code-editor` from the registry to get its default runners and import `PreviewCodeEditor` from `@/components/ui/PreviewCodeEditor`. Pass editable files with a name, language and source value. The active file selects JavaScript (QuickJS), TypeScript (Sucrase followed by QuickJS), or Python (Pyodide worker). TypeScript execution does not perform full type checking. Python requires access to its distribution and is for trusted programs, not untrusted code isolation.
 
 For Markdown authoring and custom runtime registration, see the [PreviewCodeEditor guide](https://github.com/moyarich/moyaforge/blob/main/packages/moyaforge-ui/docs/01-components/225-preview-code-editor/page.mdx). The registry also offers `mermaid-diagram` for Mermaid diagrams.
+
+## Editor and routing integration (0.5.0)
+
+The editor panel owns file tabs, draft state and toolbar actions. Supply the editor through `renderEditor`:
+
+```tsx
+import { EditorPanel } from "@moyarich/moyaforge-ui/components/EditorPanel";
+
+<EditorPanel
+  files={[{ name: "example.ts", value: "const x = 1;" }]}
+  renderEditor={({ activeFile, onFileChange, readOnly }) => (
+    <textarea
+      value={activeFile.value}
+      readOnly={readOnly || activeFile.readOnly}
+      onChange={(event) => onFileChange(activeFile.name, event.target.value)}
+    />
+  )}
+/>
+```
+
+`PreviewCodeEditor` also accepts `renderEditor` and falls back to a native text editor. Monaco and TypeFox integrations are supplied by the host; install their runtime separately if needed. Existing editor panel consumers must migrate to the renderer callback.
+
+`RegistryRoutes` requires `routes` and `sources` props. The host can obtain them from MDX virtual modules or supply its own metadata and lazy component loaders. See the [routing guide](../../docs/01-routing/page.mdx).
 
 ## Interactive graphs
 

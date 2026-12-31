@@ -109,8 +109,8 @@ test("packed CLI runs init using only compiled files and packaged templates", as
       await readFile(join(repository, "apps/playground/package.json"), "utf8"),
     );
     expect(generated.engines).toEqual(playground.engines);
+    expect(generated.dependencies).not.toHaveProperty("@moyarich/moyaforge");
     for (const name of [
-      "moyaforge",
       "moyaforge-mdx",
       "moyaforge-search-sqlite",
     ]) {

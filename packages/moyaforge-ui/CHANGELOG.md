@@ -6,9 +6,29 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-31
+
 ### Added
 
+- Expose documentation routing components, router-aware links, error boundaries and navigation hooks as CLI-installable source and through `./routing/*` package exports, independently of the core package.
+- Publish shadcn-compatible registry item payloads with embedded source and URL-based registry dependencies, derived from the canonical registry without a shadcn dependency.
 - Add optional `autoRun` to `PreviewCodeEditor` to execute initial source on mount in explicit execution mode. Subsequent edits still require manual execution.
+
+### Changed
+
+- **Breaking:** Inject editor implementations through `renderEditor`; remove the Monaco peer dependency. The preview editor provides a native text editor fallback.
+
+- **Breaking:** Supply routes and lazy page loaders to `RegistryRoutes` through props. Routing no longer imports MDX or its virtual modules.
+
+- Align optional MDX and Monaco integrations with the 0.5.0 release.
+
+- Generate registry items from configurable source directories and standalone modules, with semantic item and file classifications and explicit installation targets. Routing uses the same discovery and dependency resolution pipeline as other sources.
+- Extract `LiveWorkspace` into its own source file and include it in the component registry.
+
+### Fixed
+
+- Reset page-load errors when the route changes and support optional error details.
+- Observe tab children without requiring `DOM.Iterable`.
 
 ## [0.4.0] - 2026-12-30
 
@@ -154,7 +174,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Animate content with fade, slide, reveal and typewriter components.
 - Install individual components and styles through npm or copy editable source using the MoyaForge CLI or shadcn-compatible registry.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.4.0...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.5.0...HEAD
+[0.5.0]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.4.0...%40moyarich%2Fmoyaforge-ui%400.5.0
 [0.4.0]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.3.2...%40moyarich%2Fmoyaforge-ui%400.4.0
 [0.3.2]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.3.1...%40moyarich%2Fmoyaforge-ui%400.3.2
 [0.3.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-ui%400.3.0...%40moyarich%2Fmoyaforge-ui%400.3.1

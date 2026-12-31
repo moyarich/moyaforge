@@ -17,6 +17,7 @@ import {
 } from "@moyarich/moyaforge-mdx/vite";
 import { monacoReactTypesPlugin } from "@moyarich/moyaforge-monaco/vite/monacoReactTypesPlugin";
 import registry from "./registry.config.ts";
+import { createSearchProvider } from "./search-provider.js";
 import { sqliteSearchPlugin } from "@moyarich/moyaforge-search-sqlite/vite";
 
 const contentRoot = fileURLToPath(new URL(".", import.meta.url));
@@ -119,11 +120,7 @@ export default defineConfig({
       registry,
       root: fileURLToPath(new URL(".", import.meta.url)),
     }),
-    sqliteSearchPlugin({
-      discovery,
-      registry,
-      root: fileURLToPath(new URL(".", import.meta.url)),
-    }),
+    sqliteSearchPlugin(createSearchProvider(registry, contentRoot, discovery)),
     {
       ...compileMdx,
       enforce: "pre",

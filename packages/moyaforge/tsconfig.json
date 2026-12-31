@@ -11,8 +11,7 @@
     "outDir": "dist",
     "rootDir": "src",
     "skipLibCheck": true,
-    "jsx": "react-jsx",
-    "types": ["node", "@moyarich/moyaforge-mdx/virtual"]
+    "types": ["node"]
   },
-  "include": ["src/index.ts", "src/registry-routes.tsx", "src/headless.ts"]
+  "include": ["src/**/*.ts"]
 }

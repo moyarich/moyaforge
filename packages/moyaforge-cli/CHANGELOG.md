@@ -6,6 +6,18 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-31
+
+### Added
+
+- Install registry items with project-root file targets and recognize published MoyaForge registry dependency URLs without a shadcn dependency.
+- Install documentation routing components, hooks and utilities under `src/routing/`, including their transitive source dependencies.
+
+### Changed
+
+- **Breaking:** Scaffold documentation routing as local, editable source instead of using the removed core React entry points. New applications no longer install `@moyarich/moyaforge` by default.
+- Continue consuming the automatically generated root registry, with source classifications and installation targets supplied by registry metadata.
+
 ## [0.3.4] - 2026-12-30
 
 ### Fixed
@@ -110,7 +122,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Keep local component customizations unless you explicitly request an overwrite.
 - Enable searchable documentation with the `--search` option.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.3.4...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.5.0...HEAD
+[0.5.0]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.3.4...%40moyarich%2Fmoyaforge-cli%400.5.0
 [0.3.4]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.3.3...%40moyarich%2Fmoyaforge-cli%400.3.4
 [0.3.3]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.3.2...%40moyarich%2Fmoyaforge-cli%400.3.3
 [0.3.2]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-cli%400.3.1...%40moyarich%2Fmoyaforge-cli%400.3.2

@@ -2,7 +2,7 @@ import React, { lazy, Suspense } from "react";
 import { TocRouterFixture } from "../fixtures/toc-router.jsx";
 import { createRoot } from "react-dom/client";
 import { createMoyaForgeSource } from "@moyarich/moyaforge";
-import { HeadlessDocsRoutes } from "@moyarich/moyaforge/headless";
+import { HeadlessDocsRoutes } from "../../packages/moyaforge-ui/src/routing/HeadlessDocsRoutes.tsx";
 import { DocsLayout } from "../../packages/moyaforge-ui/src/components/Layout/DocsLayout/index.ts";
 import { HighlightedCode } from "../../packages/moyaforge-ui/src/components/HighlightedCode/index.ts";
 import { Preview } from "../../packages/moyaforge-ui/src/components/Preview/index.ts";

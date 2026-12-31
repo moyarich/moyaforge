@@ -5,7 +5,12 @@ import { dirname, relative, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "../..");
 const src = resolve(root, "packages/moyaforge/src");
-const entrypoints = ["index.ts", "registry-routes.tsx", "headless.ts"];
+const manifest = JSON.parse(
+  readFileSync(resolve(src, "../package.json"), "utf8"),
+);
+const entrypoints = Object.values(manifest.exports).map((entry) =>
+  entry.import.replace(/^\.\/dist\//, "").replace(/\.js$/, ".ts"),
+);
 const groups = [
   "NavigationTree",
   "Sidebar",
@@ -79,11 +84,7 @@ function auditEntrypoints() {
 
 test("framework public entrypoints have no extracted UI dependencies", () => {
   const report = auditEntrypoints();
-  expect(Object.keys(report).sort()).toEqual([
-    "headless.ts",
-    "index.ts",
-    "registry-routes.tsx",
-  ]);
+  expect(Object.keys(report)).toEqual(["index.ts"]);
   for (const [entrypoint, result] of Object.entries(report)) {
     expect(result.sourceFiles, entrypoint).toBeGreaterThan(1);
     expect(result.extractedUiFiles, entrypoint).toBe(0);

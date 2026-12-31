@@ -1,10 +1,20 @@
+import "@moyarich/moyaforge-monaco/styles.css";
+import { MonacoEditorReact } from "@moyarich/moyaforge-monaco/components/MonacoEditorReact";
 import { MonacoEditorPanel } from "../../../../../src/components/MonacoEditorPanel/index.js";
 
 export default function ReadOnlyEditor() {
   return (
     <MonacoEditorPanel
       readOnly
-      height={220}
+      renderEditor={({ files, activeFile, onFileChange, readOnly }) => (
+        <MonacoEditorReact
+          files={files}
+          activeFile={activeFile.name}
+          onFileChange={onFileChange}
+          readOnly={readOnly}
+          height={220}
+        />
+      )}
       files={[
         {
           name: "App.tsx",

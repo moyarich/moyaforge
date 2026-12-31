@@ -9,22 +9,25 @@ Compose an interactive preview with replaceable header, title, actions, content,
 
 ## Installation
 
-<CodeGroup label="Install Preview">
-<CodeTab label="MoyaForge CLI">
+:::: code-group Install Preview
+
+::: tab MoyaForge CLI
 
 ```sh
 npx @moyarich/moyaforge-cli@latest add preview
 ```
 
-</CodeTab>
-<CodeTab label="shadcn">
+:::
+
+::: tab shadcn
 
 ```sh
 npx shadcn@latest add moyarich/moyaforge/preview
 ```
 
-</CodeTab>
-</CodeGroup>
+:::
+
+::::
 
 The `preview` registry item includes the Preview slots, CopyButton, and their styles. The installers add the required npm dependencies:
 React, `lucide-react`, and Shiki. These preview dependencies belong to the documentation

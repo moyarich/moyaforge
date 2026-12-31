@@ -4,7 +4,9 @@ import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import initSqlJs from "sql.js";
-import { sqliteSearchPlugin } from "../../dist/vite-plugin/index.js";
+import { sqliteSearchPlugin as createPlugin } from "../../dist/vite-plugin/index.js";
+import { createSearchProvider } from "./search-provider.ts";
+const sqliteSearchPlugin = ({registry, root}) => createPlugin(createSearchProvider(registry, root));
 
 async function index(registry, root) {
   const plugin = sqliteSearchPlugin({ registry, root });

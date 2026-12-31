@@ -1,6 +1,6 @@
 # @moyarich/moyaforge-cli
 
-The MoyaForge CLI creates React/Vite/MDX documentation sites and installs editable UI components from the public component registry. Requires Node.js 22.20 or later and npm. Generated applications declare their own Node.js minimum and explicitly install shared MDX and Vite dependencies.
+The MoyaForge CLI creates React/Vite/MDX documentation sites and installs editable React routing, hooks and UI components from the public shadcn-compatible registry. Requires Node.js 22.20 or later and npm. Generated applications declare their own Node.js minimum and explicitly install shared MDX and Vite dependencies.
 
 ## Quick start
 
@@ -15,11 +15,18 @@ Install additional editable components using:
 
 ```sh
 npx @moyarich/moyaforge-cli@latest add code-block --cwd moyaforge
+npx @moyarich/moyaforge-cli@latest add registry-routes --cwd moyaforge
 ```
+
+Routing and hook items use `registry:lib`, `registry:hook` and `registry:file` conventions. Their source is installed under `src/routing/` and its required registry items are installed transitively. Generated starters import local routing source, not `@moyarich/moyaforge/headless` or `@moyarich/moyaforge/registry-routes`. The core and UI packages do not depend on one another; the starter does not require either as an npm dependency.
 
 ## Runnable lessons and diagrams
 
 New sites include `PreviewCodeEditor`, its default JavaScript, TypeScript and Python runners, and `MermaidDiagram`. Write `:::preview-code-editor` directives and fenced Mermaid diagrams directly in Markdown or MDX. Existing sites need the updated MDX compiler, installed components and matching MDX provider and compiler mappings; see the [editor guide](https://github.com/moyarich/moyaforge/blob/main/packages/moyaforge-ui/docs/01-components/225-preview-code-editor/page.mdx).
+
+## Application composition
+
+Generated applications supply route metadata and lazy loaders to local routing components, inject editor renderers into preview components, and provide documents to the optional SQLite search plugin. The six MoyaForge packages have independent published dependency requirements; the application installs only the integrations it uses.
 
 ## Starter dependency versions
 
@@ -62,7 +69,7 @@ The `aliases` object supports `components`, `ui`, `utils`, `hooks` and `styles`.
 | Configuration `directory`     | `aliases.ui`                                                   |
 | Configuration `registry`      | `registries` (use `@moyaforge` for the default registry)       |
 | `--template docs` or `hybrid` | `--template playground`                                        |
-| `--mode source` or `package`  | Removed; starters use package-managed routing with editable UI |
+| `--mode source` or `package`  | Removed; starters use registry-installed routing and editable UI |
 
 Update existing configuration files before using the new CLI.
 
@@ -76,3 +83,15 @@ See the [CLI documentation](https://github.com/moyarich/moyaforge/blob/main/pack
 ## Release notes
 
 See the [changelog](CHANGELOG.md) for CLI updates.
+
+## Install with either CLI
+
+MoyaForge does not depend on shadcn. The documentation site publishes self-contained registry items using the shadcn registry specification.
+
+```sh
+npx @moyarich/moyaforge-cli add registry-routes
+# In a project already configured for shadcn:
+npx shadcn@latest add https://moyarich.github.io/moyaforge/r/registry-routes.json
+```
+
+Both installers consume the same source and declared dependencies. Published items use explicit project-relative targets. MoyaForge's own installer remains available for plain Vite projects without shadcn configuration.

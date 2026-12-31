@@ -32,6 +32,7 @@ export async function discoverSpecs(ctx: BuildContext) {
         add(source.nameOverrides[folderName] ?? kebab(folderName), {
           entry: resolve(folder, entry.name),
           source,
+          type: source.types[folderName] ?? source.type,
         });
       }
     }
@@ -41,8 +42,19 @@ export async function discoverSpecs(ctx: BuildContext) {
   }
 
   for (const source of ctx.sources) {
-    if (await pathExists(source.componentRoot))
-      await discoverComponents(source.componentRoot, source);
+    if (await pathExists(source.componentRoot)) {
+      if (source.discovery === "files") {
+        for (const file of await readdir(source.componentRoot, { withFileTypes: true })) {
+          if (!file.isFile() || !/\.tsx?$/.test(file.name) || file.name.endsWith(".d.ts")) continue;
+          const stem = basename(file.name, extname(file.name));
+          add(source.nameOverrides[stem] ?? kebab(stem), {
+            entry: resolve(source.componentRoot, file.name),
+            source,
+            type: source.types[stem] ?? (/^use[A-Z]/.test(stem) ? "registry:hook" : file.name.endsWith(".tsx") ? source.type : "registry:lib"),
+          });
+        }
+      } else await discoverComponents(source.componentRoot, source);
+    }
     if (source.runnersRoot && (await pathExists(source.runnersRoot))) {
       for (const dir of await readdir(source.runnersRoot, {
         withFileTypes: true,

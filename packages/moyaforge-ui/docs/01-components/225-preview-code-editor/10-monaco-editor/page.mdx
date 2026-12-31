@@ -9,28 +9,33 @@ Select **Code** to edit the TSX or CSS, then select **Preview** to see the updat
 
 ## Installation
 
-<CodeGroup label="Install PreviewCodeEditor">
-<CodeTab label="MoyaForge CLI">
+:::: code-group Install PreviewCodeEditor
+
+::: tab MoyaForge CLI
 
 ```sh
 npx @moyarich/moyaforge-cli@latest add preview-code-editor
 ```
 
-</CodeTab>
-<CodeTab label="shadcn">
+:::
+
+::: tab shadcn
 
 ```sh
 npx shadcn@latest add moyarich/moyaforge/preview-code-editor
 ```
 
-</CodeTab>
-</CodeGroup>
+:::
+
+::::
 
 Follow the [Monaco Editor React setup](/ui/components/monaco-editor/monaco-editor-react#install-dependencies) to configure the editor workers.
 
 ::::preview-code[Editable source with Monaco]{preview="Example.tsx" replacements="portable"}
 
 ```tsx filename="Example.tsx"
+import "@moyarich/moyaforge-monaco/styles.css";
+import { MonacoEditorReact, type MonacoEditorReactProps } from "@moyarich/moyaforge-monaco/components/MonacoEditorReact";
 import { PreviewCodeEditor } from "../../../../src/components/PreviewCodeEditor/index.js";
 import PreviewMonacoExample from "./PreviewMonacoExample.tsx";
 import counterSource from "../../CounterExample.tsx?raw";
@@ -41,6 +46,19 @@ export const workerSource =
 export default function Example() {
   return (
     <PreviewCodeEditor
+      renderEditor={({ files, activeFile, onFileChange, readOnly, theme, options, decorations, overflowHost, onMount }) => (
+        <MonacoEditorReact
+          files={files}
+          activeFile={activeFile.name}
+          onFileChange={onFileChange}
+          readOnly={readOnly || activeFile.readOnly}
+          height="100%"
+          theme={theme}
+          onMount={onMount}
+          options={{ ...options, overflowWidgetsDomNode: overflowHost } as MonacoEditorReactProps["options"]}
+          decorations={decorations as MonacoEditorReactProps["decorations"]}
+        />
+      )}
       title="Monaco source editor"
       files={[
         {

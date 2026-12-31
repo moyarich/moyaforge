@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { initializeMonacoVscodeRuntime } from "@moyarich/moyaforge-monaco/runtime/initializeMonacoVscodeRuntime";
 import "@fontsource-variable/inter";
 import "@moyarich/console/styles.css";
+import "@moyarich/moyaforge-ui/styles.css";
 import "./styles.css";
 import { PlaygroundMdxProvider } from "./mdx-provider.tsx";
 import { App } from "./App.tsx";

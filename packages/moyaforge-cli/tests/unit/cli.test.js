@@ -341,11 +341,7 @@ test("starter preserves host dependencies and adds SQLite search by default", as
   expect(manifest.scripts.dev).toBe("custom-server");
   expect(manifest.dependencies.react).toBe("^18.3.1");
   expect(manifest.dependencies["react-dom"]).toBe("^18.3.1");
-  expect(manifest.dependencies["@moyarich/moyaforge"]).toBe(
-    "^" +
-      JSON.parse(await read(repository, "packages/moyaforge/package.json"))
-        .version,
-  );
+  expect(manifest.dependencies).not.toHaveProperty("@moyarich/moyaforge");
   expect(manifest.dependencies["@moyarich/moyaforge-search-sqlite"]).toBe(
     "^" +
       JSON.parse(
@@ -391,7 +387,7 @@ test("playground init uses consumer-owned content and registry-installed compone
   const adapter = await read(root, "src/SearchAdapter.tsx");
   expect(adapter).toContain("searchPages");
   const manifest = JSON.parse(await read(root, "package.json"));
-  expect(manifest.dependencies).toHaveProperty("@moyarich/moyaforge");
+  expect(manifest.dependencies).not.toHaveProperty("@moyarich/moyaforge");
   expect(manifest.dependencies).toHaveProperty(
     "@moyarich/moyaforge-search-sqlite",
   );
@@ -676,4 +672,35 @@ test("fresh scaffolds use the maintained workspace dependency ranges", async () 
   }
   expect(manifest.dependencies).not.toHaveProperty("@moyarich/moyaforge-ui");
   expect(manifest.devDependencies).not.toHaveProperty("@moyarich/moyaforge-ui");
+});
+
+test("registry routing installs independently and scaffolds its local imports", async () => {
+  const root = await project();
+  const plan = await planComponentInstallation({
+    root,
+    names: ["registry-routes"],
+    registry: repository,
+  });
+  expect(plan.items).toEqual(["registry-routes"]);
+  expect(plan.files.map((file) => file.path)).toEqual(
+    expect.arrayContaining([
+      join(root, "src/routing/DocumentationLink.tsx"),
+      join(root, "src/routing/useDocumentationHash.ts"),
+    ]),
+  );
+  expect(plan.dependencies.some((name) =>
+    name.startsWith("@moyarich/moyaforge@") ||
+    name.startsWith("@moyarich/moyaforge-ui@"),
+  )).toBe(false);
+  expect(plan.files.some((file) => file.path === join(root, "src/routing/RegistryRoutes.tsx"))).toBe(true);
+  expect(plan.files.some((file) => file.path === join(root, "src/routing/PageLoadBoundary.tsx"))).toBe(true);
+  const generated = run(root, "init", "--app-dir", ".", "--no-install");
+  expect(generated.status, generated.stderr).toBe(0);
+  expect(await read(root, "src/routing/RegistryRoutes.tsx")).toContain("RegistryRouteView");
+  expect(await read(root, "src/App.tsx")).toContain('from "./routing/RegistryRoutes.js"');
+  expect(await read(root, "src/mdx-provider.tsx")).toContain('from "./routing/DocumentationLink.js"');
+  expect(await read(root, "src/SearchAdapter.tsx")).toContain('from "./routing/createContentRouting.js"');
+  const manifest = JSON.parse(await read(root, "package.json"));
+  expect(manifest.dependencies).not.toHaveProperty("@moyarich/moyaforge");
+  expect(manifest.dependencies).not.toHaveProperty("@moyarich/moyaforge-ui");
 });

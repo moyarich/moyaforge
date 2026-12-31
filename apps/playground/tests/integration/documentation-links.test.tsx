@@ -5,8 +5,8 @@ import { MemoryRouter } from "react-router-dom";
 import {
   DocumentationLink,
   DocumentationRoutesContext,
-  resolveDocumentationHref,
-} from "@moyarich/moyaforge/headless";
+} from "../../../../packages/moyaforge-ui/src/routing/DocumentationLink.js";
+import { resolveDocumentationHref } from "../../../../packages/moyaforge-ui/src/routing/documentation-links.js";
 
 const routes = [
   { path: "/ui", navigation: "visible" },

@@ -2,7 +2,7 @@ import { test, expect } from "vitest";
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { RegistryRouteView } from "../../dist/headless.js";
+import { RegistryRouteView } from "../../../moyaforge-ui/src/routing/RegistryRouteView.tsx";
 
 const routes = [
   {

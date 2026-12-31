@@ -6,6 +6,18 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-31
+
+### Changed
+
+- Remove the MDX package dependency by using structural route metadata and a standalone page ID utility.
+
+- **Breaking:** Make the core package framework-independent. Export content routing and documentation link resolution utilities from the package root without a dependency on MoyaForge UI.
+
+### Removed
+
+- **Breaking:** Remove React routing components, hooks, React dependencies and the `./headless` and `./registry-routes` entry points. Install editable routing source through the CLI or use the independent UI package.
+
 ## [0.1.2] - 2026-12-21
 
 ### Changed
@@ -31,7 +43,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Navigate discovered documentation pages and map ranked search results to their corresponding routes.
 - Combine framework routing with your own UI or the optional MoyaForge UI components.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge%400.1.2...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge%400.5.0...HEAD
+[0.5.0]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge%400.1.2...%40moyarich%2Fmoyaforge%400.5.0
 [0.1.2]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge%400.1.1...%40moyarich%2Fmoyaforge%400.1.2
 [0.1.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge%400.1.0...%40moyarich%2Fmoyaforge%400.1.1
 [0.1.0]: https://github.com/moyarich/moyaforge/releases/tag/%40moyarich%2Fmoyaforge%400.1.0

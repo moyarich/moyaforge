@@ -1,3 +1,6 @@
+import "@moyarich/moyaforge-monaco/styles.css";
+import { MonacoEditorReact } from "@moyarich/moyaforge-monaco/components/MonacoEditorReact";
+import { MonacoEditorTypeFox } from "@moyarich/moyaforge-monaco/components/MonacoEditorTypeFox";
 import { MonacoEditorPanel } from "../../../src/components/MonacoEditorPanel/index.js";
 import { TypeFoxEditorPanel } from "../../../src/components/TypeFoxEditorPanel/index.js";
 
@@ -22,11 +25,33 @@ export default function SharedMonacoExample() {
     >
       <section aria-label="React Monaco editor">
         <h3>React Monaco</h3>
-        <MonacoEditorPanel files={reactFiles} height={220} />
+        <MonacoEditorPanel
+          files={reactFiles}
+          renderEditor={({ files, activeFile, onFileChange, readOnly }) => (
+            <MonacoEditorReact
+              files={files}
+              activeFile={activeFile.name}
+              onFileChange={onFileChange}
+              readOnly={readOnly}
+              height={220}
+            />
+          )}
+        />
       </section>
       <section aria-label="TypeFox Monaco editor">
         <h3>TypeFox</h3>
-        <TypeFoxEditorPanel files={typefoxFiles} height={220} />
+        <TypeFoxEditorPanel
+          files={typefoxFiles}
+          renderEditor={({ files, activeFile, onFileChange, readOnly }) => (
+            <MonacoEditorTypeFox
+              files={files}
+              activeFile={activeFile.name}
+              onFileChange={onFileChange}
+              readOnly={readOnly}
+              height={220}
+            />
+          )}
+        />
       </section>
     </div>
   );

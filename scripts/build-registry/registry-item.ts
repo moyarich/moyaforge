@@ -13,12 +13,20 @@ import { byCodeUnit, byName, isFile, titleCase } from "./registry-utils.ts";
  * Install public components directly under ui/, not ui/components/.
  * Files outside src/components must retain their relative import positions.
  */
-function installTarget(ctx: BuildContext, spec: RegistrySpec, file: string) {
+function installTarget(spec: RegistrySpec, file: string) {
   if (file === spec.entry && spec.template)
-    return `${ctx.targetDir}/${basename(file)}`;
+    return `${spec.source.target}/${basename(file)}`;
   if (file.startsWith(spec.source.componentRoot + "/"))
-    return `${ctx.targetDir}/${relative(spec.source.componentRoot, file)}`;
-  return `${dirname(ctx.targetDir)}/${relative(spec.source.sourceRoot, file)}`;
+    return `${spec.source.target}/${relative(spec.source.componentRoot, file)}`;
+  return `${dirname(spec.source.target)}/${relative(spec.source.sourceRoot, file)}`;
+}
+
+function classifyFile(file: string, spec: RegistrySpec): RegistryFile["type"] {
+  const name = basename(file);
+  if (/^use[A-Z].*\.tsx?$/.test(name)) return "registry:hook";
+  if (file.endsWith(".tsx")) return spec.type === "registry:ui" ? "registry:ui" : "registry:component";
+  if (file.endsWith(".ts") && !/^index\.|\.types\.ts$/.test(name)) return "registry:lib";
+  return "registry:file";
 }
 
 export async function buildItem(
@@ -31,8 +39,8 @@ export async function buildItem(
   const installed = [...files]
     .map((file): RegistryFile => ({
       path: relative(ctx.root, file),
-      type: "registry:file",
-      target: installTarget(ctx, spec, file),
+      type: classifyFile(file, spec),
+      target: installTarget(spec, file),
     }))
     .sort((a, b) => byCodeUnit(a.path, b.path));
 
@@ -45,11 +53,11 @@ export async function buildItem(
 
   return {
     name,
-    type: spec.template
+    type: spec.type ?? (spec.template
       ? "registry:block"
       : spec.utility
         ? "registry:lib"
-        : "registry:component",
+        : spec.source.type),
     title: titleCase(name),
     description: `Editable MoyaForge ${name} source. Components import their own CSS.`,
     ...(docs ? { docs } : {}),

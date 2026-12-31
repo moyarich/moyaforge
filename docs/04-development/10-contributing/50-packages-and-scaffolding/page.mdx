@@ -13,9 +13,9 @@ All six public packages use the `@moyarich/` npm scope.
 
 | Workspace                 | Responsibility                                                  |
 | ------------------------- | --------------------------------------------------------------- |
-| `moyaforge`               | Headless React routing and documentation links.                 |
+| `moyaforge`               | Framework-independent content and routing utilities.           |
 | `moyaforge-mdx`           | Compilation, content discovery, navigation and virtual modules. |
-| `moyaforge-ui`            | Documentation UI, editable components and examples.             |
+| `moyaforge-ui`            | CLI-installable React routing, hooks and documentation UI.       |
 | `moyaforge-monaco`        | Editor components, workers and Vite types.                      |
 | `moyaforge-search-sqlite` | SQLite indexing and browser search.                             |
 | `moyaforge-cli`           | Project templates and component installation.                   |
@@ -45,7 +45,7 @@ Do not interchange these registries. See [Content registry](../../../02-mdx/30-c
 
 ## Public package boundaries
 
-- Framework routing is available through `@moyarich/moyaforge/headless` and `@moyarich/moyaforge/registry-routes`. The host owns routing context, branding and the MDX provider.
+- `moyaforge` contains TypeScript utility functions and no `.tsx` sources, React imports or UI dependency. The CLI installs React routing and hooks from `moyaforge-ui/src/routing` into the consumer's `src/routing/` directory. Neither package depends on the other.
 - The MDX package exposes Vite plugins through `/vite` and virtual module types through `/virtual`.
 - Editor components and worker setup belong to the Monaco package. See [Monaco runtime](../../../05-monaco-runtime/page.mdx) for its entry points.
 

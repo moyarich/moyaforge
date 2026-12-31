@@ -1,5 +1,7 @@
+import "@moyarich/moyaforge-monaco/styles.css";
+import { MonacoEditorReact, type MonacoEditorReactProps } from "@moyarich/moyaforge-monaco/components/MonacoEditorReact";
 import BigOEditor from "../../../packages/moyaforge-ui/docs/01-components/245-jsxgraph-board/60-big-o-notation/BigOEditor.tsx";
-import { PreviewCodeEditor } from "../../../packages/moyaforge-ui/src/components/PreviewCodeEditor/index.js";
+import { PreviewCodeEditor } from "@moyarich/moyaforge-ui/components/PreviewCodeEditor";
 import { type ComponentProps, type PropsWithChildren } from "react";
 import type { MDXComponents } from "mdx/types.js";
 import {
@@ -17,18 +19,18 @@ import {
 } from "lucide-react";
 import { MDXProvider } from "@mdx-js/react";
 import { Console, Terminal } from "@moyarich/console";
-import { Card } from "../../../packages/moyaforge-ui/src/components/Card/index.js";
-import { CustomBlock } from "../../../packages/moyaforge-ui/src/components/CustomBlock/index.ts";
-import { CodeBlock } from "../../../packages/moyaforge-ui/src/components/CodeBlock/index.ts";
+import { Card } from "@moyarich/moyaforge-ui/components/Card";
+import { CustomBlock } from "@moyarich/moyaforge-ui/components/CustomBlock";
+import { CodeBlock } from "@moyarich/moyaforge-ui/components/CodeBlock";
 import {
   CodeGroup,
   CodeTab,
-} from "../../../packages/moyaforge-ui/src/components/CodeGroup/index.ts";
-import { CopyButton } from "../../../packages/moyaforge-ui/src/components/CopyButton/index.ts";
-import { Demo } from "../../../packages/moyaforge-ui/src/components/Demo/index.ts";
-import { NavigationTree } from "../../../packages/moyaforge-ui/src/components/NavigationTree/index.ts";
-import { Page } from "../../../packages/moyaforge-ui/src/components/Page/index.ts";
-import { Search } from "../../../packages/moyaforge-ui/src/components/Search/index.ts";
+} from "@moyarich/moyaforge-ui/components/CodeGroup";
+import { CopyButton } from "@moyarich/moyaforge-ui/components/CopyButton";
+import { Demo } from "@moyarich/moyaforge-ui/components/Demo";
+import { NavigationTree } from "@moyarich/moyaforge-ui/components/NavigationTree";
+import { Page } from "@moyarich/moyaforge-ui/components/Page";
+import { Search } from "@moyarich/moyaforge-ui/components/Search";
 import {
   Sidebar,
   SidebarContent,
@@ -40,27 +42,29 @@ import {
   SidebarNavigation,
   SidebarScrollArea,
   SidebarOutline,
-} from "../../../packages/moyaforge-ui/src/components/Sidebar/index.ts";
-import { Source } from "../../../packages/moyaforge-ui/src/components/Source/index.ts";
-import { TableOfContents } from "../../../packages/moyaforge-ui/src/components/TableOfContents/index.ts";
-import { EmptyState } from "../../../packages/moyaforge-ui/src/components/EmptyState/index.ts";
-import { EditPageLink } from "../../../packages/moyaforge-ui/src/components/EditPageLink/index.ts";
-import { DocOutline } from "../../../packages/moyaforge-ui/src/components/DocOutline/index.ts";
-import { DocsLayout } from "../../../packages/moyaforge-ui/src/components/Layout/DocsLayout/DocsLayout.tsx";
-import { DocumentationSite } from "../../../packages/moyaforge-ui/src/components/Layout/DocumentationSite/DocumentationSite.tsx";
-import { DocsShellFocused } from "../../../packages/moyaforge-ui/src/components/DocsShellFocused/index.ts";
-import { DocsShellWide } from "../../../packages/moyaforge-ui/src/components/DocsShellWide/index.ts";
-import { DocumentationLink } from "@moyarich/moyaforge/headless";
-import { PreviewCode } from "../../../packages/moyaforge-ui/src/components/PreviewCode/PreviewCode.tsx";
+} from "@moyarich/moyaforge-ui/components/Sidebar";
+import { Source } from "@moyarich/moyaforge-ui/components/Source";
+import { TableOfContents } from "@moyarich/moyaforge-ui/components/TableOfContents";
+import { EmptyState } from "@moyarich/moyaforge-ui/components/EmptyState";
+import { EditPageLink } from "@moyarich/moyaforge-ui/components/EditPageLink";
+import { DocOutline } from "@moyarich/moyaforge-ui/components/DocOutline";
+import { DocsLayout } from "@moyarich/moyaforge-ui/components/Layout/DocsLayout";
+import { DocumentationSite } from "@moyarich/moyaforge-ui/components/Layout/DocumentationSite";
+import { DocsShellFocused } from "@moyarich/moyaforge-ui/components/DocsShellFocused";
+import { DocsShellWide } from "@moyarich/moyaforge-ui/components/DocsShellWide";
+import { DocumentationLink } from "@moyarich/moyaforge-ui/routing/DocumentationLink";
+import { PreviewCode } from "@moyarich/moyaforge-ui/components/PreviewCode";
 
-import { MermaidDiagram } from "../../../packages/moyaforge-ui/src/components/MermaidDiagram/index.js";
+import { MermaidDiagram } from "@moyarich/moyaforge-ui/components/MermaidDiagram";
 
 function MdxPreviewCodeEditor({
   preview,
   ...props
 }: ComponentProps<typeof PreviewCodeEditor> & { preview?: string }) {
   if (preview === "big-o") return <BigOEditor {...props} />;
-  return <PreviewCodeEditor {...props} />;
+  return <PreviewCodeEditor {...props} renderEditor={({ files, activeFile, onFileChange, readOnly, theme, options, decorations, overflowHost, onMount }) => (
+    <MonacoEditorReact files={files} activeFile={activeFile.name} onFileChange={onFileChange} readOnly={readOnly} height="100%" theme={theme} onMount={onMount} options={{ ...options, overflowWidgetsDomNode: overflowHost } as MonacoEditorReactProps["options"]} decorations={decorations as MonacoEditorReactProps["decorations"]} />
+  )} />;
 }
 
 const components = {

@@ -1,3 +1,6 @@
+import "@moyarich/moyaforge-monaco/styles.css";
+import { MonacoEditorReact } from "@moyarich/moyaforge-monaco/components/MonacoEditorReact";
+import { MonacoEditorTypeFox } from "@moyarich/moyaforge-monaco/components/MonacoEditorTypeFox";
 import React, { useState } from "react";
 import { MonacoEditorPanel } from "../../packages/moyaforge-ui/src/components/MonacoEditorPanel/index.ts";
 import { TypeFoxEditorPanel } from "../../packages/moyaforge-ui/src/components/TypeFoxEditorPanel/index.ts";
@@ -39,9 +42,17 @@ export default function SharedMonacoFixture() {
             </output>
             <MonacoEditorPanel
               files={reactFiles}
-              options={{ overflowWidgetsDomNode: host }}
-              height={260}
-              onMount={() => setReactReady(true)}
+              renderEditor={({ files, activeFile, onFileChange, readOnly }) => (
+                <MonacoEditorReact
+                  files={files}
+                  activeFile={activeFile.name}
+                  onFileChange={onFileChange}
+                  readOnly={readOnly}
+                  options={{ overflowWidgetsDomNode: host }}
+                  height={260}
+                  onMount={() => setReactReady(true)}
+                />
+              )}
             />
           </section>
           <section
@@ -54,14 +65,22 @@ export default function SharedMonacoFixture() {
             </output>
             <TypeFoxEditorPanel
               files={typefoxFiles}
-              options={{ overflowWidgetsDomNode: host }}
-              height={260}
-              onReady={() => setTypefoxReady(true)}
-              onError={(reason) =>
-                setError(
-                  reason instanceof Error ? reason.message : String(reason),
-                )
-              }
+              renderEditor={({ files, activeFile, onFileChange, readOnly }) => (
+                <MonacoEditorTypeFox
+                  files={files}
+                  activeFile={activeFile.name}
+                  onFileChange={onFileChange}
+                  readOnly={readOnly}
+                  options={{ overflowWidgetsDomNode: host }}
+                  height={260}
+                  onReady={() => setTypefoxReady(true)}
+                  onError={(reason) =>
+                    setError(
+                      reason instanceof Error ? reason.message : String(reason),
+                    )
+                  }
+                />
+              )}
             />
           </section>
         </div>

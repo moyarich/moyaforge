@@ -11,28 +11,27 @@ Set `height="auto"` to let the workspace grow or shrink with the preview content
 
 ## Installation
 
-<CodeGroup label="Install PreviewCodeEditor">
-<CodeTab label="MoyaForge CLI">
+:::: code-group Install PreviewCodeEditor
+
+::: tab MoyaForge CLI
 
 ```sh
 npx @moyarich/moyaforge-cli@latest add preview-code-editor
 ```
 
-</CodeTab>
-<CodeTab label="shadcn">
+:::
+
+::: tab shadcn
 
 ```sh
 npx shadcn@latest add moyarich/moyaforge/preview-code-editor
 ```
 
-</CodeTab>
-</CodeGroup>
+:::
 
-The registry item installs the Preview source files and depends on
-`@moyarich/moyaforge-monaco` for the editor. Install
-`@monaco-editor/react` and `monaco-editor` and configure workers for
-your bundler before rendering the editor. Other MoyaForge UI components
-do not require Monaco.
+::::
+
+The registry item installs the Preview source files without an editor runtime. Use the native text editor or inject Monaco through `renderEditor` in your application. Configure Monaco workers only when using Monaco.
 
 ## Usage
 
@@ -57,15 +56,16 @@ For runnable documentation examples, set `autoRun` and `showOutput` to execute t
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `title` | `string` | — | Yes | Workspace title. |
-| `files` | `readonly MonacoFile[]` | — | Yes | Initial editable or read-only source files. |
+| `files` | `readonly PreviewEditorFile[]` | — | Yes | Initial editable or read-only source files. |
 | `usageSource` | `string` | — | No | Read-only integration snippet used for copying. |
 | `usageFileName` | `string` | PreviewCodeEditor.tsx | No | Filename of the integration snippet. |
 | `height` | `number or string` | 320 | No | Initial workspace height; auto follows preview content. |
 | `verticalEditorSize` | `number` | 50 | No | Initial vertical editor share (20–80 percent). |
 | `resizable` | `boolean` | true | No | Allow outer frame resizing. |
 | `theme` | `string` | Surrounding color scheme | No | Registered Monaco theme. |
-| `options` | `MonacoEditorReactProps["options"]` | — | No | Native Monaco editor options. |
-| `decorations` | `MonacoEditorReactProps["decorations"]` | — | No | Controlled native decorations keyed by filename. |
+| `options` | `Record<string, unknown>` | — | No | Native Monaco editor options. |
+| `decorations` | `Record<string, readonly unknown[]>` | — | No | Controlled native decorations keyed by filename. |
+| `renderEditor` | `(props: PreviewEditorRenderProps) => ReactNode` | Native editor | No | Application-owned editor renderer. |
 | `highlights` | `readonly CodeHighlight[]` | [] | No | Controlled source ranges. |
 | `tools` | `ReactNode` | — | No | Additional editor toolbar content. |
 | `runtimes` | `readonly CodeRuntime[]` | [] | No | Local runtime adapters overriding inherited and default adapters. |
@@ -75,10 +75,10 @@ For runnable documentation examples, set `autoRun` and `showOutput` to execute t
 | `showOutput` | `boolean` | false | No | Synchronizes output panel visibility. |
 | `onOutputChange` | `(visible: boolean) => void` | — | No | Reports output visibility changes. |
 | `showBreadcrumbs` | `boolean` | false | No | Show editor breadcrumbs. |
-| `renderBreadcrumbs` | `(file: MonacoFile) => ReactNode` | — | No | Custom breadcrumb renderer. |
-| `renderPreview` | `(files: readonly MonacoFile[], console: globalThis.Console) => ReactNode` | — | Live mode | Render current files with a scoped console. |
+| `renderBreadcrumbs` | `(file: PreviewEditorFile) => ReactNode` | — | No | Custom breadcrumb renderer. |
+| `renderPreview` | `(files: readonly PreviewEditorFile[], console: globalThis.Console) => ReactNode` | — | Live mode | Render current files with a scoped console. |
 | `layout` | `View` | split | No | Live mode initial and reset layout: code, preview, split or split-vertical. |
-| `runSource` | `(files: readonly MonacoFile[], signal: AbortSignal) => T or Promise<T>` | — | Custom execution | Execute a snapshot of the files; honor cancellation. |
+| `runSource` | `(files: readonly PreviewEditorFile[], signal: AbortSignal) => T or Promise<T>` | — | Custom execution | Execute a snapshot of the files; honor cancellation. |
 | `renderOutput` | `() => ReactNode or (props: PreviewExecutionOutputProps<T>) => ReactNode` | Built-in console | Custom execution | Render live output or explicit execution state and clear action. |
 | `direction` | `horizontal or vertical` | horizontal | No | Initial explicit execution panel direction. |
 
@@ -89,24 +89,21 @@ Live mode requires `renderPreview` and does not accept `runSource` or `direction
 
 Install `preview-code-editor` once. JavaScript, TypeScript and Python runners are included and selected automatically by the active file's language or extension. Each file is executed as a standalone program; use `runSource` for multi-file projects.
 
-```tsx
-<PreviewCodeEditor
-  title="Compare languages"
-  files={[
-    {
-      name: "example.js",
-      language: "javascript",
-      value: "console.log([1, 2, 3])",
-    },
-    {
-      name: "example.ts",
-      language: "typescript",
-      value: "const n: number = 3; console.log(n)",
-    },
-    { name: "example.py", language: "python", value: "print([1, 2, 3])" },
-  ]}
-/>
+:::preview-code-editor[Compare languages]{autoRun=true showOutput=true}
+
+```js filename="example.js"
+console.log([1, 2, 3]);
 ```
+
+```ts filename="example.ts"
+const n: number = 3; console.log(n);
+```
+
+```python filename="example.py"
+print([1, 2, 3])
+```
+
+:::
 
 JavaScript uses QuickJS, TypeScript uses Sucrase to transpile to JavaScript before QuickJS execution (without full type checking), and Python loads Pyodide from a pinned CDN distribution in a worker. Python is for trusted learner-authored programs; its JavaScript bridge is not a security sandbox. Hosts can supply an isolated execution service instead.
 
@@ -273,3 +270,7 @@ Set these public properties on a containing element:
 Optional `--mr-code-highlight-color` and
 `--mr-code-highlight-inline-color` customize highlighted text.
 Custom classes allow additional per-range styling.
+
+## Editor injection in 0.5.0
+
+The preview editor no longer imports Monaco. Supply `renderEditor` to integrate an editor runtime, or omit it to use the native text editor. The callback receives the current files, active file, change callback, read-only state and optional editor configuration. The application owns the editor runtime and its styles.

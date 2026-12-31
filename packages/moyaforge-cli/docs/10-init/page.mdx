@@ -11,7 +11,7 @@ npx @moyarich/moyaforge-cli@latest init
 npm --prefix moyaforge run dev
 ```
 
-The default application directory is `moyaforge/`, with its own package.json, dependencies, registry configuration and editable UI. Documentation is stored separately in `docs/`. No host framework detection is performed.
+The default application directory is `moyaforge/`, with its own package.json, dependencies, registry configuration, editable routing and UI. Documentation is stored separately in `docs/`. No host framework detection is performed. The generated `src/App.tsx` and `src/mdx-provider.tsx` import `src/routing/` files installed by the CLI; neither `@moyarich/moyaforge` nor `@moyarich/moyaforge-ui` is required as an npm dependency.
 
 New applications include the editable code directive (`:::preview-code-editor`) with JavaScript, TypeScript and Python runners, and Mermaid fenced diagrams. The generated MDX compiler and provider are configured for both features. Python execution is intended for trusted programs.
 

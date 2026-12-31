@@ -4,7 +4,15 @@ title: Routing and navigation
 
 # Routing and navigation
 
-Use the registry to load documentation pages inside your React Router. Choose `HashRouter` for static hosting or `BrowserRouter` when your server serves the app for each page URL.
+Use CLI-installed routing source to load documentation pages inside your React Router. Choose `HashRouter` for static hosting or `BrowserRouter` when your server serves the app for each page URL.
+
+## Install routing
+
+```sh
+npx @moyarich/moyaforge-cli@latest add registry-routes
+```
+
+This installs `src/routing/` files and their dependencies; it does not add a dependency on the MoyaForge core or UI npm package.
 
 ## Render documentation pages
 
@@ -13,14 +21,16 @@ Use the registry to load documentation pages inside your React Router. Choose `H
 ```tsx filename="src/App.tsx"
 import { MDXProvider } from "@mdx-js/react";
 import { HashRouter } from "react-router-dom";
-import { DocumentationLink } from "@moyarich/moyaforge/headless";
-import { RegistryRoutes } from "@moyarich/moyaforge/registry-routes";
+import { DocumentationLink } from "./routing/DocumentationLink.js";
+import { RegistryRoutes } from "./routing/RegistryRoutes.js";
+import { routes } from "virtual:moyaforge-mdx/metadata";
+import { sources } from "virtual:moyaforge-mdx/lazy-registry";
 
 export function App() {
   return (
     <HashRouter>
       <MDXProvider components={{ a: DocumentationLink }}>
-        <RegistryRoutes />
+        <RegistryRoutes routes={routes} sources={sources} />
       </MDXProvider>
     </HashRouter>
   );

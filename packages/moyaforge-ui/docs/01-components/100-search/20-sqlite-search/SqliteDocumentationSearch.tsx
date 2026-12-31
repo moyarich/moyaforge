@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { createContentRouting } from "@moyarich/moyaforge/headless";
+import { createContentRouting } from "../../../../src/routing/createContentRouting.js";
 import { searchPages } from "@moyarich/moyaforge-search-sqlite/client";
 import { routes } from "virtual:moyaforge-mdx/metadata";
 import { DocumentationSearch } from "../../../../src/components/Search/index.js";

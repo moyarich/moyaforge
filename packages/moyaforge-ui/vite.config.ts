@@ -6,7 +6,7 @@ import type {} from "vite/types/metadata.d.ts";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const entry = Object.fromEntries(
-  globSync("src/components/**/index.{ts,tsx}", { cwd: root })
+  globSync(["src/components/**/index.{ts,tsx}", "src/routing/*.{ts,tsx}"], { cwd: root })
     .sort()
     .map((file) => [
       file
@@ -42,6 +42,7 @@ function componentStyles(): Plugin {
         };
 
         for (const name of Object.keys(entry)) {
+          if (!name.startsWith("components/")) continue;
           const styles = new Set<string>();
           const visited = new Set<string>();
           const visit = (fileName: string) => {

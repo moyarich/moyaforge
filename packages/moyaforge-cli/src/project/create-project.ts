@@ -39,6 +39,8 @@ export async function createProject(options: InstallOptions): Promise<void> {
     aliases,
     registries,
     names: [
+      "registry-routes",
+      ...(search ? ["create-content-routing"] : []),
       "documentation-site",
       "sidebar",
       "doc-outline",
