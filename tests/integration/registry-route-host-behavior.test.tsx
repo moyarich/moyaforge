@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
-import { ErrorBoundary } from "../../packages/moyaforge/src/routing/PageLoadBoundary.js";
+import { ErrorBoundary } from "../../packages/moyaforge-ui/src/routing/PageLoadBoundary.js";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { RegistryRouteView } from "../../packages/moyaforge/src/index.ts";
+import { RegistryRouteView } from "../../packages/moyaforge-ui/src/routing/RegistryRouteView.js";
 
 const routes = [
   { path: "/docs", source: "docs", file: "index.mdx", navigation: "visible" },

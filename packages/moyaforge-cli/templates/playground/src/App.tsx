@@ -1,5 +1,5 @@
 import { HashRouter, Navigate, useLocation } from "react-router-dom";
-import { RegistryRoutes } from "@moyarich/moyaforge/registry-routes";
+import { RegistryRoutes } from "./routing/RegistryRoutes.js";
 import { Loading } from "./Loading.js";
 import { PlaygroundShell } from "./PlaygroundShell.js";
 import { PlaygroundMdxProvider } from "./mdx-provider.js";

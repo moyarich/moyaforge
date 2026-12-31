@@ -2,7 +2,7 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { HeadlessDocsRoutes as DocsRoutes } from "../../src/routing/HeadlessDocsRoutes.tsx";
+import { HeadlessDocsRoutes as DocsRoutes } from "../../../moyaforge-ui/src/routing/HeadlessDocsRoutes.tsx";
 import { DocsLayout } from "../../../moyaforge-ui/src/components/Layout/DocsLayout/DocsLayout.tsx";
 import { createMoyaForgeSource } from "../../src/utils/content/source.ts";
 

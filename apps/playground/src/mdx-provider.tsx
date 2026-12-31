@@ -50,7 +50,7 @@ import { DocsLayout } from "../../../packages/moyaforge-ui/src/components/Layout
 import { DocumentationSite } from "../../../packages/moyaforge-ui/src/components/Layout/DocumentationSite/DocumentationSite.tsx";
 import { DocsShellFocused } from "../../../packages/moyaforge-ui/src/components/DocsShellFocused/index.ts";
 import { DocsShellWide } from "../../../packages/moyaforge-ui/src/components/DocsShellWide/index.ts";
-import { DocumentationLink } from "@moyarich/moyaforge/headless";
+import { DocumentationLink } from "../../../packages/moyaforge-ui/src/routing/DocumentationLink.js";
 import { PreviewCode } from "../../../packages/moyaforge-ui/src/components/PreviewCode/PreviewCode.tsx";
 
 import { MermaidDiagram } from "../../../packages/moyaforge-ui/src/components/MermaidDiagram/index.js";
