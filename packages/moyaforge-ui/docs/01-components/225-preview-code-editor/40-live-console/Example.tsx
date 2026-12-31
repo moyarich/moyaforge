@@ -1,3 +1,5 @@
+import "@moyarich/moyaforge-monaco/styles.css";
+import { MonacoEditorReact, type MonacoEditorReactProps } from "@moyarich/moyaforge-monaco/components/MonacoEditorReact";
 import * as React from "react";
 import { transform } from "sucrase";
 import { PreviewCodeEditor } from "../../../../src/components/PreviewCodeEditor/index.js";
@@ -76,6 +78,18 @@ class RenderBoundary extends React.Component<
 export default function Example() {
   return (
     <PreviewCodeEditor
+        renderEditor={({ files, activeFile, onFileChange, readOnly, theme, options, decorations, overflowHost }) => (
+          <MonacoEditorReact
+            files={files}
+            activeFile={activeFile.name}
+            onFileChange={onFileChange}
+            readOnly={readOnly || activeFile.readOnly}
+            height="100%"
+            theme={theme}
+            options={{ ...options, overflowWidgetsDomNode: overflowHost } as MonacoEditorReactProps["options"]}
+            decorations={decorations as MonacoEditorReactProps["decorations"]}
+          />
+        )}
       title="React counter with console"
       files={[
         { name: "Counter.tsx", language: "typescript", value: initialSource },

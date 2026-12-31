@@ -1,3 +1,5 @@
+import "@moyarich/moyaforge-monaco/styles.css";
+import { MonacoEditorReact, type MonacoEditorReactProps } from "@moyarich/moyaforge-monaco/components/MonacoEditorReact";
 import { useState } from "react";
 import { PreviewCodeEditor } from "../../../../src/components/PreviewCodeEditor/index.js";
 import "./Example.css";
@@ -34,6 +36,18 @@ export default function Example() {
         <span role="status">{line ? `Line ${line}` : "No highlight"}</span>
       </div>
       <PreviewCodeEditor
+        renderEditor={({ files, activeFile, onFileChange, readOnly, theme, options, decorations, overflowHost }) => (
+          <MonacoEditorReact
+            files={files}
+            activeFile={activeFile.name}
+            onFileChange={onFileChange}
+            readOnly={readOnly || activeFile.readOnly}
+            height="100%"
+            theme={theme}
+            options={{ ...options, overflowWidgetsDomNode: overflowHost } as MonacoEditorReactProps["options"]}
+            decorations={decorations as MonacoEditorReactProps["decorations"]}
+          />
+        )}
         title="Source highlighting"
         files={files}
         highlights={highlights}
