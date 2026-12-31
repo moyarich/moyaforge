@@ -6,17 +6,15 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
-- Discover standalone registry modules from configured source directories without a routing-specific manifest.
-
-- Accept project-root registry file targets and published MoyaForge registry dependency URLs without requiring shadcn.
-
 ### Added
 
-- Install routing modules and hooks with their transitive registry dependencies under `src/routing/`.
+- Install registry items with project-root file targets and recognize published MoyaForge registry dependency URLs without a shadcn dependency.
+- Install documentation routing components, hooks and utilities under `src/routing/`, including their transitive source dependencies.
 
 ### Changed
 
-- **Breaking:** Scaffold documentation routing as local, editable `src/routing/` source instead of depending on MoyaForge React npm exports. Generated apps no longer install `@moyarich/moyaforge` unless consumers explicitly request its utilities.
+- **Breaking:** Scaffold documentation routing as local, editable source instead of using the removed core React entry points. New applications no longer install `@moyarich/moyaforge` by default.
+- Continue consuming the automatically generated root registry, with source classifications and installation targets supplied by registry metadata.
 
 ## [0.3.4] - 2026-12-30
 

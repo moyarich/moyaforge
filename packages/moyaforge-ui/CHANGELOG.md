@@ -6,21 +6,21 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
-- Publish self-contained shadcn-compatible registry item JSON with embedded source and URL-based registry dependencies.
-
 ### Added
 
-- Add documentation routing, router-aware links and hash navigation hooks as CLI-installable registry items and `./routing/*` package exports, without a dependency on the core package.
+- Expose documentation routing components, router-aware links, error boundaries and navigation hooks as CLI-installable source and through `./routing/*` package exports, independently of the core package.
+- Publish shadcn-compatible registry item payloads with embedded source and URL-based registry dependencies, derived from the canonical registry without a shadcn dependency.
 - Add optional `autoRun` to `PreviewCodeEditor` to execute initial source on mount in explicit execution mode. Subsequent edits still require manual execution.
+
+### Changed
+
+- Generate registry items from configurable source directories and standalone modules, with semantic item and file classifications and explicit installation targets. Routing uses the same discovery and dependency resolution pipeline as other sources.
+- Extract `LiveWorkspace` into its own source file and include it in the component registry.
 
 ### Fixed
 
 - Reset page-load errors when the route changes and support optional error details.
 - Observe tab children without requiring `DOM.Iterable`.
-
-### Changed
-
-- Extract `LiveWorkspace` into its own source file and include it in the component registry.
 
 ## [0.4.0] - 2026-12-30
 

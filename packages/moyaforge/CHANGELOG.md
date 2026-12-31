@@ -8,11 +8,11 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
-- **Breaking:** Keep the core package framework-independent and export content routing and documentation link resolution utilities from the package root.
+- **Breaking:** Make the core package framework-independent. Export content routing and documentation link resolution utilities from the package root without a dependency on MoyaForge UI.
 
 ### Removed
 
-- Remove React routing components, hooks, React dependencies, and the `./headless` and `./registry-routes` entry points. Install React routing through the CLI or use the UI package independently.
+- **Breaking:** Remove React routing components, hooks, React dependencies and the `./headless` and `./registry-routes` entry points. Install editable routing source through the CLI or use the independent UI package.
 
 ## [0.1.2] - 2026-12-21
 
