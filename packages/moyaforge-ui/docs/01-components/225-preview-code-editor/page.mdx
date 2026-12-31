@@ -273,3 +273,7 @@ Set these public properties on a containing element:
 Optional `--mr-code-highlight-color` and
 `--mr-code-highlight-inline-color` customize highlighted text.
 Custom classes allow additional per-range styling.
+
+## Editor injection in 0.5.0
+
+The preview editor no longer imports Monaco. Supply `renderEditor` to integrate an editor runtime, or omit it to use the native text editor. The callback receives the current files, active file, change callback, read-only state and optional editor configuration. The application owns the editor runtime and its styles.

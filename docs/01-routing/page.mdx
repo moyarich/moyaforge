@@ -23,12 +23,14 @@ import { MDXProvider } from "@mdx-js/react";
 import { HashRouter } from "react-router-dom";
 import { DocumentationLink } from "./routing/DocumentationLink.js";
 import { RegistryRoutes } from "./routing/RegistryRoutes.js";
+import { routes } from "virtual:moyaforge-mdx/metadata";
+import { sources } from "virtual:moyaforge-mdx/lazy-registry";
 
 export function App() {
   return (
     <HashRouter>
       <MDXProvider components={{ a: DocumentationLink }}>
-        <RegistryRoutes />
+        <RegistryRoutes routes={routes} sources={sources} />
       </MDXProvider>
     </HashRouter>
   );

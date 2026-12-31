@@ -9,7 +9,7 @@ Use it for content descriptors, page metadata, navigation trees, configuration, 
 ## Install utilities
 
 ```sh
-npm install @moyarich/moyaforge @moyarich/moyaforge-mdx
+npm install @moyarich/moyaforge
 ```
 
 ```ts
@@ -42,7 +42,7 @@ const routing = createContentRouting([]);
 console.log(routing.firstContentRoute()); // null
 ```
 
-The MDX package supplies registry metadata types and page IDs. None of these utilities import React components.
+The core uses structural content metadata and its own page ID utility. Neither MDX nor React is required.
 
 ## Install React routing into an application
 
@@ -55,6 +55,8 @@ npx @moyarich/moyaforge-cli@latest add registry-routes
 The CLI installs editable `src/routing/` source, including `RegistryRoutes`, `RegistryRouteView`, `DocumentationLink`, the error boundary, the documentation hash hook and their helpers. It also installs the npm dependencies required by those source files. It does **not** install either `@moyarich/moyaforge` or `@moyarich/moyaforge-ui` as a dependency.
 
 ```tsx
+import { routes } from "virtual:moyaforge-mdx/metadata";
+import { sources } from "virtual:moyaforge-mdx/lazy-registry";
 import { HashRouter } from "react-router-dom";
 import { MDXProvider } from "@mdx-js/react";
 import { RegistryRoutes } from "./routing/RegistryRoutes.js";
@@ -64,7 +66,7 @@ export function App() {
   return (
     <HashRouter>
       <MDXProvider components={{ a: DocumentationLink }}>
-        <RegistryRoutes showErrorDetails={import.meta.env.DEV} />
+        <RegistryRoutes routes={routes} sources={sources} showErrorDetails={import.meta.env.DEV} />
       </MDXProvider>
     </HashRouter>
   );

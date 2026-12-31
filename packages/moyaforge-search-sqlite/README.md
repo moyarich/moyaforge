@@ -1,6 +1,6 @@
 # @moyarich/moyaforge-search-sqlite
 
-Add searchable documentation to your site using SQLite. Use the core API with your own documents or the Vite integration to index Markdown and MDX pages automatically. You control the search UI and navigation.
+Add searchable documentation to your site using SQLite. Use the core API with your own documents or the Vite integration with a host-provided document source. You control the search UI and navigation.
 
 ## Installation
 
@@ -40,39 +40,29 @@ Search supports prefix matching and fuzzy title matching. The database is genera
 
 ## Optional Vite integration
 
-Install the optional peers before using the Vite adapter:
+Install Vite if using the optional adapter:
 
 ```sh
-npm install @moyarich/moyaforge-mdx@^0.1.1 vite@^8
+npm install vite@^8
 ```
 
-The adapter requires both peers at runtime; their engine requirements also apply. For Node.js 22, use an MDX release that supports Node.js 22.
+The adapter does not require MDX. Supply indexable documents and optional watch callbacks from your application:
 
-The standalone `@moyarich/moyaforge-search-sqlite/vite` entry point handles
-registry-driven SQLite indexing, development middleware, file watching, and
-production asset emission. The adapter remains Vite-specific.
-
-```js
+```ts
 import { sqliteSearchPlugin } from "@moyarich/moyaforge-search-sqlite/vite";
-import registry from "./registry.config";
 
-// In vite.config.js:
-sqliteSearchPlugin({ registry, root: import.meta.dirname });
+sqliteSearchPlugin({
+  getDocuments: () => [
+    { key: "/guide", title: "Guide", description: "Overview", body: "Hello SQLite" },
+  ],
+});
 ```
 
-The Vite virtual module `virtual:moyaforge-search/database` exports
-`databaseUrl`, which resolves to the development endpoint or a hashed
-production asset with Vite's base path applied. Search UIs may subscribe to
-the `moyaforge-search:updated` custom HMR event and reload their databases.
-Vite and MoyaForge MDX are optional peer dependencies and are not required to use core indexing or querying functions.
+`getDocuments` may return documents asynchronously. For file-backed content, provide `watchRoots`, optionally filter changes with `shouldInvalidate`, and clear discovery caches with `onInvalidate`. The host is responsible for parsing frontmatter, extracting text, selecting searchable pages and choosing stable document keys.
 
-The Vite adapter indexes canonical `page.md` and `page.mdx` files only, even when configured source globs include other Markdown files such as `README.md` or `notes.mdx`. This keeps its searchable documents aligned with MoyaForge content-page discovery.
+**Breaking in 0.5.0:** the previous registry/root/discovery options are replaced by the document provider contract.
 
-## Authoring, visibility and validation
-
-Content discovery by the optional Vite adapter accepts configured source roots and glob patterns, but indexes only `page.md` and `page.mdx`. YAML frontmatter is parsed with the `yaml` parser; quoted values work, duplicate keys or malformed YAML produce source-path errors, and `navigation: disabled` excludes a page. Hidden pages remain searchable.
-
-When using the Vite plugin, import `databaseUrl` from `virtual:moyaforge-search/database` rather than hardcoding `/assets/search.sqlite`: development uses `/__moyaforge_search.sqlite` and production uses a content-hashed asset under the configured Vite base path. Reload the client database upon `moyaforge-search:updated` during development to avoid stale results.
+The virtual module `virtual:moyaforge-search/database` exports `databaseUrl` for the development endpoint or hashed production asset. Reload the client database on the `moyaforge-search:updated` HMR event.
 
 ### Optional Vite browser client
 

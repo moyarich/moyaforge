@@ -18,11 +18,15 @@ npx @moyarich/moyaforge-cli@latest add code-block --cwd moyaforge
 npx @moyarich/moyaforge-cli@latest add registry-routes --cwd moyaforge
 ```
 
-\nRouting and hook items use `registry:lib`, `registry:hook` and `registry:file` conventions. Their source is installed under `src/routing/` and its required registry items are installed transitively. Generated starters import local routing source, not `@moyarich/moyaforge/headless` or `@moyarich/moyaforge/registry-routes`. The core and UI packages do not depend on one another; the starter does not require either as an npm dependency.
+Routing and hook items use `registry:lib`, `registry:hook` and `registry:file` conventions. Their source is installed under `src/routing/` and its required registry items are installed transitively. Generated starters import local routing source, not `@moyarich/moyaforge/headless` or `@moyarich/moyaforge/registry-routes`. The core and UI packages do not depend on one another; the starter does not require either as an npm dependency.
 
 ## Runnable lessons and diagrams
 
 New sites include `PreviewCodeEditor`, its default JavaScript, TypeScript and Python runners, and `MermaidDiagram`. Write `:::preview-code-editor` directives and fenced Mermaid diagrams directly in Markdown or MDX. Existing sites need the updated MDX compiler, installed components and matching MDX provider and compiler mappings; see the [editor guide](https://github.com/moyarich/moyaforge/blob/main/packages/moyaforge-ui/docs/01-components/225-preview-code-editor/page.mdx).
+
+## Application composition
+
+Generated applications supply route metadata and lazy loaders to local routing components, inject editor renderers into preview components, and provide documents to the optional SQLite search plugin. The six MoyaForge packages have independent published dependency requirements; the application installs only the integrations it uses.
 
 ## Starter dependency versions
 
