@@ -15,22 +15,25 @@ import "@moyarich/moyaforge-monaco/styles.css";
 
 Start with an existing Vite + React + TypeScript app and choose an install method.
 
-<CodeGroup label="Install the TypeFox panel">
-  <CodeTab label="MoyaForge CLI">
+:::: code-group Install the TypeFox panel
+
+::: tab MoyaForge CLI
 
 ```sh
 npx @moyarich/moyaforge-cli@latest add type-fox-editor-panel
 ```
 
-  </CodeTab>
-  <CodeTab label="shadcn">
+:::
+
+::: tab shadcn
 
 ```sh
 npx shadcn@latest add moyarich/moyaforge/type-fox-editor-panel
 ```
 
-  </CodeTab>
-</CodeGroup>
+:::
+
+::::
 
 ## Install dependencies
 
@@ -82,8 +85,9 @@ Choose one startup function and call it in `src/main.tsx` before rendering
 your app. The shared initializer starts VS Code services and gives both
 editors the same Monaco instance.
 
-<CodeGroup label="Choose a Monaco startup function">
-<CodeTab label="TypeFox only">
+:::: code-group Choose a Monaco startup function
+
+::: tab TypeFox only
 
 ```ts filename="src/main.tsx"
 import { configureTypeFoxWorkers } from "@moyarich/moyaforge-monaco/workers/configureTypeFoxWorkers";
@@ -91,8 +95,9 @@ import { configureTypeFoxWorkers } from "@moyarich/moyaforge-monaco/workers/conf
 configureTypeFoxWorkers();
 ```
 
-</CodeTab>
-<CodeTab label="React Monaco and TypeFox">
+:::
+
+::: tab React Monaco and TypeFox
 
 ```ts filename="src/main.tsx"
 import { initializeMonacoVscodeRuntime } from "@moyarich/moyaforge-monaco/runtime/initializeMonacoVscodeRuntime";
@@ -100,8 +105,9 @@ import { initializeMonacoVscodeRuntime } from "@moyarich/moyaforge-monaco/runtim
 await initializeMonacoVscodeRuntime();
 ```
 
-</CodeTab>
-</CodeGroup>
+:::
+
+::::
 
 See [Monaco runtime](../../../../../../docs/05-monaco-runtime/page.mdx)
 for the worker and dependency setup for both editors.

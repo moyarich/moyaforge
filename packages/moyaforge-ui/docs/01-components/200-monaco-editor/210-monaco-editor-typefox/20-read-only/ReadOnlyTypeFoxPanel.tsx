@@ -7,14 +7,14 @@ export default function ReadOnlyEditor() {
     <TypeFoxEditorPanel
       readOnly
       renderEditor={({ files, activeFile, onFileChange, readOnly }) => (
-          <MonacoEditorTypeFox
-            files={files}
-            activeFile={activeFile.name}
-            onFileChange={onFileChange}
-            readOnly={readOnly || activeFile.readOnly}
-            height={220}
-          />
-        )}
+        <MonacoEditorTypeFox
+          files={files}
+          activeFile={activeFile.name}
+          onFileChange={onFileChange}
+          readOnly={readOnly}
+          height={220}
+        />
+      )}
       files={[
         {
           name: "App.tsx",

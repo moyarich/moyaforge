@@ -11,22 +11,25 @@ Set `height="auto"` to let the workspace grow or shrink with the preview content
 
 ## Installation
 
-<CodeGroup label="Install PreviewCodeEditor">
-<CodeTab label="MoyaForge CLI">
+:::: code-group Install PreviewCodeEditor
+
+::: tab MoyaForge CLI
 
 ```sh
 npx @moyarich/moyaforge-cli@latest add preview-code-editor
 ```
 
-</CodeTab>
-<CodeTab label="shadcn">
+:::
+
+::: tab shadcn
 
 ```sh
 npx shadcn@latest add moyarich/moyaforge/preview-code-editor
 ```
 
-</CodeTab>
-</CodeGroup>
+:::
+
+::::
 
 The registry item installs the Preview source files without an editor runtime. Use the native text editor or inject Monaco through `renderEditor` in your application. Configure Monaco workers only when using Monaco.
 
