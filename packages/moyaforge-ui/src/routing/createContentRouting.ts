@@ -1,8 +1,14 @@
-import type { RegistryPage } from "@moyarich/moyaforge-mdx";
+/** Structural metadata required for routing and search result resolution. */
+export interface ContentRoute {
+  path: string;
+  source: string;
+  file: string;
+  navigation: "visible" | "hidden" | "disabled";
+}
 
-export function createContentRouting(pages: readonly RegistryPage[]) {
+export function createContentRouting<Page extends ContentRoute>(pages: readonly Page[]) {
   const routes = pages.filter((page) => page.navigation !== "disabled");
-  const pagesByKey = new Map<string, RegistryPage>();
+  const pagesByKey = new Map<string, Page>();
   for (const page of routes) {
     const key = `${page.source}/${page.file}`;
     if (!pagesByKey.has(key)) pagesByKey.set(key, page);

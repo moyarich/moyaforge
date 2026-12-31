@@ -6,7 +6,7 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import type { RegistryPage } from "@moyarich/moyaforge-mdx";
+import type { ContentRoute } from "./createContentRouting.js";
 
 import { createContentRouting } from "./createContentRouting.js";
 
@@ -20,7 +20,7 @@ export function MoyaForgeRouting({
   pages,
   children,
 }: {
-  pages: readonly RegistryPage[];
+  pages: readonly ContentRoute[];
   children: ReactNode;
 }) {
   return (
@@ -37,7 +37,7 @@ export function MoyaForgeRouter({
   mode = "browser",
   basename,
 }: {
-  pages: readonly RegistryPage[];
+  pages: readonly ContentRoute[];
   children: ReactNode;
   mode?: "browser" | "hash";
   basename?: string;

@@ -16,6 +16,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
+- **Breaking:** Supply routes and lazy page loaders to `RegistryRoutes` through props. Routing no longer imports MDX or its virtual modules.
+
 - Align optional MDX and Monaco integrations with the 0.5.0 release.
 
 - Generate registry items from configurable source directories and standalone modules, with semantic item and file classifications and explicit installation targets. Routing uses the same discovery and dependency resolution pipeline as other sources.

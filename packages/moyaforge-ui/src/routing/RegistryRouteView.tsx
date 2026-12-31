@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ComponentType, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
-import type { RegistryPage } from "@moyarich/moyaforge-mdx";
+import type { ContentRoute } from "./createContentRouting.js";
 
 import { DocumentationRoutesContext } from "./DocumentationLink.js";
 import { useDocumentationHash } from "./useDocumentationHash.js";
@@ -19,14 +19,14 @@ export interface RegistryLazySources {
   };
 }
 
-export interface RegistryRouteViewProps {
-  /** Canonical metadata exported from virtual:moyaforge-mdx/metadata. */
-  routes: readonly RegistryPage[];
-  /** Lazy MDX modules exported from virtual:moyaforge-mdx/lazy-registry. */
+export interface RegistryRouteViewProps<Page extends ContentRoute = ContentRoute> {
+  /** Canonical route metadata supplied by the host. */
+  routes: readonly Page[];
+  /** Lazy page modules supplied by the host. */
   sources: RegistryLazySources;
   notFound?: ReactNode;
   fallback?: ReactNode;
-  renderPage?: (page: RegistryPage, content: ReactNode) => ReactNode;
+  renderPage?: (page: Page, content: ReactNode) => ReactNode;
   /** Show page-load exception details in the error fallback. */
   showErrorDetails?: boolean;
 }
@@ -40,14 +40,14 @@ const cache = new WeakMap<
  * Renders any discovered MDX page under the consumer's existing React Router.
  * Mount once at a host wildcard route; no per-page Route elements or router wrapper.
  */
-export function RegistryRouteView({
+export function RegistryRouteView<Page extends ContentRoute>({
   routes,
   sources,
   notFound = <p>Page not found.</p>,
   fallback = <p role="status">Loading documentation…</p>,
   renderPage,
   showErrorDetails,
-}: RegistryRouteViewProps) {
+}: RegistryRouteViewProps<Page>) {
   const { pathname } = useLocation();
   const path = pathname.replace(/\/+$/, "") || "/";
   // Consumer route metadata may retain a trailing slash; match either form.

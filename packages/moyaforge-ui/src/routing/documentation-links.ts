@@ -1,6 +1,6 @@
-import type { RegistryPage } from "@moyarich/moyaforge-mdx";
+import type { ContentRoute } from "./createContentRouting.js";
 
-export type DocumentationRoute = Pick<RegistryPage, "path" | "navigation">;
+export type DocumentationRoute = Pick<ContentRoute, "path" | "navigation">;
 
 /** Resolve MDX links against public routes discovered by the registry, not filesystem paths. */
 export function resolveDocumentationHref(

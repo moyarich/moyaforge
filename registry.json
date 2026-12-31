@@ -205,7 +205,6 @@
       "title": "Content Routing",
       "description": "Editable MoyaForge content-routing source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-mdx@^0.5.0",
         "react@>=18",
         "react-router-dom@^7.18.4"
       ],
@@ -253,9 +252,7 @@
       "type": "registry:lib",
       "title": "Create Content Routing",
       "description": "Editable MoyaForge create-content-routing source. Components import their own CSS.",
-      "dependencies": [
-        "@moyarich/moyaforge-mdx@^0.5.0"
-      ],
+      "dependencies": [],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/routing/createContentRouting.ts",
@@ -487,7 +484,6 @@
       "title": "Documentation Link",
       "description": "Editable MoyaForge documentation-link source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-mdx@^0.5.0",
         "react@>=18",
         "react-router-dom@^7.18.4"
       ],
@@ -501,6 +497,11 @@
           "path": "packages/moyaforge-ui/src/routing/documentation-links.ts",
           "type": "registry:lib",
           "target": "~/src/routing/documentation-links.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/routing/createContentRouting.ts",
+          "type": "registry:lib",
+          "target": "~/src/routing/createContentRouting.ts"
         }
       ]
     },
@@ -509,14 +510,17 @@
       "type": "registry:lib",
       "title": "Documentation Links",
       "description": "Editable MoyaForge documentation-links source. Components import their own CSS.",
-      "dependencies": [
-        "@moyarich/moyaforge-mdx@^0.5.0"
-      ],
+      "dependencies": [],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/routing/documentation-links.ts",
           "type": "registry:lib",
           "target": "~/src/routing/documentation-links.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/routing/createContentRouting.ts",
+          "type": "registry:lib",
+          "target": "~/src/routing/createContentRouting.ts"
         }
       ]
     },
@@ -2765,7 +2769,6 @@
       "title": "Registry Route View",
       "description": "Editable MoyaForge registry-route-view source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-mdx@^0.5.0",
         "lucide-react@^1.56.0",
         "react@>=18",
         "react-router-dom@^7.18.4"
@@ -2795,6 +2798,11 @@
           "path": "packages/moyaforge-ui/src/routing/useDocumentationHash.ts",
           "type": "registry:hook",
           "target": "~/src/routing/useDocumentationHash.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/routing/createContentRouting.ts",
+          "type": "registry:lib",
+          "target": "~/src/routing/createContentRouting.ts"
         }
       ]
     },
@@ -2804,7 +2812,6 @@
       "title": "Registry Routes",
       "description": "Editable MoyaForge registry-routes source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-mdx@^0.5.0",
         "lucide-react@^1.56.0",
         "react@>=18",
         "react-router-dom@^7.18.4"
@@ -2839,6 +2846,11 @@
           "path": "packages/moyaforge-ui/src/routing/useDocumentationHash.ts",
           "type": "registry:hook",
           "target": "~/src/routing/useDocumentationHash.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/routing/createContentRouting.ts",
+          "type": "registry:lib",
+          "target": "~/src/routing/createContentRouting.ts"
         }
       ]
     },
