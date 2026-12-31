@@ -66,11 +66,16 @@ export async function buildRegistry(
     if (!item.files?.length)
       throw Error(`Registry item has no files: ${item.name}`);
     for (const file of item.files) {
+      const sourcePrefix = "packages/moyaforge-ui/src/routing/";
+      const targetPrefix = "~/src/routing/";
+      const sourceName = file.path.slice(sourcePrefix.length);
+      const targetName = file.target.slice(targetPrefix.length);
       if (
-        !file.path.startsWith("packages/moyaforge-ui/src/routing/") ||
-        !file.target.startsWith("~/src/routing/") ||
-        !/^[A-Za-z][A-Za-z0-9.-]*\\.(?:ts|tsx)$/.test(file.path.slice("packages/moyaforge-ui/src/routing/".length)) ||
-        !/^[A-Za-z][A-Za-z0-9.-]*\\.(?:ts|tsx)$/.test(file.target.slice("~/src/routing/".length))
+        !file.path.startsWith(sourcePrefix) ||
+        !file.target.startsWith(targetPrefix) ||
+        sourceName !== targetName ||
+        !/^[A-Za-z][A-Za-z0-9._-]+$/.test(sourceName) ||
+        (!sourceName.endsWith(".ts") && !sourceName.endsWith(".tsx"))
       )
         throw Error(`Invalid routing source or target: ${item.name}`);
       await readFile(resolve(context.root, file.path), "utf8");
