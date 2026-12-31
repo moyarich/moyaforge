@@ -8,9 +8,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [0.1.3] - 2026-12-30
 
-### Changed
+### Documentation
 
-- Prepare the standalone SQLite search package for its patch release.
+- Update the SQLite search package documentation. No runtime changes.
 
 ## [0.1.2] - 2026-12-11
 

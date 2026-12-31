@@ -10,7 +10,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
-- Refine the editable code-fence compiler implementation and expand compiler test coverage without changing the authored directive format.
+- Simplify the editable code-fence compiler implementation without changing the directive syntax.
+- Expand compiler regression test coverage.
 
 ## [0.1.5] - 2026-12-23
 

@@ -10,19 +10,18 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Added
 
-- Expose `createSourceDecorations` and source annotation types through the React editor entry point to group native decorations by file.
-
-- Accept controlled, per-file native Monaco decoration arrays in both `MonacoEditorReact` and `MonacoEditorTypeFox`, including line, inline, gutter, and custom-class decorations.
-- Expose `createEditorDecorations()` to manage an isolated native Monaco decoration collection without disturbing decorations supplied by other integrations.
-- Provide public `--mr-monaco-highlight-*` and shared `--mr-code-highlight-*` CSS properties for customizable line, inline, and gutter highlighting.
+- Support controlled, per-file native decorations in React and TypeFox Monaco editors, including line, inline, gutter and custom-class highlighting.
+- Expose `createSourceDecorations` and source annotation types for grouping decorations by file.
+- Expose `createEditorDecorations` for isolated decoration collections.
+- Add public `--mr-monaco-highlight-*` and shared `--mr-code-highlight-*` styling properties.
 
 ### Changed
 
-- Synchronize native decorations with the active file and editor model through controlled props; clear owned decorations when the editor or model changes without editing source text.
+- Synchronize owned decorations with active files and editor models without modifying source text.
 
 ### Fixed
 
-- Retain visited React editor model references until workspace teardown to prevent Command/Ctrl definition navigation from disposing active source models and blanking the editor.
+- Retain visited React editor models until workspace teardown to prevent definition navigation from blanking the editor.
 
 ## [0.1.5] - 2026-12-23
 

@@ -10,7 +10,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Fixed
 
-- Fix generated Vite MDX transform typing so scaffolded applications pass TypeScript checks.
+- Guard the MDX transform hook in generated Vite configurations to address TypeScript errors in scaffolded applications.
 
 ## [0.3.3] - 2026-12-21
 

@@ -10,33 +10,27 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Added
 
-- Add standalone execution bindings, trace resolution, source instrumentation and expression playground modules for interactive visualizations.
-
-- Add standalone `SourceBindings` with pluggable binding providers, explicit bindings, shared range indexing, and dependency-free native tagged-comment extraction with typed metadata and an optional consumer-supplied Tree-sitter parser provider.
-- Add `resolveTraceBindings` to map execution frames to source ranges, including file-specific references and individual binding occurrences, while preserving execution state and metadata.
-- Add custom source renderers and workspace header/footer slots to `PreviewInteractive`, with configurable header placement and independent resizing.
-- Add a playback speed slider and exact numeric input with configurable `speedStep`.
-- Add controlled, per-file source highlighting to `PreviewCode`, `PreviewCodeEditor`, and `PreviewInteractive`, including whole-line and column-level ranges, custom classes, and reactive updates without changing source text.
-- Support line numbers and shared `--mr-code-highlight-*` CSS properties in highlighted source, with corresponding Monaco highlighting styles.
-- Forward native per-file Monaco decorations through `MonacoEditorPanel` and `PreviewCodeEditor`.
-- Add standalone `PlaybackControls`, `ControllerPlaybackControls`, and `usePlaybackController` for play/pause, step navigation, seeking, and adjustable speed.
-- Add a consumer-owned `createPlaybackController` with subscriptions, replaceable/appendable steps, pause/reset/seek, and explicit disposal.
-- Allow interactive previews to combine externally controlled or imperative source highlights with independent visualization state, source tabs, and playback controls.
-- Add interactive documentation examples for dynamic source highlights, playback customization, external event-driven controls, and a C# Contains Duplicate trace with synchronized source and visual state.
+- Add `SourceBindings` with explicit bindings, range indexing, tagged-comment extraction and optional consumer-supplied Tree-sitter providers.
+- Add `ExecutionBindings`, `ExecutionBindingsReact`, `ExecutionTrace` and `ExecutionInstrumentation` for recording execution, projecting state and mapping trace frames to source ranges.
+- Add `ExpressionPlayground` for interactive expression visualizations.
+- Add standalone `PlaybackControls`, `ControllerPlaybackControls`, `usePlaybackController` and `createPlaybackController` with seeking, step navigation, adjustable speed, subscriptions and replaceable or appendable steps.
+- Add custom source renderers, workspace header and footer slots, configurable placement and independent resizing to `PreviewInteractive`.
+- Add controlled per-file line and column highlighting to `PreviewCode`, `PreviewCodeEditor` and `PreviewInteractive`, including custom classes and shared styling tokens.
+- Forward native Monaco decorations through `MonacoEditorPanel` and `PreviewCodeEditor`.
+- Add line numbers, exact playback speed input and configurable `speedStep`.
+- Add interactive examples for playback, source mapping, algorithm execution and expression evaluation.
 
 ### Changed
 
-- Expose playback controls, controllers, adapters and associated types through the independently installable `PlaybackControls` module.
+- Separate execution, playback and source rendering so consumers can compose them independently.
+- Refine responsive workspace sizing, compact controls and editor and graph resize grips.
 - Style playback speed controls with `--mr-playback-controls-speed-border`.
-- Keep execution, trace generation, and playback state separate from the source display components; visualizers and code highlighting can be composed independently.
-
-- Expand multilingual Contains Duplicate, Linked List, and Dynamic Array examples with independent traces and annotated source mappings.
-- Refine responsive workspace sizing, compact playback controls, and editor and graph resize grips.
+- **Compatibility:** Optional Monaco integrations now require `@moyarich/moyaforge-monaco` version `^0.2.0`. Upgrade Monaco alongside UI when using these integrations.
 
 ### Fixed
 
-- Use class-based header placement styling to preserve stylesheet architecture conventions.
-- Improve interactive workspace sizing and narrow-screen header stacking.
+- Improve narrow-screen workspace sizing and header stacking.
+- Use class-based header placement styling.
 
 ## [0.3.2] - 2026-12-23
 
