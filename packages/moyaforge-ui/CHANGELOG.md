@@ -16,6 +16,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Changed
 
+- **Breaking:** Inject editor implementations through `renderEditor`; remove the Monaco peer dependency. The preview editor provides a native text editor fallback.
+
 - **Breaking:** Supply routes and lazy page loaders to `RegistryRoutes` through props. Routing no longer imports MDX or its virtual modules.
 
 - Align optional MDX and Monaco integrations with the 0.5.0 release.

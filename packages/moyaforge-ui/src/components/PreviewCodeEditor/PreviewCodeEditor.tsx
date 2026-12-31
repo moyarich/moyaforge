@@ -12,10 +12,19 @@ import { createConsoleDataExportAddon } from "@moyarich/console-addon-data-expor
 import "@moyarich/console-addon-filtering/styles.css";
 import "@moyarich/console-addon-search/styles.css";
 
-import type {
-  MonacoEditorReactProps,
-  MonacoFile,
-} from "@moyarich/moyaforge-monaco/components/MonacoEditorReact";
+import { EditorPanel, type EditorPanelFile, type EditorPanelRenderProps } from "../EditorPanel/index.js";
+
+export interface PreviewEditorFile extends EditorPanelFile {
+  language?: string;
+}
+type MonacoFile = PreviewEditorFile;
+export interface PreviewEditorRenderProps extends EditorPanelRenderProps<PreviewEditorFile> {
+  theme?: string;
+  options?: Record<string, unknown>;
+  decorations?: Record<string, readonly unknown[]>;
+  overflowHost: HTMLElement;
+}
+
 
 import {
   useEffect,
@@ -50,10 +59,10 @@ import {
   type CodeRuntime,
   type ExecutionEvent,
 } from "../../runners/types.js";
-import { MonacoEditorPanel } from "../MonacoEditorPanel/index.js";
+
 
 import { LiveWorkspace } from "./LiveWorkspace.js";
-import { alignOverflowHost } from "./alignOverflowHost.js";
+
 
 import "./PreviewCodeEditor.css";
 import "./PreviewCodeEditorMonaco.css";
@@ -85,9 +94,11 @@ interface PreviewCodeEditorBaseProps {
   resizable?: boolean;
   /** Registered Monaco theme. Defaults to the surrounding color scheme. */
   theme?: string;
-  options?: MonacoEditorReactProps["options"];
+  options?: Record<string, unknown>;
   /** Controlled decorations keyed by file name. */
-  decorations?: MonacoEditorReactProps["decorations"];
+  decorations?: Record<string, readonly unknown[]>;
+  /** Host-provided editor; defaults to a native text editor. */
+  renderEditor?: (props: PreviewEditorRenderProps) => ReactNode;
   highlights?: readonly CodeHighlight[];
   tools?: ReactNode;
   runtimes?: readonly CodeRuntime[];
@@ -157,6 +168,7 @@ export function PreviewCodeEditor<T = unknown>({
   tools,
   showBreadcrumbs = false,
   renderBreadcrumbs,
+  renderEditor,
   outputLabel = renderOutput ? "Output" : "Console",
   autoRun = false,
   showOutput,
@@ -304,92 +316,41 @@ export function PreviewCodeEditor<T = unknown>({
         file.name === initialFiles[index]?.name &&
         file.value === initialFiles[index]?.value,
     );
-  // Monaco reads the overflow node only during construction.
-  const host = options?.overflowWidgetsDomNode ?? overlayHost;
-  const editor = host && (
-    <MonacoEditorPanel
+  const editor = overlayHost && (
+    <EditorPanel
       files={editorFiles}
       activeFile={activeFile}
       onActiveFileChange={(name) => {
         setActiveFile(name);
         if (explicit) clear();
       }}
-      height="100%"
-      theme={theme}
-      decorations={Object.fromEntries(
-        editorFiles.map((file) => [
-          file.name,
-          [
-            ...(decorations?.[file.name] ?? []),
-            ...highlights
-              .filter((range) => range.file === file.name)
-              .map((range) => ({
-                range: {
-                  startLineNumber: range.startLine,
-                  endLineNumber: range.endLine,
-                  startColumn: range.startColumn ?? 1,
-                  endColumn:
-                    range.endColumn ??
-                    (file.value.split(/\r\n|\r|\n/)[range.endLine - 1]
-                      ?.length ?? 0) + 1,
-                },
-                options: {
-                  isWholeLine:
-                    range.startColumn === undefined &&
-                    range.endColumn === undefined,
-                  ...(range.startColumn === undefined &&
-                  range.endColumn === undefined
-                    ? {
-                        className: ["mf-monaco-highlight-line", range.className]
-                          .filter(Boolean)
-                          .join(" "),
-                        linesDecorationsClassName: "mf-monaco-highlight-gutter",
-                      }
-                    : {
-                        inlineClassName: [
-                          "mf-monaco-highlight-inline",
-                          range.className,
-                        ]
-                          .filter(Boolean)
-                          .join(" "),
-                      }),
-                },
-              })),
-          ],
-        ]),
-      )}
-      onMount={(instance) => {
-        // The model view is replaced on file switches. Its container persists.
-        const node = instance.getContainerDomNode();
-        if (node && host === overlayHost && !options?.fixedOverflowWidgets) {
-          instance.onDidDispose(alignOverflowHost(node, host));
-        }
-      }}
-      options={{
-        // Fixed shadow menus escape the modal into Monaco's window container.
-        fixedOverflowWidgets: false,
-        useShadowDOM: true,
-        automaticLayout: true,
-        ...options,
-        // A detached hover may be separated from its color swatch by other
-        // editor content. Give the pointer time to reach the interactive widget.
-        hover: {
-          sticky: true,
-          hidingDelay: 1000,
-          ...options?.hover,
-        },
-        overflowWidgetsDomNode: host,
-      }}
       showBreadcrumbs={showBreadcrumbs}
       renderBreadcrumbs={renderBreadcrumbs}
       tools={tools}
       onFileChange={(name, value) => {
         setCurrentFiles((current) =>
-          current.map((file) =>
-            file.name === name ? { ...file, value } : file,
-          ),
+          current.map((file) => file.name === name ? { ...file, value } : file),
         );
       }}
+      renderEditor={(state) => renderEditor ? renderEditor({
+        ...state, theme, options, overflowHost: overlayHost,
+        decorations: Object.fromEntries(editorFiles.map(file => [file.name, [
+          ...(decorations?.[file.name] ?? []),
+          ...highlights.filter(range => range.file === file.name).map(range => ({
+            range: { startLineNumber: range.startLine, endLineNumber: range.endLine, startColumn: range.startColumn ?? 1, endColumn: range.endColumn ?? 1 },
+            options: { isWholeLine: range.startColumn === undefined && range.endColumn === undefined, className: range.className ?? "mf-monaco-highlight-line" },
+          })),
+        ]])) ,
+      }) : (
+        <textarea
+          aria-label={state.activeFile.name}
+          value={state.activeFile.value}
+          readOnly={state.readOnly || state.activeFile.readOnly}
+          onChange={(event) => state.onFileChange(state.activeFile.name, event.target.value)}
+          spellCheck={false}
+          style={{ width: "100%", height: "100%", minHeight: 120, fontFamily: "monospace", resize: "none" }}
+        />
+      )}
     />
   );
   const renderBuiltInConsole = (

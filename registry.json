@@ -1381,7 +1381,6 @@
       "title": "Monaco Editor Panel",
       "description": "Editable MoyaForge monaco-editor-panel source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-monaco@^0.5.0",
         "lucide-react@^1.56.0",
         "react@>=18"
       ],
@@ -2124,7 +2123,6 @@
         "@moyarich/console-addon-data-export@^0.3.0",
         "@moyarich/console-addon-filtering@^0.3.0",
         "@moyarich/console-addon-search@^0.3.0",
-        "@moyarich/moyaforge-monaco@^0.5.0",
         "lucide-react@^1.56.0",
         "quickjs-emscripten@^0.31.0",
         "react@>=18",
@@ -3360,7 +3358,6 @@
       "title": "Type Fox Editor Panel",
       "description": "Editable MoyaForge type-fox-editor-panel source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-monaco@^0.5.0",
         "lucide-react@^1.56.0",
         "react@>=18"
       ],
