@@ -13,7 +13,7 @@ import { byCodeUnit, byName, isFile, titleCase } from "./registry-utils.ts";
  * Install public components directly under ui/, not ui/components/.
  * Files outside src/components must retain their relative import positions.
  */
-function installTarget(ctx: BuildContext, spec: RegistrySpec, file: string) {
+function installTarget(spec: RegistrySpec, file: string) {
   if (file === spec.entry && spec.template)
     return `${spec.source.target}/${basename(file)}`;
   if (file.startsWith(spec.source.componentRoot + "/"))
@@ -40,7 +40,7 @@ export async function buildItem(
     .map((file): RegistryFile => ({
       path: relative(ctx.root, file),
       type: classifyFile(file, spec),
-      target: installTarget(ctx, spec, file),
+      target: installTarget(spec, file),
     }))
     .sort((a, b) => byCodeUnit(a.path, b.path));
 

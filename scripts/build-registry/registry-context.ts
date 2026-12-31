@@ -49,7 +49,7 @@ export async function createContext(
 
   const sources = await Promise.all(
     packages.map(
-      async ({ packagePath, componentsPath, nameOverrides, runnersPath, type = "registry:component", types = {}, target = targetDir }) => {
+      async ({ packagePath, componentsPath, nameOverrides, runnersPath, type = "registry:component", types = {}, target = targetDir, discovery = "directories" }) => {
         const packageRoot = await realpath(resolve(root, packagePath));
         const relativePackage = relative(root, packageRoot);
         if (
@@ -82,6 +82,7 @@ export async function createContext(
           sourceRoot,
           componentRoot,
           type,
+          discovery,
           types,
           target,
           nameOverrides: nameOverrides ?? {},

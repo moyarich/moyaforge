@@ -46,6 +46,8 @@ export async function collectGraph(ctx: BuildContext, spec: RegistrySpec) {
           : file;
         await visit(await resolveImport(ctx, base, specifier));
       } else {
+        // Vite virtual modules are provided by the configured consumer plugin.
+        if (specifier.startsWith("virtual:")) continue;
         const pkg = packageName(specifier);
         if (!spec.source.declared[pkg])
           throw Error(

@@ -6,6 +6,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+- Discover standalone registry modules from configured source directories without a routing-specific manifest.
+
 - Accept project-root registry file targets and published MoyaForge registry dependency URLs without requiring shadcn.
 
 ### Added

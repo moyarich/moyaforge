@@ -202,20 +202,23 @@
     {
       "name": "content-routing",
       "type": "registry:component",
-      "title": "React content router and navigation hooks",
-      "description": "React content router and navigation hooks",
+      "title": "Content Routing",
+      "description": "Editable MoyaForge content-routing source. Components import their own CSS.",
       "dependencies": [
+        "@moyarich/moyaforge-mdx@^0.1.0",
         "react@>=18",
         "react-router-dom@^7.18.4"
-      ],
-      "registryDependencies": [
-        "@moyaforge/create-content-routing"
       ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/routing/content-routing.tsx",
           "type": "registry:component",
           "target": "~/src/routing/content-routing.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/routing/createContentRouting.ts",
+          "type": "registry:lib",
+          "target": "~/src/routing/createContentRouting.ts"
         }
       ]
     },
@@ -248,8 +251,8 @@
     {
       "name": "create-content-routing",
       "type": "registry:lib",
-      "title": "Documentation route matching and lookup utilities",
-      "description": "Documentation route matching and lookup utilities",
+      "title": "Create Content Routing",
+      "description": "Editable MoyaForge create-content-routing source. Components import their own CSS.",
       "dependencies": [
         "@moyarich/moyaforge-mdx@^0.1.0"
       ],
@@ -481,12 +484,12 @@
     {
       "name": "documentation-link",
       "type": "registry:component",
-      "title": "Router-aware documentation links",
-      "description": "Router-aware documentation links",
+      "title": "Documentation Link",
+      "description": "Editable MoyaForge documentation-link source. Components import their own CSS.",
       "dependencies": [
+        "@moyarich/moyaforge-mdx@^0.1.0",
         "react@>=18",
-        "react-router-dom@^7.18.4",
-        "@moyarich/moyaforge-mdx@^0.1.0"
+        "react-router-dom@^7.18.4"
       ],
       "files": [
         {
@@ -494,6 +497,22 @@
           "type": "registry:component",
           "target": "~/src/routing/DocumentationLink.tsx"
         },
+        {
+          "path": "packages/moyaforge-ui/src/routing/documentation-links.ts",
+          "type": "registry:lib",
+          "target": "~/src/routing/documentation-links.ts"
+        }
+      ]
+    },
+    {
+      "name": "documentation-links",
+      "type": "registry:lib",
+      "title": "Documentation Links",
+      "description": "Editable MoyaForge documentation-links source. Components import their own CSS.",
+      "dependencies": [
+        "@moyarich/moyaforge-mdx@^0.1.0"
+      ],
+      "files": [
         {
           "path": "packages/moyaforge-ui/src/routing/documentation-links.ts",
           "type": "registry:lib",
@@ -1123,8 +1142,8 @@
     {
       "name": "headless-docs-routes",
       "type": "registry:component",
-      "title": "Render embedded documentation without styling",
-      "description": "Render embedded documentation without styling",
+      "title": "Headless Docs Routes",
+      "description": "Editable MoyaForge headless-docs-routes source. Components import their own CSS.",
       "dependencies": [
         "react@>=18"
       ],
@@ -1674,11 +1693,11 @@
     {
       "name": "page-load-boundary",
       "type": "registry:component",
-      "title": "Recoverable page error boundary",
-      "description": "Recoverable page error boundary",
+      "title": "Page Load Boundary",
+      "description": "Editable MoyaForge page-load-boundary source. Components import their own CSS.",
       "dependencies": [
-        "react@>=18",
-        "lucide-react@^1.56.0"
+        "lucide-react@^1.56.0",
+        "react@>=18"
       ],
       "files": [
         {
@@ -2743,42 +2762,83 @@
     {
       "name": "registry-route-view",
       "type": "registry:component",
-      "title": "Router integration for lazy MDX pages",
-      "description": "Router integration for lazy MDX pages",
+      "title": "Registry Route View",
+      "description": "Editable MoyaForge registry-route-view source. Components import their own CSS.",
       "dependencies": [
+        "@moyarich/moyaforge-mdx@^0.1.0",
+        "lucide-react@^1.56.0",
         "react@>=18",
-        "react-router-dom@^7.18.4",
-        "@moyarich/moyaforge-mdx@^0.1.0"
-      ],
-      "registryDependencies": [
-        "@moyaforge/documentation-link",
-        "@moyaforge/use-documentation-hash",
-        "@moyaforge/page-load-boundary"
+        "react-router-dom@^7.18.4"
       ],
       "files": [
+        {
+          "path": "packages/moyaforge-ui/src/routing/DocumentationLink.tsx",
+          "type": "registry:component",
+          "target": "~/src/routing/DocumentationLink.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/routing/PageLoadBoundary.tsx",
+          "type": "registry:component",
+          "target": "~/src/routing/PageLoadBoundary.tsx"
+        },
         {
           "path": "packages/moyaforge-ui/src/routing/RegistryRouteView.tsx",
           "type": "registry:component",
           "target": "~/src/routing/RegistryRouteView.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/routing/documentation-links.ts",
+          "type": "registry:lib",
+          "target": "~/src/routing/documentation-links.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/routing/useDocumentationHash.ts",
+          "type": "registry:hook",
+          "target": "~/src/routing/useDocumentationHash.ts"
         }
       ]
     },
     {
       "name": "registry-routes",
       "type": "registry:component",
-      "title": "Generated MDX registry routes",
-      "description": "Generated MDX registry routes",
+      "title": "Registry Routes",
+      "description": "Editable MoyaForge registry-routes source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-mdx@^0.1.0"
-      ],
-      "registryDependencies": [
-        "@moyaforge/registry-route-view"
+        "@moyarich/moyaforge-mdx@^0.1.0",
+        "lucide-react@^1.56.0",
+        "react@>=18",
+        "react-router-dom@^7.18.4"
       ],
       "files": [
+        {
+          "path": "packages/moyaforge-ui/src/routing/DocumentationLink.tsx",
+          "type": "registry:component",
+          "target": "~/src/routing/DocumentationLink.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/routing/PageLoadBoundary.tsx",
+          "type": "registry:component",
+          "target": "~/src/routing/PageLoadBoundary.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/routing/RegistryRouteView.tsx",
+          "type": "registry:component",
+          "target": "~/src/routing/RegistryRouteView.tsx"
+        },
         {
           "path": "packages/moyaforge-ui/src/routing/RegistryRoutes.tsx",
           "type": "registry:component",
           "target": "~/src/routing/RegistryRoutes.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/routing/documentation-links.ts",
+          "type": "registry:lib",
+          "target": "~/src/routing/documentation-links.ts"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/routing/useDocumentationHash.ts",
+          "type": "registry:hook",
+          "target": "~/src/routing/useDocumentationHash.ts"
         }
       ]
     },
@@ -3398,8 +3458,8 @@
     {
       "name": "use-documentation-hash",
       "type": "registry:hook",
-      "title": "Scroll to documentation URL fragments",
-      "description": "Scroll to documentation URL fragments",
+      "title": "Use Documentation Hash",
+      "description": "Editable MoyaForge use-documentation-hash source. Components import their own CSS.",
       "dependencies": [
         "react@>=18",
         "react-router-dom@^7.18.4"

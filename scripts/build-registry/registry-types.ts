@@ -22,6 +22,8 @@ export type RegistryType =
 export interface RegistryComponentSource {
   /** Default classification for discovered entries. */
   type?: RegistryType;
+  /** Discover standalone modules instead of directory index entries. */
+  discovery?: "directories" | "files";
   /** Override classifications by entry folder name. */
   types?: Readonly<Record<string, RegistryType>>;
   /** Installation root for entries discovered in this source. */
@@ -36,6 +38,7 @@ export interface RegistryComponentSource {
 }
 
 export interface SourceContext {
+  discovery: "directories" | "files";
   type: RegistryType;
   types: Readonly<Record<string, RegistryType>>;
   target: string;
