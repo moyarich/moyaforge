@@ -111,6 +111,8 @@ interface PreviewCodeEditorBaseProps {
   runtimes?: readonly CodeRuntime[];
   onExecutionEvent?: (event: ExecutionEvent) => void;
   outputLabel?: string;
+  /** Execute the initial source on mount in explicit execution mode. @default false */
+  autoRun?: boolean;
   showOutput?: boolean;
   onOutputChange?: (visible: boolean) => void;
   showBreadcrumbs?: boolean;
@@ -174,6 +176,7 @@ export function PreviewCodeEditor<T = unknown>({
   showBreadcrumbs = false,
   renderBreadcrumbs,
   outputLabel = renderOutput ? "Output" : "Console",
+  autoRun = false,
   showOutput,
   onOutputChange,
 }: PreviewCodeEditorProps<T>) {
@@ -292,6 +295,14 @@ export function PreviewCodeEditor<T = unknown>({
       if (active.current === controller) active.current = null;
     }
   }
+
+  const initialRun = useRef(run);
+  useEffect(() => {
+    if (!autoRun || !explicit) return;
+    // Defer execution so StrictMode can cancel its initial effect replay.
+    const timer = setTimeout(() => void initialRun.current(), 0);
+    return () => clearTimeout(timer);
+  }, [autoRun, explicit]);
 
   const editorFiles: MonacoFile[] = usageSource
     ? [
