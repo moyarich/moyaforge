@@ -5,14 +5,18 @@
   "items": [
     {
       "name": "animation",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Animation",
       "description": "Editable MoyaForge animation source. Components import their own CSS.",
-      "dependencies": ["clsx@^2.1.1", "motion@^14.14.0", "react@>=18"],
+      "dependencies": [
+        "clsx@^2.1.1",
+        "motion@^14.14.0",
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/Animation/AnimatedEntry.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Animation/AnimatedEntry.tsx"
         },
         {
@@ -22,7 +26,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Animation/Animation.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Animation/Animation.tsx"
         },
         {
@@ -32,32 +36,32 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Animation/AnimationGroup.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Animation/AnimationGroup.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Animation/AnimationSequence.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Animation/AnimationSequence.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Animation/ExpandingEntry.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Animation/ExpandingEntry.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Animation/MotionEntry.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Animation/MotionEntry.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Animation/TypewriterEntry.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Animation/TypewriterEntry.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Animation/getAnimationDelay.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Animation/getAnimationDelay.ts"
         },
         {
@@ -69,10 +73,12 @@
     },
     {
       "name": "card",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Card",
       "description": "Editable MoyaForge card source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/Card/Card.css",
@@ -81,7 +87,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Card/Card.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Card/Card.tsx"
         },
         {
@@ -93,10 +99,12 @@
     },
     {
       "name": "code-block",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Code Block",
       "description": "Editable MoyaForge code-block source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/CodeBlock/CodeBlock.css",
@@ -105,12 +113,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CodeBlock/CodeBlock.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CodeBlock/CodeBlock.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/CodeBlock/CodeCopyIcon.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CodeBlock/CodeCopyIcon.tsx"
         },
         {
@@ -125,17 +133,19 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CopyButton/CopyButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CopyButton/CopyButton.tsx"
         }
       ]
     },
     {
       "name": "code-group",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Code Group",
       "description": "Editable MoyaForge code-group source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/CodeBlock/CodeBlock.css",
@@ -144,12 +154,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CodeBlock/CodeBlock.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CodeBlock/CodeBlock.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/CodeBlock/CodeCopyIcon.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CodeBlock/CodeCopyIcon.tsx"
         },
         {
@@ -159,7 +169,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CodeGroup/CodeGroup.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CodeGroup/CodeGroup.tsx"
         },
         {
@@ -169,7 +179,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CodeGroup/CodeTab.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CodeGroup/CodeTab.tsx"
         },
         {
@@ -184,17 +194,39 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CopyButton/CopyButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CopyButton/CopyButton.tsx"
         }
       ]
     },
     {
-      "name": "copy-button",
+      "name": "content-routing",
       "type": "registry:component",
+      "title": "React content router and navigation hooks",
+      "description": "React content router and navigation hooks",
+      "dependencies": [
+        "react@>=18",
+        "react-router-dom@^7.18.4"
+      ],
+      "registryDependencies": [
+        "@moyaforge/create-content-routing"
+      ],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/routing/content-routing.tsx",
+          "type": "registry:component",
+          "target": "~/src/routing/content-routing.tsx"
+        }
+      ]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
       "title": "Copy Button",
       "description": "Editable MoyaForge copy-button source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/CopyButton/CopyButton.css",
@@ -203,7 +235,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CopyButton/CopyButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CopyButton/CopyButton.tsx"
         },
         {
@@ -214,11 +246,29 @@
       ]
     },
     {
+      "name": "create-content-routing",
+      "type": "registry:lib",
+      "title": "Documentation route matching and lookup utilities",
+      "description": "Documentation route matching and lookup utilities",
+      "dependencies": [
+        "@moyarich/moyaforge-mdx@^0.1.0"
+      ],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/routing/createContentRouting.ts",
+          "type": "registry:lib",
+          "target": "~/src/routing/createContentRouting.ts"
+        }
+      ]
+    },
+    {
       "name": "custom-block",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Custom Block",
       "description": "Editable MoyaForge custom-block source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/CustomBlock/CustomBlock.css",
@@ -227,7 +277,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CustomBlock/CustomBlock.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CustomBlock/CustomBlock.tsx"
         },
         {
@@ -239,10 +289,12 @@
     },
     {
       "name": "demo",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Demo",
       "description": "Editable MoyaForge demo source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/Demo/Demo.css",
@@ -251,7 +303,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Demo/Demo.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Demo/Demo.tsx"
         },
         {
@@ -263,10 +315,12 @@
     },
     {
       "name": "doc-outline",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Doc Outline",
       "description": "Editable MoyaForge doc-outline source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/DocOutline/DocOutline.css",
@@ -275,12 +329,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/DocOutline/DocOutline.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/DocOutline/DocOutline.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/DocOutline/DocOutlineShell.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/DocOutline/DocOutlineShell.tsx"
         },
         {
@@ -295,22 +349,24 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/TableOfContents/TableOfContents.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/TableOfContents/TableOfContents.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/utils/heading-fragment.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/utils/heading-fragment.ts"
         }
       ]
     },
     {
       "name": "docs-layout",
-      "type": "registry:component",
+      "type": "registry:block",
       "title": "Docs Layout",
       "description": "Editable MoyaForge docs-layout source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/Layout/DocsLayout/DocsLayout.css",
@@ -319,7 +375,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Layout/DocsLayout/DocsLayout.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/Layout/DocsLayout/DocsLayout.tsx"
         },
         {
@@ -329,21 +385,23 @@
         },
         {
           "path": "packages/moyaforge-ui/src/utils/heading-fragment.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/utils/heading-fragment.ts"
         }
       ]
     },
     {
       "name": "docs-shell",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Docs Shell",
       "description": "Editable MoyaForge docs-shell source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/DocsShell/DocsShell.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/DocsShell/DocsShell.tsx"
         },
         {
@@ -358,22 +416,24 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Layout/DocsLayout/DocsLayout.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Layout/DocsLayout/DocsLayout.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/utils/heading-fragment.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/utils/heading-fragment.ts"
         }
       ]
     },
     {
       "name": "docs-shell-focused",
-      "type": "registry:component",
+      "type": "registry:block",
       "title": "Docs Shell Focused",
       "description": "Editable MoyaForge docs-shell-focused source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/DocsShellFocused/DocsShellFocused.css",
@@ -382,7 +442,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/DocsShellFocused/DocsShellFocused.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/DocsShellFocused/DocsShellFocused.tsx"
         },
         {
@@ -394,10 +454,12 @@
     },
     {
       "name": "docs-shell-wide",
-      "type": "registry:component",
+      "type": "registry:block",
       "title": "Docs Shell Wide",
       "description": "Editable MoyaForge docs-shell-wide source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/DocsShellWide/DocsShellWide.css",
@@ -406,7 +468,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/DocsShellWide/DocsShellWide.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/DocsShellWide/DocsShellWide.tsx"
         },
         {
@@ -417,8 +479,31 @@
       ]
     },
     {
-      "name": "documentation-site",
+      "name": "documentation-link",
       "type": "registry:component",
+      "title": "Router-aware documentation links",
+      "description": "Router-aware documentation links",
+      "dependencies": [
+        "react@>=18",
+        "react-router-dom@^7.18.4",
+        "@moyarich/moyaforge-mdx@^0.1.0"
+      ],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/routing/DocumentationLink.tsx",
+          "type": "registry:component",
+          "target": "~/src/routing/DocumentationLink.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/routing/documentation-links.ts",
+          "type": "registry:lib",
+          "target": "~/src/routing/documentation-links.ts"
+        }
+      ]
+    },
+    {
+      "name": "documentation-site",
+      "type": "registry:block",
       "title": "Documentation Site",
       "description": "Editable MoyaForge documentation-site source. Components import their own CSS.",
       "dependencies": [
@@ -436,7 +521,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Layout/DocumentationSite/DocumentationSite.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/Layout/DocumentationSite/DocumentationSite.tsx"
         },
         {
@@ -446,7 +531,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Layout/DocumentationSite/documentation-site-utils.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Layout/DocumentationSite/documentation-site-utils.ts"
         },
         {
@@ -456,7 +541,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Layout/DocumentationSite/use-mobile-navigation.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Layout/DocumentationSite/use-mobile-navigation.ts"
         },
         {
@@ -466,7 +551,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Page/Page.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/Page/Page.tsx"
         },
         {
@@ -481,7 +566,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/ResizablePanel/ResizablePanel.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/ResizablePanel/ResizablePanel.tsx"
         },
         {
@@ -496,7 +581,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/ResizablePanel/resize-panel-pair.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ResizablePanel/resize-panel-pair.ts"
         },
         {
@@ -506,7 +591,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Search/DocumentationSearch.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/Search/DocumentationSearch.tsx"
         },
         {
@@ -516,7 +601,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/Sidebar.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/Sidebar/Sidebar.tsx"
         },
         {
@@ -526,7 +611,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarContent.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/Sidebar/SidebarContent.tsx"
         },
         {
@@ -536,7 +621,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarFooter.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/Sidebar/SidebarFooter.tsx"
         },
         {
@@ -546,7 +631,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarGroup.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/Sidebar/SidebarGroup.tsx"
         },
         {
@@ -556,7 +641,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarHeader.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/Sidebar/SidebarHeader.tsx"
         },
         {
@@ -566,7 +651,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarItem.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/Sidebar/SidebarItem.tsx"
         },
         {
@@ -576,7 +661,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarNavigation.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/Sidebar/SidebarNavigation.tsx"
         },
         {
@@ -586,7 +671,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarOutline.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/Sidebar/SidebarOutline.tsx"
         },
         {
@@ -596,7 +681,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarScrollArea.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/Sidebar/SidebarScrollArea.tsx"
         },
         {
@@ -606,7 +691,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarSection.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/Sidebar/SidebarSection.tsx"
         },
         {
@@ -616,17 +701,19 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/types.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Sidebar/types.ts"
         }
       ]
     },
     {
       "name": "edit-page-link",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Edit Page Link",
       "description": "Editable MoyaForge edit-page-link source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/EditPageLink/EditPageLink.css",
@@ -635,7 +722,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/EditPageLink/EditPageLink.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/EditPageLink/EditPageLink.tsx"
         },
         {
@@ -647,10 +734,12 @@
     },
     {
       "name": "editor-container",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Editor Container",
       "description": "Editable MoyaForge editor-container source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/EditorContainer/EditorContainer.css",
@@ -659,7 +748,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/EditorContainer/EditorContainer.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/EditorContainer/EditorContainer.tsx"
         },
         {
@@ -671,10 +760,13 @@
     },
     {
       "name": "editor-panel",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Editor Panel",
       "description": "Editable MoyaForge editor-panel source. Components import their own CSS.",
-      "dependencies": ["lucide-react@^1.56.0", "react@>=18"],
+      "dependencies": [
+        "lucide-react@^1.56.0",
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/CopyButton/CopyButton.css",
@@ -683,7 +775,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CopyButton/CopyButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CopyButton/CopyButton.tsx"
         },
         {
@@ -693,7 +785,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/EditorContainer/EditorContainer.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/EditorContainer/EditorContainer.tsx"
         },
         {
@@ -708,7 +800,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/EditorPanel/EditorPanel.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/EditorPanel/EditorPanel.tsx"
         },
         {
@@ -723,7 +815,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/Tabs.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/Tabs.tsx"
         },
         {
@@ -733,12 +825,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsContent.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/TabsContent.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsContext.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Tabs/TabsContext.ts"
         },
         {
@@ -748,7 +840,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsList.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/TabsList.tsx"
         },
         {
@@ -758,7 +850,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsTrigger.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/TabsTrigger.tsx"
         },
         {
@@ -770,14 +862,16 @@
     },
     {
       "name": "empty-state",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Empty State",
       "description": "Editable MoyaForge empty-state source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/EmptyState/EmptyState.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/EmptyState/EmptyState.tsx"
         },
         {
@@ -789,29 +883,29 @@
     },
     {
       "name": "execution-bindings",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Execution Bindings",
       "description": "Editable MoyaForge execution-bindings source. Components import their own CSS.",
       "dependencies": [],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/astExpressionProvider.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/astExpressionProvider.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/bindings.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/bindings.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/execution.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/execution.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/freezeJson.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/freezeJson.ts"
         },
         {
@@ -821,56 +915,58 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/registryTesting.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/registryTesting.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/traceSerializer.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/traceSerializer.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/visualizerPresets.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/visualizerPresets.ts"
         }
       ]
     },
     {
       "name": "execution-bindings-react",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Execution Bindings React",
       "description": "Editable MoyaForge execution-bindings-react source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/bindings.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/bindings.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/execution.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/execution.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/freezeJson.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/freezeJson.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/react.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/react.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/registryTesting.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/registryTesting.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/traceSerializer.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/traceSerializer.ts"
         },
         {
@@ -882,29 +978,29 @@
     },
     {
       "name": "execution-instrumentation",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Execution Instrumentation",
       "description": "Editable MoyaForge execution-instrumentation source. Components import their own CSS.",
       "dependencies": [],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/astExpressionProvider.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/astExpressionProvider.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/bindings.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/bindings.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/execution.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/execution.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/freezeJson.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/freezeJson.ts"
         },
         {
@@ -914,17 +1010,17 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/registryTesting.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/registryTesting.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/traceSerializer.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/traceSerializer.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/visualizerPresets.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/visualizerPresets.ts"
         },
         {
@@ -934,14 +1030,14 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionInstrumentation/recordSourceExecution.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionInstrumentation/recordSourceExecution.ts"
         }
       ]
     },
     {
       "name": "execution-trace",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Execution Trace",
       "description": "Editable MoyaForge execution-trace source. Components import their own CSS.",
       "dependencies": [],
@@ -953,46 +1049,48 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionTrace/resolveTraceBindings.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionTrace/resolveTraceBindings.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionTrace/types.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionTrace/types.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/SourceBindings/types.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/SourceBindings/types.ts"
         }
       ]
     },
     {
       "name": "expression-playground",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Expression Playground",
       "description": "Editable MoyaForge expression-playground source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/astExpressionProvider.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/astExpressionProvider.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/bindings.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/bindings.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/execution.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/execution.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/freezeJson.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/freezeJson.ts"
         },
         {
@@ -1002,32 +1100,51 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/registryTesting.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/registryTesting.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/traceSerializer.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/traceSerializer.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExecutionBindings/visualizerPresets.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ExecutionBindings/visualizerPresets.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/ExpressionPlayground/index.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/ExpressionPlayground/index.tsx"
         }
       ]
     },
     {
-      "name": "highlighted-code",
+      "name": "headless-docs-routes",
       "type": "registry:component",
+      "title": "Render embedded documentation without styling",
+      "description": "Render embedded documentation without styling",
+      "dependencies": [
+        "react@>=18"
+      ],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/routing/HeadlessDocsRoutes.tsx",
+          "type": "registry:component",
+          "target": "~/src/routing/HeadlessDocsRoutes.tsx"
+        }
+      ]
+    },
+    {
+      "name": "highlighted-code",
+      "type": "registry:ui",
       "title": "Highlighted Code",
       "description": "Editable MoyaForge highlighted-code source. Components import their own CSS.",
-      "dependencies": ["react@>=18", "shiki@^4.5.0"],
+      "dependencies": [
+        "react@>=18",
+        "shiki@^4.5.0"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/HighlightedCode.css",
@@ -1036,12 +1153,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/HighlightedCode.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/HighlightedCode/HighlightedCode.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/highlightedCodeUtils.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/HighlightedCode/highlightedCodeUtils.ts"
         },
         {
@@ -1053,7 +1170,7 @@
     },
     {
       "name": "jsxgraph-board",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Jsxgraph Board",
       "description": "Editable MoyaForge jsxgraph-board source. Components import their own CSS.",
       "dependencies": [
@@ -1072,17 +1189,17 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphBoard.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/JSXGraphBoard/GraphBoard.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphBoardInfobox.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/JSXGraphBoard/GraphBoardInfobox.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphContext.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/JSXGraphBoard/GraphContext.ts"
         },
         {
@@ -1092,12 +1209,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphDivider.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/JSXGraphBoard/GraphDivider.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphElement.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/JSXGraphBoard/GraphElement.tsx"
         },
         {
@@ -1107,7 +1224,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphInfobox.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/JSXGraphBoard/GraphInfobox.tsx"
         },
         {
@@ -1117,7 +1234,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphSidebar.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/JSXGraphBoard/GraphSidebar.tsx"
         },
         {
@@ -1127,7 +1244,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphToolbar.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/JSXGraphBoard/GraphToolbar.tsx"
         },
         {
@@ -1137,7 +1254,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/GraphValueText.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/JSXGraphBoard/GraphValueText.tsx"
         },
         {
@@ -1147,32 +1264,32 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/JSXGraphBoard.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/JSXGraphBoard/JSXGraphBoard.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/graphElements.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/JSXGraphBoard/graphElements.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/graphExpressions.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/JSXGraphBoard/graphExpressions.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/graphTheme.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/JSXGraphBoard/graphTheme.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/graphToolbarUtils.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/JSXGraphBoard/graphToolbarUtils.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/graphTypes.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/JSXGraphBoard/graphTypes.ts"
         },
         {
@@ -1182,7 +1299,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/JSXGraphBoard/mfexpression.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/JSXGraphBoard/mfexpression.ts"
         },
         {
@@ -1194,10 +1311,14 @@
     },
     {
       "name": "mermaid-diagram",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Mermaid Diagram",
       "description": "Editable MoyaForge mermaid-diagram source. Components import their own CSS.",
-      "dependencies": ["mermaid@12.2.0", "react@>=18", "shiki@^4.5.0"],
+      "dependencies": [
+        "mermaid@12.2.0",
+        "react@>=18",
+        "shiki@^4.5.0"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/HighlightedCode.css",
@@ -1206,12 +1327,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/HighlightedCode.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/HighlightedCode/HighlightedCode.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/highlightedCodeUtils.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/HighlightedCode/highlightedCodeUtils.ts"
         },
         {
@@ -1221,7 +1342,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/MermaidDiagram/MermaidDiagram.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/MermaidDiagram/MermaidDiagram.tsx"
         },
         {
@@ -1233,7 +1354,7 @@
     },
     {
       "name": "monaco-editor-panel",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Monaco Editor Panel",
       "description": "Editable MoyaForge monaco-editor-panel source. Components import their own CSS.",
       "dependencies": [
@@ -1249,7 +1370,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CopyButton/CopyButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CopyButton/CopyButton.tsx"
         },
         {
@@ -1259,7 +1380,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/EditorContainer/EditorContainer.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/EditorContainer/EditorContainer.tsx"
         },
         {
@@ -1274,7 +1395,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/EditorPanel/EditorPanel.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/EditorPanel/EditorPanel.tsx"
         },
         {
@@ -1284,7 +1405,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/MonacoEditorPanel/MonacoEditorPanel.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/MonacoEditorPanel/MonacoEditorPanel.tsx"
         },
         {
@@ -1299,7 +1420,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/Tabs.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/Tabs.tsx"
         },
         {
@@ -1309,12 +1430,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsContent.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/TabsContent.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsContext.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Tabs/TabsContext.ts"
         },
         {
@@ -1324,7 +1445,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsList.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/TabsList.tsx"
         },
         {
@@ -1334,7 +1455,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsTrigger.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/TabsTrigger.tsx"
         },
         {
@@ -1363,17 +1484,17 @@
         },
         {
           "path": "packages/moyaforge-monaco/src/components/MonacoEditorReact/MonacoEditorReact.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/MonacoEditorReact/MonacoEditorReact.tsx"
         },
         {
           "path": "packages/moyaforge-monaco/src/components/MonacoEditorReact/ReactMonacoSourceEditor.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/MonacoEditorReact/ReactMonacoSourceEditor.tsx"
         },
         {
           "path": "packages/moyaforge-monaco/src/components/MonacoEditorReact/decorations.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/MonacoEditorReact/decorations.ts"
         },
         {
@@ -1383,7 +1504,7 @@
         },
         {
           "path": "packages/moyaforge-monaco/src/components/MonacoEditorReact/sourceDecorations.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/MonacoEditorReact/sourceDecorations.ts"
         },
         {
@@ -1393,27 +1514,27 @@
         },
         {
           "path": "packages/moyaforge-monaco/src/components/MonacoFileSession/MonacoFileSession.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/MonacoFileSession/MonacoFileSession.tsx"
         },
         {
           "path": "packages/moyaforge-monaco/src/components/MonacoFileSession/reconcileFileDrafts.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/MonacoFileSession/reconcileFileDrafts.ts"
         },
         {
           "path": "packages/moyaforge-monaco/src/components/editorOptions.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/editorOptions.ts"
         },
         {
           "path": "packages/moyaforge-monaco/src/hooks/useEditorTheme.ts",
-          "type": "registry:file",
+          "type": "registry:hook",
           "target": "~/src/components/hooks/useEditorTheme.ts"
         },
         {
           "path": "packages/moyaforge-monaco/src/hooks/useOverflowTheme.ts",
-          "type": "registry:file",
+          "type": "registry:hook",
           "target": "~/src/components/hooks/useOverflowTheme.ts"
         },
         {
@@ -1448,7 +1569,7 @@
         },
         {
           "path": "packages/moyaforge-monaco/src/components/MonacoEditorTypeFox/MonacoEditorTypeFox.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/MonacoEditorTypeFox/MonacoEditorTypeFox.tsx"
         },
         {
@@ -1463,27 +1584,27 @@
         },
         {
           "path": "packages/moyaforge-monaco/src/components/MonacoFileSession/MonacoFileSession.tsx",
-          "type": "registry:file",
+          "type": "registry:component",
           "target": "~/src/components/ui/MonacoFileSession/MonacoFileSession.tsx"
         },
         {
           "path": "packages/moyaforge-monaco/src/components/MonacoFileSession/reconcileFileDrafts.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/MonacoFileSession/reconcileFileDrafts.ts"
         },
         {
           "path": "packages/moyaforge-monaco/src/components/editorOptions.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/editorOptions.ts"
         },
         {
           "path": "packages/moyaforge-monaco/src/hooks/useEditorTheme.ts",
-          "type": "registry:file",
+          "type": "registry:hook",
           "target": "~/src/components/hooks/useEditorTheme.ts"
         },
         {
           "path": "packages/moyaforge-monaco/src/hooks/useOverflowTheme.ts",
-          "type": "registry:file",
+          "type": "registry:hook",
           "target": "~/src/components/hooks/useOverflowTheme.ts"
         },
         {
@@ -1500,10 +1621,12 @@
     },
     {
       "name": "navigation-tree",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Navigation Tree",
       "description": "Editable MoyaForge navigation-tree source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/NavigationTree/NavigationTree.css",
@@ -1512,7 +1635,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/NavigationTree/NavigationTree.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/NavigationTree/NavigationTree.tsx"
         },
         {
@@ -1524,10 +1647,12 @@
     },
     {
       "name": "page",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Page",
       "description": "Editable MoyaForge page source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/Page/Page.css",
@@ -1536,7 +1661,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Page/Page.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Page/Page.tsx"
         },
         {
@@ -1547,11 +1672,31 @@
       ]
     },
     {
-      "name": "playback-controls",
+      "name": "page-load-boundary",
       "type": "registry:component",
+      "title": "Recoverable page error boundary",
+      "description": "Recoverable page error boundary",
+      "dependencies": [
+        "react@>=18",
+        "lucide-react@^1.56.0"
+      ],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/routing/PageLoadBoundary.tsx",
+          "type": "registry:component",
+          "target": "~/src/routing/PageLoadBoundary.tsx"
+        }
+      ]
+    },
+    {
+      "name": "playback-controls",
+      "type": "registry:ui",
       "title": "Playback Controls",
       "description": "Editable MoyaForge playback-controls source. Components import their own CSS.",
-      "dependencies": ["lucide-react@^1.56.0", "react@>=18"],
+      "dependencies": [
+        "lucide-react@^1.56.0",
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/PlaybackControls/PlaybackControls.css",
@@ -1560,7 +1705,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/PlaybackControls/PlaybackControls.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/PlaybackControls/PlaybackControls.tsx"
         },
         {
@@ -1570,17 +1715,21 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/PlaybackControls/playbackController.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/PlaybackControls/playbackController.ts"
         }
       ]
     },
     {
       "name": "preview",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Preview",
       "description": "Editable MoyaForge preview source. Components import their own CSS.",
-      "dependencies": ["lucide-react@^1.56.0", "react@>=18", "shiki@^4.5.0"],
+      "dependencies": [
+        "lucide-react@^1.56.0",
+        "react@>=18",
+        "shiki@^4.5.0"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/CopyButton/CopyButton.css",
@@ -1589,7 +1738,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CopyButton/CopyButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CopyButton/CopyButton.tsx"
         },
         {
@@ -1599,12 +1748,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/HighlightedCode.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/HighlightedCode/HighlightedCode.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/highlightedCodeUtils.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/HighlightedCode/highlightedCodeUtils.ts"
         },
         {
@@ -1614,7 +1763,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/Preview.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/Preview.tsx"
         },
         {
@@ -1624,12 +1773,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewActions.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewActions.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewCodeToggle.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewCodeToggle.tsx"
         },
         {
@@ -1639,12 +1788,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewContent.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewContent.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewContext.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Preview/PreviewContext.ts"
         },
         {
@@ -1654,7 +1803,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewCopyButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewCopyButton.tsx"
         },
         {
@@ -1664,7 +1813,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewFooter.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewFooter.tsx"
         },
         {
@@ -1674,7 +1823,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewHeader.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewHeader.tsx"
         },
         {
@@ -1684,17 +1833,17 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewOutput.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewOutput.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewOutputToggle.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewOutputToggle.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewRefreshButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewRefreshButton.tsx"
         },
         {
@@ -1704,7 +1853,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewSource.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewSource.tsx"
         },
         {
@@ -1714,7 +1863,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewTitle.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewTitle.tsx"
         },
         {
@@ -1724,17 +1873,21 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/previewUtils.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Preview/previewUtils.ts"
         }
       ]
     },
     {
       "name": "preview-code",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Preview Code",
       "description": "Editable MoyaForge preview-code source. Components import their own CSS.",
-      "dependencies": ["lucide-react@^1.56.0", "react@>=18", "shiki@^4.5.0"],
+      "dependencies": [
+        "lucide-react@^1.56.0",
+        "react@>=18",
+        "shiki@^4.5.0"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/CodeBlock/CodeBlock.css",
@@ -1743,12 +1896,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CodeBlock/CodeBlock.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CodeBlock/CodeBlock.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/CodeBlock/CodeCopyIcon.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CodeBlock/CodeCopyIcon.tsx"
         },
         {
@@ -1758,7 +1911,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CodeGroup/CodeGroup.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CodeGroup/CodeGroup.tsx"
         },
         {
@@ -1768,7 +1921,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CodeGroup/CodeTab.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CodeGroup/CodeTab.tsx"
         },
         {
@@ -1783,7 +1936,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CopyButton/CopyButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CopyButton/CopyButton.tsx"
         },
         {
@@ -1793,12 +1946,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/HighlightedCode.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/HighlightedCode/HighlightedCode.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/highlightedCodeUtils.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/HighlightedCode/highlightedCodeUtils.ts"
         },
         {
@@ -1808,7 +1961,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/Preview.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/Preview.tsx"
         },
         {
@@ -1818,12 +1971,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewActions.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewActions.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewCodeToggle.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewCodeToggle.tsx"
         },
         {
@@ -1833,12 +1986,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewContent.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewContent.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewContext.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Preview/PreviewContext.ts"
         },
         {
@@ -1848,7 +2001,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewCopyButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewCopyButton.tsx"
         },
         {
@@ -1858,7 +2011,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewFooter.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewFooter.tsx"
         },
         {
@@ -1868,7 +2021,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewHeader.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewHeader.tsx"
         },
         {
@@ -1878,17 +2031,17 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewOutput.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewOutput.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewOutputToggle.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewOutputToggle.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewRefreshButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewRefreshButton.tsx"
         },
         {
@@ -1898,7 +2051,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewSource.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewSource.tsx"
         },
         {
@@ -1908,7 +2061,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewTitle.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewTitle.tsx"
         },
         {
@@ -1918,12 +2071,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/previewUtils.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Preview/previewUtils.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/PreviewCode/PreviewCode.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/PreviewCode/PreviewCode.tsx"
         },
         {
@@ -1933,14 +2086,14 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/PreviewCode/previewCodeUtils.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/PreviewCode/previewCodeUtils.ts"
         }
       ]
     },
     {
       "name": "preview-code-editor",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Preview Code Editor",
       "description": "Editable MoyaForge preview-code-editor source. Components import their own CSS.",
       "dependencies": [
@@ -1963,7 +2116,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CopyButton/CopyButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CopyButton/CopyButton.tsx"
         },
         {
@@ -1973,7 +2126,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/EditorContainer/EditorContainer.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/EditorContainer/EditorContainer.tsx"
         },
         {
@@ -1988,7 +2141,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/EditorPanel/EditorPanel.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/EditorPanel/EditorPanel.tsx"
         },
         {
@@ -2003,17 +2156,17 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/HighlightedCode.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/HighlightedCode/HighlightedCode.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/highlightedCodeUtils.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/HighlightedCode/highlightedCodeUtils.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/MonacoEditorPanel/MonacoEditorPanel.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/MonacoEditorPanel/MonacoEditorPanel.tsx"
         },
         {
@@ -2028,7 +2181,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/Preview.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/Preview.tsx"
         },
         {
@@ -2038,12 +2191,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewActions.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewActions.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewCodeToggle.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewCodeToggle.tsx"
         },
         {
@@ -2053,12 +2206,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewContent.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewContent.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewContext.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Preview/PreviewContext.ts"
         },
         {
@@ -2068,7 +2221,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewCopyButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewCopyButton.tsx"
         },
         {
@@ -2078,7 +2231,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewFooter.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewFooter.tsx"
         },
         {
@@ -2088,7 +2241,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewHeader.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewHeader.tsx"
         },
         {
@@ -2098,17 +2251,17 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewOutput.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewOutput.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewOutputToggle.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewOutputToggle.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewRefreshButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewRefreshButton.tsx"
         },
         {
@@ -2118,7 +2271,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewSource.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewSource.tsx"
         },
         {
@@ -2128,7 +2281,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewTitle.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewTitle.tsx"
         },
         {
@@ -2138,12 +2291,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/previewUtils.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Preview/previewUtils.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/LiveWorkspace.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/PreviewCodeEditor/LiveWorkspace.tsx"
         },
         {
@@ -2153,7 +2306,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/PreviewCodeEditor.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/PreviewCodeEditor/PreviewCodeEditor.tsx"
         },
         {
@@ -2163,7 +2316,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/alignOverflowHost.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/PreviewCodeEditor/alignOverflowHost.ts"
         },
         {
@@ -2178,7 +2331,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/ResizablePanel/ResizablePanel.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/ResizablePanel/ResizablePanel.tsx"
         },
         {
@@ -2193,12 +2346,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/ResizablePanel/resize-panel-pair.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ResizablePanel/resize-panel-pair.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/RuntimeProvider/RuntimeProvider.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/RuntimeProvider/RuntimeProvider.tsx"
         },
         {
@@ -2213,7 +2366,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/Tabs.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/Tabs.tsx"
         },
         {
@@ -2223,12 +2376,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsContent.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/TabsContent.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsContext.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Tabs/TabsContext.ts"
         },
         {
@@ -2238,7 +2391,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsList.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/TabsList.tsx"
         },
         {
@@ -2248,7 +2401,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsTrigger.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/TabsTrigger.tsx"
         },
         {
@@ -2258,12 +2411,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/runners/defaultRuntimes.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/runners/defaultRuntimes.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/runners/javascript/JavaScriptRunner.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/runners/javascript/JavaScriptRunner.ts"
         },
         {
@@ -2273,7 +2426,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/runners/python/PythonRunner.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/runners/python/PythonRunner.ts"
         },
         {
@@ -2283,17 +2436,17 @@
         },
         {
           "path": "packages/moyaforge-ui/src/runners/python/python-worker-source.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/runners/python/python-worker-source.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/runners/types.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/runners/types.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/runners/typescript/TypeScriptRunner.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/runners/typescript/TypeScriptRunner.ts"
         },
         {
@@ -2305,10 +2458,12 @@
     },
     {
       "name": "preview-inspector",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Preview Inspector",
       "description": "Editable MoyaForge preview-inspector source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/PreviewInspector/PreviewInspector.css",
@@ -2317,7 +2472,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/PreviewInspector/PreviewInspector.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/PreviewInspector/PreviewInspector.tsx"
         },
         {
@@ -2329,10 +2484,14 @@
     },
     {
       "name": "preview-interactive",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Preview Interactive",
       "description": "Editable MoyaForge preview-interactive source. Components import their own CSS.",
-      "dependencies": ["lucide-react@^1.56.0", "react@>=18", "shiki@^4.5.0"],
+      "dependencies": [
+        "lucide-react@^1.56.0",
+        "react@>=18",
+        "shiki@^4.5.0"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/CodeBlock/CodeBlock.css",
@@ -2341,12 +2500,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CodeBlock/CodeBlock.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CodeBlock/CodeBlock.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/CodeBlock/CodeCopyIcon.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CodeBlock/CodeCopyIcon.tsx"
         },
         {
@@ -2356,7 +2515,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CodeGroup/CodeGroup.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CodeGroup/CodeGroup.tsx"
         },
         {
@@ -2366,7 +2525,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CodeGroup/CodeTab.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CodeGroup/CodeTab.tsx"
         },
         {
@@ -2381,7 +2540,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CopyButton/CopyButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CopyButton/CopyButton.tsx"
         },
         {
@@ -2391,12 +2550,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/HighlightedCode.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/HighlightedCode/HighlightedCode.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/highlightedCodeUtils.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/HighlightedCode/highlightedCodeUtils.ts"
         },
         {
@@ -2406,7 +2565,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/Preview.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/Preview.tsx"
         },
         {
@@ -2416,12 +2575,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewActions.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewActions.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewCodeToggle.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewCodeToggle.tsx"
         },
         {
@@ -2431,12 +2590,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewContent.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewContent.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewContext.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Preview/PreviewContext.ts"
         },
         {
@@ -2446,7 +2605,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewCopyButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewCopyButton.tsx"
         },
         {
@@ -2456,7 +2615,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewFooter.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewFooter.tsx"
         },
         {
@@ -2466,7 +2625,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewHeader.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewHeader.tsx"
         },
         {
@@ -2476,17 +2635,17 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewOutput.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewOutput.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewOutputToggle.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewOutputToggle.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewRefreshButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewRefreshButton.tsx"
         },
         {
@@ -2496,7 +2655,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewSource.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewSource.tsx"
         },
         {
@@ -2506,7 +2665,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/PreviewTitle.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Preview/PreviewTitle.tsx"
         },
         {
@@ -2516,7 +2675,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Preview/previewUtils.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Preview/previewUtils.ts"
         },
         {
@@ -2526,7 +2685,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/PreviewInteractive/PreviewInteractive.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/PreviewInteractive/PreviewInteractive.tsx"
         },
         {
@@ -2561,7 +2720,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/ResizablePanel/ResizablePanel.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/ResizablePanel/ResizablePanel.tsx"
         },
         {
@@ -2576,17 +2735,61 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/ResizablePanel/resize-panel-pair.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ResizablePanel/resize-panel-pair.ts"
         }
       ]
     },
     {
-      "name": "resizable-panel",
+      "name": "registry-route-view",
       "type": "registry:component",
+      "title": "Router integration for lazy MDX pages",
+      "description": "Router integration for lazy MDX pages",
+      "dependencies": [
+        "react@>=18",
+        "react-router-dom@^7.18.4",
+        "@moyarich/moyaforge-mdx@^0.1.0"
+      ],
+      "registryDependencies": [
+        "@moyaforge/documentation-link",
+        "@moyaforge/use-documentation-hash",
+        "@moyaforge/page-load-boundary"
+      ],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/routing/RegistryRouteView.tsx",
+          "type": "registry:component",
+          "target": "~/src/routing/RegistryRouteView.tsx"
+        }
+      ]
+    },
+    {
+      "name": "registry-routes",
+      "type": "registry:component",
+      "title": "Generated MDX registry routes",
+      "description": "Generated MDX registry routes",
+      "dependencies": [
+        "@moyarich/moyaforge-mdx@^0.1.0"
+      ],
+      "registryDependencies": [
+        "@moyaforge/registry-route-view"
+      ],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/routing/RegistryRoutes.tsx",
+          "type": "registry:component",
+          "target": "~/src/routing/RegistryRoutes.tsx"
+        }
+      ]
+    },
+    {
+      "name": "resizable-panel",
+      "type": "registry:ui",
       "title": "Resizable Panel",
       "description": "Editable MoyaForge resizable-panel source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/ResizablePanel/ResizablePanel.css",
@@ -2595,7 +2798,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/ResizablePanel/ResizablePanel.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/ResizablePanel/ResizablePanel.tsx"
         },
         {
@@ -2610,7 +2813,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/ResizablePanel/resize-panel-pair.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/ResizablePanel/resize-panel-pair.ts"
         }
       ]
@@ -2620,11 +2823,13 @@
       "type": "registry:lib",
       "title": "Runner Javascript",
       "description": "Editable MoyaForge runner-javascript source. Components import their own CSS.",
-      "dependencies": ["quickjs-emscripten@^0.31.0"],
+      "dependencies": [
+        "quickjs-emscripten@^0.31.0"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/runners/javascript/JavaScriptRunner.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/runners/javascript/JavaScriptRunner.ts"
         },
         {
@@ -2634,7 +2839,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/runners/types.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/runners/types.ts"
         }
       ]
@@ -2648,7 +2853,7 @@
       "files": [
         {
           "path": "packages/moyaforge-ui/src/runners/python/PythonRunner.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/runners/python/PythonRunner.ts"
         },
         {
@@ -2658,12 +2863,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/runners/python/python-worker-source.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/runners/python/python-worker-source.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/runners/types.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/runners/types.ts"
         }
       ]
@@ -2673,11 +2878,14 @@
       "type": "registry:lib",
       "title": "Runner Typescript",
       "description": "Editable MoyaForge runner-typescript source. Components import their own CSS.",
-      "dependencies": ["quickjs-emscripten@^0.31.0", "sucrase@^3.35.1"],
+      "dependencies": [
+        "quickjs-emscripten@^0.31.0",
+        "sucrase@^3.35.1"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/runners/javascript/JavaScriptRunner.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/runners/javascript/JavaScriptRunner.ts"
         },
         {
@@ -2687,12 +2895,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/runners/types.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/runners/types.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/runners/typescript/TypeScriptRunner.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/runners/typescript/TypeScriptRunner.ts"
         },
         {
@@ -2704,14 +2912,16 @@
     },
     {
       "name": "runtime-provider",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Runtime Provider",
       "description": "Editable MoyaForge runtime-provider source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/RuntimeProvider/RuntimeProvider.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/RuntimeProvider/RuntimeProvider.tsx"
         },
         {
@@ -2721,14 +2931,14 @@
         },
         {
           "path": "packages/moyaforge-ui/src/runners/types.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/runners/types.ts"
         }
       ]
     },
     {
       "name": "search",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Search",
       "description": "Editable MoyaForge search source. Components import their own CSS.",
       "dependencies": [
@@ -2745,7 +2955,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Search/DocumentationSearch.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Search/DocumentationSearch.tsx"
         },
         {
@@ -2755,7 +2965,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Search/Search.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Search/Search.tsx"
         },
         {
@@ -2767,7 +2977,7 @@
     },
     {
       "name": "sidebar",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Sidebar",
       "description": "Editable MoyaForge sidebar source. Components import their own CSS.",
       "dependencies": [
@@ -2783,7 +2993,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Page/Page.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Page/Page.tsx"
         },
         {
@@ -2798,7 +3008,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/Sidebar.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Sidebar/Sidebar.tsx"
         },
         {
@@ -2808,7 +3018,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarContent.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Sidebar/SidebarContent.tsx"
         },
         {
@@ -2818,7 +3028,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarFooter.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Sidebar/SidebarFooter.tsx"
         },
         {
@@ -2828,7 +3038,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarGroup.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Sidebar/SidebarGroup.tsx"
         },
         {
@@ -2838,7 +3048,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarHeader.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Sidebar/SidebarHeader.tsx"
         },
         {
@@ -2848,7 +3058,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarItem.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Sidebar/SidebarItem.tsx"
         },
         {
@@ -2858,7 +3068,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarNavigation.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Sidebar/SidebarNavigation.tsx"
         },
         {
@@ -2868,7 +3078,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarOutline.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Sidebar/SidebarOutline.tsx"
         },
         {
@@ -2878,7 +3088,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarScrollArea.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Sidebar/SidebarScrollArea.tsx"
         },
         {
@@ -2888,7 +3098,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/SidebarSection.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Sidebar/SidebarSection.tsx"
         },
         {
@@ -2898,17 +3108,20 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Sidebar/types.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Sidebar/types.ts"
         }
       ]
     },
     {
       "name": "source",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Source",
       "description": "Editable MoyaForge source source. Components import their own CSS.",
-      "dependencies": ["react@>=18", "shiki@^4.5.0"],
+      "dependencies": [
+        "react@>=18",
+        "shiki@^4.5.0"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/HighlightedCode.css",
@@ -2917,12 +3130,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/HighlightedCode.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/HighlightedCode/HighlightedCode.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/HighlightedCode/highlightedCodeUtils.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/HighlightedCode/highlightedCodeUtils.ts"
         },
         {
@@ -2932,7 +3145,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Source/Source.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Source/Source.tsx"
         },
         {
@@ -2944,19 +3157,19 @@
     },
     {
       "name": "source-bindings",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Source Bindings",
       "description": "Editable MoyaForge source-bindings source. Components import their own CSS.",
       "dependencies": [],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/SourceBindings/createSourceIndex.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/SourceBindings/createSourceIndex.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/SourceBindings/extractTaggedCommentBindings.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/SourceBindings/extractTaggedCommentBindings.ts"
         },
         {
@@ -2966,27 +3179,29 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/SourceBindings/parseTaggedComment.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/SourceBindings/parseTaggedComment.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/SourceBindings/treeSitterBindingProvider.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/SourceBindings/treeSitterBindingProvider.ts"
         },
         {
           "path": "packages/moyaforge-ui/src/components/SourceBindings/types.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/SourceBindings/types.ts"
         }
       ]
     },
     {
       "name": "table-of-contents",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Table Of Contents",
       "description": "Editable MoyaForge table-of-contents source. Components import their own CSS.",
-      "dependencies": ["react@>=18"],
+      "dependencies": [
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/TableOfContents/TableOfContents.css",
@@ -2995,7 +3210,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/TableOfContents/TableOfContents.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/TableOfContents/TableOfContents.tsx"
         },
         {
@@ -3007,10 +3222,13 @@
     },
     {
       "name": "tabs",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Tabs",
       "description": "Editable MoyaForge tabs source. Components import their own CSS.",
-      "dependencies": ["lucide-react@^1.56.0", "react@>=18"],
+      "dependencies": [
+        "lucide-react@^1.56.0",
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/Tabs.css",
@@ -3019,7 +3237,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/Tabs.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/Tabs.tsx"
         },
         {
@@ -3029,12 +3247,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsContent.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/TabsContent.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsContext.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Tabs/TabsContext.ts"
         },
         {
@@ -3044,7 +3262,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsList.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/TabsList.tsx"
         },
         {
@@ -3054,7 +3272,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsTrigger.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/TabsTrigger.tsx"
         },
         {
@@ -3066,7 +3284,7 @@
     },
     {
       "name": "type-fox-editor-panel",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Type Fox Editor Panel",
       "description": "Editable MoyaForge type-fox-editor-panel source. Components import their own CSS.",
       "dependencies": [
@@ -3082,7 +3300,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/CopyButton/CopyButton.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/CopyButton/CopyButton.tsx"
         },
         {
@@ -3092,7 +3310,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/EditorContainer/EditorContainer.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/EditorContainer/EditorContainer.tsx"
         },
         {
@@ -3107,7 +3325,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/EditorPanel/EditorPanel.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/EditorPanel/EditorPanel.tsx"
         },
         {
@@ -3122,7 +3340,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/Tabs.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/Tabs.tsx"
         },
         {
@@ -3132,12 +3350,12 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsContent.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/TabsContent.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsContext.ts",
-          "type": "registry:file",
+          "type": "registry:lib",
           "target": "~/src/components/ui/Tabs/TabsContext.ts"
         },
         {
@@ -3147,7 +3365,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsList.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/TabsList.tsx"
         },
         {
@@ -3157,7 +3375,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/Tabs/TabsTrigger.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/Tabs/TabsTrigger.tsx"
         },
         {
@@ -3167,7 +3385,7 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/TypeFoxEditorPanel/TypeFoxEditorPanel.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/TypeFoxEditorPanel/TypeFoxEditorPanel.tsx"
         },
         {
@@ -3178,11 +3396,31 @@
       ]
     },
     {
+      "name": "use-documentation-hash",
+      "type": "registry:hook",
+      "title": "Scroll to documentation URL fragments",
+      "description": "Scroll to documentation URL fragments",
+      "dependencies": [
+        "react@>=18",
+        "react-router-dom@^7.18.4"
+      ],
+      "files": [
+        {
+          "path": "packages/moyaforge-ui/src/routing/useDocumentationHash.ts",
+          "type": "registry:hook",
+          "target": "~/src/routing/useDocumentationHash.ts"
+        }
+      ]
+    },
+    {
       "name": "version-picker",
-      "type": "registry:component",
+      "type": "registry:ui",
       "title": "Version Picker",
       "description": "Editable MoyaForge version-picker source. Components import their own CSS.",
-      "dependencies": ["lucide-react@^1.56.0", "react@>=18"],
+      "dependencies": [
+        "lucide-react@^1.56.0",
+        "react@>=18"
+      ],
       "files": [
         {
           "path": "packages/moyaforge-ui/src/components/VersionPicker/VersionPicker.css",
@@ -3191,145 +3429,13 @@
         },
         {
           "path": "packages/moyaforge-ui/src/components/VersionPicker/VersionPicker.tsx",
-          "type": "registry:file",
+          "type": "registry:ui",
           "target": "~/src/components/ui/VersionPicker/VersionPicker.tsx"
         },
         {
           "path": "packages/moyaforge-ui/src/components/VersionPicker/index.ts",
           "type": "registry:file",
           "target": "~/src/components/ui/VersionPicker/index.ts"
-        }
-      ]
-    },
-    {
-      "name": "documentation-link",
-      "type": "registry:component",
-      "title": "Router-aware documentation links",
-      "description": "Router-aware documentation links",
-      "dependencies": [
-        "react@>=18",
-        "react-router-dom@^7.18.4",
-        "@moyarich/moyaforge-mdx@^0.1.0"
-      ],
-      "files": [
-        {
-          "path": "packages/moyaforge-ui/src/routing/DocumentationLink.tsx",
-          "type": "registry:file",
-          "target": "~/src/routing/DocumentationLink.tsx"
-        },
-        {
-          "path": "packages/moyaforge-ui/src/routing/documentation-links.ts",
-          "type": "registry:file",
-          "target": "~/src/routing/documentation-links.ts"
-        }
-      ]
-    },
-    {
-      "name": "use-documentation-hash",
-      "type": "registry:hook",
-      "title": "Scroll to documentation URL fragments",
-      "description": "Scroll to documentation URL fragments",
-      "dependencies": ["react@>=18", "react-router-dom@^7.18.4"],
-      "files": [
-        {
-          "path": "packages/moyaforge-ui/src/routing/useDocumentationHash.ts",
-          "type": "registry:file",
-          "target": "~/src/routing/useDocumentationHash.ts"
-        }
-      ]
-    },
-    {
-      "name": "page-load-boundary",
-      "type": "registry:component",
-      "title": "Recoverable page error boundary",
-      "description": "Recoverable page error boundary",
-      "dependencies": ["react@>=18", "lucide-react@^1.56.0"],
-      "files": [
-        {
-          "path": "packages/moyaforge-ui/src/routing/PageLoadBoundary.tsx",
-          "type": "registry:file",
-          "target": "~/src/routing/PageLoadBoundary.tsx"
-        }
-      ]
-    },
-    {
-      "name": "registry-route-view",
-      "type": "registry:lib",
-      "title": "Router integration for lazy MDX pages",
-      "description": "Router integration for lazy MDX pages",
-      "dependencies": [
-        "react@>=18",
-        "react-router-dom@^7.18.4",
-        "@moyarich/moyaforge-mdx@^0.1.0"
-      ],
-      "registryDependencies": [
-        "@moyaforge/documentation-link",
-        "@moyaforge/use-documentation-hash",
-        "@moyaforge/page-load-boundary"
-      ],
-      "files": [
-        {
-          "path": "packages/moyaforge-ui/src/routing/RegistryRouteView.tsx",
-          "type": "registry:file",
-          "target": "~/src/routing/RegistryRouteView.tsx"
-        }
-      ]
-    },
-    {
-      "name": "registry-routes",
-      "type": "registry:lib",
-      "title": "Generated MDX registry routes",
-      "description": "Generated MDX registry routes",
-      "dependencies": ["@moyarich/moyaforge-mdx@^0.1.0"],
-      "registryDependencies": ["@moyaforge/registry-route-view"],
-      "files": [
-        {
-          "path": "packages/moyaforge-ui/src/routing/RegistryRoutes.tsx",
-          "type": "registry:file",
-          "target": "~/src/routing/RegistryRoutes.tsx"
-        }
-      ]
-    },
-    {
-      "name": "create-content-routing",
-      "type": "registry:lib",
-      "title": "Documentation route matching and lookup utilities",
-      "description": "Documentation route matching and lookup utilities",
-      "dependencies": ["@moyarich/moyaforge-mdx@^0.1.0"],
-      "files": [
-        {
-          "path": "packages/moyaforge-ui/src/routing/createContentRouting.ts",
-          "type": "registry:file",
-          "target": "~/src/routing/createContentRouting.ts"
-        }
-      ]
-    },
-    {
-      "name": "content-routing",
-      "type": "registry:lib",
-      "title": "React content router and navigation hooks",
-      "description": "React content router and navigation hooks",
-      "dependencies": ["react@>=18", "react-router-dom@^7.18.4"],
-      "registryDependencies": ["@moyaforge/create-content-routing"],
-      "files": [
-        {
-          "path": "packages/moyaforge-ui/src/routing/content-routing.tsx",
-          "type": "registry:file",
-          "target": "~/src/routing/content-routing.tsx"
-        }
-      ]
-    },
-    {
-      "name": "headless-docs-routes",
-      "type": "registry:lib",
-      "title": "Render embedded documentation without styling",
-      "description": "Render embedded documentation without styling",
-      "dependencies": ["react@>=18"],
-      "files": [
-        {
-          "path": "packages/moyaforge-ui/src/routing/HeadlessDocsRoutes.tsx",
-          "type": "registry:file",
-          "target": "~/src/routing/HeadlessDocsRoutes.tsx"
         }
       ]
     }

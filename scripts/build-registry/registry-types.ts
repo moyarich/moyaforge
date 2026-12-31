@@ -5,7 +5,27 @@ export interface RegistryManifest {
 }
 
 /** A package root from which the registry can discover and install components. */
+export type RegistryType =
+  | "registry:ui"
+  | "registry:component"
+  | "registry:block"
+  | "registry:hook"
+  | "registry:lib"
+  | "registry:page"
+  | "registry:file"
+  | "registry:item"
+  | "registry:style"
+  | "registry:theme"
+  | "registry:font"
+  | "registry:base";
+
 export interface RegistryComponentSource {
+  /** Default classification for discovered entries. */
+  type?: RegistryType;
+  /** Override classifications by entry folder name. */
+  types?: Readonly<Record<string, RegistryType>>;
+  /** Installation root for entries discovered in this source. */
+  target?: string;
   /** Workspace-relative package directory containing package.json. */
   packagePath: string;
   /** Package-relative component directory; defaults to src/components. */
@@ -16,6 +36,9 @@ export interface RegistryComponentSource {
 }
 
 export interface SourceContext {
+  type: RegistryType;
+  types: Readonly<Record<string, RegistryType>>;
+  target: string;
   sourceRoot: string;
   componentRoot: string;
   declared: Record<string, string>;
@@ -28,17 +51,18 @@ export interface RegistrySpec {
   source: SourceContext;
   template?: boolean;
   utility?: boolean;
+  type?: RegistryType;
 }
 
 export interface RegistryFile {
   path: string;
-  type: "registry:file";
+  type: RegistryType;
   target: string;
 }
 
 export interface RegistryItem {
   name: string;
-  type: "registry:block" | "registry:component" | "registry:lib" | "registry:hook";
+  type: RegistryType;
   title: string;
   description: string;
   docs?: string;

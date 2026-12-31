@@ -12,6 +12,8 @@ import { updateRegistryOutput } from "./output.ts";
 
 /** Paths are relative to the workspace root supplied by the caller. */
 export interface BuildRegistryOptions {
+  /** Additional registry manifests, relative to the workspace root. */
+  manifests?: readonly string[];
   name?: string;
   homepage?: string;
   check?: boolean;
@@ -32,6 +34,7 @@ export async function buildRegistry(
     check = false,
     outputFile = "registry.json",
     legacyStylesDir = false,
+    manifests = [],
     ...sources
   }: BuildRegistryOptions = {},
 ) {
@@ -44,43 +47,22 @@ export async function buildRegistry(
     items.push(await buildItem(context, name, spec));
   }
 
-  // Include CLI-installable hooks and routing, maintained outside the component scanner.
-  const extraFile = resolve(context.root, "registry/routing.json");
-  let supplemental: RegistryItem[] = [];
-  try {
-    const parsed: unknown = JSON.parse(await readFile(extraFile, "utf8"));
-    if (
-      !parsed ||
-      typeof parsed !== "object" ||
-      !("items" in parsed) ||
-      !Array.isArray(parsed.items)
-    )
-      throw Error("Invalid routing registry manifest");
-    supplemental = parsed.items as RegistryItem[];
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-  }
-  for (const item of supplemental) {
-    if (!item.name || items.some((existing) => existing.name === item.name))
-      throw Error(`Duplicate or invalid registry item: ${item.name}`);
-    if (!item.files?.length)
-      throw Error(`Registry item has no files: ${item.name}`);
-    for (const file of item.files) {
-      const sourcePrefix = "packages/moyaforge-ui/src/routing/";
-      const targetPrefix = "~/src/routing/";
-      const sourceName = file.path.slice(sourcePrefix.length);
-      const targetName = file.target.slice(targetPrefix.length);
-      if (
-        !file.path.startsWith(sourcePrefix) ||
-        !file.target.startsWith(targetPrefix) ||
-        sourceName !== targetName ||
-        !/^[A-Za-z][A-Za-z0-9._-]+$/.test(sourceName) ||
-        (!sourceName.endsWith(".ts") && !sourceName.endsWith(".tsx"))
-      )
-        throw Error(`Invalid routing source or target: ${item.name}`);
-      await readFile(resolve(context.root, file.path), "utf8");
+  // Explicit registry items can supplement discovery without source-specific rules.
+  for (const manifest of manifests) {
+    const parsed = JSON.parse(await readFile(resolve(context.root, manifest), "utf8"));
+    if (!Array.isArray(parsed.items)) throw Error("Invalid registry manifest: " + manifest);
+    for (const item of parsed.items as RegistryItem[]) {
+      if (!item.name || items.some((existing) => existing.name === item.name))
+        throw Error("Duplicate or invalid registry item: " + item.name);
+      if (!item.files?.length) throw Error("Registry item has no files: " + item.name);
+      for (const file of item.files) {
+        if (file.path.startsWith("/") || file.path.includes("\\") || file.path.split("/").includes("..") ||
+            !file.target.startsWith("~/") || file.target.split("/").includes(".."))
+          throw Error("Invalid registry source or target: " + file.path);
+        await readFile(resolve(context.root, file.path), "utf8");
+      }
+      items.push(item);
     }
-    items.push(item);
   }
   items.sort((a, b) => a.name.localeCompare(b, "en"));
 

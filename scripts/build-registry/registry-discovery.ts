@@ -32,6 +32,7 @@ export async function discoverSpecs(ctx: BuildContext) {
         add(source.nameOverrides[folderName] ?? kebab(folderName), {
           entry: resolve(folder, entry.name),
           source,
+          type: source.types[folderName] ?? source.type,
         });
       }
     }
