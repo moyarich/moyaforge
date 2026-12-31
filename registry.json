@@ -2142,14 +2142,14 @@
           "target": "~/src/components/ui/Preview/previewUtils.ts"
         },
         {
-          "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/PreviewCodeEditor.css",
-          "type": "registry:file",
-          "target": "~/src/components/ui/PreviewCodeEditor/PreviewCodeEditor.css"
-        },
-        {
           "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/LiveWorkspace.tsx",
           "type": "registry:file",
           "target": "~/src/components/ui/PreviewCodeEditor/LiveWorkspace.tsx"
+        },
+        {
+          "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/PreviewCodeEditor.css",
+          "type": "registry:file",
+          "target": "~/src/components/ui/PreviewCodeEditor/PreviewCodeEditor.css"
         },
         {
           "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/PreviewCodeEditor.tsx",
