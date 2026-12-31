@@ -40,7 +40,7 @@ export async function createProject(options: InstallOptions): Promise<void> {
     registries,
     names: [
       "registry-routes",
-      "create-content-routing",
+      ...(search ? ["create-content-routing"] : []),
       "documentation-site",
       "sidebar",
       "doc-outline",

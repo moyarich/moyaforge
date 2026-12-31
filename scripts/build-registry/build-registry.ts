@@ -49,7 +49,12 @@ export async function buildRegistry(
   let supplemental: RegistryItem[] = [];
   try {
     const parsed: unknown = JSON.parse(await readFile(extraFile, "utf8"));
-    if (!parsed || typeof parsed !== "object" || !("items" in parsed) || !Array.isArray(parsed.items))
+    if (
+      !parsed ||
+      typeof parsed !== "object" ||
+      !("items" in parsed) ||
+      !Array.isArray(parsed.items)
+    )
       throw Error("Invalid routing registry manifest");
     supplemental = parsed.items as RegistryItem[];
   } catch (error) {
@@ -58,7 +63,8 @@ export async function buildRegistry(
   for (const item of supplemental) {
     if (!item.name || items.some((existing) => existing.name === item.name))
       throw Error(`Duplicate or invalid registry item: ${item.name}`);
-    if (!item.files?.length) throw Error(`Registry item has no files: ${item.name}`);
+    if (!item.files?.length)
+      throw Error(`Registry item has no files: ${item.name}`);
     for (const file of item.files) {
       if (
         !file.path.startsWith("packages/moyaforge-ui/src/routing/") ||

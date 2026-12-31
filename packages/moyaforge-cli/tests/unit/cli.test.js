@@ -673,3 +673,29 @@ test("fresh scaffolds use the maintained workspace dependency ranges", async () 
   expect(manifest.dependencies).not.toHaveProperty("@moyarich/moyaforge-ui");
   expect(manifest.devDependencies).not.toHaveProperty("@moyarich/moyaforge-ui");
 });
+
+test("registry routing installs independently and scaffolds its local imports", async () => {
+  const root = await project();
+  const plan = await planComponentInstallation({
+    root,
+    names: ["registry-routes"],
+    registry: repository,
+  });
+  expect(plan.items).toContain("documentation-link");
+  expect(plan.items).toContain("use-documentation-hash");
+  expect(plan.items.at(-1)).toBe("registry-routes");
+  expect(plan.dependencies.some((name) =>
+    /^@moyarich\/moyaforge(?:@|\/)($|[^-])/.test(name),
+  )).toBe(false);
+  expect(plan.files.some((file) => file.path === join(root, "src/routing/RegistryRoutes.tsx"))).toBe(true);
+  expect(plan.files.some((file) => file.path === join(root, "src/routing/PageLoadBoundary.tsx"))).toBe(true);
+  const generated = run(root, "init", "--app-dir", ".", "--no-install");
+  expect(generated.status, generated.stderr).toBe(0);
+  expect(await read(root, "src/routing/RegistryRoutes.tsx")).toContain("RegistryRouteView");
+  expect(await read(root, "src/App.tsx")).toContain('from "./routing/RegistryRoutes.js"');
+  expect(await read(root, "src/mdx-provider.tsx")).toContain('from "./routing/DocumentationLink.js"');
+  expect(await read(root, "src/SearchAdapter.tsx")).toContain('from "./routing/createContentRouting.js"');
+  const manifest = JSON.parse(await read(root, "package.json"));
+  expect(manifest.dependencies).not.toHaveProperty("@moyarich/moyaforge");
+  expect(manifest.dependencies).not.toHaveProperty("@moyarich/moyaforge-ui");
+});
