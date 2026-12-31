@@ -1,3 +1,4 @@
+import { alignOverflowHost } from "../../../packages/moyaforge-ui/src/components/PreviewCodeEditor/alignOverflowHost.js";
 import "@moyarich/moyaforge-monaco/styles.css";
 import { MonacoEditorReact, type MonacoEditorReactProps } from "@moyarich/moyaforge-monaco/components/MonacoEditorReact";
 import BigOEditor from "../../../packages/moyaforge-ui/docs/01-components/245-jsxgraph-board/60-big-o-notation/BigOEditor.tsx";
@@ -63,7 +64,12 @@ function MdxPreviewCodeEditor({
 }: ComponentProps<typeof PreviewCodeEditor> & { preview?: string }) {
   if (preview === "big-o") return <BigOEditor {...props} />;
   return <PreviewCodeEditor {...props} renderEditor={({ files, activeFile, onFileChange, readOnly, theme, options, decorations, overflowHost }) => (
-    <MonacoEditorReact files={files} activeFile={activeFile.name} onFileChange={onFileChange} readOnly={readOnly} height="100%" theme={theme} options={{ ...options, overflowWidgetsDomNode: overflowHost } as MonacoEditorReactProps["options"]} decorations={decorations as MonacoEditorReactProps["decorations"]} />
+    <MonacoEditorReact files={files} activeFile={activeFile.name} onFileChange={onFileChange} readOnly={readOnly} height="100%" theme={theme} onMount={(editor) => {
+            if (!options?.fixedOverflowWidgets) {
+              editor.onDidDispose(alignOverflowHost(editor.getContainerDomNode(), overflowHost));
+            }
+          }}
+          options={{ ...options, overflowWidgetsDomNode: overflowHost } as MonacoEditorReactProps["options"]} decorations={decorations as MonacoEditorReactProps["decorations"]} />
   )} />;
 }
 

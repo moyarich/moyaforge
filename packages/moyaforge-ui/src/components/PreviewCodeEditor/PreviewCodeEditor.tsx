@@ -333,7 +333,20 @@ export function PreviewCodeEditor<T = unknown>({
         );
       }}
       renderEditor={(state) => renderEditor ? renderEditor({
-        ...state, theme, options, overflowHost: overlayHost,
+        ...state,
+        theme,
+        overflowHost: overlayHost,
+        options: {
+          fixedOverflowWidgets: false,
+          useShadowDOM: true,
+          automaticLayout: true,
+          ...options,
+          hover: {
+            sticky: true,
+            hidingDelay: 1000,
+            ...(typeof options?.hover === "object" ? options.hover : {}),
+          },
+        },
         decorations: Object.fromEntries(editorFiles.map(file => [file.name, [
           ...(decorations?.[file.name] ?? []),
           ...highlights.filter(range => range.file === file.name).map(range => ({

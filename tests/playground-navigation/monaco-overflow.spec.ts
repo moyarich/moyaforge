@@ -447,7 +447,8 @@ test("Dynamic Array header playback reveals highlights without scrolling the pag
     await expect.poll(centered).toBeLessThan(2);
     const offset = await source.evaluate((node) => node.scrollTop);
     if (name === "Last step") expect(offset).toBeGreaterThan(initial);
-    else expect(offset).toBeCloseTo(initial, 0);
+    // Centering fractional line heights can round to adjacent CSS pixels.
+    else expect(Math.abs(offset - initial)).toBeLessThanOrEqual(1);
     expect(await page.evaluate(() => window.scrollY)).toBe(pageTop);
   }
 });
