@@ -6,6 +6,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-30
+
 ### Added
 
 - Expose `createSourceDecorations` and source annotation types through the React editor entry point to group native decorations by file.
@@ -77,7 +79,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Customize language workers, TypeScript compiler options, module paths and additional declaration libraries.
 - Supply React and React DOM type declarations to editors through Vite for typed code completion.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.5...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.6...HEAD
+[0.1.6]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.5...%40moyarich%2Fmoyaforge-monaco%400.1.6
 [0.1.5]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.4...%40moyarich%2Fmoyaforge-monaco%400.1.5
 [0.1.4]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.3...%40moyarich%2Fmoyaforge-monaco%400.1.4
 [0.1.3]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-monaco%400.1.2...%40moyarich%2Fmoyaforge-monaco%400.1.3
