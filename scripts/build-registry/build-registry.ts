@@ -60,8 +60,12 @@ export async function buildRegistry(
       throw Error(`Duplicate or invalid registry item: ${item.name}`);
     if (!item.files?.length) throw Error(`Registry item has no files: ${item.name}`);
     for (const file of item.files) {
-      if (!/^packages\\/moyaforge-ui\\/src\\/routing\\/[A-Za-z][A-Za-z0-9.\\-]*\\.(?:ts|tsx)$/.test(file.path) ||
-          !/^~\\/src\\/routing\\/[A-Za-z][A-Za-z0-9.\\-]*\\.(?:ts|tsx)$/.test(file.target))
+      if (
+        !file.path.startsWith("packages/moyaforge-ui/src/routing/") ||
+        !file.target.startsWith("~/src/routing/") ||
+        !/^[A-Za-z][A-Za-z0-9.-]*\\.(?:ts|tsx)$/.test(file.path.slice("packages/moyaforge-ui/src/routing/".length)) ||
+        !/^[A-Za-z][A-Za-z0-9.-]*\\.(?:ts|tsx)$/.test(file.target.slice("~/src/routing/".length))
+      )
         throw Error(`Invalid routing source or target: ${item.name}`);
       await readFile(resolve(context.root, file.path), "utf8");
     }
