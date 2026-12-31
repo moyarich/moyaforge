@@ -9,22 +9,23 @@ Callouts set important information apart from the main instructions. Use a note 
 
 ## Installation
 
-<CodeGroup label="Install Custom Block">
-<CodeTab label="MoyaForge CLI">
+:::: code-group Install Custom Block
 
+::: tab MoyaForge CLI
 ```sh
 npx @moyarich/moyaforge-cli@latest add custom-block
 ```
 
-</CodeTab>
-<CodeTab label="shadcn">
+:::
 
+::: tab shadcn
 ```sh
 npx shadcn@latest add moyarich/moyaforge/custom-block
 ```
 
-</CodeTab>
-</CodeGroup>
+:::
+
+::::
 
 ## Register admonitions
 
@@ -97,13 +98,15 @@ Leave a blank line before the message and close the callout with another `:::`.
 
 - [Warning](/ui/components/custom-block/warning)
 
-```md filename="src/warning.mdx"
+::::preview-code[Warning callout]
+
 ::: warning Before you continue
 
 Save a backup before changing your settings.
 
 :::
-```
+
+::::
 
 ---
 

@@ -9,26 +9,53 @@ Present related code examples in tabs, such as install commands for different pa
 
 ## Installation
 
-<CodeGroup label="Install Code Group">
-<CodeTab label="MoyaForge CLI">
+:::: code-group Install Code Group
 
+::: tab MoyaForge CLI
 ```sh
 npx @moyarich/moyaforge-cli@latest add code-group
 ```
 
-</CodeTab>
-<CodeTab label="shadcn">
+:::
 
+::: tab shadcn
 ```sh
 npx shadcn@latest add moyarich/moyaforge/code-group
 ```
 
-</CodeTab>
-</CodeGroup>
+:::
+
+::::
 
 The installer copies the component source and CSS into your project.
 
-## Usage
+## Markdown usage
+
+:::::preview-code[Package managers]
+
+:::: code-group Package managers
+
+::: tab npm
+
+```bash
+npm install react
+```
+
+:::
+
+::: tab pnpm
+
+```bash
+pnpm add react
+```
+
+:::
+
+::::
+
+:::::
+
+## React usage
 
 The examples use `@/` as an alias for `src/`. Use a relative import if your app has no alias configured.
 
