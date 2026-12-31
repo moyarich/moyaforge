@@ -38,11 +38,12 @@ export interface RegistryFile {
 
 export interface RegistryItem {
   name: string;
-  type: "registry:block" | "registry:component" | "registry:lib";
+  type: "registry:block" | "registry:component" | "registry:lib" | "registry:hook";
   title: string;
   description: string;
   docs?: string;
   dependencies: string[];
+  registryDependencies?: string[];
   files: RegistryFile[];
 }
 
