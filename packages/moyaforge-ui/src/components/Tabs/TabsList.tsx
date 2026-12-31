@@ -58,7 +58,7 @@ export function TabsList({
         : new ResizeObserver(update);
     observer?.observe(element);
     if (element.parentElement) observer?.observe(element.parentElement);
-    for (const child of element.children) observer?.observe(child);
+    for (const child of Array.from(element.children)) observer?.observe(child);
     window.addEventListener("resize", update);
 
     return () => {

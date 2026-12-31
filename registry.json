@@ -2147,6 +2147,11 @@
           "target": "~/src/components/ui/PreviewCodeEditor/PreviewCodeEditor.css"
         },
         {
+          "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/LiveWorkspace.tsx",
+          "type": "registry:file",
+          "target": "~/src/components/ui/PreviewCodeEditor/LiveWorkspace.tsx"
+        },
+        {
           "path": "packages/moyaforge-ui/src/components/PreviewCodeEditor/PreviewCodeEditor.tsx",
           "type": "registry:file",
           "target": "~/src/components/ui/PreviewCodeEditor/PreviewCodeEditor.tsx"
