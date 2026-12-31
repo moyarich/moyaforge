@@ -1,6 +1,6 @@
 {
   "name": "@moyarich/moyaforge-search-sqlite",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": false,
   "type": "module",
   "description": "Standalone SQLite-backed documentation search indexing and querying",
