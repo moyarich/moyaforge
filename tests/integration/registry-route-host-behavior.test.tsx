@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { ErrorBoundary } from "../../packages/moyaforge/src/routing/PageLoadBoundary.js";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -98,4 +99,16 @@ test("docs prefix does not capture similarly named host routes", () => {
 
 test("unknown nested docs paths render the docs-specific missing page", () => {
   expect(render("/docs/unknown/nested")).toContain("Missing documentation");
+});
+
+test("page boundary clears captured errors only when the route changes", () => {
+  const error = new Error("Page failed");
+  const state = { error, resetKey: "/docs" };
+  expect(
+    ErrorBoundary.getDerivedStateFromProps({ resetKey: "/docs" }, state),
+  ).toBeNull();
+  expect(
+    ErrorBoundary.getDerivedStateFromProps({ resetKey: "/docs/hidden" }, state),
+  ).toEqual({ error: null, resetKey: "/docs/hidden" });
+  expect(ErrorBoundary.getDerivedStateFromError(error)).toEqual({ error });
 });
