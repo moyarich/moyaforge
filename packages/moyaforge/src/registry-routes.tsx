@@ -12,6 +12,8 @@ export interface RegistryRoutesProps {
   notFound?: ReactNode;
   /** Fallback displayed while a lazy page loads. */
   fallback?: ReactNode;
+  /** Show page-load exception details in the error fallback. */
+  showErrorDetails?: boolean;
   /** Wrap or customize a page using its registry metadata and rendered content. */
   renderPage?: (page: RegistryPage, content: ReactNode) => ReactNode;
 }
