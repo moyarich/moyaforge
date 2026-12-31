@@ -8,8 +8,17 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ### Added
 
-- Provide CLI-installable documentation routing, the route-aware page error boundary, router-aware documentation links, and the documentation hash hook through shadcn-compatible registry entries. UI source is independent of the MoyaForge core package.
+- Add documentation routing, router-aware links and hash navigation hooks as CLI-installable registry items and `./routing/*` package exports, without a dependency on the core package.
 - Add optional `autoRun` to `PreviewCodeEditor` to execute initial source on mount in explicit execution mode. Subsequent edits still require manual execution.
+
+### Fixed
+
+- Reset page-load errors when the route changes and support optional error details.
+- Observe tab children without requiring `DOM.Iterable`.
+
+### Changed
+
+- Extract `LiveWorkspace` into its own source file and include it in the component registry.
 
 ## [0.4.0] - 2026-12-30
 

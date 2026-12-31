@@ -14,6 +14,11 @@
       "default": "./dist/components/*/index.js"
     },
     "./components/*.css": "./dist/components/*.css",
+    "./routing/*": {
+      "types": "./dist/routing/*.d.ts",
+      "import": "./dist/routing/*.js",
+      "default": "./dist/routing/*.js"
+    },
     "./styles.css": "./dist/styles.css"
   },
   "files": [
@@ -57,12 +62,16 @@
     "@moyarich/console-addon-data-export": "^0.3.0"
   },
   "peerDependencies": {
+    "@moyarich/moyaforge-mdx": "^0.1.0",
     "react": ">=18",
     "react-router-dom": "^7.18.4",
     "@moyarich/moyaforge-monaco": "^0.2.0",
     "react-dom": ">=18"
   },
   "peerDependenciesMeta": {
+    "@moyarich/moyaforge-mdx": {
+      "optional": true
+    },
     "react-router-dom": {
       "optional": true
     },

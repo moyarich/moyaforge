@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from "react-router-dom";
-import { RegistryRoutes } from "../../../../packages/moyaforge-ui/src/routing/RegistryRoutes.js";
+import { RegistryRoutes } from "@moyarich/moyaforge-ui/routing/RegistryRoutes";
 import { Loading } from "./Shell/Loading.tsx";
 import { PlaygroundShell } from "./Shell/PlaygroundShell.tsx";
 

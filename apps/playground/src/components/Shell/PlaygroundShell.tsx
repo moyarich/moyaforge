@@ -7,7 +7,7 @@ import {
   DocOutline,
 } from "../../../../../packages/moyaforge-ui/src/components/DocOutline/index.ts";
 import type { RegistryPage } from "@moyarich/moyaforge-mdx";
-import { createContentRouting } from "../../../../../packages/moyaforge-ui/src/routing/createContentRouting.js";
+import { createContentRouting } from "@moyarich/moyaforge";
 import { buildDocumentationGroups } from "@moyarich/moyaforge-mdx/navigation";
 import registry from "../../../registry.config.ts";
 import { PlaygroundVersionPicker } from "./PlaygroundVersionPicker.tsx";

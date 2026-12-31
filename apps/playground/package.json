@@ -21,6 +21,7 @@
     "@moyarich/console-core": "^0.3.0",
     "@moyarich/moyaforge": "*",
     "@moyarich/moyaforge-mdx": "*",
+    "@moyarich/moyaforge-ui": "*",
     "@moyarich/moyaforge-monaco": "*",
     "@moyarich/moyaforge-search-sqlite": "*",
     "@typefox/monaco-editor-react": "^8.0.2",
@@ -39,8 +40,8 @@
     "web-tree-sitter": "0.25.10"
   },
   "scripts": {
-    "dev": "npm run build --workspace @moyarich/moyaforge-monaco && npm run build --workspace @moyarich/moyaforge && npm run build --workspace @moyarich/moyaforge-mdx && npm run build --workspace @moyarich/moyaforge-search-sqlite && vite --host 0.0.0.0",
-    "build": "npm run build --workspace @moyarich/moyaforge-monaco && npm run build --workspace @moyarich/moyaforge && npm run build --workspace @moyarich/moyaforge-mdx && npm run build --workspace @moyarich/moyaforge-search-sqlite && vite build",
+    "dev": "npm run build --workspace @moyarich/moyaforge-monaco && npm run build --workspace @moyarich/moyaforge && npm run build --workspace @moyarich/moyaforge-mdx && npm run build --workspace @moyarich/moyaforge-search-sqlite && npm run build --workspace @moyarich/moyaforge-ui && vite --host 0.0.0.0",
+    "build": "npm run build --workspace @moyarich/moyaforge-monaco && npm run build --workspace @moyarich/moyaforge && npm run build --workspace @moyarich/moyaforge-mdx && npm run build --workspace @moyarich/moyaforge-search-sqlite && npm run build --workspace @moyarich/moyaforge-ui && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "check:links": "npm run build --workspace @moyarich/moyaforge-mdx && node ./scripts/check-links.ts",
     "test": "vitest run",
