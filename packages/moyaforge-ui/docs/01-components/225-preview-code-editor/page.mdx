@@ -50,6 +50,8 @@ Provide `usageSource` when the Code view should include a read-only tab with the
 
 For live previews, set `layout="split-vertical"` to place the editor above the preview. Use `verticalEditorSize={28}` to give the editor 28% of the vertical split. The initial share defaults to 50% and accepts values from 20 to 80. The default `"split"` places them side by side. You can also start with `"code"` or `"preview"`. The toolbar switches views, and **Reset workspace layout** restores the initial layout.
 
+For runnable documentation examples, set `autoRun` and `showOutput` to execute the initial program when the component mounts and display its results. Subsequent edits still require Run. Enable automatic execution only for trusted initial source.
+
 ## Props
 
 | Prop | Type | Default | Required | Description |
@@ -69,6 +71,7 @@ For live previews, set `layout="split-vertical"` to place the editor above the p
 | `runtimes` | `readonly CodeRuntime[]` | [] | No | Local runtime adapters overriding inherited and default adapters. |
 | `onExecutionEvent` | `(event: ExecutionEvent) => void` | — | No | Receives events emitted by registered runtimes. |
 | `outputLabel` | `string` | Output or Console | No | Output panel label; Output when a custom renderer is supplied. |
+| `autoRun` | `boolean` | false | No | Execute initial source on mount in explicit execution mode. |
 | `showOutput` | `boolean` | false | No | Synchronizes output panel visibility. |
 | `onOutputChange` | `(visible: boolean) => void` | — | No | Reports output visibility changes. |
 | `showBreadcrumbs` | `boolean` | false | No | Show editor breadcrumbs. |
