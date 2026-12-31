@@ -78,7 +78,7 @@ class RenderBoundary extends React.Component<
 export default function Example() {
   return (
     <PreviewCodeEditor
-        renderEditor={({ files, activeFile, onFileChange, readOnly, theme, options, decorations, overflowHost }) => (
+        renderEditor={({ files, activeFile, onFileChange, readOnly, theme, options, decorations, overflowHost, onMount }) => (
           <MonacoEditorReact
             files={files}
             activeFile={activeFile.name}
@@ -86,6 +86,7 @@ export default function Example() {
             readOnly={readOnly || activeFile.readOnly}
             height="100%"
             theme={theme}
+            onMount={onMount}
             options={{ ...options, overflowWidgetsDomNode: overflowHost } as MonacoEditorReactProps["options"]}
             decorations={decorations as MonacoEditorReactProps["decorations"]}
           />

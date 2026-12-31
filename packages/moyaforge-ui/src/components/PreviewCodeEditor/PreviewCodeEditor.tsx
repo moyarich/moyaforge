@@ -1,3 +1,4 @@
+import { alignOverflowHost } from "./alignOverflowHost.js";
 import type { CodeHighlight } from "../HighlightedCode/highlightedCodeUtils.js";
 export type { CodeHighlight } from "../HighlightedCode/highlightedCodeUtils.js";
 import {
@@ -23,6 +24,11 @@ export interface PreviewEditorRenderProps extends EditorPanelRenderProps<Preview
   options?: Record<string, unknown>;
   decorations?: Record<string, readonly unknown[]>;
   overflowHost: HTMLElement;
+  /** Align absolute editor widgets with the source pane until disposal. */
+  onMount: (editor: {
+    getContainerDomNode(): HTMLElement;
+    onDidDispose(listener: () => void): unknown;
+  }) => void;
 }
 
 
@@ -336,6 +342,13 @@ export function PreviewCodeEditor<T = unknown>({
         ...state,
         theme,
         overflowHost: overlayHost,
+        onMount(editor) {
+          if (!options?.fixedOverflowWidgets) {
+            editor.onDidDispose(
+              alignOverflowHost(editor.getContainerDomNode(), overlayHost),
+            );
+          }
+        },
         options: {
           fixedOverflowWidgets: false,
           useShadowDOM: true,

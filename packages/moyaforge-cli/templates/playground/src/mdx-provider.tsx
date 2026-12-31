@@ -14,8 +14,8 @@ import { CustomBlock } from "@/ui/CustomBlock/index.js";
 import { MermaidDiagram } from "@/ui/MermaidDiagram/index.js";
 
 function MdxPreviewCodeEditor(props: ComponentProps<typeof PreviewCodeEditor>) {
-  return <PreviewCodeEditor {...props} renderEditor={({ files, activeFile, onFileChange, readOnly, theme, options, decorations, overflowHost }) => (
-    <MonacoEditorReact files={files} activeFile={activeFile.name} onFileChange={onFileChange} readOnly={readOnly} height="100%" theme={theme} options={{ ...options, overflowWidgetsDomNode: overflowHost } as MonacoEditorReactProps["options"]} decorations={decorations as MonacoEditorReactProps["decorations"]} />
+  return <PreviewCodeEditor {...props} renderEditor={({ files, activeFile, onFileChange, readOnly, theme, options, decorations, overflowHost, onMount }) => (
+    <MonacoEditorReact files={files} activeFile={activeFile.name} onFileChange={onFileChange} readOnly={readOnly} height="100%" theme={theme} onMount={onMount} options={{ ...options, overflowWidgetsDomNode: overflowHost } as MonacoEditorReactProps["options"]} decorations={decorations as MonacoEditorReactProps["decorations"]} />
   )} />;
 }
 const components = {
