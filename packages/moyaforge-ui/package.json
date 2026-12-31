@@ -1,6 +1,6 @@
 {
   "name": "@moyarich/moyaforge-ui",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "private": false,
   "description": "React components and styles for documentation sites.",
   "type": "module",
@@ -59,7 +59,7 @@
   "peerDependencies": {
     "react": ">=18",
     "react-router-dom": "^7.18.4",
-    "@moyarich/moyaforge-monaco": "^0.1.1",
+    "@moyarich/moyaforge-monaco": "^0.2.0",
     "react-dom": ">=18"
   },
   "peerDependenciesMeta": {
@@ -78,7 +78,7 @@
     "react": ">=18",
     "react-router-dom": "^7.18.4",
     "shiki": "^4.5.0",
-    "@moyarich/moyaforge-monaco": "^0.1.1",
+    "@moyarich/moyaforge-monaco": "^0.2.0",
     "quickjs-emscripten": "^0.31.0",
     "sucrase": "^3.35.1",
     "jsxgraph": "1.14.4",

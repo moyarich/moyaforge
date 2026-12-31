@@ -85,7 +85,12 @@ export default defineConfig({
       enforce: "pre",
       async transform(code, id) {
         if (id.split("?")[1]?.split("&").includes("raw")) return;
-        const result = await compileMdx.transform.call(this, code, id);
+        if (!("transform" in compileMdx))
+          throw new Error("MDX plugin must expose a transform");
+        const transform = compileMdx.transform;
+        if (typeof transform !== "function")
+          throw new Error("MDX plugin must expose a callable transform");
+        const result = await transform.call(this, code, id);
         if (!result) return;
         // MDX emits a flat source map; Rollup also permits indexed maps, which Vite does not accept.
         const map = result.map;
