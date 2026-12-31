@@ -75,7 +75,7 @@ export function createTemplateDependencies(repository: string) {
     runtime: select(runtime),
     development: select(development),
     optional: {
-      package: select(["@moyarich/moyaforge"]),
+      package: {},
       search: select(["@moyarich/moyaforge-search-sqlite"]),
     },
     engines,

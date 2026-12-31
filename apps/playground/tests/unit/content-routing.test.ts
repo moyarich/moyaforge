@@ -1,6 +1,6 @@
 import { test, expect } from "vitest";
 import type { RegistryPage } from "@moyarich/moyaforge-mdx";
-import { createContentRouting } from "../../../../packages/moyaforge/src/routing/content-routing";
+import { createContentRouting } from "../../../../packages/moyaforge-ui/src/routing/createContentRouting";
 
 const pages: RegistryPage[] = (
   [

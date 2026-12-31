@@ -20,10 +20,9 @@ test("consumer-facing package entry points compose independently", async () => {
   assert.equal(typeof search.buildSearchDatabase, "function");
   assert.equal(typeof searchVite.sqliteSearchPlugin, "function");
   assert.equal(typeof toc.getTableOfContents, "function");
-  assert.match(
-    import.meta.resolve("@moyarich/moyaforge/headless"),
-    /\/dist\/headless\.js$/,
-  );
+  const { createContentRouting, resolveDocumentationHref } = await import("@moyarich/moyaforge");
+  assert.equal(typeof createContentRouting, "function");
+  assert.equal(typeof resolveDocumentationHref, "function");
 });
 
 test("canonical Vite plugins accept a plain consumer-owned registry", async () => {

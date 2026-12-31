@@ -341,11 +341,7 @@ test("starter preserves host dependencies and adds SQLite search by default", as
   expect(manifest.scripts.dev).toBe("custom-server");
   expect(manifest.dependencies.react).toBe("^18.3.1");
   expect(manifest.dependencies["react-dom"]).toBe("^18.3.1");
-  expect(manifest.dependencies["@moyarich/moyaforge"]).toBe(
-    "^" +
-      JSON.parse(await read(repository, "packages/moyaforge/package.json"))
-        .version,
-  );
+  expect(manifest.dependencies).not.toHaveProperty("@moyarich/moyaforge");
   expect(manifest.dependencies["@moyarich/moyaforge-search-sqlite"]).toBe(
     "^" +
       JSON.parse(
@@ -391,7 +387,7 @@ test("playground init uses consumer-owned content and registry-installed compone
   const adapter = await read(root, "src/SearchAdapter.tsx");
   expect(adapter).toContain("searchPages");
   const manifest = JSON.parse(await read(root, "package.json"));
-  expect(manifest.dependencies).toHaveProperty("@moyarich/moyaforge");
+  expect(manifest.dependencies).not.toHaveProperty("@moyarich/moyaforge");
   expect(manifest.dependencies).toHaveProperty(
     "@moyarich/moyaforge-search-sqlite",
   );
