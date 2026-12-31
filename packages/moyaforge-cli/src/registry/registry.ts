@@ -242,6 +242,9 @@ export async function planComponentInstallation({
                 resolve(root, path, "..", shared[1]!)),
           suffix,
         );
+      } else if (targetPath.startsWith("~/src/routing/")) {
+        suffix = targetPath.slice("~/src/routing/".length);
+        destination = resolve(root, "src/routing", suffix);
       } else {
         throw Error(`Unsupported registry file target: ${targetPath}`);
       }

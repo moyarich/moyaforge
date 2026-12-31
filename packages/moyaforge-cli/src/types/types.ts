@@ -18,6 +18,8 @@ export interface InstallPlan {
 
 /** File metadata accepted from a shadcn-compatible component registry. */
 export interface RegistryFile {
+  /** shadcn registry file classification. */
+  type?: "registry:file" | "registry:component" | "registry:hook" | "registry:lib";
   path: string;
   target?: string;
   content?: string;
@@ -25,6 +27,8 @@ export interface RegistryFile {
 
 /** A component and the source files and dependencies required to install it. */
 export interface RegistryItem {
+  /** shadcn registry item classification. */
+  type?: "registry:ui" | "registry:component" | "registry:hook" | "registry:lib" | "registry:block" | "registry:file" | "registry:page" | "registry:style" | "registry:theme" | "registry:item";
   name: string;
   title?: string;
   description?: string;
