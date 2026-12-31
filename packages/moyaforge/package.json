@@ -1,6 +1,6 @@
 {
   "name": "@moyarich/moyaforge",
-  "version": "0.1.2",
+  "version": "0.5.0",
   "private": false,
   "type": "module",
   "sideEffects": false,
@@ -24,7 +24,7 @@
   },
   "description": "Reusable MDX and documentation infrastructure for MoyaForge-powered sites.",
   "peerDependencies": {
-    "@moyarich/moyaforge-mdx": "^0.1.0"
+    "@moyarich/moyaforge-mdx": "^0.5.0"
   },
   "scripts": {
     "build": "npm run build --workspace @moyarich/moyaforge-mdx && vite build && tsc -p tsconfig.json --emitDeclarationOnly",

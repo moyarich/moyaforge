@@ -6,6 +6,16 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-31
+
+### Changed
+
+- Synchronize the package version with the MoyaForge 0.5.0 release; no package-specific runtime changes.
+
+### Compatibility
+
+- Align the MoyaForge MDX peer dependency with the 0.5.0 release.
+
 ## [0.1.3] - 2026-12-30
 
 ### Documentation
@@ -36,7 +46,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Refresh the search index as documentation changes during development and emit a deployable database during production builds.
 - Integrate ranked document identifiers with your own search interface and navigation.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-search-sqlite%400.1.3...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-search-sqlite%400.5.0...HEAD
+[0.5.0]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-search-sqlite%400.1.3...%40moyarich%2Fmoyaforge-search-sqlite%400.5.0
 [0.1.3]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-search-sqlite%400.1.2...%40moyarich%2Fmoyaforge-search-sqlite%400.1.3
 [0.1.2]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-search-sqlite%400.1.1...%40moyarich%2Fmoyaforge-search-sqlite%400.1.2
 [0.1.1]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-search-sqlite%400.1.0...%40moyarich%2Fmoyaforge-search-sqlite%400.1.1

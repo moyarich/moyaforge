@@ -205,7 +205,7 @@
       "title": "Content Routing",
       "description": "Editable MoyaForge content-routing source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-mdx@^0.1.0",
+        "@moyarich/moyaforge-mdx@^0.5.0",
         "react@>=18",
         "react-router-dom@^7.18.4"
       ],
@@ -254,7 +254,7 @@
       "title": "Create Content Routing",
       "description": "Editable MoyaForge create-content-routing source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-mdx@^0.1.0"
+        "@moyarich/moyaforge-mdx@^0.5.0"
       ],
       "files": [
         {
@@ -487,7 +487,7 @@
       "title": "Documentation Link",
       "description": "Editable MoyaForge documentation-link source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-mdx@^0.1.0",
+        "@moyarich/moyaforge-mdx@^0.5.0",
         "react@>=18",
         "react-router-dom@^7.18.4"
       ],
@@ -510,7 +510,7 @@
       "title": "Documentation Links",
       "description": "Editable MoyaForge documentation-links source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-mdx@^0.1.0"
+        "@moyarich/moyaforge-mdx@^0.5.0"
       ],
       "files": [
         {
@@ -1377,7 +1377,7 @@
       "title": "Monaco Editor Panel",
       "description": "Editable MoyaForge monaco-editor-panel source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-monaco@^0.2.0",
+        "@moyarich/moyaforge-monaco@^0.5.0",
         "lucide-react@^1.56.0",
         "react@>=18"
       ],
@@ -2120,7 +2120,7 @@
         "@moyarich/console-addon-data-export@^0.3.0",
         "@moyarich/console-addon-filtering@^0.3.0",
         "@moyarich/console-addon-search@^0.3.0",
-        "@moyarich/moyaforge-monaco@^0.2.0",
+        "@moyarich/moyaforge-monaco@^0.5.0",
         "lucide-react@^1.56.0",
         "quickjs-emscripten@^0.31.0",
         "react@>=18",
@@ -2765,7 +2765,7 @@
       "title": "Registry Route View",
       "description": "Editable MoyaForge registry-route-view source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-mdx@^0.1.0",
+        "@moyarich/moyaforge-mdx@^0.5.0",
         "lucide-react@^1.56.0",
         "react@>=18",
         "react-router-dom@^7.18.4"
@@ -2804,7 +2804,7 @@
       "title": "Registry Routes",
       "description": "Editable MoyaForge registry-routes source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-mdx@^0.1.0",
+        "@moyarich/moyaforge-mdx@^0.5.0",
         "lucide-react@^1.56.0",
         "react@>=18",
         "react-router-dom@^7.18.4"
@@ -3348,7 +3348,7 @@
       "title": "Type Fox Editor Panel",
       "description": "Editable MoyaForge type-fox-editor-panel source. Components import their own CSS.",
       "dependencies": [
-        "@moyarich/moyaforge-monaco@^0.2.0",
+        "@moyarich/moyaforge-monaco@^0.5.0",
         "lucide-react@^1.56.0",
         "react@>=18"
       ],

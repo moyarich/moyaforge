@@ -6,6 +6,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-31
+
+### Changed
+
+- Synchronize the package version with the MoyaForge 0.5.0 release; no package-specific runtime changes.
+
 ## [0.1.6] - 2026-12-30
 
 ### Changed
@@ -61,7 +67,8 @@ This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [
 - Generate static publication metadata and llms.txt content for published documentation.
 - Customize compilation with additional remark and rehype plugins, optional syntax highlighting and opt-in frontmatter exports.
 
-[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.6...HEAD
+[Unreleased]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.5.0...HEAD
+[0.5.0]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.6...%40moyarich%2Fmoyaforge-mdx%400.5.0
 [0.1.6]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.5...%40moyarich%2Fmoyaforge-mdx%400.1.6
 [0.1.5]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.4...%40moyarich%2Fmoyaforge-mdx%400.1.5
 [0.1.4]: https://github.com/moyarich/moyaforge/compare/%40moyarich%2Fmoyaforge-mdx%400.1.3...%40moyarich%2Fmoyaforge-mdx%400.1.4

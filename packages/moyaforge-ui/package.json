@@ -1,6 +1,6 @@
 {
   "name": "@moyarich/moyaforge-ui",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": false,
   "description": "React components and styles for documentation sites.",
   "type": "module",
@@ -62,10 +62,10 @@
     "@moyarich/console-addon-data-export": "^0.3.0"
   },
   "peerDependencies": {
-    "@moyarich/moyaforge-mdx": "^0.1.0",
+    "@moyarich/moyaforge-mdx": "^0.5.0",
     "react": ">=18",
     "react-router-dom": "^7.18.4",
-    "@moyarich/moyaforge-monaco": "^0.2.0",
+    "@moyarich/moyaforge-monaco": "^0.5.0",
     "react-dom": ">=18"
   },
   "peerDependenciesMeta": {
@@ -83,11 +83,11 @@
     "is-hotkey": "^0.2.1",
     "@types/is-hotkey": "^0.1.10",
     "lucide-react": "^1.56.0",
-    "@moyarich/moyaforge-mdx": "^0.1.0",
+    "@moyarich/moyaforge-mdx": "^0.5.0",
     "react": ">=18",
     "react-router-dom": "^7.18.4",
     "shiki": "^4.5.0",
-    "@moyarich/moyaforge-monaco": "^0.2.0",
+    "@moyarich/moyaforge-monaco": "^0.5.0",
     "quickjs-emscripten": "^0.31.0",
     "sucrase": "^3.35.1",
     "jsxgraph": "1.14.4",
@@ -110,7 +110,7 @@
     "typescript": "^7.0.2",
     "vite": "^8.3.4",
     "mitt": "^3.0.1",
-    "@moyarich/moyaforge-mdx": "^0.1.0"
+    "@moyarich/moyaforge-mdx": "^0.5.0"
   },
   "author": "Moya Richards",
   "repository": {
