@@ -76,6 +76,7 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@vitest/ui": "^5.0.4",
     "typescript": "^7.0.2",
     "vite": "^8.3.4"
   },
