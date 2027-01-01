@@ -28,6 +28,8 @@ test("lazy registry emits only dynamic imports, while existing registry stays co
     assert.ok(legacyId);
     const lazy = await plugin.load.handler.call({}, lazyId);
     const legacy = await plugin.load.handler.call({}, legacyId);
+    console.log("Lazy registry:\n", lazy);
+    console.log("Legacy registry:\n", legacy);
     assert.match(lazy, /lazyPages/);
     assert.match(lazy, /\(\) => import\(/);
     assert.doesNotMatch(lazy, /import \* as page/);
@@ -62,6 +64,7 @@ test("broad globs expose only canonical page.md and page.mdx modules", async () 
         `virtual:moyaforge-mdx/${name}`,
       );
       const code = await plugin.load.handler.call({}, id);
+      console.log(`${name} module:\n`, code);
       assert.match(code, /page\.md/);
       assert.match(code, /page\.mdx/);
       assert.doesNotMatch(code, /README\.md|notes\.mdx/);
@@ -100,6 +103,7 @@ test("Vite registries load hidden routes but never load disabled pages", async (
         `virtual:moyaforge-mdx/${name}`,
       );
       const code = await plugin.load.handler.call({}, id);
+      console.log(`${name} module:\n`, code);
       assert.match(code, /01-visible\/page\.md/);
       assert.match(code, /02-hidden\/page\.mdx/);
       assert.doesNotMatch(code, /03-disabled\/page\.mdx/);
@@ -109,6 +113,7 @@ test("Vite registries load hidden routes but never load disabled pages", async (
       "virtual:moyaforge-mdx/metadata",
     );
     const metadata = await plugin.load.handler.call({}, id);
+    console.log("Metadata inventory:\n", metadata);
     assert.match(metadata, /03-disabled\/page\.mdx/); // inventory retains disabled pages
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -163,6 +168,9 @@ test("virtual registries share discovery while reloading after source changes", 
     });
     listeners.get("change")(file);
     const second = await plugin.load.handler.call({}, metadataId);
+    console.log("Original metadata:\n", first);
+    console.log("Updated metadata:\n", second);
+    console.log("Invalidated modules:", invalidated);
     assert.match(second, /Updated/);
     assert.notEqual(first, second);
     assert.equal(invalidated.length, 3);
@@ -184,7 +192,9 @@ test("source-directory watcher events invalidate cached metadata", async () => {
       },
     });
     const id = plugin.resolveId.handler("virtual:moyaforge-mdx/metadata");
-    assert.match(await plugin.load.handler(id), /First/);
+    const first = await plugin.load.handler(id);
+    console.log("Initial metadata:\n", first);
+    assert.match(first, /First/);
     let onChange;
     let reloads = 0;
     plugin.configureServer({
@@ -207,7 +217,10 @@ test("source-directory watcher events invalidate cached metadata", async () => {
     });
     await writeFile(join(directory, "page.mdx"), "# Second");
     onChange(directory);
-    assert.match(await plugin.load.handler(id), /Second/);
+    const second = await plugin.load.handler(id);
+    console.log("Updated metadata:\n", second);
+    console.log("Reload count:", reloads);
+    assert.match(second, /Second/);
     assert.equal(reloads, 1);
   } finally {
     await rm(root, { recursive: true, force: true });

@@ -93,6 +93,13 @@ test("registered component roots resolve nested files and named exports without 
         "virtual:moyaforge-mdx/preview-code-components",
       );
       const code = await plugin.load.handler(componentId);
+      console.log("Resolution scope:", resolutionScope);
+      console.log("Component registry:\n", code);
+      console.log("Resolved references:", {
+        example: resolveComponent("./Example.tsx"),
+        hidden: resolveComponent("../../private/Hidden.tsx"),
+        secret: resolveComponent("../../ui/components/Secret.tsx"),
+      });
       assert.match(code, /component-root-0\/CodeBlock\/CodeBlock\.tsx/);
       assert.doesNotMatch(code, /Hidden\.tsx|Secret\.tsx/);
 
@@ -141,6 +148,7 @@ test("registered component roots resolve nested files and named exports without 
           }),
         ),
       );
+      console.log("Compiled MDX:\n", compiled);
       assert.ok(
         compiled.includes(
           "virtual:moyaforge-mdx/preview-example/" +
@@ -253,6 +261,7 @@ test("component root watcher updates virtual module entries after additions and 
         authoredFile: page,
         reference: "../shared/Added.tsx",
       });
+    console.log("Before addition:", resolveAdded());
     assert.equal(resolveAdded(), undefined);
     await writeFile(added, "export default () => null;");
     listeners.get("add")(added);
@@ -261,11 +270,17 @@ test("component root watcher updates virtual module entries after additions and 
     const moduleId = plugin.resolveId(
       "virtual:moyaforge-mdx/preview-code-components",
     );
-    assert.match(await plugin.load.handler(moduleId), /Added\.tsx/);
+    const afterAdd = await plugin.load.handler(moduleId);
+    console.log("After addition:\n", afterAdd);
+    assert.match(afterAdd, /Added\.tsx/);
     await rm(added);
     listeners.get("unlink")(added);
     assert.equal(resolveAdded(), undefined);
-    assert.doesNotMatch(await plugin.load.handler(moduleId), /Added\.tsx/);
+    const afterRemove = await plugin.load.handler(moduleId);
+    console.log("After removal:\n", afterRemove);
+    console.log("Invalidated modules:", invalidations);
+    console.log("Reload messages:", messages);
+    assert.doesNotMatch(afterRemove, /Added\.tsx/);
     assert.equal(invalidations.length, 4);
     assert.deepEqual(messages, [
       { type: "full-reload" },
