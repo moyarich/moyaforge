@@ -13,14 +13,14 @@ const sources = { docs: { base: "docs" } };
 describe("component watcher", () => {
   let root;
   const results = {
-    registersTheSharedComponentDirectoryWithTheViteWatcher: [],
-    doesNotResolveAComponentBeforeItsFileIsAdded: [],
-    resolvesANewlyAddedComponentAfterAWatcherEvent: [],
-    includesANewlyAddedComponentInTheVirtualModule: [],
-    stopsResolvingAComponentAfterItsFileIsRemoved: [],
-    removesDeletedComponentsFromTheVirtualModule: [],
-    invalidatesFourVirtualModuleEntriesAcrossAdditionAndRemoval: [],
-    requestsAFullReloadAfterBothAdditionAndRemoval: [],
+    watched: undefined,
+    beforeAdd: undefined,
+    afterAddResolution: undefined,
+    afterAddModule: undefined,
+    afterRemoveResolution: undefined,
+    afterRemoveModule: undefined,
+    invalidatedCount: undefined,
+    reloadMessages: undefined,
   };
 
   beforeAll(async () => {
@@ -66,7 +66,7 @@ describe("component watcher", () => {
         },
       },
     });
-    results.registersTheSharedComponentDirectoryWithTheViteWatcher.push({ actual: watched, expected: [join(root, "shared")] });
+    results.watched = { actual: watched, expected: [join(root, "shared")] };
 
     const resolveAdded = () =>
       resolvePreviewCodeSource({
@@ -76,91 +76,67 @@ describe("component watcher", () => {
       });
     console.log("Before addition:", resolveAdded());
     const resolved2 = resolveAdded();
-    results.doesNotResolveAComponentBeforeItsFileIsAdded.push(resolved2);
+    results.beforeAdd = resolved2;
     await writeFile(added, "export default () => null;");
     listeners.get("add")(added);
     const resolved3 = resolveAdded();
-    results.resolvesANewlyAddedComponentAfterAWatcherEvent.push(resolved3);
+    results.afterAddResolution = resolved3;
 
     const moduleId = plugin.resolveId(
       "virtual:moyaforge-mdx/preview-code-components",
     );
     const afterAdd = await plugin.load.handler(moduleId);
     console.log("After addition:", resolveAdded());
-    results.includesANewlyAddedComponentInTheVirtualModule.push(afterAdd);
+    results.afterAddModule = afterAdd;
     await rm(added);
     listeners.get("unlink")(added);
     const resolved5 = resolveAdded();
-    results.stopsResolvingAComponentAfterItsFileIsRemoved.push(resolved5);
+    results.afterRemoveResolution = resolved5;
     const afterRemove = await plugin.load.handler(moduleId);
     console.log("After removal:", resolveAdded());
     console.log("Invalidated modules:", invalidations);
     console.log("Reload messages:", messages);
-    results.removesDeletedComponentsFromTheVirtualModule.push(afterRemove);
-    results.invalidatesFourVirtualModuleEntriesAcrossAdditionAndRemoval.push(invalidations.length);
-    results.requestsAFullReloadAfterBothAdditionAndRemoval.push(messages);
+    results.afterRemoveModule = afterRemove;
+    results.invalidatedCount = invalidations.length;
+    results.reloadMessages = messages;
   });
 
   afterAll(async () => {
     if (root) await rm(root, { recursive: true, force: true });
   });
 
-  it("registers the shared component directory with the Vite watcher", async () => {
-    expect(results.registersTheSharedComponentDirectoryWithTheViteWatcher.length).toBeGreaterThan(0);
-    for (const { actual, expected } of results.registersTheSharedComponentDirectoryWithTheViteWatcher) {
-      expect(actual).toEqual(expected);
-    }
+  it("registers the shared component directory with the Vite watcher", () => {
+    expect(results.watched.actual).toEqual(results.watched.expected);
   });
 
-  it("does not resolve a component before its file is added", async () => {
-    expect(results.doesNotResolveAComponentBeforeItsFileIsAdded.length).toBeGreaterThan(0);
-    for (const actual of results.doesNotResolveAComponentBeforeItsFileIsAdded) {
-      expect(actual).toBe(undefined);
-    }
+  it("does not resolve a component before its file is added", () => {
+    expect(results.beforeAdd).toBe(undefined);
   });
 
-  it("resolves a newly added component after a watcher event", async () => {
-    expect(results.resolvesANewlyAddedComponentAfterAWatcherEvent.length).toBeGreaterThan(0);
-    for (const actual of results.resolvesANewlyAddedComponentAfterAWatcherEvent) {
-      expect(actual).toBe("component-root-0/Added.tsx");
-    }
+  it("resolves a newly added component after a watcher event", () => {
+    expect(results.afterAddResolution).toBe("component-root-0/Added.tsx");
   });
 
-  it("includes a newly added component in the virtual module", async () => {
-    expect(results.includesANewlyAddedComponentInTheVirtualModule.length).toBeGreaterThan(0);
-    for (const actual of results.includesANewlyAddedComponentInTheVirtualModule) {
-      expect(actual).toMatch(/Added\.tsx/);
-    }
+  it("includes a newly added component in the virtual module", () => {
+    expect(results.afterAddModule).toMatch(/Added\.tsx/);
   });
 
-  it("stops resolving a component after its file is removed", async () => {
-    expect(results.stopsResolvingAComponentAfterItsFileIsRemoved.length).toBeGreaterThan(0);
-    for (const actual of results.stopsResolvingAComponentAfterItsFileIsRemoved) {
-      expect(actual).toBe(undefined);
-    }
+  it("stops resolving a component after its file is removed", () => {
+    expect(results.afterRemoveResolution).toBe(undefined);
   });
 
-  it("removes deleted components from the virtual module", async () => {
-    expect(results.removesDeletedComponentsFromTheVirtualModule.length).toBeGreaterThan(0);
-    for (const actual of results.removesDeletedComponentsFromTheVirtualModule) {
-      expect(actual).not.toMatch(/Added\.tsx/);
-    }
+  it("removes deleted components from the virtual module", () => {
+    expect(results.afterRemoveModule).not.toMatch(/Added\.tsx/);
   });
 
-  it("invalidates four virtual module entries across addition and removal", async () => {
-    expect(results.invalidatesFourVirtualModuleEntriesAcrossAdditionAndRemoval.length).toBeGreaterThan(0);
-    for (const actual of results.invalidatesFourVirtualModuleEntriesAcrossAdditionAndRemoval) {
-      expect(actual).toBe(4);
-    }
+  it("invalidates four virtual module entries across addition and removal", () => {
+    expect(results.invalidatedCount).toBe(4);
   });
 
   it("requests a full reload after both addition and removal", async () => {
-    expect(results.requestsAFullReloadAfterBothAdditionAndRemoval.length).toBeGreaterThan(0);
-    for (const actual of results.requestsAFullReloadAfterBothAdditionAndRemoval) {
-      expect(actual).toEqual([
-        { type: "full-reload" },
-        { type: "full-reload" },
-      ]);
-    }
+    expect(results.reloadMessages).toEqual([
+      { type: "full-reload" },
+      { type: "full-reload" },
+    ]);
   });
 });

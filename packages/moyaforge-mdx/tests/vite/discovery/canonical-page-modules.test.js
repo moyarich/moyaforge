@@ -8,7 +8,7 @@ import { mdxRegistryPlugin } from "../../../dist/vite/plugin.js";
 describe("canonical page modules", () => {
   let root;
   const results = {
-    includesCanonicalPagemdFilesInBothRegistryModules: [],
+    modules: [],
   };
 
   beforeAll(async () => {
@@ -34,7 +34,7 @@ describe("canonical page modules", () => {
       );
       const code = await plugin.load.handler.call({}, id);
       console.log(name, summarizeRegistryImports(code, root));
-      results.includesCanonicalPagemdFilesInBothRegistryModules.push(code);
+      results.modules.push(code);
 
     }
   });
@@ -44,22 +44,22 @@ describe("canonical page modules", () => {
   });
 
   it("includes canonical page.md files in both registry modules", async () => {
-    expect(results.includesCanonicalPagemdFilesInBothRegistryModules.length).toBeGreaterThan(0);
-    for (const actual of results.includesCanonicalPagemdFilesInBothRegistryModules) {
+    expect(results.modules.length).toBeGreaterThan(0);
+    for (const actual of results.modules) {
       expect(actual).toMatch(/page\.md/);
     }
   });
 
   it("includes canonical page.mdx files in both registry modules", async () => {
-    expect(results.includesCanonicalPagemdFilesInBothRegistryModules.length).toBeGreaterThan(0);
-    for (const actual of results.includesCanonicalPagemdFilesInBothRegistryModules) {
+    expect(results.modules.length).toBeGreaterThan(0);
+    for (const actual of results.modules) {
       expect(actual).toMatch(/page\.mdx/);
     }
   });
 
   it("excludes README and notes files from both registry modules", async () => {
-    expect(results.includesCanonicalPagemdFilesInBothRegistryModules.length).toBeGreaterThan(0);
-    for (const actual of results.includesCanonicalPagemdFilesInBothRegistryModules) {
+    expect(results.modules.length).toBeGreaterThan(0);
+    for (const actual of results.modules) {
       expect(actual).not.toMatch(/README\.md|notes\.mdx/);
     }
   });

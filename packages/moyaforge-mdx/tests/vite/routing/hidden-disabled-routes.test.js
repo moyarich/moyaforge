@@ -9,8 +9,8 @@ import { mdxRegistryPlugin } from "../../../dist/vite/plugin.js";
 describe("hidden disabled routes", () => {
   let root;
   const results = {
-    includesVisiblePagesInBothRegistryModules: [],
-    retainsDisabledPagesInTheMetadataInventory: [],
+    modules: [],
+    metadata: undefined,
   };
 
   beforeAll(async () => {
@@ -42,7 +42,7 @@ describe("hidden disabled routes", () => {
       );
       const code = await plugin.load.handler.call({}, id);
       console.log(name, summarizeRegistryImports(code, root));
-      results.includesVisiblePagesInBothRegistryModules.push(code);
+      results.modules.push(code);
 
     }
     const id = plugin.resolveId.handler.call(
@@ -59,7 +59,7 @@ describe("hidden disabled routes", () => {
         menu: navigation.some((page) => page.path === path),
       })),
     );
-    results.retainsDisabledPagesInTheMetadataInventory.push(metadata);
+    results.metadata = metadata;
   });
 
   afterAll(async () => {
@@ -67,30 +67,27 @@ describe("hidden disabled routes", () => {
   });
 
   it("includes visible pages in both registry modules", async () => {
-    expect(results.includesVisiblePagesInBothRegistryModules.length).toBeGreaterThan(0);
-    for (const actual of results.includesVisiblePagesInBothRegistryModules) {
+    expect(results.modules.length).toBeGreaterThan(0);
+    for (const actual of results.modules) {
       expect(actual).toMatch(/01-visible\/page\.md/);
     }
   });
 
   it("includes hidden pages in both registry modules", async () => {
-    expect(results.includesVisiblePagesInBothRegistryModules.length).toBeGreaterThan(0);
-    for (const actual of results.includesVisiblePagesInBothRegistryModules) {
+    expect(results.modules.length).toBeGreaterThan(0);
+    for (const actual of results.modules) {
       expect(actual).toMatch(/02-hidden\/page\.mdx/);
     }
   });
 
   it("excludes disabled pages from both registry modules", async () => {
-    expect(results.includesVisiblePagesInBothRegistryModules.length).toBeGreaterThan(0);
-    for (const actual of results.includesVisiblePagesInBothRegistryModules) {
+    expect(results.modules.length).toBeGreaterThan(0);
+    for (const actual of results.modules) {
       expect(actual).not.toMatch(/03-disabled\/page\.mdx/);
     }
   });
 
-  it("retains disabled pages in the metadata inventory", async () => {
-    expect(results.retainsDisabledPagesInTheMetadataInventory.length).toBeGreaterThan(0);
-    for (const actual of results.retainsDisabledPagesInTheMetadataInventory) {
-      expect(actual).toMatch(/03-disabled\/page\.mdx/);
-    }
+  it("retains disabled pages in the metadata inventory", () => {
+    expect(results.metadata).toMatch(/03-disabled\/page\.mdx/);
   });
 });

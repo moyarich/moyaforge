@@ -8,9 +8,9 @@ import { mdxRegistryPlugin } from "../../../dist/vite/plugin.js";
 describe("source directory watcher", () => {
   let root;
   const results = {
-    loadsTheInitialHeadingBeforeADirectoryChangeEvent: [],
-    refreshesTheHeadingAfterASourceDirectoryChangeEvent: [],
-    requestsExactlyOneReloadAfterASourceDirectoryChange: [],
+    original: undefined,
+    updated: undefined,
+    reloadCount: undefined,
   };
 
   beforeAll(async () => {
@@ -27,7 +27,7 @@ describe("source directory watcher", () => {
     const id = plugin.resolveId.handler("virtual:moyaforge-mdx/metadata");
     const first = await plugin.load.handler(id);
 
-    results.loadsTheInitialHeadingBeforeADirectoryChangeEvent.push(first);
+    results.original = first;
     let onChange;
     let reloads = 0;
     plugin.configureServer({
@@ -56,32 +56,23 @@ describe("source directory watcher", () => {
       after: readMetadataExport(second, "headings")["docs/page.mdx"],
     });
     console.log("Reload count:", reloads);
-    results.refreshesTheHeadingAfterASourceDirectoryChangeEvent.push(second);
-    results.requestsExactlyOneReloadAfterASourceDirectoryChange.push(reloads);
+    results.updated = second;
+    results.reloadCount = reloads;
   });
 
   afterAll(async () => {
     if (root) await rm(root, { recursive: true, force: true });
   });
 
-  it("loads the initial heading before a directory change event", async () => {
-    expect(results.loadsTheInitialHeadingBeforeADirectoryChangeEvent.length).toBeGreaterThan(0);
-    for (const actual of results.loadsTheInitialHeadingBeforeADirectoryChangeEvent) {
-      expect(actual).toMatch(/First/);
-    }
+  it("loads the initial heading before a directory change event", () => {
+    expect(results.original).toMatch(/First/);
   });
 
-  it("refreshes the heading after a source directory change event", async () => {
-    expect(results.refreshesTheHeadingAfterASourceDirectoryChangeEvent.length).toBeGreaterThan(0);
-    for (const actual of results.refreshesTheHeadingAfterASourceDirectoryChangeEvent) {
-      expect(actual).toMatch(/Second/);
-    }
+  it("refreshes the heading after a source directory change event", () => {
+    expect(results.updated).toMatch(/Second/);
   });
 
-  it("requests exactly one reload after a source directory change", async () => {
-    expect(results.requestsExactlyOneReloadAfterASourceDirectoryChange.length).toBeGreaterThan(0);
-    for (const actual of results.requestsExactlyOneReloadAfterASourceDirectoryChange) {
-      expect(actual).toBe(1);
-    }
+  it("requests exactly one reload after a source directory change", () => {
+    expect(results.reloadCount).toBe(1);
   });
 });
