@@ -1,39 +1,15 @@
 ---
 title: moyaforge-ui internals
-description: Maintain the React components that render documentation and interactive previews.
+description: React rendering boundaries and contributor constraints.
 ---
 
 # moyaforge-ui internals
 
-- [Preview rendering and highlighting](../20-moyaforge-mdx/06-code-preview/20-internals/50-rendering/page.mdx) covers live React previews, source tabs, and Shiki output.
-- [Component styling conventions](../../10-contributing/60-component-styling/page.mdx) covers CSS classes, component states, and custom properties.
+The UI package owns React routing, hooks, layouts and interactive documentation components. Keep rendering separate from MDX compilation and framework-independent routing utilities.
 
-See [How Code Preview works](../20-moyaforge-mdx/06-code-preview/20-internals/page.mdx) for the handoff from the MDX compiler to the UI.
+## Contributor constraints
 
-## JSXGraphBoard
-
-The graph component lives in `packages/moyaforge-ui/src/components/JSXGraphBoard`. It is available as an independent npm entry point and as editable registry source.
-
-| Responsibility                                                        | Owner                                  |
-| --------------------------------------------------------------------- | -------------------------------------- |
-| Geometry, rendering, hit testing, navigation and native events        | JSXGraph                               |
-| Native board initialization and disposal, React state synchronization | JSXGraphBoard board integration        |
-| Math.js expression input, domain restrictions and educational markers | Expression layer                       |
-| Toolbar and sidebar                                                   | React UI                               |
-| Coordinate inspection and JSXGraph infobox lifecycle                  | GraphInfobox                           |
-| Infobox and KaTeX presentation                                        | GraphInfoboxContent and GraphValueText |
-| Native element lifecycle and optional controlled point coordinates    | GraphElement                           |
-
-The public `options` prop accepts native JSXGraph board options. Consumers can access the actual board through `onBoardReady` or `useJSXGraphBoard()`, without translating native methods into wrapper methods. Initial educational styling supplies defaults; explicit native options take precedence. The default layout resize adapter uses the native resize method to preserve the viewport.
-
-Keep graph-specific React abstractions limited to lifecycle, state and UI concerns. Use the native engine for new geometry, calculations and navigation rather than adding duplicate graph implementations.
-
-### Package and registry integration
-
-The component entry point is `src/components/JSXGraphBoard/index.ts`. The UI library build discovers it automatically and emits the component's JavaScript, declarations and stylesheet entry point. The registry generator follows its local imports and declared npm dependencies to construct the `jsxgraph-board` source-installation item.
-
-### Testing
-
-Expression compilation, endpoints, sample markers and nearest-hit selection are covered in `packages/moyaforge-ui/tests/components/jsxgraph-board.test.ts`. The packaged consumer fixture in `tests/vite-consumer-build/jsxgraph-board.spec.ts` checks browser rendering and navigation.
-
-See the [JSXGraphBoard component guide](/ui/components/jsxgraph-board) for public API examples.
+- Preview rendering consumes compiled children and captured source independently. Copying and portable source replacements must not change executable content.
+- Compile-time Shiki highlighting of prose is separate from render-time source highlighting. Preserve source text and line endings.
+- JSXGraph owns geometry, hit testing and navigation. React integration owns lifecycle, state synchronization and presentation; expose native board options and methods rather than duplicating them.
+- Keep component entry points, declarations, styles and registry dependencies aligned. Verify packaged consumer rendering as well as unit behavior.
