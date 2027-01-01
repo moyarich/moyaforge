@@ -1,0 +1,20 @@
+import PreviewRegistryViews from "../examples/PreviewRegistryViews.js";
+
+## Page visibility
+
+Discovery decides whether a file becomes a page record. The page's navigation setting then determines whether that record has a route or appears in navigation.
+
+| Setting | `pages` | `routes` | `navigation` / `tree` |
+| --- | --- | --- | --- |
+| Visible | Yes | Yes | Yes |
+| Hidden | Yes | Yes | No |
+| Disabled | Yes | No | No |
+| Excluded by discovery | No | No | No |
+
+The example starts with Guide, Installation and Authoring from the [source-discovery guide](../../10-source-files/page.mdx).
+
+**Try it:** Change Installation from visible to hidden, then disabled. Compare the record counts, route availability and sidebar. Change the source key from docs to handbook to see the route prefix change independently of visibility.
+
+<PreviewRegistryViews />
+
+The preview builds an isolated in-memory registry and renders a real sidebar and the selected Markdown body. It does not scan your disk.
