@@ -9,6 +9,8 @@ test("excluded MDX fragments compose a single exercise page", async () => {
     "Instructions fragment sentinel",
     "Hints fragment sentinel",
   ]) {
-    assert.ok(bundled.includes(body), "Missing composed content: " + body);
+    const included = bundled.includes(body);
+    console.log("MDX fragment:", body, "| included in bundle:", included);
+    assert.ok(included, "Missing composed content: " + body);
   }
 });

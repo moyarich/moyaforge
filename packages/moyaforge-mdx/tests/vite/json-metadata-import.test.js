@@ -4,5 +4,8 @@ import { bundleExerciseFixture } from "./exercise-composition-fixture.js";
 
 test("excluded JSON metadata remains importable from an MDX page", async () => {
   const bundled = await bundleExerciseFixture();
-  assert.ok(bundled.includes("Currency exchange metadata sentinel"));
+  const metadata = "Currency exchange metadata sentinel";
+  const included = bundled.includes(metadata);
+  console.log("JSON metadata:", metadata, "| included in bundle:", included);
+  assert.ok(included);
 });
