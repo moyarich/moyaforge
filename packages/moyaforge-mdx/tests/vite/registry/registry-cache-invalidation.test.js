@@ -6,7 +6,14 @@ import { readMetadataExport } from "../helpers/read-metadata-export.js";
 import { mdxRegistryPlugin } from "../../../dist/vite/plugin.js";
 
 describe("registry cache invalidation", () => {
-  it("virtual registries share discovery while reloading after source changes", async () => {
+  it.each([
+    "original metadata",
+    "cached metadata retained",
+    "lazy registry available",
+    "updated metadata",
+    "metadata changed",
+    "three modules invalidated",
+  ])("%s", async (behavior) => {
     const root = await mkdtemp(join(tmpdir(), "moyaforge-registry-cache-"));
     try {
       const directory = join(root, "docs");
@@ -28,12 +35,18 @@ describe("registry cache invalidation", () => {
         "virtual:moyaforge-mdx/lazy-registry",
       );
       const first = await plugin.load.handler.call({}, metadataId);
-      expect(first).toMatch(/Original/);
+      if (behavior === "original metadata") {
+        expect(first).toMatch(/Original/);
+      }
       await writeFile(file, "---\ntitle: Updated\n---\n# Updated");
       // Discovery is cached across module loads until Vite invalidates it.
       const cached = await plugin.load.handler.call({}, metadataId);
-      expect(cached).toBe(first);
-      expect(await plugin.load.handler.call({}, lazyId)).toMatch(/lazyPages/);
+      if (behavior === "cached metadata retained") {
+        expect(cached).toBe(first);
+      }
+      if (behavior === "lazy registry available") {
+        expect(await plugin.load.handler.call({}, lazyId)).toMatch(/lazyPages/);
+      }
       const invalidated = [];
       const listeners = new Map();
       plugin.configureServer({
@@ -64,9 +77,15 @@ describe("registry cache invalidation", () => {
         "Invalidated modules:",
         invalidated.map((id) => id.replace(/^\0/, "")),
       );
-      expect(second).toMatch(/Updated/);
-      expect(first).not.toBe(second);
-      expect(invalidated.length).toBe(3);
+      if (behavior === "updated metadata") {
+        expect(second).toMatch(/Updated/);
+      }
+      if (behavior === "metadata changed") {
+        expect(first).not.toBe(second);
+      }
+      if (behavior === "three modules invalidated") {
+        expect(invalidated.length).toBe(3);
+      }
     } finally {
       await rm(root, { recursive: true, force: true });
     }

@@ -6,7 +6,11 @@ import { readMetadataExport } from "../helpers/read-metadata-export.js";
 import { mdxRegistryPlugin } from "../../../dist/vite/plugin.js";
 
 describe("source directory watcher", () => {
-  it("source-directory watcher events invalidate cached metadata", async () => {
+  it.each([
+    "initial heading",
+    "updated heading",
+    "single reload",
+  ])("%s", async (behavior) => {
     const root = await mkdtemp(join(tmpdir(), "moyaforge-dir-watch-"));
     try {
       const directory = join(root, "docs");
@@ -21,7 +25,9 @@ describe("source directory watcher", () => {
       const id = plugin.resolveId.handler("virtual:moyaforge-mdx/metadata");
       const first = await plugin.load.handler(id);
 
-      expect(first).toMatch(/First/);
+      if (behavior === "initial heading") {
+        expect(first).toMatch(/First/);
+      }
       let onChange;
       let reloads = 0;
       plugin.configureServer({
@@ -50,8 +56,12 @@ describe("source directory watcher", () => {
         after: readMetadataExport(second, "headings")["docs/page.mdx"],
       });
       console.log("Reload count:", reloads);
-      expect(second).toMatch(/Second/);
-      expect(reloads).toBe(1);
+      if (behavior === "updated heading") {
+        expect(second).toMatch(/Second/);
+      }
+      if (behavior === "single reload") {
+        expect(reloads).toBe(1);
+      }
     } finally {
       await rm(root, { recursive: true, force: true });
     }

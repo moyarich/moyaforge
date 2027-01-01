@@ -11,7 +11,16 @@ import {
 const sources = { docs: { base: "docs" } };
 
 describe("component watcher", () => {
-  it("component root watcher updates virtual module entries after additions and removals", async () => {
+  it.each([
+    "shared directory watched",
+    "component initially absent",
+    "added component resolves",
+    "added module included",
+    "removed component no longer resolves",
+    "removed module omitted",
+    "module invalidation count",
+    "reload messages",
+  ])("%s", async (behavior) => {
     const root = await mkdtemp(join(tmpdir(), "moyaforge-preview-watch-"));
     try {
       await mkdir(join(root, "docs"), { recursive: true });
@@ -55,7 +64,9 @@ describe("component watcher", () => {
           },
         },
       });
-      expect(watched).toEqual([join(root, "shared")]);
+      if (behavior === "shared directory watched") {
+        expect(watched).toEqual([join(root, "shared")]);
+      }
 
       const resolveAdded = () =>
         resolvePreviewCodeSource({
@@ -64,30 +75,44 @@ describe("component watcher", () => {
           reference: "../shared/Added.tsx",
         });
       console.log("Before addition:", resolveAdded());
-      expect(resolveAdded()).toBe(undefined);
+      if (behavior === "component initially absent") {
+        expect(resolveAdded()).toBe(undefined);
+      }
       await writeFile(added, "export default () => null;");
       listeners.get("add")(added);
-      expect(resolveAdded()).toBe("component-root-0/Added.tsx");
+      if (behavior === "added component resolves") {
+        expect(resolveAdded()).toBe("component-root-0/Added.tsx");
+      }
 
       const moduleId = plugin.resolveId(
         "virtual:moyaforge-mdx/preview-code-components",
       );
       const afterAdd = await plugin.load.handler(moduleId);
       console.log("After addition:", resolveAdded());
-      expect(afterAdd).toMatch(/Added\.tsx/);
+      if (behavior === "added module included") {
+        expect(afterAdd).toMatch(/Added\.tsx/);
+      }
       await rm(added);
       listeners.get("unlink")(added);
-      expect(resolveAdded()).toBe(undefined);
+      if (behavior === "removed component no longer resolves") {
+        expect(resolveAdded()).toBe(undefined);
+      }
       const afterRemove = await plugin.load.handler(moduleId);
       console.log("After removal:", resolveAdded());
       console.log("Invalidated modules:", invalidations);
       console.log("Reload messages:", messages);
-      expect(afterRemove).not.toMatch(/Added\.tsx/);
-      expect(invalidations.length).toBe(4);
-      expect(messages).toEqual([
-        { type: "full-reload" },
-        { type: "full-reload" },
-      ]);
+      if (behavior === "removed module omitted") {
+        expect(afterRemove).not.toMatch(/Added\.tsx/);
+      }
+      if (behavior === "module invalidation count") {
+        expect(invalidations.length).toBe(4);
+      }
+      if (behavior === "reload messages") {
+        expect(messages).toEqual([
+          { type: "full-reload" },
+          { type: "full-reload" },
+        ]);
+      }
     } finally {
       await rm(root, { recursive: true, force: true });
     }

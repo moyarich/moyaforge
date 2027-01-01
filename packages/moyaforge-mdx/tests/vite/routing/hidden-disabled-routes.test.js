@@ -7,7 +7,12 @@ import { summarizeRegistryImports } from "../helpers/summarize-registry-imports.
 import { mdxRegistryPlugin } from "../../../dist/vite/plugin.js";
 
 describe("hidden disabled routes", () => {
-  it("Vite registries load hidden routes but never load disabled pages", async () => {
+  it.each([
+    "visible route included",
+    "hidden route included",
+    "disabled route excluded",
+    "disabled page retained in inventory",
+  ])("%s", async (behavior) => {
     const root = await mkdtemp(join(tmpdir(), "moyaforge-route-pages-"));
     try {
       for (const folder of ["01-visible", "02-hidden", "03-disabled"]) {
@@ -37,9 +42,15 @@ describe("hidden disabled routes", () => {
         );
         const code = await plugin.load.handler.call({}, id);
         console.log(name, summarizeRegistryImports(code, root));
-        expect(code).toMatch(/01-visible\/page\.md/);
-        expect(code).toMatch(/02-hidden\/page\.mdx/);
-        expect(code).not.toMatch(/03-disabled\/page\.mdx/);
+        if (behavior === "visible route included") {
+          expect(code).toMatch(/01-visible\/page\.md/);
+        }
+        if (behavior === "hidden route included") {
+          expect(code).toMatch(/02-hidden\/page\.mdx/);
+        }
+        if (behavior === "disabled route excluded") {
+          expect(code).not.toMatch(/03-disabled\/page\.mdx/);
+        }
       }
       const id = plugin.resolveId.handler.call(
         {},
@@ -55,7 +66,9 @@ describe("hidden disabled routes", () => {
           menu: navigation.some((page) => page.path === path),
         })),
       );
-      expect(metadata).toMatch(/03-disabled\/page\.mdx/); // inventory retains disabled pages
+      if (behavior === "disabled page retained in inventory") {
+        expect(metadata).toMatch(/03-disabled\/page\.mdx/); // inventory retains disabled pages
+      }
     } finally {
       await rm(root, { recursive: true, force: true });
     }

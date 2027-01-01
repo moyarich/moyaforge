@@ -6,7 +6,11 @@ import { summarizeRegistryImports } from "../helpers/summarize-registry-imports.
 import { mdxRegistryPlugin } from "../../../dist/vite/plugin.js";
 
 describe("canonical page modules", () => {
-  it("broad globs expose only canonical page.md and page.mdx modules", async () => {
+  it.each([
+    "markdown page included",
+    "MDX page included",
+    "noncanonical files excluded",
+  ])("%s", async (behavior) => {
     const root = await mkdtemp(join(tmpdir(), "moyaforge-pages-only-"));
     try {
       await mkdir(join(root, "docs", "01-guide"), { recursive: true });
@@ -30,9 +34,15 @@ describe("canonical page modules", () => {
         );
         const code = await plugin.load.handler.call({}, id);
         console.log(name, summarizeRegistryImports(code, root));
-        expect(code).toMatch(/page\.md/);
-        expect(code).toMatch(/page\.mdx/);
-        expect(code).not.toMatch(/README\.md|notes\.mdx/);
+        if (behavior === "markdown page included") {
+          expect(code).toMatch(/page\.md/);
+        }
+        if (behavior === "MDX page included") {
+          expect(code).toMatch(/page\.mdx/);
+        }
+        if (behavior === "noncanonical files excluded") {
+          expect(code).not.toMatch(/README\.md|notes\.mdx/);
+        }
       }
     } finally {
       await rm(root, { recursive: true, force: true });
