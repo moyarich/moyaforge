@@ -1,29 +1,25 @@
 ---
 title: moyaforge-mdx internals
-description: Architecture and contributor constraints for the MDX package.
+description: Package boundaries and contributor invariants.
 ---
 
 # moyaforge-mdx internals
 
-## Architecture
-
-The MDX package discovers authored content, normalizes page and route metadata, and compiles MDX. The Vite adapter exposes generated modules to the host application; the host supplies the components that render compiled content.
+Content discovery feeds the page registry and navigation. The compiler transforms MDX; the Vite adapter exposes generated modules to the host. UI rendering belongs to the host, not the compiler.
 
 ## Responsibilities
 
 | Module | Responsibility |
 | --- | --- |
-| `src/content/` | Content discovery and validation |
-| `src/registry/` | Page registry and route metadata |
-| `src/navigation/` | Navigation and table of contents |
+| `src/content/` | Discovery and validation |
+| `src/registry/` | Page and route metadata |
+| `src/navigation/` | Navigation and outlines |
 | `src/plugins/remark/` | Directive transformations |
-| `src/vite/` | Virtual modules and integration |
+| `src/vite/` | Module resolution and generation |
 
-## Design constraints
+## Contributor constraints
 
-- Keep compilation and content discovery separate from UI rendering.
-- Preserve authored source independently of executable preview content.
-- Treat executable MDX and React examples as trusted code; raw preview scripts must not execute.
-- When moving implementation files, update internal imports, package exports, compiled-module tests and tarball assertions together. Do not introduce compatibility re-exports solely for old source paths.
-
-For public usage, see the [MDX documentation](../../../02-mdx/page.mdx).
+- Preserve original source offsets during parsing and masking. Captured source and compiled preview children are independent.
+- Share the preview registry context between compiler mapping and Vite resolution; resolve only registered files and allowed component roots.
+- Raw preview scripts never execute. Inline CSS requires trusted opt-in; executable MDX and React are not sandboxed.
+- Keep public exports, internal imports and package tests aligned when relocating implementation files. Avoid compatibility re-exports for old internal paths.
