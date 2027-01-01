@@ -7,7 +7,7 @@ import { mdxRegistryPlugin } from "../../../dist/vite/plugin.js";
 
 describe("registry cache invalidation", () => {
   let root;
-  const checks = {
+  const results = {
     loadsTheOriginalMetadataBeforeASourceFileChanges: [],
     retainsCachedMetadataUntilASourceChangeEventOccurs: [],
     keepsTheLazyRegistryAvailableWhileMetadataIsCached: [],
@@ -37,19 +37,13 @@ describe("registry cache invalidation", () => {
       "virtual:moyaforge-mdx/lazy-registry",
     );
     const first = await plugin.load.handler.call({}, metadataId);
-    checks.loadsTheOriginalMetadataBeforeASourceFileChanges.push(async () => {
-      expect(first).toMatch(/Original/);
-    });
+    results.loadsTheOriginalMetadataBeforeASourceFileChanges.push(first);
     await writeFile(file, "---\ntitle: Updated\n---\n# Updated");
     // Discovery is cached across module loads until Vite invalidates it.
     const cached = await plugin.load.handler.call({}, metadataId);
-    checks.retainsCachedMetadataUntilASourceChangeEventOccurs.push(async () => {
-      expect(cached).toBe(first);
-    });
+    results.retainsCachedMetadataUntilASourceChangeEventOccurs.push({ actual: cached, expected: first });
     const lazy = await plugin.load.handler.call({}, lazyId);
-    checks.keepsTheLazyRegistryAvailableWhileMetadataIsCached.push(async () => {
-      expect(lazy).toMatch(/lazyPages/);
-    });
+    results.keepsTheLazyRegistryAvailableWhileMetadataIsCached.push(lazy);
     const invalidated = [];
     const listeners = new Map();
     plugin.configureServer({
@@ -80,15 +74,9 @@ describe("registry cache invalidation", () => {
       "Invalidated modules:",
       invalidated.map((id) => id.replace(/^\0/, "")),
     );
-    checks.returnsUpdatedMetadataAfterASourceChangeEvent.push(async () => {
-      expect(second).toMatch(/Updated/);
-    });
-    checks.replacesTheOriginalMetadataAfterCacheInvalidation.push(async () => {
-      expect(first).not.toBe(second);
-    });
-    checks.invalidatesAllThreeVirtualRegistryModulesAfterASourceChange.push(async () => {
-      expect(invalidated.length).toBe(3);
-    });
+    results.returnsUpdatedMetadataAfterASourceChangeEvent.push(second);
+    results.replacesTheOriginalMetadataAfterCacheInvalidation.push({ actual: first, expected: second });
+    results.invalidatesAllThreeVirtualRegistryModulesAfterASourceChange.push(invalidated.length);
   });
 
   afterAll(async () => {
@@ -96,32 +84,44 @@ describe("registry cache invalidation", () => {
   });
 
   it("loads the original metadata before a source file changes", async () => {
-    expect(checks.loadsTheOriginalMetadataBeforeASourceFileChanges.length).toBeGreaterThan(0);
-    for (const check of checks.loadsTheOriginalMetadataBeforeASourceFileChanges) await check();
+    expect(results.loadsTheOriginalMetadataBeforeASourceFileChanges.length).toBeGreaterThan(0);
+    for (const actual of results.loadsTheOriginalMetadataBeforeASourceFileChanges) {
+      expect(actual).toMatch(/Original/);
+    }
   });
 
   it("retains cached metadata until a source change event occurs", async () => {
-    expect(checks.retainsCachedMetadataUntilASourceChangeEventOccurs.length).toBeGreaterThan(0);
-    for (const check of checks.retainsCachedMetadataUntilASourceChangeEventOccurs) await check();
+    expect(results.retainsCachedMetadataUntilASourceChangeEventOccurs.length).toBeGreaterThan(0);
+    for (const { actual, expected } of results.retainsCachedMetadataUntilASourceChangeEventOccurs) {
+      expect(actual).toBe(expected);
+    }
   });
 
   it("keeps the lazy registry available while metadata is cached", async () => {
-    expect(checks.keepsTheLazyRegistryAvailableWhileMetadataIsCached.length).toBeGreaterThan(0);
-    for (const check of checks.keepsTheLazyRegistryAvailableWhileMetadataIsCached) await check();
+    expect(results.keepsTheLazyRegistryAvailableWhileMetadataIsCached.length).toBeGreaterThan(0);
+    for (const actual of results.keepsTheLazyRegistryAvailableWhileMetadataIsCached) {
+      expect(actual).toMatch(/lazyPages/);
+    }
   });
 
   it("returns updated metadata after a source change event", async () => {
-    expect(checks.returnsUpdatedMetadataAfterASourceChangeEvent.length).toBeGreaterThan(0);
-    for (const check of checks.returnsUpdatedMetadataAfterASourceChangeEvent) await check();
+    expect(results.returnsUpdatedMetadataAfterASourceChangeEvent.length).toBeGreaterThan(0);
+    for (const actual of results.returnsUpdatedMetadataAfterASourceChangeEvent) {
+      expect(actual).toMatch(/Updated/);
+    }
   });
 
   it("replaces the original metadata after cache invalidation", async () => {
-    expect(checks.replacesTheOriginalMetadataAfterCacheInvalidation.length).toBeGreaterThan(0);
-    for (const check of checks.replacesTheOriginalMetadataAfterCacheInvalidation) await check();
+    expect(results.replacesTheOriginalMetadataAfterCacheInvalidation.length).toBeGreaterThan(0);
+    for (const { actual, expected } of results.replacesTheOriginalMetadataAfterCacheInvalidation) {
+      expect(actual).not.toBe(expected);
+    }
   });
 
   it("invalidates all three virtual registry modules after a source change", async () => {
-    expect(checks.invalidatesAllThreeVirtualRegistryModulesAfterASourceChange.length).toBeGreaterThan(0);
-    for (const check of checks.invalidatesAllThreeVirtualRegistryModulesAfterASourceChange) await check();
+    expect(results.invalidatesAllThreeVirtualRegistryModulesAfterASourceChange.length).toBeGreaterThan(0);
+    for (const actual of results.invalidatesAllThreeVirtualRegistryModulesAfterASourceChange) {
+      expect(actual).toBe(3);
+    }
   });
 });

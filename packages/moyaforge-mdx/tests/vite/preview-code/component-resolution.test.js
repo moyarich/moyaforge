@@ -15,7 +15,7 @@ const pages = [{ source: "docs", file: "guide/page.mdx" }];
 
 describe("component resolution", () => {
   let root;
-  const checks = {
+  const results = {
     usesTheDocumentationDirectoryAsTheDefaultComponentRoot: [],
     assignsARegistryKeyRelativeToTheRegisteredComponentRoot: [],
     recordsTheRegisteredComponentRootAsTheModuleBase: [],
@@ -27,7 +27,6 @@ describe("component resolution", () => {
     rejectsSymlinksThatEscapeRegisteredComponentRoots: [],
     rejectsInvalidNamedExportIdentifiers: [],
     includesRegisteredComponentsInTheVirtualComponentModule: [],
-    omitsPrivateFilesAndEscapingSymlinksFromTheVirtualModule: [],
     acceptsDirectPreviewModuleIDsInThePluginLoadFilter: [],
     exportsTheSelectedNamedComponentAsTheDefaultPreview: [],
     rejectsDirectPreviewRequestsForUnregisteredComponents: [],
@@ -74,47 +73,27 @@ describe("component resolution", () => {
         pages,
         resolutionScope,
       });
-      checks.usesTheDocumentationDirectoryAsTheDefaultComponentRoot.push(async () => {
-        expect(context.componentRoots).toEqual([docs]);
-      });
+      results.usesTheDocumentationDirectoryAsTheDefaultComponentRoot.push({ actual: context.componentRoots, expected: [docs] });
       const plugin = createPreviewCodePlugin({
         codePreview: context,
         componentRoots: [...context.componentRoots, "ui/components"],
       });
-      checks.assignsARegistryKeyRelativeToTheRegisteredComponentRoot.push(async () => {
-        expect(context.keysByPath.get(shared)).toBe("component-root-0/CodeBlock/CodeBlock.tsx");
-      });
-      checks.recordsTheRegisteredComponentRootAsTheModuleBase.push(async () => {
-        expect(context.basesByPath.get(shared)).toBe(components);
-      });
-      checks.mapsTheRegisteredComponentKeyToItsSourceFile.push(async () => {
-        expect(context.modules.get("component-root-0/CodeBlock/CodeBlock.tsx")).toBe(shared);
-      });
+      results.assignsARegistryKeyRelativeToTheRegisteredComponentRoot.push(context.keysByPath.get(shared));
+      results.recordsTheRegisteredComponentRootAsTheModuleBase.push({ actual: context.basesByPath.get(shared), expected: components });
+      results.mapsTheRegisteredComponentKeyToItsSourceFile.push({ actual: context.modules.get("component-root-0/CodeBlock/CodeBlock.tsx"), expected: shared });
       const resolveComponent = (reference) =>
         resolvePreviewCodeSource({ context, reference, authoredFile: page });
 
-      checks.resolvesANamedExportFromARegisteredComponentFile.push(async () => {
-        expect(resolveComponent(
+      results.resolvesANamedExportFromARegisteredComponentFile.push(resolveComponent(
             "../../ui/components/CodeBlock/CodeBlock.tsx#CodeBlock",
-          )).toBe("component-root-0/CodeBlock/CodeBlock.tsx#CodeBlock");
-      });
-      checks.resolvesNestedComponentFilesWithinARegisteredRoot.push(async () => {
-        expect(resolveComponent("../../ui/components/nested/Greeting.tsx")).toBe("component-root-0/nested/Greeting.tsx");
-      });
-      checks.resolvesExamplesRelativeToTheAuthoredDocumentationPage.push(async () => {
-        expect(resolveComponent("./Example.tsx")).toBe("docs/guide/Example.tsx");
-      });
-      checks.rejectsComponentReferencesOutsideRegisteredComponentRoots.push(async () => {
-        expect(resolveComponent("../../private/Hidden.tsx")).toBe(undefined);
-      });
-      checks.rejectsSymlinksThatEscapeRegisteredComponentRoots.push(async () => {
-        expect(resolveComponent("../../ui/components/Secret.tsx")).toBe(undefined);
-      });
-      checks.rejectsInvalidNamedExportIdentifiers.push(async () => {
-        expect(resolveComponent(
+          ));
+      results.resolvesNestedComponentFilesWithinARegisteredRoot.push(resolveComponent("../../ui/components/nested/Greeting.tsx"));
+      results.resolvesExamplesRelativeToTheAuthoredDocumentationPage.push(resolveComponent("./Example.tsx"));
+      results.rejectsComponentReferencesOutsideRegisteredComponentRoots.push(resolveComponent("../../private/Hidden.tsx"));
+      results.rejectsSymlinksThatEscapeRegisteredComponentRoots.push(resolveComponent("../../ui/components/Secret.tsx"));
+      results.rejectsInvalidNamedExportIdentifiers.push(resolveComponent(
             "../../ui/components/CodeBlock/CodeBlock.tsx#Bad;Name",
-          )).toBe(undefined);
-      });
+          ));
 
       const componentId = plugin.resolveId(
         "virtual:moyaforge-mdx/preview-code-components",
@@ -127,12 +106,7 @@ describe("component resolution", () => {
         hidden: resolveComponent("../../private/Hidden.tsx"),
         secret: resolveComponent("../../ui/components/Secret.tsx"),
       });
-      checks.includesRegisteredComponentsInTheVirtualComponentModule.push(async () => {
-        expect(code).toMatch(/component-root-0\/CodeBlock\/CodeBlock\.tsx/);
-      });
-      checks.omitsPrivateFilesAndEscapingSymlinksFromTheVirtualModule.push(async () => {
-        expect(code).not.toMatch(/Hidden\.tsx|Secret\.tsx/);
-      });
+      results.includesRegisteredComponentsInTheVirtualComponentModule.push(code);
 
       const directId = plugin.resolveId(
         "virtual:moyaforge-mdx/preview-example/" +
@@ -140,21 +114,15 @@ describe("component resolution", () => {
             "component-root-0/CodeBlock/CodeBlock.tsx#CodeBlock",
           ),
       );
-      checks.acceptsDirectPreviewModuleIDsInThePluginLoadFilter.push(async () => {
-        expect(plugin.load.filter.id.test(directId)).toBeTruthy();
-      });
-      checks.exportsTheSelectedNamedComponentAsTheDefaultPreview.push(async () => {
-        expect(await plugin.load.handler(directId)).toMatch(/export \{ CodeBlock as default \}/);
-      });
-      checks.rejectsDirectPreviewRequestsForUnregisteredComponents.push(async () => {
-        await expect(() =>
+      results.acceptsDirectPreviewModuleIDsInThePluginLoadFilter.push(plugin.load.filter.id.test(directId));
+      results.exportsTheSelectedNamedComponentAsTheDefaultPreview.push(await plugin.load.handler(directId));
+      results.rejectsDirectPreviewRequestsForUnregisteredComponents.push(() =>
             plugin.load.handler(
               plugin.resolveId(
                 "virtual:moyaforge-mdx/preview-example/" +
                   encodeURIComponent("private/Hidden.tsx"),
               ),
-            )).rejects.toThrow(/Unknown preview component/);
-      });
+            ));
 
       const compiled = String(
         await compile(
@@ -183,14 +151,12 @@ describe("component resolution", () => {
         "Compiled preview imports:",
         compiled.match(/virtual:moyaforge-mdx\/preview-example\/[^"\s]+/g),
       );
-      checks.compilesPreviewDirectivesIntoImportsOfTheSelectedComponent.push(async () => {
-        expect(compiled.includes(
+      results.compilesPreviewDirectivesIntoImportsOfTheSelectedComponent.push(compiled.includes(
             "virtual:moyaforge-mdx/preview-example/" +
               encodeURIComponent(
                 "component-root-0/CodeBlock/CodeBlock.tsx#CodeBlock",
               ),
-          )).toBeTruthy();
-      });
+          ));
     }
 
     // Explicitly registering a documentation root keeps its pre-existing
@@ -205,40 +171,28 @@ describe("component resolution", () => {
       codePreview: overlapping,
       componentRoots: [...overlapping.componentRoots, "docs"],
     });
-    checks.preservesLocalExampleResolutionWhenDocumentationRootsOverlap.push(async () => {
-      expect(resolvePreviewCodeSource({
+    results.preservesLocalExampleResolutionWhenDocumentationRootsOverlap.push(resolvePreviewCodeSource({
           context: overlapping,
           reference: "./Example.tsx",
           authoredFile: page,
-        })).toBe("docs/guide/Example.tsx");
-    });
-    checks.retainsExistingDocumentationModulesWhenRootsOverlap.push(async () => {
-      expect(overlapping.modules.get("docs/guide/Example.tsx")).toBe(join(docs, "Example.tsx"));
-    });
+        }));
+    results.retainsExistingDocumentationModulesWhenRootsOverlap.push({ actual: overlapping.modules.get("docs/guide/Example.tsx"), expected: join(docs, "Example.tsx") });
 
     const noRoots = createPreviewCodeRegistry({ root, sources, pages });
     const defaultRoots = [...noRoots.componentRoots];
-    checks.usesDocumentationRootsWhenNoAdditionalRootsAreRegistered.push(async () => {
-      expect(defaultRoots).toEqual([docs]);
-    });
+    results.usesDocumentationRootsWhenNoAdditionalRootsAreRegistered.push({ actual: defaultRoots, expected: [docs] });
     createPreviewCodePlugin({ codePreview: noRoots });
-    checks.doesNotRegisterExternalComponentsWithoutExplicitRoots.push(async () => {
-      expect(noRoots.registeredComponents.size).toBe(0);
-    });
-    checks.rejectsExternalComponentPathsWithoutExplicitRegistration.push(async () => {
-      expect(resolvePreviewCodeSource({
+    results.doesNotRegisterExternalComponentsWithoutExplicitRoots.push(noRoots.registeredComponents.size);
+    results.rejectsExternalComponentPathsWithoutExplicitRegistration.push(resolvePreviewCodeSource({
           context: noRoots,
           reference: "../../ui/components/CodeBlock/CodeBlock.tsx",
           authoredFile: page,
-        })).toBe(undefined);
-    });
-    checks.throwsWhenAConfiguredComponentRootDoesNotExist.push(async () => {
-      expect(() =>
+        }));
+    results.throwsWhenAConfiguredComponentRootDoesNotExist.push(() =>
           createPreviewCodePlugin({
             codePreview: noRoots,
             componentRoots: ["missing"],
-          })).toThrow(/Invalid preview-code component root/);
-    });
+          }));
   });
 
   afterAll(async () => {
@@ -246,112 +200,156 @@ describe("component resolution", () => {
   });
 
   it("uses the documentation directory as the default component root", async () => {
-    expect(checks.usesTheDocumentationDirectoryAsTheDefaultComponentRoot.length).toBeGreaterThan(0);
-    for (const check of checks.usesTheDocumentationDirectoryAsTheDefaultComponentRoot) await check();
+    expect(results.usesTheDocumentationDirectoryAsTheDefaultComponentRoot.length).toBeGreaterThan(0);
+    for (const { actual, expected } of results.usesTheDocumentationDirectoryAsTheDefaultComponentRoot) {
+      expect(actual).toEqual(expected);
+    }
   });
 
   it("assigns a registry key relative to the registered component root", async () => {
-    expect(checks.assignsARegistryKeyRelativeToTheRegisteredComponentRoot.length).toBeGreaterThan(0);
-    for (const check of checks.assignsARegistryKeyRelativeToTheRegisteredComponentRoot) await check();
+    expect(results.assignsARegistryKeyRelativeToTheRegisteredComponentRoot.length).toBeGreaterThan(0);
+    for (const actual of results.assignsARegistryKeyRelativeToTheRegisteredComponentRoot) {
+      expect(actual).toBe("component-root-0/CodeBlock/CodeBlock.tsx");
+    }
   });
 
   it("records the registered component root as the module base", async () => {
-    expect(checks.recordsTheRegisteredComponentRootAsTheModuleBase.length).toBeGreaterThan(0);
-    for (const check of checks.recordsTheRegisteredComponentRootAsTheModuleBase) await check();
+    expect(results.recordsTheRegisteredComponentRootAsTheModuleBase.length).toBeGreaterThan(0);
+    for (const { actual, expected } of results.recordsTheRegisteredComponentRootAsTheModuleBase) {
+      expect(actual).toBe(expected);
+    }
   });
 
   it("maps the registered component key to its source file", async () => {
-    expect(checks.mapsTheRegisteredComponentKeyToItsSourceFile.length).toBeGreaterThan(0);
-    for (const check of checks.mapsTheRegisteredComponentKeyToItsSourceFile) await check();
+    expect(results.mapsTheRegisteredComponentKeyToItsSourceFile.length).toBeGreaterThan(0);
+    for (const { actual, expected } of results.mapsTheRegisteredComponentKeyToItsSourceFile) {
+      expect(actual).toBe(expected);
+    }
   });
 
   it("resolves a named export from a registered component file", async () => {
-    expect(checks.resolvesANamedExportFromARegisteredComponentFile.length).toBeGreaterThan(0);
-    for (const check of checks.resolvesANamedExportFromARegisteredComponentFile) await check();
+    expect(results.resolvesANamedExportFromARegisteredComponentFile.length).toBeGreaterThan(0);
+    for (const actual of results.resolvesANamedExportFromARegisteredComponentFile) {
+      expect(actual).toBe("component-root-0/CodeBlock/CodeBlock.tsx#CodeBlock");
+    }
   });
 
   it("resolves nested component files within a registered root", async () => {
-    expect(checks.resolvesNestedComponentFilesWithinARegisteredRoot.length).toBeGreaterThan(0);
-    for (const check of checks.resolvesNestedComponentFilesWithinARegisteredRoot) await check();
+    expect(results.resolvesNestedComponentFilesWithinARegisteredRoot.length).toBeGreaterThan(0);
+    for (const actual of results.resolvesNestedComponentFilesWithinARegisteredRoot) {
+      expect(actual).toBe("component-root-0/nested/Greeting.tsx");
+    }
   });
 
   it("resolves examples relative to the authored documentation page", async () => {
-    expect(checks.resolvesExamplesRelativeToTheAuthoredDocumentationPage.length).toBeGreaterThan(0);
-    for (const check of checks.resolvesExamplesRelativeToTheAuthoredDocumentationPage) await check();
+    expect(results.resolvesExamplesRelativeToTheAuthoredDocumentationPage.length).toBeGreaterThan(0);
+    for (const actual of results.resolvesExamplesRelativeToTheAuthoredDocumentationPage) {
+      expect(actual).toBe("docs/guide/Example.tsx");
+    }
   });
 
   it("rejects component references outside registered component roots", async () => {
-    expect(checks.rejectsComponentReferencesOutsideRegisteredComponentRoots.length).toBeGreaterThan(0);
-    for (const check of checks.rejectsComponentReferencesOutsideRegisteredComponentRoots) await check();
+    expect(results.rejectsComponentReferencesOutsideRegisteredComponentRoots.length).toBeGreaterThan(0);
+    for (const actual of results.rejectsComponentReferencesOutsideRegisteredComponentRoots) {
+      expect(actual).toBe(undefined);
+    }
   });
 
   it("rejects symlinks that escape registered component roots", async () => {
-    expect(checks.rejectsSymlinksThatEscapeRegisteredComponentRoots.length).toBeGreaterThan(0);
-    for (const check of checks.rejectsSymlinksThatEscapeRegisteredComponentRoots) await check();
+    expect(results.rejectsSymlinksThatEscapeRegisteredComponentRoots.length).toBeGreaterThan(0);
+    for (const actual of results.rejectsSymlinksThatEscapeRegisteredComponentRoots) {
+      expect(actual).toBe(undefined);
+    }
   });
 
   it("rejects invalid named export identifiers", async () => {
-    expect(checks.rejectsInvalidNamedExportIdentifiers.length).toBeGreaterThan(0);
-    for (const check of checks.rejectsInvalidNamedExportIdentifiers) await check();
+    expect(results.rejectsInvalidNamedExportIdentifiers.length).toBeGreaterThan(0);
+    for (const actual of results.rejectsInvalidNamedExportIdentifiers) {
+      expect(actual).toBe(undefined);
+    }
   });
 
   it("includes registered components in the virtual component module", async () => {
-    expect(checks.includesRegisteredComponentsInTheVirtualComponentModule.length).toBeGreaterThan(0);
-    for (const check of checks.includesRegisteredComponentsInTheVirtualComponentModule) await check();
+    expect(results.includesRegisteredComponentsInTheVirtualComponentModule.length).toBeGreaterThan(0);
+    for (const actual of results.includesRegisteredComponentsInTheVirtualComponentModule) {
+      expect(actual).toMatch(/component-root-0\/CodeBlock\/CodeBlock\.tsx/);
+    }
   });
 
   it("omits private files and escaping symlinks from the virtual module", async () => {
-    expect(checks.omitsPrivateFilesAndEscapingSymlinksFromTheVirtualModule.length).toBeGreaterThan(0);
-    for (const check of checks.omitsPrivateFilesAndEscapingSymlinksFromTheVirtualModule) await check();
+    expect(results.includesRegisteredComponentsInTheVirtualComponentModule.length).toBeGreaterThan(0);
+    for (const actual of results.includesRegisteredComponentsInTheVirtualComponentModule) {
+      expect(actual).not.toMatch(/Hidden\.tsx|Secret\.tsx/);
+    }
   });
 
   it("accepts direct preview module IDs in the plugin load filter", async () => {
-    expect(checks.acceptsDirectPreviewModuleIDsInThePluginLoadFilter.length).toBeGreaterThan(0);
-    for (const check of checks.acceptsDirectPreviewModuleIDsInThePluginLoadFilter) await check();
+    expect(results.acceptsDirectPreviewModuleIDsInThePluginLoadFilter.length).toBeGreaterThan(0);
+    for (const actual of results.acceptsDirectPreviewModuleIDsInThePluginLoadFilter) {
+      expect(actual).toBeTruthy();
+    }
   });
 
   it("exports the selected named component as the default preview", async () => {
-    expect(checks.exportsTheSelectedNamedComponentAsTheDefaultPreview.length).toBeGreaterThan(0);
-    for (const check of checks.exportsTheSelectedNamedComponentAsTheDefaultPreview) await check();
+    expect(results.exportsTheSelectedNamedComponentAsTheDefaultPreview.length).toBeGreaterThan(0);
+    for (const actual of results.exportsTheSelectedNamedComponentAsTheDefaultPreview) {
+      expect(actual).toMatch(/export \{ CodeBlock as default \}/);
+    }
   });
 
   it("rejects direct preview requests for unregistered components", async () => {
-    expect(checks.rejectsDirectPreviewRequestsForUnregisteredComponents.length).toBeGreaterThan(0);
-    for (const check of checks.rejectsDirectPreviewRequestsForUnregisteredComponents) await check();
+    expect(results.rejectsDirectPreviewRequestsForUnregisteredComponents.length).toBeGreaterThan(0);
+    for (const actual of results.rejectsDirectPreviewRequestsForUnregisteredComponents) {
+      await expect(actual).rejects.toThrow(/Unknown preview component/);
+    }
   });
 
   it("compiles preview directives into imports of the selected component", async () => {
-    expect(checks.compilesPreviewDirectivesIntoImportsOfTheSelectedComponent.length).toBeGreaterThan(0);
-    for (const check of checks.compilesPreviewDirectivesIntoImportsOfTheSelectedComponent) await check();
+    expect(results.compilesPreviewDirectivesIntoImportsOfTheSelectedComponent.length).toBeGreaterThan(0);
+    for (const actual of results.compilesPreviewDirectivesIntoImportsOfTheSelectedComponent) {
+      expect(actual).toBeTruthy();
+    }
   });
 
   it("preserves local example resolution when documentation roots overlap", async () => {
-    expect(checks.preservesLocalExampleResolutionWhenDocumentationRootsOverlap.length).toBeGreaterThan(0);
-    for (const check of checks.preservesLocalExampleResolutionWhenDocumentationRootsOverlap) await check();
+    expect(results.preservesLocalExampleResolutionWhenDocumentationRootsOverlap.length).toBeGreaterThan(0);
+    for (const actual of results.preservesLocalExampleResolutionWhenDocumentationRootsOverlap) {
+      expect(actual).toBe("docs/guide/Example.tsx");
+    }
   });
 
   it("retains existing documentation modules when roots overlap", async () => {
-    expect(checks.retainsExistingDocumentationModulesWhenRootsOverlap.length).toBeGreaterThan(0);
-    for (const check of checks.retainsExistingDocumentationModulesWhenRootsOverlap) await check();
+    expect(results.retainsExistingDocumentationModulesWhenRootsOverlap.length).toBeGreaterThan(0);
+    for (const { actual, expected } of results.retainsExistingDocumentationModulesWhenRootsOverlap) {
+      expect(actual).toBe(expected);
+    }
   });
 
   it("uses documentation roots when no additional roots are registered", async () => {
-    expect(checks.usesDocumentationRootsWhenNoAdditionalRootsAreRegistered.length).toBeGreaterThan(0);
-    for (const check of checks.usesDocumentationRootsWhenNoAdditionalRootsAreRegistered) await check();
+    expect(results.usesDocumentationRootsWhenNoAdditionalRootsAreRegistered.length).toBeGreaterThan(0);
+    for (const { actual, expected } of results.usesDocumentationRootsWhenNoAdditionalRootsAreRegistered) {
+      expect(actual).toEqual(expected);
+    }
   });
 
   it("does not register external components without explicit roots", async () => {
-    expect(checks.doesNotRegisterExternalComponentsWithoutExplicitRoots.length).toBeGreaterThan(0);
-    for (const check of checks.doesNotRegisterExternalComponentsWithoutExplicitRoots) await check();
+    expect(results.doesNotRegisterExternalComponentsWithoutExplicitRoots.length).toBeGreaterThan(0);
+    for (const actual of results.doesNotRegisterExternalComponentsWithoutExplicitRoots) {
+      expect(actual).toBe(0);
+    }
   });
 
   it("rejects external component paths without explicit registration", async () => {
-    expect(checks.rejectsExternalComponentPathsWithoutExplicitRegistration.length).toBeGreaterThan(0);
-    for (const check of checks.rejectsExternalComponentPathsWithoutExplicitRegistration) await check();
+    expect(results.rejectsExternalComponentPathsWithoutExplicitRegistration.length).toBeGreaterThan(0);
+    for (const actual of results.rejectsExternalComponentPathsWithoutExplicitRegistration) {
+      expect(actual).toBe(undefined);
+    }
   });
 
   it("throws when a configured component root does not exist", async () => {
-    expect(checks.throwsWhenAConfiguredComponentRootDoesNotExist.length).toBeGreaterThan(0);
-    for (const check of checks.throwsWhenAConfiguredComponentRootDoesNotExist) await check();
+    expect(results.throwsWhenAConfiguredComponentRootDoesNotExist.length).toBeGreaterThan(0);
+    for (const actual of results.throwsWhenAConfiguredComponentRootDoesNotExist) {
+      expect(actual).toThrow(/Invalid preview-code component root/);
+    }
   });
 });

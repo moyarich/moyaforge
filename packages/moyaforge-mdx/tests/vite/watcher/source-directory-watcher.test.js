@@ -7,7 +7,7 @@ import { mdxRegistryPlugin } from "../../../dist/vite/plugin.js";
 
 describe("source directory watcher", () => {
   let root;
-  const checks = {
+  const results = {
     loadsTheInitialHeadingBeforeADirectoryChangeEvent: [],
     refreshesTheHeadingAfterASourceDirectoryChangeEvent: [],
     requestsExactlyOneReloadAfterASourceDirectoryChange: [],
@@ -27,9 +27,7 @@ describe("source directory watcher", () => {
     const id = plugin.resolveId.handler("virtual:moyaforge-mdx/metadata");
     const first = await plugin.load.handler(id);
 
-    checks.loadsTheInitialHeadingBeforeADirectoryChangeEvent.push(async () => {
-      expect(first).toMatch(/First/);
-    });
+    results.loadsTheInitialHeadingBeforeADirectoryChangeEvent.push(first);
     let onChange;
     let reloads = 0;
     plugin.configureServer({
@@ -58,12 +56,8 @@ describe("source directory watcher", () => {
       after: readMetadataExport(second, "headings")["docs/page.mdx"],
     });
     console.log("Reload count:", reloads);
-    checks.refreshesTheHeadingAfterASourceDirectoryChangeEvent.push(async () => {
-      expect(second).toMatch(/Second/);
-    });
-    checks.requestsExactlyOneReloadAfterASourceDirectoryChange.push(async () => {
-      expect(reloads).toBe(1);
-    });
+    results.refreshesTheHeadingAfterASourceDirectoryChangeEvent.push(second);
+    results.requestsExactlyOneReloadAfterASourceDirectoryChange.push(reloads);
   });
 
   afterAll(async () => {
@@ -71,17 +65,23 @@ describe("source directory watcher", () => {
   });
 
   it("loads the initial heading before a directory change event", async () => {
-    expect(checks.loadsTheInitialHeadingBeforeADirectoryChangeEvent.length).toBeGreaterThan(0);
-    for (const check of checks.loadsTheInitialHeadingBeforeADirectoryChangeEvent) await check();
+    expect(results.loadsTheInitialHeadingBeforeADirectoryChangeEvent.length).toBeGreaterThan(0);
+    for (const actual of results.loadsTheInitialHeadingBeforeADirectoryChangeEvent) {
+      expect(actual).toMatch(/First/);
+    }
   });
 
   it("refreshes the heading after a source directory change event", async () => {
-    expect(checks.refreshesTheHeadingAfterASourceDirectoryChangeEvent.length).toBeGreaterThan(0);
-    for (const check of checks.refreshesTheHeadingAfterASourceDirectoryChangeEvent) await check();
+    expect(results.refreshesTheHeadingAfterASourceDirectoryChangeEvent.length).toBeGreaterThan(0);
+    for (const actual of results.refreshesTheHeadingAfterASourceDirectoryChangeEvent) {
+      expect(actual).toMatch(/Second/);
+    }
   });
 
   it("requests exactly one reload after a source directory change", async () => {
-    expect(checks.requestsExactlyOneReloadAfterASourceDirectoryChange.length).toBeGreaterThan(0);
-    for (const check of checks.requestsExactlyOneReloadAfterASourceDirectoryChange) await check();
+    expect(results.requestsExactlyOneReloadAfterASourceDirectoryChange.length).toBeGreaterThan(0);
+    for (const actual of results.requestsExactlyOneReloadAfterASourceDirectoryChange) {
+      expect(actual).toBe(1);
+    }
   });
 });
