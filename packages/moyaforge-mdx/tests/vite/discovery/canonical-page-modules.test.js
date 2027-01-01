@@ -1,0 +1,67 @@
+import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { summarizeRegistryImports } from "../helpers/summarize-registry-imports.js";
+import { mdxRegistryPlugin } from "../../../dist/vite/plugin.js";
+
+describe("canonical page modules", () => {
+  let root;
+  const results = {
+    modules: [],
+  };
+
+  beforeAll(async () => {
+    root = await mkdtemp(join(tmpdir(), "moyaforge-pages-only-"));
+    await mkdir(join(root, "docs", "01-guide"), { recursive: true });
+    await writeFile(join(root, "docs", "page.md"), "# Home");
+    await writeFile(join(root, "docs", "01-guide", "page.mdx"), "# Guide");
+    await writeFile(join(root, "docs", "README.md"), "# Internal notes");
+    await writeFile(
+      join(root, "docs", "01-guide", "notes.mdx"),
+      "# Not a page",
+    );
+    const plugin = mdxRegistryPlugin({
+      root,
+      registry: {
+        sources: { docs: { base: "docs", include: ["**/*.md", "**/*.mdx"] } },
+      },
+    });
+    for (const name of ["registry", "lazy-registry"]) {
+      const id = plugin.resolveId.handler.call(
+        {},
+        `virtual:moyaforge-mdx/${name}`,
+      );
+      const code = await plugin.load.handler.call({}, id);
+      console.log("Canonical page discovery registers page.md and page.mdx, rather than every Markdown document. Static imports load eagerly; dynamic imports load on demand.");
+      console.log(name, summarizeRegistryImports(code, root));
+      results.modules.push(code);
+
+    }
+  });
+
+  afterAll(async () => {
+    if (root) await rm(root, { recursive: true, force: true });
+  });
+
+  it("includes canonical page.md files in both registry modules", async () => {
+    expect(results.modules.length).toBeGreaterThan(0);
+    for (const actual of results.modules) {
+      expect(actual).toMatch(/page\.md/);
+    }
+  });
+
+  it("includes canonical page.mdx files in both registry modules", async () => {
+    expect(results.modules.length).toBeGreaterThan(0);
+    for (const actual of results.modules) {
+      expect(actual).toMatch(/page\.mdx/);
+    }
+  });
+
+  it("excludes README and notes files from both registry modules", async () => {
+    expect(results.modules.length).toBeGreaterThan(0);
+    for (const actual of results.modules) {
+      expect(actual).not.toMatch(/README\.md|notes\.mdx/);
+    }
+  });
+});
