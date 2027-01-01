@@ -83,8 +83,8 @@ Patterns support brace expansion, as used in the README exclusion above.
 An excluded file never reaches the page registry. By contrast, a discovered
 page with `navigation: hidden` still has metadata and a route. A page with
 `navigation: disabled` retains its page record but is absent from routes.
-See the [live registry example](../20-metadata-navigation/page.mdx#compare-the-registry-views)
-to compare those views.
+The Page visibility tab in [Registry metadata and navigation](../20-metadata-navigation/page.mdx)
+provides an interactive comparison.
 
 Numeric prefixes control ordering when frontmatter does not specify `order`.
 Public route segments come from page titles, so `01-installation/page.md` with
@@ -117,5 +117,3 @@ and generated-template policies against canonical pages, notes, and README files
 
 Keep application-specific exclusions in its source configuration rather than
 changing the shared definition of a canonical page.
-
-[Content registry overview](../) · [Metadata and navigation](../20-metadata-navigation/page.mdx)
