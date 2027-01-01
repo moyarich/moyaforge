@@ -1,16 +1,19 @@
-import assert from "node:assert/strict";
-import { test } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { bundleExerciseFixture } from "../helpers/bundle-exercise-fixture.js";
 
-test("excluded MDX fragments compose a single exercise page", async () => {
-  const bundled = await bundleExerciseFixture();
-  for (const body of [
-    "Introduction fragment sentinel",
-    "Instructions fragment sentinel",
-    "Hints fragment sentinel",
-  ]) {
-    const included = bundled.includes(body);
-    console.log("MDX fragment:", body, "| included in bundle:", included);
-    assert.ok(included, "Missing composed content: " + body);
-  }
+describe("MDX document composition", () => {
+  let bundled;
+
+  beforeAll(async () => {
+    bundled = await bundleExerciseFixture();
+  });
+
+  it.each(["Introduction", "Instructions", "Hints"])(
+    "includes the %s fragment",
+    (name) => {
+      const body = name + " fragment sentinel";
+      console.log("MDX fragment:", body, "| included:", bundled.includes(body));
+      expect(bundled).toContain(body);
+    },
+  );
 });
