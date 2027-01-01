@@ -1,82 +1,23 @@
 ---
 title: Package boundaries and scaffolding
-description: Find the workspace and source files responsible for each feature.
+description: Workspace ownership and contributor constraints.
 ---
 
 # Package boundaries and scaffolding
 
-MoyaForge uses npm workspaces. Public packages live under `packages/`; the private playground lives under `apps/playground/`.
+Public npm workspaces live under `packages/`; the private playground lives under `apps/playground/`.
 
-## Find the right workspace
+| Workspace | Responsibility |
+| --- | --- |
+| moyaforge | Framework-independent content and routing utilities |
+| moyaforge-mdx | Compilation, discovery and metadata |
+| moyaforge-ui | React components, routing and hooks |
+| moyaforge-monaco | Editor runtime and workers |
+| moyaforge-search-sqlite | Search indexing and querying |
+| moyaforge-cli | Scaffolding and source installation |
 
-All six public packages use the `@moyarich/` npm scope.
+Keep the framework free of React and UI dependencies. Keep optional Vite adapters separate from standalone APIs. Do not restore obsolete export paths for convenience.
 
-| Workspace                 | Responsibility                                                  |
-| ------------------------- | --------------------------------------------------------------- |
-| `moyaforge`               | Framework-independent content and routing utilities.           |
-| `moyaforge-mdx`           | Compilation, content discovery, navigation and virtual modules. |
-| `moyaforge-ui`            | CLI-installable React routing, hooks and documentation UI.       |
-| `moyaforge-monaco`        | Editor components, workers and Vite types.                      |
-| `moyaforge-search-sqlite` | SQLite indexing and browser search.                             |
-| `moyaforge-cli`           | Project templates and component installation.                   |
-| `apps/playground`         | Private application that renders the docs.                      |
+General guides belong in `docs/`, component examples in `packages/moyaforge-ui/docs/`, CLI usage in `packages/moyaforge-cli/docs/`, and release notes in package changelogs.
 
-## Where to put changes
-
-| Content                   | Location                       |
-| ------------------------- | ------------------------------ |
-| General guides            | `docs/`                        |
-| Maintainer guides         | `docs/04-development/`         |
-| Component examples        | `packages/moyaforge-ui/docs/`  |
-| CLI usage                 | `packages/moyaforge-cli/docs/` |
-| Playground application    | `apps/playground/src/`         |
-| User-facing release notes | `packages/*/CHANGELOG.md`      |
-
-Package README files are npm and GitHub references, not authored documentation routes. See [release maintenance](../../30-maintenance/90-release-maintenance/page.mdx) for changelog policy.
-
-## Two different registries
-
-| Registry                             | Purpose                                                |
-| ------------------------------------ | ------------------------------------------------------ |
-| `apps/playground/registry.config.ts` | Discovers Markdown and MDX pages.                      |
-| Root `registry.json`                 | Generated manifest for installing editable components. |
-
-Do not interchange these registries. See [Content registry](../../../02-mdx/30-content-registry/page.mdx) and [Component registry maintenance](../../30-maintenance/70-component-registry/page.mdx).
-
-## Public package boundaries
-
-- `moyaforge` contains TypeScript utility functions and no `.tsx` sources, React imports or UI dependency. The CLI installs React routing and hooks from `moyaforge-ui/src/routing` into the consumer's `src/routing/` directory. Neither package depends on the other.
-- The MDX package exposes Vite plugins through `/vite` and virtual module types through `/virtual`.
-- Editor components and worker setup belong to the Monaco package. See [Monaco runtime](../../../05-monaco-runtime/page.mdx) for its entry points.
-
-Avoid reintroducing removed framework export paths solely for convenience.
-
-## CLI scaffolding
-
-The CLI scaffolds a self-contained application under `--app-dir` (default `moyaforge/`), with a separate manifest and configuration. Content lives under `--docs-dir` (default `docs/`), resolved against `--cwd`. The Vite configuration maps `@/` to the application's source directory. Existing documentation is reused and never overwritten.
-
-Installed components own their CSS and remain editable. Existing changes are preserved unless the user explicitly requests overwrite. Consumers can also import published UI components instead of copying source.
-
-See [CLI development](../07-cli-development/page.mdx) for implementation details and [CLI usage](../../../../packages/moyaforge-cli/docs/page.mdx) for the public commands.
-
-## Deploy the playground
-
-The repository's [Pages workflow](https://github.com/moyarich/moyaforge/blob/main/.github/workflows/pages.yml) invokes the shared GitHub Pages workflow with these settings:
-
-```yaml
-jobs:
-  pages:
-    permissions:
-      contents: read
-      packages: read
-      pages: write
-      id-token: write
-    uses: moyarich/reusable-workflows/.github/workflows/reusable_github-pages.yml@main
-    with:
-      node-version: "24"
-      build-command: npm run build:playground
-      output-directory: apps/playground/dist
-    secrets: inherit
-```
-
-The workflow deploys the private playground, not a published package. Consumer projects should choose their own build command and output directory.
+The playground content registry discovers authored pages; the root component registry installs editable source. Do not interchange them. The Pages workflow deploys only the private playground.
