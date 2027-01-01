@@ -1,3 +1,3 @@
-import { pages } from "virtual:moyaforge-mdx/registry";
+import { sources } from "virtual:moyaforge-mdx/registry";
 
-globalThis.exercisePages = pages;
+globalThis.exercisePages = sources.docs.pages;
