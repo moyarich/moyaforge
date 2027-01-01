@@ -8,10 +8,10 @@ import { mdxRegistryPlugin } from "../../../dist/vite/plugin.js";
 
 describe("hidden disabled routes", () => {
   it.each([
-    "visible route included",
-    "hidden route included",
-    "disabled route excluded",
-    "disabled page retained in inventory",
+    "includes visible pages in both registry modules",
+    "includes hidden pages in both registry modules",
+    "excludes disabled pages from both registry modules",
+    "retains disabled pages in the metadata inventory",
   ])("%s", async (behavior) => {
     const root = await mkdtemp(join(tmpdir(), "moyaforge-route-pages-"));
     try {
@@ -42,13 +42,13 @@ describe("hidden disabled routes", () => {
         );
         const code = await plugin.load.handler.call({}, id);
         console.log(name, summarizeRegistryImports(code, root));
-        if (behavior === "visible route included") {
+        if (behavior === "includes visible pages in both registry modules") {
           expect(code).toMatch(/01-visible\/page\.md/);
         }
-        if (behavior === "hidden route included") {
+        if (behavior === "includes hidden pages in both registry modules") {
           expect(code).toMatch(/02-hidden\/page\.mdx/);
         }
-        if (behavior === "disabled route excluded") {
+        if (behavior === "excludes disabled pages from both registry modules") {
           expect(code).not.toMatch(/03-disabled\/page\.mdx/);
         }
       }
@@ -66,7 +66,7 @@ describe("hidden disabled routes", () => {
           menu: navigation.some((page) => page.path === path),
         })),
       );
-      if (behavior === "disabled page retained in inventory") {
+      if (behavior === "retains disabled pages in the metadata inventory") {
         expect(metadata).toMatch(/03-disabled\/page\.mdx/); // inventory retains disabled pages
       }
     } finally {

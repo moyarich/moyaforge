@@ -7,9 +7,9 @@ import { mdxRegistryPlugin } from "../../../dist/vite/plugin.js";
 
 describe("canonical page modules", () => {
   it.each([
-    "markdown page included",
-    "MDX page included",
-    "noncanonical files excluded",
+    "includes canonical page.md files in both registry modules",
+    "includes canonical page.mdx files in both registry modules",
+    "excludes README and notes files from both registry modules",
   ])("%s", async (behavior) => {
     const root = await mkdtemp(join(tmpdir(), "moyaforge-pages-only-"));
     try {
@@ -34,13 +34,13 @@ describe("canonical page modules", () => {
         );
         const code = await plugin.load.handler.call({}, id);
         console.log(name, summarizeRegistryImports(code, root));
-        if (behavior === "markdown page included") {
+        if (behavior === "includes canonical page.md files in both registry modules") {
           expect(code).toMatch(/page\.md/);
         }
-        if (behavior === "MDX page included") {
+        if (behavior === "includes canonical page.mdx files in both registry modules") {
           expect(code).toMatch(/page\.mdx/);
         }
-        if (behavior === "noncanonical files excluded") {
+        if (behavior === "excludes README and notes files from both registry modules") {
           expect(code).not.toMatch(/README\.md|notes\.mdx/);
         }
       }

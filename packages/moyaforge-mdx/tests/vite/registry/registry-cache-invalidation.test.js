@@ -7,12 +7,12 @@ import { mdxRegistryPlugin } from "../../../dist/vite/plugin.js";
 
 describe("registry cache invalidation", () => {
   it.each([
-    "original metadata",
-    "cached metadata retained",
-    "lazy registry available",
-    "updated metadata",
-    "metadata changed",
-    "three modules invalidated",
+    "loads the original metadata before a source file changes",
+    "retains cached metadata until a source change event occurs",
+    "keeps the lazy registry available while metadata is cached",
+    "returns updated metadata after a source change event",
+    "replaces the original metadata after cache invalidation",
+    "invalidates all three virtual registry modules after a source change",
   ])("%s", async (behavior) => {
     const root = await mkdtemp(join(tmpdir(), "moyaforge-registry-cache-"));
     try {
@@ -35,16 +35,16 @@ describe("registry cache invalidation", () => {
         "virtual:moyaforge-mdx/lazy-registry",
       );
       const first = await plugin.load.handler.call({}, metadataId);
-      if (behavior === "original metadata") {
+      if (behavior === "loads the original metadata before a source file changes") {
         expect(first).toMatch(/Original/);
       }
       await writeFile(file, "---\ntitle: Updated\n---\n# Updated");
       // Discovery is cached across module loads until Vite invalidates it.
       const cached = await plugin.load.handler.call({}, metadataId);
-      if (behavior === "cached metadata retained") {
+      if (behavior === "retains cached metadata until a source change event occurs") {
         expect(cached).toBe(first);
       }
-      if (behavior === "lazy registry available") {
+      if (behavior === "keeps the lazy registry available while metadata is cached") {
         expect(await plugin.load.handler.call({}, lazyId)).toMatch(/lazyPages/);
       }
       const invalidated = [];
@@ -77,13 +77,13 @@ describe("registry cache invalidation", () => {
         "Invalidated modules:",
         invalidated.map((id) => id.replace(/^\0/, "")),
       );
-      if (behavior === "updated metadata") {
+      if (behavior === "returns updated metadata after a source change event") {
         expect(second).toMatch(/Updated/);
       }
-      if (behavior === "metadata changed") {
+      if (behavior === "replaces the original metadata after cache invalidation") {
         expect(first).not.toBe(second);
       }
-      if (behavior === "three modules invalidated") {
+      if (behavior === "invalidates all three virtual registry modules after a source change") {
         expect(invalidated.length).toBe(3);
       }
     } finally {

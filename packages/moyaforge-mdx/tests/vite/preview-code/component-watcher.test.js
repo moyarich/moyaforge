@@ -12,14 +12,14 @@ const sources = { docs: { base: "docs" } };
 
 describe("component watcher", () => {
   it.each([
-    "shared directory watched",
-    "component initially absent",
-    "added component resolves",
-    "added module included",
-    "removed component no longer resolves",
-    "removed module omitted",
-    "module invalidation count",
-    "reload messages",
+    "registers the shared component directory with the Vite watcher",
+    "does not resolve a component before its file is added",
+    "resolves a newly added component after a watcher event",
+    "includes a newly added component in the virtual module",
+    "stops resolving a component after its file is removed",
+    "removes deleted components from the virtual module",
+    "invalidates four virtual module entries across addition and removal",
+    "requests a full reload after both addition and removal",
   ])("%s", async (behavior) => {
     const root = await mkdtemp(join(tmpdir(), "moyaforge-preview-watch-"));
     try {
@@ -64,7 +64,7 @@ describe("component watcher", () => {
           },
         },
       });
-      if (behavior === "shared directory watched") {
+      if (behavior === "registers the shared component directory with the Vite watcher") {
         expect(watched).toEqual([join(root, "shared")]);
       }
 
@@ -75,12 +75,12 @@ describe("component watcher", () => {
           reference: "../shared/Added.tsx",
         });
       console.log("Before addition:", resolveAdded());
-      if (behavior === "component initially absent") {
+      if (behavior === "does not resolve a component before its file is added") {
         expect(resolveAdded()).toBe(undefined);
       }
       await writeFile(added, "export default () => null;");
       listeners.get("add")(added);
-      if (behavior === "added component resolves") {
+      if (behavior === "resolves a newly added component after a watcher event") {
         expect(resolveAdded()).toBe("component-root-0/Added.tsx");
       }
 
@@ -89,25 +89,25 @@ describe("component watcher", () => {
       );
       const afterAdd = await plugin.load.handler(moduleId);
       console.log("After addition:", resolveAdded());
-      if (behavior === "added module included") {
+      if (behavior === "includes a newly added component in the virtual module") {
         expect(afterAdd).toMatch(/Added\.tsx/);
       }
       await rm(added);
       listeners.get("unlink")(added);
-      if (behavior === "removed component no longer resolves") {
+      if (behavior === "stops resolving a component after its file is removed") {
         expect(resolveAdded()).toBe(undefined);
       }
       const afterRemove = await plugin.load.handler(moduleId);
       console.log("After removal:", resolveAdded());
       console.log("Invalidated modules:", invalidations);
       console.log("Reload messages:", messages);
-      if (behavior === "removed module omitted") {
+      if (behavior === "removes deleted components from the virtual module") {
         expect(afterRemove).not.toMatch(/Added\.tsx/);
       }
-      if (behavior === "module invalidation count") {
+      if (behavior === "invalidates four virtual module entries across addition and removal") {
         expect(invalidations.length).toBe(4);
       }
-      if (behavior === "reload messages") {
+      if (behavior === "requests a full reload after both addition and removal") {
         expect(messages).toEqual([
           { type: "full-reload" },
           { type: "full-reload" },

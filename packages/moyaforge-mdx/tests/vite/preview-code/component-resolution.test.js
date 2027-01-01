@@ -15,28 +15,28 @@ const pages = [{ source: "docs", file: "guide/page.mdx" }];
 
 describe("component resolution", () => {
   it.each([
-    "default documentation roots",
-    "registered component key",
-    "registered component base",
-    "registered module path",
-    "named export resolution",
-    "nested component resolution",
-    "local example resolution",
-    "private path rejection",
-    "symlink escape rejection",
-    "invalid export rejection",
-    "component virtual module",
-    "private modules omitted",
-    "direct module filter",
-    "named export wrapper",
-    "unknown component rejection",
-    "compiled preview import",
-    "overlapping root resolution",
-    "overlapping root module retained",
-    "default roots without registration",
-    "no registered components by default",
-    "unregistered external path rejection",
-    "invalid root rejection",
+    "uses the documentation directory as the default component root",
+    "assigns a registry key relative to the registered component root",
+    "records the registered component root as the module base",
+    "maps the registered component key to its source file",
+    "resolves a named export from a registered component file",
+    "resolves nested component files within a registered root",
+    "resolves examples relative to the authored documentation page",
+    "rejects component references outside registered component roots",
+    "rejects symlinks that escape registered component roots",
+    "rejects invalid named export identifiers",
+    "includes registered components in the virtual component module",
+    "omits private files and escaping symlinks from the virtual module",
+    "accepts direct preview module IDs in the plugin load filter",
+    "exports the selected named component as the default preview",
+    "rejects direct preview requests for unregistered components",
+    "compiles preview directives into imports of the selected component",
+    "preserves local example resolution when documentation roots overlap",
+    "retains existing documentation modules when roots overlap",
+    "uses documentation roots when no additional roots are registered",
+    "does not register external components without explicit roots",
+    "rejects external component paths without explicit registration",
+    "throws when a configured component root does not exist",
   ])("%s", async (behavior) => {
     const root = await mkdtemp(join(tmpdir(), "moyaforge-preview-roots-"));
     try {
@@ -72,43 +72,43 @@ describe("component resolution", () => {
           pages,
           resolutionScope,
         });
-        if (behavior === "default documentation roots") {
+        if (behavior === "uses the documentation directory as the default component root") {
           expect(context.componentRoots).toEqual([docs]);
         }
         const plugin = createPreviewCodePlugin({
           codePreview: context,
           componentRoots: [...context.componentRoots, "ui/components"],
         });
-        if (behavior === "registered component key") {
+        if (behavior === "assigns a registry key relative to the registered component root") {
           expect(context.keysByPath.get(shared)).toBe("component-root-0/CodeBlock/CodeBlock.tsx");
         }
-        if (behavior === "registered component base") {
+        if (behavior === "records the registered component root as the module base") {
           expect(context.basesByPath.get(shared)).toBe(components);
         }
-        if (behavior === "registered module path") {
+        if (behavior === "maps the registered component key to its source file") {
           expect(context.modules.get("component-root-0/CodeBlock/CodeBlock.tsx")).toBe(shared);
         }
         const resolveComponent = (reference) =>
           resolvePreviewCodeSource({ context, reference, authoredFile: page });
 
-        if (behavior === "named export resolution") {
+        if (behavior === "resolves a named export from a registered component file") {
           expect(resolveComponent(
               "../../ui/components/CodeBlock/CodeBlock.tsx#CodeBlock",
             )).toBe("component-root-0/CodeBlock/CodeBlock.tsx#CodeBlock");
         }
-        if (behavior === "nested component resolution") {
+        if (behavior === "resolves nested component files within a registered root") {
           expect(resolveComponent("../../ui/components/nested/Greeting.tsx")).toBe("component-root-0/nested/Greeting.tsx");
         }
-        if (behavior === "local example resolution") {
+        if (behavior === "resolves examples relative to the authored documentation page") {
           expect(resolveComponent("./Example.tsx")).toBe("docs/guide/Example.tsx");
         }
-        if (behavior === "private path rejection") {
+        if (behavior === "rejects component references outside registered component roots") {
           expect(resolveComponent("../../private/Hidden.tsx")).toBe(undefined);
         }
-        if (behavior === "symlink escape rejection") {
+        if (behavior === "rejects symlinks that escape registered component roots") {
           expect(resolveComponent("../../ui/components/Secret.tsx")).toBe(undefined);
         }
-        if (behavior === "invalid export rejection") {
+        if (behavior === "rejects invalid named export identifiers") {
           expect(resolveComponent(
               "../../ui/components/CodeBlock/CodeBlock.tsx#Bad;Name",
             )).toBe(undefined);
@@ -125,10 +125,10 @@ describe("component resolution", () => {
           hidden: resolveComponent("../../private/Hidden.tsx"),
           secret: resolveComponent("../../ui/components/Secret.tsx"),
         });
-        if (behavior === "component virtual module") {
+        if (behavior === "includes registered components in the virtual component module") {
           expect(code).toMatch(/component-root-0\/CodeBlock\/CodeBlock\.tsx/);
         }
-        if (behavior === "private modules omitted") {
+        if (behavior === "omits private files and escaping symlinks from the virtual module") {
           expect(code).not.toMatch(/Hidden\.tsx|Secret\.tsx/);
         }
 
@@ -138,13 +138,13 @@ describe("component resolution", () => {
               "component-root-0/CodeBlock/CodeBlock.tsx#CodeBlock",
             ),
         );
-        if (behavior === "direct module filter") {
+        if (behavior === "accepts direct preview module IDs in the plugin load filter") {
           expect(plugin.load.filter.id.test(directId)).toBeTruthy();
         }
-        if (behavior === "named export wrapper") {
+        if (behavior === "exports the selected named component as the default preview") {
           expect(await plugin.load.handler(directId)).toMatch(/export \{ CodeBlock as default \}/);
         }
-        if (behavior === "unknown component rejection") {
+        if (behavior === "rejects direct preview requests for unregistered components") {
           await expect(() =>
               plugin.load.handler(
                 plugin.resolveId(
@@ -181,7 +181,7 @@ describe("component resolution", () => {
           "Compiled preview imports:",
           compiled.match(/virtual:moyaforge-mdx\/preview-example\/[^"\s]+/g),
         );
-        if (behavior === "compiled preview import") {
+        if (behavior === "compiles preview directives into imports of the selected component") {
           expect(compiled.includes(
               "virtual:moyaforge-mdx/preview-example/" +
                 encodeURIComponent(
@@ -203,33 +203,33 @@ describe("component resolution", () => {
         codePreview: overlapping,
         componentRoots: [...overlapping.componentRoots, "docs"],
       });
-      if (behavior === "overlapping root resolution") {
+      if (behavior === "preserves local example resolution when documentation roots overlap") {
         expect(resolvePreviewCodeSource({
             context: overlapping,
             reference: "./Example.tsx",
             authoredFile: page,
           })).toBe("docs/guide/Example.tsx");
       }
-      if (behavior === "overlapping root module retained") {
+      if (behavior === "retains existing documentation modules when roots overlap") {
         expect(overlapping.modules.get("docs/guide/Example.tsx")).toBe(join(docs, "Example.tsx"));
       }
 
       const noRoots = createPreviewCodeRegistry({ root, sources, pages });
-      if (behavior === "default roots without registration") {
+      if (behavior === "uses documentation roots when no additional roots are registered") {
         expect(noRoots.componentRoots).toEqual([docs]);
       }
       createPreviewCodePlugin({ codePreview: noRoots });
-      if (behavior === "no registered components by default") {
+      if (behavior === "does not register external components without explicit roots") {
         expect(noRoots.registeredComponents.size).toBe(0);
       }
-      if (behavior === "unregistered external path rejection") {
+      if (behavior === "rejects external component paths without explicit registration") {
         expect(resolvePreviewCodeSource({
             context: noRoots,
             reference: "../../ui/components/CodeBlock/CodeBlock.tsx",
             authoredFile: page,
           })).toBe(undefined);
       }
-      if (behavior === "invalid root rejection") {
+      if (behavior === "throws when a configured component root does not exist") {
         expect(() =>
             createPreviewCodePlugin({
               codePreview: noRoots,
