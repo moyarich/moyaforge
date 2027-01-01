@@ -1,0 +1,17 @@
+## Hints
+
+When using broad Markdown discovery, explicitly exclude supporting directories in the source configuration:
+
+```ts
+{
+  include: ["**/*.{md,mdx}"],
+  exclude: ["**/.docs/**", "**/.meta/**"],
+  pageFiles: "all",
+}
+```
+
+Merge these exclusions with any existing exclusions. They affect page discovery, not Vite's ordinary module imports.
+
+The JSON is imported directly by the page; it does not need to be registered through the source's metadata option. The registered page retains its own frontmatter for navigation and routing.
+
+This section is itself imported from `.docs/hints.mdx`.

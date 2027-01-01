@@ -1,0 +1,39 @@
+## Instructions
+
+This page uses the following actual directory structure:
+
+```text
+40-document-composition/
+  page.mdx
+  .docs/
+    introduction.mdx
+    instructions.mdx
+    hints.mdx
+  .meta/
+    config.json
+```
+
+Import the fragments and JSON in the registered page:
+
+```mdx filename="page.mdx"
+import Introduction from "./.docs/introduction.mdx";
+import Instructions from "./.docs/instructions.mdx";
+import Hints from "./.docs/hints.mdx";
+import config from "./.meta/config.json";
+
+{config.description}
+
+<Introduction />
+
+<Instructions />
+
+<Hints />
+```
+
+The description above the introduction is read from the imported JSON file:
+
+```json filename=".meta/config.json"
+{
+  "description": "This page renders three imported MDX documents and a description imported from JSON."
+}
+```
