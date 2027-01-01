@@ -54,6 +54,7 @@
     "build": "vite build && tsc -p tsconfig.json --emitDeclarationOnly && node -e \"require('node:fs').copyFileSync('src/vite/virtual-modules.d.ts', 'dist/vite/virtual-modules.d.ts')\"",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && vitest run",
+    "test:ui": "npm run build && vitest --ui",
     "prepack": "npm run build"
   },
   "dependencies": {
@@ -75,6 +76,7 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@vitest/ui": "^5.0.4",
     "typescript": "^7.0.2",
     "vite": "^8.3.4"
   },
