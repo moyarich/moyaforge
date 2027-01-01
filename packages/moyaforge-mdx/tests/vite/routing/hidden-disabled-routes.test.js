@@ -41,6 +41,7 @@ describe("hidden disabled routes", () => {
         `virtual:moyaforge-mdx/${name}`,
       );
       const code = await plugin.load.handler.call({}, id);
+      console.log("Hidden pages remain available for routing; disabled pages are excluded from page loading. Static imports load eagerly; dynamic imports load on demand.");
       console.log(name, summarizeRegistryImports(code, root));
       results.modules.push(code);
 
@@ -52,6 +53,7 @@ describe("hidden disabled routes", () => {
     const metadata = await plugin.load.handler.call({}, id);
     const routes = readMetadataExport(metadata, "routes");
     const navigation = readMetadataExport(metadata, "navigation");
+    console.log("Metadata inventory is separate from page loading: a disabled page can retain its metadata without being imported as a page.");
     console.table(
       readMetadataExport(metadata, "pages").map(({ file, path }) => ({
         file,

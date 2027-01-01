@@ -99,8 +99,11 @@ describe("component resolution", () => {
         "virtual:moyaforge-mdx/preview-code-components",
       );
       const code = await plugin.load.handler(componentId);
+      console.log("Resolution scope controls where preview components can be discovered; explicitly registered component roots are also available.");
       console.log("Resolution scope:", resolutionScope);
+      console.log("Registered component keys identify source modules available to preview directives.");
       console.log("Registered components:", [...context.modules.keys()]);
+      console.log("References resolve to registry keys when permitted; references outside allowed roots or through escaping symlinks must not resolve.");
       console.log("Resolved references:", {
         example: resolveComponent("./Example.tsx"),
         hidden: resolveComponent("../../private/Hidden.tsx"),
@@ -147,6 +150,7 @@ describe("component resolution", () => {
           }),
         ),
       );
+      console.log("The compiled MDX imports a generated preview module for the selected component and named export.");
       console.log(
         "Compiled preview imports:",
         compiled.match(/virtual:moyaforge-mdx\/preview-example\/[^"\s]+/g),

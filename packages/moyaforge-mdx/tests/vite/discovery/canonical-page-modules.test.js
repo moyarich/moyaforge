@@ -33,6 +33,7 @@ describe("canonical page modules", () => {
         `virtual:moyaforge-mdx/${name}`,
       );
       const code = await plugin.load.handler.call({}, id);
+      console.log("Canonical page discovery registers page.md and page.mdx, rather than every Markdown document. Static imports load eagerly; dynamic imports load on demand.");
       console.log(name, summarizeRegistryImports(code, root));
       results.modules.push(code);
 

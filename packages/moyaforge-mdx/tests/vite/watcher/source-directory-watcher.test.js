@@ -51,10 +51,12 @@ describe("source directory watcher", () => {
     await writeFile(join(directory, "page.mdx"), "# Second");
     onChange(directory);
     const second = await plugin.load.handler(id);
+    console.log("A source directory change refreshes the discovered page metadata. Compare the heading before and after the event.");
     console.log("Headings:", {
       before: readMetadataExport(first, "headings")["docs/page.mdx"],
       after: readMetadataExport(second, "headings")["docs/page.mdx"],
     });
+    console.log("The reload count records browser reload requests triggered by the source directory change.");
     console.log("Reload count:", reloads);
     results.updated = second;
     results.reloadCount = reloads;

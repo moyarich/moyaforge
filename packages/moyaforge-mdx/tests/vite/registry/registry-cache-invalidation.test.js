@@ -65,11 +65,13 @@ describe("registry cache invalidation", () => {
     });
     listeners.get("change")(file);
     const second = await plugin.load.handler.call({}, metadataId);
+    console.log("Metadata is cached until a source change event invalidates it. Compare the original, cached and updated titles.");
     console.log("Titles:", {
       original: readMetadataExport(first, "pages")[0].title,
       cached: readMetadataExport(cached, "pages")[0].title,
       updated: readMetadataExport(second, "pages")[0].title,
     });
+    console.log("Invalidated virtual modules must be regenerated when requested after a source change.");
     console.log(
       "Invalidated modules:",
       invalidated.map((id) => id.replace(/^\0/, "")),

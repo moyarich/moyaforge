@@ -32,8 +32,10 @@ describe("Lazy registry", () => {
     );
     lazy = await plugin.load.handler.call({}, lazyId);
     legacy = await plugin.load.handler.call({}, legacyId);
+    console.log("The lazy-only registry loads registered pages on demand, without static page imports. This does not restrict imports authored inside MDX documents.");
     console.log("Lazy registry:", summarizeRegistryImports(lazy, root));
-    console.log("Legacy registry:", summarizeRegistryImports(legacy, root));
+    console.log("The standard registry exposes both eager (static) and on-demand (dynamic) page imports.");
+    console.log("Standard registry:", summarizeRegistryImports(legacy, root));
   });
 
   afterAll(async () => {
@@ -55,7 +57,7 @@ describe("Lazy registry", () => {
     expect(lazy).not.toMatch(/pages: \{/);
   });
 
-  it("preserves legacy registry compatibility", () => {
+  it("provides eager and on-demand imports in the standard registry", () => {
     expect(legacy).toMatch(/import \* as page/);
     expect(legacy).toMatch(/pages: \{/);
   });

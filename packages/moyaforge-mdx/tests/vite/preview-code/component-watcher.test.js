@@ -74,6 +74,7 @@ describe("component watcher", () => {
         authoredFile: page,
         reference: "../shared/Added.tsx",
       });
+    console.log("Before the component file exists, its preview reference cannot resolve.");
     console.log("Before addition:", resolveAdded());
     const resolved2 = resolveAdded();
     results.beforeAdd = resolved2;
@@ -86,6 +87,7 @@ describe("component watcher", () => {
       "virtual:moyaforge-mdx/preview-code-components",
     );
     const afterAdd = await plugin.load.handler(moduleId);
+    console.log("Adding the component file makes its preview reference resolvable after the watcher event.");
     console.log("After addition:", resolveAdded());
     results.afterAddModule = afterAdd;
     await rm(added);
@@ -93,8 +95,11 @@ describe("component watcher", () => {
     const resolved5 = resolveAdded();
     results.afterRemoveResolution = resolved5;
     const afterRemove = await plugin.load.handler(moduleId);
+    console.log("Removing the component file makes its preview reference unresolvable again.");
     console.log("After removal:", resolveAdded());
+    console.log("Component additions and removals invalidate generated preview modules so stale imports are not retained.");
     console.log("Invalidated modules:", invalidations);
+    console.log("Reload messages show the browser refresh requests caused by component additions and removals.");
     console.log("Reload messages:", messages);
     results.afterRemoveModule = afterRemove;
     results.invalidatedCount = invalidations.length;
