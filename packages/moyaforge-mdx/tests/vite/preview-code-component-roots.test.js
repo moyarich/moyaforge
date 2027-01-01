@@ -94,7 +94,7 @@ test("registered component roots resolve nested files and named exports without 
       );
       const code = await plugin.load.handler(componentId);
       console.log("Resolution scope:", resolutionScope);
-      console.log("Component registry:\n", code);
+      console.log("Registered components:", [...context.modules.keys()]);
       console.log("Resolved references:", {
         example: resolveComponent("./Example.tsx"),
         hidden: resolveComponent("../../private/Hidden.tsx"),
@@ -148,7 +148,10 @@ test("registered component roots resolve nested files and named exports without 
           }),
         ),
       );
-      console.log("Compiled MDX:\n", compiled);
+      console.log(
+        "Compiled preview imports:",
+        compiled.match(/virtual:moyaforge-mdx\/preview-example\/[^"\s]+/g),
+      );
       assert.ok(
         compiled.includes(
           "virtual:moyaforge-mdx/preview-example/" +
@@ -271,13 +274,13 @@ test("component root watcher updates virtual module entries after additions and 
       "virtual:moyaforge-mdx/preview-code-components",
     );
     const afterAdd = await plugin.load.handler(moduleId);
-    console.log("After addition:\n", afterAdd);
+    console.log("After addition:", resolveAdded());
     assert.match(afterAdd, /Added\.tsx/);
     await rm(added);
     listeners.get("unlink")(added);
     assert.equal(resolveAdded(), undefined);
     const afterRemove = await plugin.load.handler(moduleId);
-    console.log("After removal:\n", afterRemove);
+    console.log("After removal:", resolveAdded());
     console.log("Invalidated modules:", invalidations);
     console.log("Reload messages:", messages);
     assert.doesNotMatch(afterRemove, /Added\.tsx/);

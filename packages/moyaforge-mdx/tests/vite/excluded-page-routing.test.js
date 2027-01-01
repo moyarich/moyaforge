@@ -5,7 +5,7 @@ import { createExerciseFixture } from "./exercise-composition-fixture.js";
 test("excluded MDX fragments do not appear in registry routes", async () => {
   const { discovery } = createExerciseFixture();
   const { registry } = await discovery.get();
-  console.log("Registry routes:", JSON.stringify(registry.routes, null, 2));
+  console.log("Registry routes:", registry.routes.map(({ file, path, title }) => ({ file, path, title })));
   assert.deepEqual(
     registry.routes.map((page) => page.file),
     ["currency-exchange/page.mdx"],
