@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { createExerciseFixture } from "./exercise-composition-fixture.js";
+import { createExerciseFixture } from "../helpers/create-exercise-fixture.js";
 
 test("excluded MDX fragments do not appear in registry navigation", async () => {
   const { discovery } = createExerciseFixture();

@@ -3,9 +3,9 @@ import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "vitest";
-import { readMetadataExport } from "./read-metadata-export.js";
-import { summarizeRegistryImports } from "./summarize-registry-imports.js";
-import { mdxRegistryPlugin } from "../../dist/vite/plugin.js";
+import { readMetadataExport } from "../helpers/read-metadata-export.js";
+import { summarizeRegistryImports } from "../helpers/summarize-registry-imports.js";
+import { mdxRegistryPlugin } from "../../../dist/vite/plugin.js";
 
 test("Vite registries load hidden routes but never load disabled pages", async () => {
   const root = await mkdtemp(join(tmpdir(), "moyaforge-route-pages-"));

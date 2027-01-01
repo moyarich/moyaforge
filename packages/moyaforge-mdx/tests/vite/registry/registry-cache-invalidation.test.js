@@ -3,8 +3,8 @@ import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "vitest";
-import { readMetadataExport } from "./read-metadata-export.js";
-import { mdxRegistryPlugin } from "../../dist/vite/plugin.js";
+import { readMetadataExport } from "../helpers/read-metadata-export.js";
+import { mdxRegistryPlugin } from "../../../dist/vite/plugin.js";
 
 test("virtual registries share discovery while reloading after source changes", async () => {
   const root = await mkdtemp(join(tmpdir(), "moyaforge-registry-cache-"));

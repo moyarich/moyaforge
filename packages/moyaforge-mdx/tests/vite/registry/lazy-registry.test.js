@@ -3,8 +3,8 @@ import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "vitest";
-import { summarizeRegistryImports } from "./summarize-registry-imports.js";
-import { mdxRegistryPlugin } from "../../dist/vite/plugin.js";
+import { summarizeRegistryImports } from "../helpers/summarize-registry-imports.js";
+import { mdxRegistryPlugin } from "../../../dist/vite/plugin.js";
 
 test("lazy registry emits only dynamic imports, while existing registry stays compatible", async () => {
   const root = await mkdtemp(join(tmpdir(), "moyaforge-mdx-"));

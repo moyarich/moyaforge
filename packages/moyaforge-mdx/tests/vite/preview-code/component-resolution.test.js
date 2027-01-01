@@ -4,12 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { compile } from "@mdx-js/mdx";
 import { test } from "vitest";
-import { createMdxOptions } from "../../dist/index.js";
+import { createMdxOptions } from "../../../dist/index.js";
 import {
   createPreviewCodeRegistry,
   createPreviewCodePlugin,
   resolvePreviewCodeSource,
-} from "../../dist/vite/plugin.js";
+} from "../../../dist/vite/plugin.js";
 
 const sources = { docs: { base: "docs" } };
 const pages = [{ source: "docs", file: "guide/page.mdx" }];

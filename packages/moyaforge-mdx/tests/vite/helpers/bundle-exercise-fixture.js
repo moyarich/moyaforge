@@ -1,25 +1,8 @@
-import { fileURLToPath } from "node:url";
 import { compile } from "@mdx-js/mdx";
 import { build } from "vite";
-import { createContentDiscovery, createMdxOptions } from "../../dist/index.js";
-import { mdxRegistryPlugin } from "../../dist/vite/plugin.js";
-
-export function createExerciseFixture() {
-  const root = fileURLToPath(
-    new URL("../fixtures/exercise-composition/", import.meta.url),
-  );
-  const registry = {
-    sources: {
-      docs: {
-        base: "docs",
-        include: ["**/*.{md,mdx}", "**/.docs/**/*.mdx"],
-        exclude: ["**/.docs/**", "**/.meta/**"],
-        pageFiles: "all",
-      },
-    },
-  };
-  return { root, registry, discovery: createContentDiscovery(registry, root) };
-}
+import { createMdxOptions } from "../../../dist/index.js";
+import { mdxRegistryPlugin } from "../../../dist/vite/plugin.js";
+import { createExerciseFixture } from "./create-exercise-fixture.js";
 
 export async function bundleExerciseFixture() {
   const { root, registry, discovery } = createExerciseFixture();

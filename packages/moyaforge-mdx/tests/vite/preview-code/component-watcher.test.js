@@ -7,7 +7,7 @@ import {
   createPreviewCodeRegistry,
   createPreviewCodePlugin,
   resolvePreviewCodeSource,
-} from "../../dist/vite/plugin.js";
+} from "../../../dist/vite/plugin.js";
 
 const sources = { docs: { base: "docs" } };
 
