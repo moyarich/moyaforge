@@ -1,69 +1,29 @@
 ---
 title: Release maintenance
-description: Prepare package releases and keep release notes focused on users.
+description: Prepare, review and publish public package releases.
 ---
 
 # Release maintenance
 
-Release only public workspaces under `packages/`. Never select the private playground for publication.
+Release only public workspaces under `packages/`, never the private playground.
 
-## Prepare a release
+## Preparation
 
 1. Open **Actions → Release: Create Pull Request**.
-2. Select the package or all packages, the version mode and target branch.
-3. To review an existing version without bumping it, choose `package-json` and enable `create-pr-without-version-changes`.
-4. Disable dry run when ready to open the PR.
-5. Review versions, dependencies, README files and package changelogs. Run checks before merging.
+2. Select packages, version mode and target branch. To review existing versions, select `package-json` and enable `create-pr-without-version-changes`.
+3. Disable dry run when ready to create the PR.
+4. Review versions, dependency ranges, README files and changelogs. Run checks before merging.
 
-The approved-release workflow reads the selected packages and final versions from the merged PR. Preparing a PR does not itself publish an npm package.
+## Versioning
 
-## Independent package releases
+Version public packages independently according to their public contract and compatibility requirements. Compatible dependency updates alone do not require a dependent release. Build and pack selected packages and test the artifacts on their minimum supported Node.js version.
 
-Each public workspace owns its version, engine requirement and compatibility contract. Keep npm workspaces and ordinary publishable semver ranges. Release only packages whose implementation, public contract or required compatibility floor changes; a compatible dependency update alone does not require a dependent release.
+## Changelogs
 
-Use regular dependencies for private implementation details and required peers for shared infrastructure owned by the host. Mark a peer optional only when consumers can use a supported entry point without it. Keep build/test dependencies available in the workspace. In particular, the framework requires an MDX peer, SQLite requires MDX only for its Vite adapter, and the CLI owns Commander but not the generated application's dependencies.
+Record consumer-facing features, fixes, breaking changes and compatibility requirements under the actual package version. Exclude internal CI, tests and private playground changes. Use `skip-changelog` for maintenance-only changes.
 
-Before publishing:
+## Publication
 
-1. Select release versions independently and review the minimum supported versions of required dependencies and peers. A caret range does not guarantee that its oldest supported version meets a newly lowered engine floor.
-2. Build and pack the selected packages. The CLI template is generated from workspace package versions and the playground engine, not the CLI engine.
-3. Test the packed artifacts together in a fresh consumer on the minimum supported Node.js version, including a standalone SQLite install without MDX.
-4. Publish any newly required dependency versions before their consumers. Publish the CLI only after the versions referenced by its template are available on npm.
-5. Verify installation from the public registry with strict engine checking.
+The approved-release workflow uses the merged PR to prepare release drafts; preparing a PR does not publish packages. Use the repository's release and npm publication workflows, which default to dry runs for manual operations.
 
-Do not replace genuine implementation dependencies with peers merely to bypass lint. Update a peer range only when compatibility changes. For packages already published with a higher Node.js minimum, publish the compatible version and raise the dependent minimum if necessary before claiming support for the lower runtime.
-
-## Write release notes
-
-Keep package changelogs and GitHub release drafts focused on behavior that matters to consumers.
-
-| Include                             | Keep in development docs                    |
-| ----------------------------------- | ------------------------------------------- |
-| New features and public API changes | CI and workflow maintenance                 |
-| Bug fixes that affect users         | Internal refactors and test maintenance     |
-| Compatibility requirements          | Contributor setup and lockfile regeneration |
-
-Before release, put the selected changes under the actual package version. Keep package notes separate from changes to the private playground.
-
-## Repository workflows
-
-The repository consumes [shared reusable workflows](https://github.com/moyarich/reusable-workflows) at `main`.
-
-| Workflow                       | Purpose                                                         |
-| ------------------------------ | --------------------------------------------------------------- |
-| CI                             | Build, test and typecheck workspaces.                           |
-| Release: Create Pull Request   | Prepare versions and an editable review branch.                 |
-| Approved release               | Use the merged package versions to create release drafts.       |
-| Release Drafter                | Maintain package-specific drafts.                               |
-| Manual release and npm publish | Release or publish selected packages.                           |
-| Reset / Restore                | Recover package releases and tags.                              |
-| Pages                          | Deploy the private playground.                                  |
-| Self-heal                      | Maintain formatting and the root lockfile on non-main branches. |
-
-Manual release, publication and recovery operations default to dry runs. Live npm publication requires the repository's `_NPM_TOKEN` secret.
-
-## Release-note labels
-
-The shared classifier automatically applies `skip-changelog` to maintenance-style PRs (such as docs, CI, test and refactor changes) or PRs without public implementation changes. Reviewers may apply the label explicitly.
-
-If classification reports `Resource not accessible by integration (HTTP 403)`, check repository and organization Actions token restrictions. The classifier uses `GITHUB_TOKEN` on `pull_request_target` and needs issue write permissions. Classification is advisory and should not block tests.
+Publish required dependency versions before consumers, and publish the CLI after the versions referenced by its generated template are available. Verify installation from npm with strict engine checking. Live npm publication requires the configured `_NPM_TOKEN` secret.
