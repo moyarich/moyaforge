@@ -1,0 +1,41 @@
+## Read metadata without loading articles
+
+Use the metadata module for application chrome:
+
+```ts filename="src/page-inventory.ts"
+import {
+  pages,
+  routes,
+  navigation,
+  tree,
+  headings,
+  sourceMetadata,
+} from "virtual:moyaforge-mdx/metadata";
+
+export const inventory = { pages, routes, navigation, tree };
+```
+
+`RegistryPage` records include `source`, `file`, `title`, `path`, `parentPath`,
+`order`, `navigation`, and the resolved page options. Frontmatter supplies
+metadata such as description, icon, sidebar settings, and outline settings.
+
+These imports do not import the React page components. `headings` contains the
+compiler-derived heading trees, keyed by `source/file`. `sourceMetadata` contains
+optional JSON files selected with the source’s `metadata` patterns.
+
+## TypeScript declarations
+
+In your app’s existing TypeScript configuration, include the virtual module types:
+
+```json
+{
+  "compilerOptions": {
+    "types": ["vite/client", "@moyarich/moyaforge-mdx/virtual"]
+  }
+}
+```
+
+Merge that fragment with existing settings. The types-only `/virtual` entry
+provides declarations; `/vite` exports the actual Vite plugins. Registry metadata
+already contains frontmatter, so compiled JavaScript frontmatter exports are only
+needed when another consumer explicitly imports them.

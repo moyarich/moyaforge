@@ -1,0 +1,46 @@
+## Choose a virtual module
+
+| Module | Purpose |
+| --- | --- |
+| `virtual:moyaforge-mdx/metadata` | Page records and navigation, without importing page components |
+| `virtual:moyaforge-mdx/lazy-registry` | Load page components on demand |
+| `virtual:moyaforge-mdx/registry` | Eager page maps alongside lazy loaders |
+
+## Load an article by its source filename
+
+The lazy registry holds page loaders, grouped by source. A loader key is the
+source-relative filename, not the public URL:
+
+```text
+Source key:       docs
+Source filename:  01-installation/page.md
+Public route:     /docs/installation
+```
+
+Use a route record to select the correct loader:
+
+```ts filename="src/load-article.ts"
+import { routes } from "virtual:moyaforge-mdx/metadata";
+import { sources } from "virtual:moyaforge-mdx/lazy-registry";
+
+export async function loadArticle(path: string) {
+  const page = routes.find((candidate) => candidate.path === path);
+  if (!page) return undefined;
+
+  const load = sources[page.source]?.lazyPages[page.file];
+  if (!load)
+    throw new Error(`Missing page loader: ${page.source}/${page.file}`);
+
+  const { default: Article } = await load();
+  return Article;
+}
+```
+
+Calling `loadArticle("/docs/installation")` returns a React component for the
+article when that route exists. Your router decides when to load and render it.
+For the framework’s ready-made route adapter, follow
+[Routing and navigation](../../../../01-routing/page.mdx).
+
+The third module, `virtual:moyaforge-mdx/registry`, exposes eager `pages` maps
+alongside lazy maps. Import it when you intentionally need eager components;
+metadata plus lazy loaders keeps navigation separate from article loading.

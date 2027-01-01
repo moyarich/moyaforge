@@ -1,0 +1,14 @@
+## Registry views
+
+A registry is an inventory of discovered documents. Its four views use the same page records, filtered or organized for different purposes.
+
+| View         | Contains                                                  | Use it for                                                          |
+| ------------ | --------------------------------------------------------- | ------------------------------------------------------------------- |
+| `pages`      | All discovered pages, including hidden and disabled pages | Inspecting the complete inventory and its metadata.                 |
+| `routes`     | Visible and hidden pages; no disabled pages               | Route matching and deciding whether a page can be opened.           |
+| `navigation` | Visible pages in sidebar display order                    | Previous/next links or a flat navigation list.                      |
+| `tree`       | Visible navigation with parent/child relationships        | Nested navigation, including virtual folders without landing pages. |
+
+Use `routes` to decide whether a URL can be opened. Use `navigation` or `tree` to build menus; a hidden page can still have a route.
+
+See [Navigation and page outlines](../../25-navigation-and-outlines/page.mdx) for sidebar and outline examples.

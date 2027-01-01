@@ -1,0 +1,26 @@
+---
+title: Document composition
+description: Compose a registered MDX page from supporting documents and JSON.
+---
+
+import Overview from "./.docs/overview.mdx";
+import Implementation from "./.docs/implementation.mdx";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "../../../../packages/moyaforge-ui/src/components/Tabs/index.js";
+import config from "./.meta/config.json";
+
+# Document composition
+
+{config.description}
+
+<Tabs defaultValue="overview">
+  <TabsList aria-label="Document sections">
+    <TabsTrigger value="overview">Overview</TabsTrigger>
+    <TabsTrigger value="implementation">Implementation</TabsTrigger>
+  </TabsList>
+  <TabsContent value="overview">
+    <Overview />
+  </TabsContent>
+  <TabsContent value="implementation">
+    <Implementation />
+  </TabsContent>
+</Tabs>
