@@ -1,11 +1,8 @@
 ---
 title: Code Preview
-description: Add interactive examples to Markdown and MDX, or maintain the preview implementation.
+description: Compiler and rendering responsibilities for code previews.
 ---
 
 # Code Preview
 
-Code Preview pairs a live example with the source readers can view and copy.
-
-- [Author a code preview](./10-authoring/page.mdx) to add interactive examples and file tabs to your own docs.
-- [How Code Preview works](./20-internals/page.mdx) traces the implementation from MDX compilation through React rendering and shows how to test changes.
+The MDX compiler prepares the live example and captures its authored source independently. Vite resolves referenced components and files, and the host UI renders the preview and source tabs. Source display must not change executable content.
