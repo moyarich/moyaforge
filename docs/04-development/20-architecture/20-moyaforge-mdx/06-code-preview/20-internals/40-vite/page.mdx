@@ -44,6 +44,4 @@ The plugin exposes lazy component and raw-source loader maps:
 
 Named TSX and JSX modules are compiled by Vite/Oxc; selected MDX modules use `@mdx-js/mdx` **at build time**, not with browser `eval`. Relative imports resolve from the authored page's location. Vite watches registered component roots for changes; missing or unregistered components fail with a diagnostic.
 
-See the working [playground Vite configuration](../../../../../../../apps/playground/vite.config.ts) and [component registry tests](../../../../../../../packages/moyaforge-mdx/tests/vite/preview-code-component-roots.test.js). The CLI playground template also wires the same features.
-
-**Next:** [Rendering and highlighting](../50-rendering/page.mdx) · [Overview](../page.mdx)
+See the working [playground Vite configuration](../../../../../../../apps/playground/vite.config.ts) and [component resolution tests](../../../../../../../packages/moyaforge-mdx/tests/vite/preview-code/component-resolution.test.js). The CLI playground template also wires the same features.
