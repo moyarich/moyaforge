@@ -1,4 +1,4 @@
-## Instructions
+## Implementation
 
 This page uses the following actual directory structure:
 
@@ -6,8 +6,8 @@ This page uses the following actual directory structure:
 40-document-composition/
   page.mdx
   .docs/
-    introduction.mdx
-    instructions.mdx
+    overview.mdx
+    implementation.mdx
   .meta/
     config.json
 ```
@@ -15,28 +15,28 @@ This page uses the following actual directory structure:
 Import the fragments and JSON in the registered page:
 
 ```mdx filename="page.mdx"
-import Introduction from "./.docs/introduction.mdx";
-import Instructions from "./.docs/instructions.mdx";
+import Overview from "./.docs/overview.mdx";
+import Implementation from "./.docs/implementation.mdx";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "../../../../packages/moyaforge-ui/src/components/Tabs/index.js";
 import config from "./.meta/config.json";
 
 {config.description}
 
-<Tabs defaultValue="introduction">
+<Tabs defaultValue="overview">
   <TabsList aria-label="Document sections">
-    <TabsTrigger value="introduction">Introduction</TabsTrigger>
-    <TabsTrigger value="instructions">Instructions</TabsTrigger>
+    <TabsTrigger value="overview">Overview</TabsTrigger>
+    <TabsTrigger value="implementation">Implementation</TabsTrigger>
   </TabsList>
-  <TabsContent value="introduction">
-    <Introduction />
+  <TabsContent value="overview">
+    <Overview />
   </TabsContent>
-  <TabsContent value="instructions">
-    <Instructions />
+  <TabsContent value="implementation">
+    <Implementation />
   </TabsContent>
 </Tabs>
 ```
 
-The description above the introduction is read from the imported JSON file:
+The description above the overview is read from the imported JSON file:
 
 ```json filename=".meta/config.json"
 {
