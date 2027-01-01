@@ -8,7 +8,6 @@ This page uses the following actual directory structure:
   .docs/
     introduction.mdx
     instructions.mdx
-    hints.mdx
   .meta/
     config.json
 ```
@@ -18,22 +17,45 @@ Import the fragments and JSON in the registered page:
 ```mdx filename="page.mdx"
 import Introduction from "./.docs/introduction.mdx";
 import Instructions from "./.docs/instructions.mdx";
-import Hints from "./.docs/hints.mdx";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "../../../../packages/moyaforge-ui/src/components/Tabs/index.js";
 import config from "./.meta/config.json";
 
 {config.description}
 
-<Introduction />
-
-<Instructions />
-
-<Hints />
+<Tabs defaultValue="introduction">
+  <TabsList aria-label="Document sections">
+    <TabsTrigger value="introduction">Introduction</TabsTrigger>
+    <TabsTrigger value="instructions">Instructions</TabsTrigger>
+  </TabsList>
+  <TabsContent value="introduction">
+    <Introduction />
+  </TabsContent>
+  <TabsContent value="instructions">
+    <Instructions />
+  </TabsContent>
+</Tabs>
 ```
 
 The description above the introduction is read from the imported JSON file:
 
 ```json filename=".meta/config.json"
 {
-  "description": "This page renders three imported MDX documents and a description imported from JSON."
+  "description": "This page renders two imported MDX documents and a description imported from JSON."
 }
 ```
+
+## Configure discovery
+
+When using broad Markdown discovery, explicitly exclude supporting directories in the source configuration:
+
+```ts
+{
+  include: ["**/*.{md,mdx}"],
+  exclude: ["**/.docs/**", "**/.meta/**"],
+  pageFiles: "all",
+}
+```
+
+Merge these exclusions with any existing exclusions. They affect page discovery, not Vite's ordinary module imports.
+
+The JSON is imported directly by the page; it does not need to be registered through the source's metadata option. The registered page retains its own frontmatter for navigation and routing.
