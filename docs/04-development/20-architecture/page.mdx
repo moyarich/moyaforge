@@ -1,12 +1,8 @@
 ---
 title: Architecture
-description: Find the package or UI component that owns an implementation.
+description: Package ownership and implementation boundaries.
 ---
 
 # Architecture
 
-`moyaforge-mdx` discovers and compiles pages, generates Vite modules, and supplies route metadata.
-`moyaforge-ui` renders components such as preview tabs, source panels, and interactive graphs.
-`moyaforge-search-sqlite` builds the search index and provides the browser client that queries it.
-
-Code Preview spans two packages. The MDX compiler collects the example source, and the UI renders the live preview alongside the code.
+Keep compilation, routing utilities, search, editor runtimes and UI rendering independently usable. The host application connects these layers; avoid introducing dependencies between packages solely for convenience.
